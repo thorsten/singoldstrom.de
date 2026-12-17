@@ -81,6 +81,8 @@ jobs:
             .claude/**
             .env.local
             .env.*.local
+            .env.dev
+            .env.test
             var/**
             tests/**
             frontend/**
