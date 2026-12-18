@@ -1,0 +1,104 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Grid;
+
+use DateTimeImmutable;
+use RuntimeException;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
+
+/**
+ * Energy-Charts API (Fraunhofer ISE): day-ahead price DE-LU and the forecast renewable share of the load.
+ * Only API responses under CC BY 4.0 may be shown; other bidding zones are for private use only.
+ */
+final readonly class EnergyChartsClient
+{
+    public const string BASE_URL = 'https://api.energy-charts.info';
+    public const string PRICE_PATH = '/price';
+    public const string SHARE_PATH = '/ren_share_forecast';
+    public const string LICENSE_KEY = 'license_info';
+    public const string TIME_KEY = 'unix_seconds';
+    public const string PRICE_KEY = 'price';
+    public const string SHARE_KEY = 'ren_share';
+    public const string REQUIRED_LICENSE = 'CC BY 4.0';
+
+    public function __construct(
+        private HttpClientInterface $httpClient,
+    ) {}
+
+    /**
+     * @return array<int, float> unix timestamp => €/MWh
+     */
+    public function prices(DateTimeImmutable $fromDay, DateTimeImmutable $toDay): array
+    {
+        $data = $this->get(self::PRICE_PATH, [
+            'bzn' => 'DE-LU',
+            'start' => $fromDay->format('Y-m-d'),
+            'end' => $toDay->format('Y-m-d'),
+        ]);
+        $license = $data[self::LICENSE_KEY] ?? null;
+        if (!is_string($license) || !str_contains($license, self::REQUIRED_LICENSE)) {
+            throw new RuntimeException(sprintf(
+                'Energy-Charts price licence is not %s: %s',
+                self::REQUIRED_LICENSE,
+                is_string($license) ? $license : 'missing',
+            ));
+        }
+
+        return self::series($data, self::PRICE_KEY);
+    }
+
+    /**
+     * @return array<int, float> unix timestamp => percent
+     */
+    public function renewableShares(): array
+    {
+        return self::series($this->get(self::SHARE_PATH, ['country' => 'de']), self::SHARE_KEY);
+    }
+
+    /**
+     * @param array<string, string> $query
+     *
+     * @return array<array-key, mixed>
+     */
+    private function get(string $path, array $query): array
+    {
+        $response = $this->httpClient->request('GET', self::BASE_URL . $path, ['query' => $query, 'timeout' => 15]);
+        $status = $response->getStatusCode();
+        if (429 === $status) {
+            $retryAfter = $response->getHeaders(false)['retry-after'][0] ?? 'unknown';
+
+            throw new RuntimeException(sprintf('Energy-Charts HTTP 429 on %s, Retry-After: %s', $path, $retryAfter));
+        }
+        if ($status >= 400) {
+            throw new RuntimeException(sprintf('Energy-Charts HTTP %d on %s', $status, $path));
+        }
+
+        return $response->toArray();
+    }
+
+    /**
+     * @param array<array-key, mixed> $data
+     *
+     * @return array<int, float>
+     */
+    private static function series(array $data, string $key): array
+    {
+        $times = $data[self::TIME_KEY] ?? null;
+        $values = $data[$key] ?? null;
+        if (!is_array($times) || !is_array($values)) {
+            throw new RuntimeException(sprintf('Energy-Charts response has no %s/%s', self::TIME_KEY, $key));
+        }
+
+        $series = [];
+        foreach ($times as $index => $time) {
+            $value = $values[$index] ?? null;
+            if (is_int($time) && (is_int($value) || is_float($value))) {
+                $series[$time] = (float) $value;
+            }
+        }
+
+        return $series;
+    }
+}
