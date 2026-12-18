@@ -249,6 +249,11 @@ Wie 5.1, mit `app:charging:extract` → `POST /api/internal/import/charging`.
 
 ---
 
+### Phase 6 – Erweiterungen (priorisiert)
+- [ ] **Eigenversorgungsquote:** Stromverbrauch der Stadt schätzen (Einwohner × Haushaltsverbrauch plus Gewerbe über Standardlastprofile H0/G0, Viertelstundenwerte) und mit der PV-Schätzung vergleichen. Daraus die Hero-Zeile „Schwabmünchen deckt gerade X % seines Strombedarfs selbst“ und die Quote für den Tag. Annahmen in der Config, Methodik offen auf `/ueber`, Wert im UI klar als Schätzung kennzeichnen.
+- [ ] **„Beste Zeit für Strom“ heute und morgen:** PV-Prognose (Open-Meteo, 2 Tage) mit dem Day-Ahead-Börsenpreis und dem CO₂-Anteil im deutschen Netz kombinieren (z. B. Energy-Charts-API des Fraunhofer ISE; Lizenz und Nutzungsbedingungen vorher prüfen). Ergebnis: empfohlene Zeitfenster („Morgen 11–15 Uhr: E-Auto laden, Waschmaschine“). Neuer Cron-Schritt einmal täglich nach Veröffentlichung der Day-Ahead-Preise, neuer Endpoint `GET /api/best-times`.
+- [ ] **Automatischer Tagespost:** abends eine Zusammenfassung (Tagesertrag, Rang im Monat, Rekorde wie „sonnigster Tag des Jahres“ oder „1.000. PV-Anlage“) auf Mastodon und Bluesky. Läuft per GitHub Action oder all-inkl-Cron, Zugangsdaten als Secrets, Text-Templates mit Tests. Vorher mit mir die Kanäle festlegen.
+
 ## 9. Ideen für später
 
 - Live-Belegung der Ladesäulen über die Mobilithek (dynamische Daten nach AFIR). Vorher prüfen,
@@ -257,6 +262,13 @@ Wie 5.1, mit `app:charging:extract` → `POST /api/internal/import/charging`.
 - Eigene Messwerte: Freiwillige stellen ihre PV-Leistung anonym bereit (z. B. per Home-Assistant-Integration) und kalibrieren damit die Schätzung
 - Wochen- und Jahresrückblick („Schwabmünchen hat 2026 X MWh Sonnenstrom erzeugt“)
 - Embeddable Widget für die Stadt-Website bzw. Vereinsseiten
+- **Strommix der Stadt:** alle Erzeugungsanlagen aus dem MaStR (Biogas, BHKW, Wasserkraft, Wind) als Übersicht, PV als Live-Anteil
+- **Balkonkraftwerke:** Steckersolargeräte im MaStR gesondert zählen und als eigene Kennzahl zeigen
+- **Großanlagen-Porträts:** Freiflächen- und Bürgerenergie-Anlagen mit öffentlichen Koordinaten auf der Karte (Leistung, Baujahr, Ertragsschätzung)
+- **Dach-Rechner:** Ausrichtung, Neigung und Fläche eingeben und eine Ertragsschätzung über die PVGIS-API (EU JRC) bekommen, dazu ein Link zum Solarkataster im Energie-Atlas Bayern. Keine Adressen speichern
+- **Offene API und Home-Assistant-Sensor:** öffentliche, dokumentierte API (OpenAPI) und eine kleine HA-Integration „PV Schwabmünchen jetzt“
+- **Vergleich und Ziele:** kWp pro Einwohner gegenüber Bobingen, Königsbrunn und dem Landkreis Augsburg; Fortschrittsbalken zu einem offiziellen Ausbauziel, falls es eines gibt
+- **Kiosk-Modus:** Vollbildansicht ohne Navigation mit automatischem Wechsel zwischen den Ansichten (Rathaus, Stadthalle, Schulen)
 
 ---
 
