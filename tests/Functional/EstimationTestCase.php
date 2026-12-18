@@ -34,10 +34,13 @@ abstract class EstimationTestCase extends WebTestCase
         $importer->import($payload);
     }
 
-    protected static function mockOpenMeteo(?MockResponse $response = null, ?MockResponse $satellite = null): void
-    {
+    protected static function mockOpenMeteo(
+        ?MockResponse $response = null,
+        ?MockResponse $satellite = null,
+        ?MockHttpClient $forecast = null,
+    ): void {
         $fixture = (string) file_get_contents(__DIR__ . '/../Fixtures/open-meteo/gti.json');
-        $client = new MockHttpClient(static fn(): MockResponse => $response ?? new MockResponse($fixture));
+        $client = $forecast ?? new MockHttpClient(static fn(): MockResponse => $response ?? new MockResponse($fixture));
         static::getContainer()->set(OpenMeteoClient::class, new OpenMeteoClient($client, 48.1789, 10.7578));
         self::mockSatellite($satellite);
     }

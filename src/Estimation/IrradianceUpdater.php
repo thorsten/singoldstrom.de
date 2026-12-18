@@ -41,6 +41,8 @@ final readonly class IrradianceUpdater
         private ClockInterface $clock,
         #[Autowire('%app.estimation.performance_ratio%')]
         private float $performanceRatio,
+        #[Autowire('%app.estimation.rate_limit_retry_seconds%')]
+        private int $rateLimitRetrySeconds,
     ) {}
 
     public function update(): ImportRun
@@ -50,11 +52,18 @@ final readonly class IrradianceUpdater
 
         try {
             $buckets = $this->buckets();
-            $count = $this->store(
-                $this->estimate($buckets, $this->client->fetch($this->planes($buckets))),
-                self::SOURCE,
+            [$series, $retried] = $this->fetchForecast($this->planes($buckets));
+            $count = $this->store($this->estimate($buckets, $series), self::SOURCE);
+            $run->succeed(
+                $count,
+                $this->clock->now(),
+                sprintf(
+                    '%d estimates%s%s',
+                    $count,
+                    $retried ? ', retried after rate limit' : '',
+                    $this->correct($buckets),
+                ),
             );
-            $run->succeed($count, $this->clock->now(), sprintf('%d estimates%s', $count, $this->correct($buckets)));
         } catch (HttpClientException|RuntimeException $exception) {
             $run->fail($exception->getMessage(), $this->clock->now());
         }
@@ -63,6 +72,28 @@ final readonly class IrradianceUpdater
         $this->dispatcher->dispatch(new ImportFinishedEvent($run));
 
         return $run;
+    }
+
+    /**
+     * One retry after a rate limit: the cron starts on the full quarter hour together with many others on the
+     * shared host, so the minute limit of the shared IP is often used up. The wait reaches into the next minute.
+     *
+     * @param array<string, PlaneOfArray> $planes
+     *
+     * @return array{array<string, array<int, float|null>>, bool} series and whether a retry was needed
+     */
+    private function fetchForecast(array $planes): array
+    {
+        try {
+            return [$this->client->fetch($planes), false];
+        } catch (RateLimitedException $exception) {
+            if ($this->rateLimitRetrySeconds <= 0) {
+                throw $exception;
+            }
+            $this->clock->sleep($this->rateLimitRetrySeconds);
+
+            return [$this->client->fetch($planes), true];
+        }
     }
 
     /**

@@ -21,6 +21,8 @@ final readonly class CronController
     #[Route('/api/internal/cron/irradiance', name: 'internal_cron_irradiance', methods: ['GET', 'POST'])]
     public function irradiance(): JsonResponse
     {
+        // A rate-limited run waits about a minute; finish it even if the cron caller gives up earlier
+        ignore_user_abort(true);
         $run = $this->updater->update();
         $ok = ImportStatus::Success === $run->status;
 

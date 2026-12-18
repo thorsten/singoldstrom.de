@@ -50,7 +50,9 @@ final class IrradianceSeries
         $body = json_decode($response->getContent(false), true);
         $reason = is_array($body) && is_string($body['reason'] ?? null) ? $body['reason'] : 'no reason given';
 
-        throw new RuntimeException(sprintf('Open-Meteo HTTP %d: %s', $status, $reason));
+        $message = sprintf('Open-Meteo HTTP %d: %s', $status, $reason);
+
+        throw 429 === $status ? new RateLimitedException($message) : new RuntimeException($message);
     }
 
     /**

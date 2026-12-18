@@ -12,6 +12,9 @@ use App\Enum\ImportType;
 use App\Tests\Functional\EstimationTestCase;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Clock\Clock;
+use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpClient\Response\JsonMockResponse;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
 final class CronTest extends EstimationTestCase
@@ -162,6 +165,60 @@ final class CronTest extends EstimationTestCase
         $run = self::latestRun();
         static::assertSame(ImportStatus::Success, $run->status);
         static::assertStringContainsString('satellite correction failed', (string) $run->message);
+    }
+
+    public function testRateLimitedRunWaitsForTheNextMinuteAndRetriesOnce(): void
+    {
+        static::mockTime(self::NOW);
+        $client = static::createClient();
+        $client->disableReboot();
+        self::importMastrFixture();
+        // The fixture has 5 planes: the first attempt is rate limited, the retry succeeds
+        $requests = 0;
+        self::mockForecast(5, $requests);
+
+        $client->request('GET', '/api/internal/cron/irradiance?token=test-cron-token');
+        static::assertResponseIsSuccessful();
+
+        static::assertSame(10, $requests);
+        static::assertEquals(new DateTimeImmutable('2026-12-17 11:01:10 UTC'), Clock::get()->now());
+        static::assertStringContainsString('retried after rate limit', (string) self::latestRun()->message);
+    }
+
+    public function testPersistentRateLimitFailsWithTheReasonAfterOneRetry(): void
+    {
+        static::mockTime(self::NOW);
+        $client = static::createClient();
+        $client->disableReboot();
+        self::importMastrFixture();
+        $requests = 0;
+        self::mockForecast(PHP_INT_MAX, $requests);
+
+        $client->request('GET', '/api/internal/cron/irradiance?token=test-cron-token');
+        static::assertResponseStatusCodeSame(502);
+
+        static::assertSame(10, $requests);
+        $run = self::latestRun();
+        static::assertSame(ImportStatus::Failed, $run->status);
+        static::assertSame('Open-Meteo HTTP 429: Minutely API request limit exceeded.', $run->message);
+    }
+
+    /**
+     * Forecast mock whose first $rateLimited requests answer 429; $requests counts all requests.
+     */
+    private static function mockForecast(int $rateLimited, int &$requests): void
+    {
+        $fixture = (string) file_get_contents(__DIR__ . '/../../Fixtures/open-meteo/gti.json');
+        $http = new MockHttpClient(static function () use (&$requests, $rateLimited, $fixture): MockResponse {
+            return (
+                $requests++ < $rateLimited
+                    ? new JsonMockResponse(['error' => true, 'reason' => 'Minutely API request limit exceeded.'], [
+                        'http_code' => 429,
+                    ])
+                    : new MockResponse($fixture)
+            );
+        });
+        self::mockOpenMeteo(forecast: $http);
     }
 
     private static function latestRun(): ImportRun
