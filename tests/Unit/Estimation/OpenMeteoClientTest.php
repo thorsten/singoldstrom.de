@@ -115,4 +115,28 @@ final class OpenMeteoClientTest extends TestCase
         $this->expectException(RuntimeException::class);
         $client->fetch(['s' => new PlaneOfArray(0, 30)]);
     }
+
+    public function testRequestsThePlanesOneAfterAnother(): void
+    {
+        // Open-Meteo answers 429 "Too many concurrent requests" to parallel calls from one IP
+        $requests = 0;
+        $client = new MockHttpClient(static function () use (&$requests): JsonMockResponse {
+            $requests++;
+
+            return new JsonMockResponse(['error' => true, 'reason' => 'Invalid tilt'], ['http_code' => 400]);
+        });
+
+        try {
+            new OpenMeteoClient($client, 48.0, 10.0)->fetch([
+                'south' => new PlaneOfArray(0, 30),
+                'east' => new PlaneOfArray(-90, 30),
+                'west' => new PlaneOfArray(90, 30),
+            ]);
+            static::fail('Expected an exception');
+        } catch (RuntimeException $exception) {
+            static::assertSame('Open-Meteo HTTP 400: Invalid tilt', $exception->getMessage());
+        }
+
+        static::assertSame(1, $requests);
+    }
 }

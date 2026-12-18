@@ -6,7 +6,6 @@ namespace App\Estimation;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
-use Symfony\Contracts\HttpClient\ResponseInterface;
 
 /**
  * Fetches measured (satellite-derived) global tilted irradiance from the Open-Meteo satellite radiation API.
@@ -43,10 +42,10 @@ final readonly class SatelliteIrradianceClient
      */
     public function fetch(array $planes, int $pastDays = 2): array
     {
-        /** @var array<string, ResponseInterface> $responses */
-        $responses = [];
+        // One plane after another: Open-Meteo answers 429 "Too many concurrent requests" to parallel calls
+        $series = [];
         foreach ($planes as $key => $plane) {
-            $responses[$key] = $this->httpClient->request('GET', self::ENDPOINT, [
+            $response = $this->httpClient->request('GET', self::ENDPOINT, [
                 'query' => [
                     'latitude' => $this->latitude,
                     'longitude' => $this->longitude,
@@ -60,11 +59,9 @@ final readonly class SatelliteIrradianceClient
                 ],
                 'timeout' => 15,
             ]);
+            $series[$key] = IrradianceSeries::parse(IrradianceSeries::decode($response), 'hourly');
         }
 
-        return array_map(static fn(array $data): array => IrradianceSeries::parse(
-            $data,
-            'hourly',
-        ), IrradianceSeries::decodeAll($responses));
+        return $series;
     }
 }

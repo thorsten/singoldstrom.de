@@ -6,11 +6,10 @@ namespace App\Estimation;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
-use Symfony\Contracts\HttpClient\ResponseInterface;
 
 /**
  * Fetches 15-minute global tilted irradiance (W/m²) from the Open-Meteo forecast API.
- * One request per plane; all requests run concurrently (Symfony HttpClient responses are lazy).
+ * One request per plane, one after another: Open-Meteo answers 429 "Too many concurrent requests" to parallel calls.
  */
 final readonly class OpenMeteoClient
 {
@@ -31,10 +30,9 @@ final readonly class OpenMeteoClient
      */
     public function fetch(array $planes, int $pastDays = 2, int $forecastDays = 2): array
     {
-        /** @var array<string, ResponseInterface> $responses */
-        $responses = [];
+        $series = [];
         foreach ($planes as $key => $plane) {
-            $responses[$key] = $this->httpClient->request('GET', self::ENDPOINT, [
+            $response = $this->httpClient->request('GET', self::ENDPOINT, [
                 'query' => [
                     'latitude' => $this->latitude,
                     'longitude' => $this->longitude,
@@ -47,9 +45,10 @@ final readonly class OpenMeteoClient
                 ],
                 'timeout' => 15,
             ]);
+            $series[$key] = $this->parse(IrradianceSeries::decode($response));
         }
 
-        return array_map($this->parse(...), IrradianceSeries::decodeAll($responses));
+        return $series;
     }
 
     /**

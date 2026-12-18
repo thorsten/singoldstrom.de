@@ -174,14 +174,15 @@ final class CronTest extends EstimationTestCase
         $client = static::createClient();
         $client->disableReboot();
         self::importMastrFixture();
-        // The fixture has 5 planes: the first attempt is rate limited, the retry succeeds
+        // The fixture has 5 planes, requested one after another: the first request is rate limited (which ends the
+        // attempt), the retry requests all 5
         $requests = 0;
-        self::mockForecast(5, $requests);
+        self::mockForecast(1, $requests);
 
         $client->request('GET', '/api/internal/cron/irradiance?token=test-cron-token');
         static::assertResponseIsSuccessful();
 
-        static::assertSame(10, $requests);
+        static::assertSame(6, $requests);
         static::assertEquals(new DateTimeImmutable('2026-12-17 11:01:10 UTC'), Clock::get()->now());
         static::assertStringContainsString('retried after HTTP 429', (string) self::latestRun()->message);
     }
@@ -198,7 +199,7 @@ final class CronTest extends EstimationTestCase
         $client->request('GET', '/api/internal/cron/irradiance?token=test-cron-token');
         static::assertResponseStatusCodeSame(502);
 
-        static::assertSame(10, $requests);
+        static::assertSame(2, $requests);
         $run = self::latestRun();
         static::assertSame(ImportStatus::Failed, $run->status);
         static::assertStringStartsWith(
@@ -214,12 +215,12 @@ final class CronTest extends EstimationTestCase
         $client->disableReboot();
         self::importMastrFixture();
         $requests = 0;
-        self::mockForecast(5, $requests, 503, 'The service is overloaded');
+        self::mockForecast(1, $requests, 503, 'The service is overloaded');
 
         $client->request('GET', '/api/internal/cron/irradiance?token=test-cron-token');
         static::assertResponseIsSuccessful();
 
-        static::assertSame(10, $requests);
+        static::assertSame(6, $requests);
         static::assertStringContainsString('retried after HTTP 503', (string) self::latestRun()->message);
     }
 
@@ -235,7 +236,7 @@ final class CronTest extends EstimationTestCase
         $client->request('GET', '/api/internal/cron/irradiance?token=test-cron-token');
         static::assertResponseStatusCodeSame(502);
 
-        static::assertSame(5, $requests);
+        static::assertSame(1, $requests);
         static::assertEquals(new DateTimeImmutable(self::NOW), Clock::get()->now());
     }
 

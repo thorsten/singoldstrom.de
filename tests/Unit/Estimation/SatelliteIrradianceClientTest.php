@@ -73,4 +73,28 @@ final class SatelliteIrradianceClientTest extends TestCase
             'south' => new PlaneOfArray(0, 30),
         ]);
     }
+
+    public function testRequestsThePlanesOneAfterAnother(): void
+    {
+        // Open-Meteo answers 429 "Too many concurrent requests" to parallel calls from one IP
+        $requests = 0;
+        $client = new MockHttpClient(static function () use (&$requests): JsonMockResponse {
+            $requests++;
+
+            return new JsonMockResponse(['error' => true, 'reason' => 'Invalid tilt'], ['http_code' => 400]);
+        });
+
+        try {
+            new SatelliteIrradianceClient($client, 48.0, 10.0, 'eumetsat_lsa_saf_msg')->fetch([
+                'south' => new PlaneOfArray(0, 30),
+                'east' => new PlaneOfArray(-90, 30),
+                'west' => new PlaneOfArray(90, 30),
+            ]);
+            static::fail('Expected an exception');
+        } catch (RuntimeException $exception) {
+            static::assertSame('Open-Meteo HTTP 400: Invalid tilt', $exception->getMessage());
+        }
+
+        static::assertSame(1, $requests);
+    }
 }
