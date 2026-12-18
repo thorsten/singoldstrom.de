@@ -103,7 +103,7 @@ jobs:
             echo "::error::Secret IMPORT_TOKEN fehlt im Environment production"
             exit 1
           fi
-          curl -fsS -X POST \
+          curl -sS --fail-with-body -X POST \
             -H "Authorization: Bearer ${IMPORT_TOKEN}" \
             "${APP_URL}/api/internal/migrate"
 
