@@ -204,7 +204,7 @@ Wie 5.1, mit `app:charging:extract` → `POST /api/internal/import/charging`.
 - [x] Mago und PHPUnit 13 konfigurieren, Coverage-Gate 80 %; Vitest mit Coverage-Gate 80 %
 - [x] Layout nach `docs/DESIGN.md` umsetzen: Design-Tokens als Tailwind-Theme mit CSS-Variablen für Hell und Dunkel, Theme-Umschalter, Fonts selbst gehostet
 - [x] GitHub Actions `ci.yml`: Mago, PHPUnit, `tsc --noEmit`, Vitest, Frontend-Build
-- [ ] Platzhalterseite „Singoldstrom – bald hier“ mit Impressum und Datenschutz, per FTP deployen (Seite fertig; Deploy startet der Betreiber, siehe `docs/DEPLOYMENT.md`)
+- [x] Platzhalterseite „Singoldstrom – bald hier“ mit Impressum und Datenschutz, per FTP deployen (live seit 18.12.2026)
 - [x] `deploy.yml` (Push auf `main`, nur nach grüner CI):
   - Build in der Action: `composer install --no-dev --optimize-autoloader`, `npm ci && npm run build`, `cache:clear --env=prod` bzw. Warmup
   - FTP-Deploy auf all-inkl (z. B. `SamKirkland/FTP-Deploy-Action`, inkrementell per Sync-State-Datei); Zugangsdaten als GitHub Secrets (`FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`)
@@ -226,7 +226,7 @@ Wie 5.1, mit `app:charging:extract` → `POST /api/internal/import/charging`.
 - [x] Open-Meteo-Client (Symfony HttpClient, gemockt in Tests)
 - [x] `GenerationEstimator` als reine Funktion, vollständig getestet
 - [x] Cron-Endpoint und Command
-- [ ] all-inkl-Cronjob einrichten (Betreiber, siehe `docs/DEPLOYMENT.md`)
+- [x] all-inkl-Cronjob einrichten (läuft seit 18.12.2026)
 - [ ] Plausibilisierung gegen die eigene PV-Anlage (Betreiber, braucht Live-Daten) (Home Assistant bzw. SMA): Verlauf der Kurve vergleichen, Performance Ratio ggf. justieren
 
 ### Phase 3 – Dashboard
