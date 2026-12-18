@@ -51,4 +51,16 @@ describe('HomePage', () => {
     expect(await screen.findByText('Ausbau konnte nicht geladen werden.')).toBeInTheDocument();
     expect(await screen.findByText('Ladesäulen konnte nicht geladen werden.')).toBeInTheDocument();
   });
+
+  it('shows the best times card', async () => {
+    mockApi();
+    render(<HomePage />);
+    expect(await screen.findByRole('heading', { name: 'Beste Zeit für Strom' })).toBeInTheDocument();
+  });
+
+  it('shows a placeholder when the best times fail', async () => {
+    mockApi({}, ['/api/best-times']);
+    render(<HomePage />);
+    expect(await screen.findByText('Beste Zeit für Strom konnte nicht geladen werden.')).toBeInTheDocument();
+  });
 });

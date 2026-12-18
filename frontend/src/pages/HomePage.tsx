@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
-import type { Buildout, ChargingStations, Generation, Segments, Summary } from '../api/types';
+import type { BestTimes, Buildout, ChargingStations, Generation, Segments, Summary } from '../api/types';
 import { ChargingSection } from '../components/charging/ChargingSection';
+import { BestTimesCard } from '../components/dashboard/BestTimesCard';
 import { GreenHint } from '../components/dashboard/GreenHint';
 import { KpiRow, summaryKpis } from '../components/dashboard/KpiRow';
 import { LiveTile } from '../components/dashboard/LiveTile';
@@ -22,6 +23,7 @@ export function HomePage() {
   const buildout = useApi<Buildout>('/api/buildout');
   const segments = useApi<Segments>('/api/segments');
   const stations = useApi<ChargingStations>('/api/charging-stations');
+  const bestTimes = useApi<BestTimes>('/api/best-times', POLL_MS);
 
   return (
     <>
@@ -45,6 +47,14 @@ export function HomePage() {
 
       {summary.status === 'ok' ? <KpiRow kpis={summaryKpis(summary.data)} /> : null}
       {summary.status === 'ok' && summary.data.live.greenCharging ? <GreenHint /> : null}
+
+      <div className="container-page mt-8">
+        {bestTimes.status === 'ok' ? (
+          <BestTimesCard bestTimes={bestTimes.data} />
+        ) : (
+          <Placeholder state={bestTimes.status} label="Beste Zeit für Strom" />
+        )}
+      </div>
 
       <div className="container-page mt-8 grid gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         {buildout.status === 'ok' && summary.status === 'ok' ? (

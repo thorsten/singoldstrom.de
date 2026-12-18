@@ -13,6 +13,8 @@ describe('AboutPage', () => {
     expect(list).toHaveTextContent('Performance Ratio: 0,80');
     expect(list).toHaveTextContent('Süd und 30° Neigung');
     expect(list).toHaveTextContent('Faktor 1,2');
+    expect(list).toHaveTextContent('Erneuerbaren-Anteil im Netz 50 %, Börsenpreis 30 %, Solarprognose 20 %');
+    expect(list).toHaveTextContent('die besten 3 zusammenhängenden Stunden');
     expect(screen.getByRole('link', { name: 'Open-Meteo' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Satellitendaten EUMETSAT LSA SAF' })).toBeInTheDocument();
     expect(screen.getByText(/Hochnebel/)).toBeInTheDocument();

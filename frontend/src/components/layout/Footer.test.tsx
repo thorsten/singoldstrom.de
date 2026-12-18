@@ -15,4 +15,10 @@ describe('Footer', () => {
     }
     expect(screen.queryByTestId('data-status')).not.toBeInTheDocument();
   });
+
+  it('names the sources of prices and renewable share', () => {
+    render(<Footer />);
+    expect(screen.getByRole('link', { name: 'Energy-Charts' })).toHaveAttribute('href', 'https://www.energy-charts.info');
+    expect(screen.getByText(/SMARD\.de/)).toBeInTheDocument();
+  });
 });
