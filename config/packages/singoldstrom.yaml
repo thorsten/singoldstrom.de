@@ -44,3 +44,17 @@ parameters:
 
     # Monitoring: Cron gilt nach dieser Zeit als ausgefallen
     app.monitoring.max_cron_age_minutes: 60
+
+    # Eigenversorgungsquote: Jahresstromverbrauch der Stadt (MWh, Datenstand 2022) aus dem Energienutzungsplan,
+    # verteilt über die BDEW-Standardlastprofile 2025 (Haushalte H25 mit Dynamisierung, Gewerbe und Kommune G25)
+    app.consumption.households_mwh: 17300
+    app.consumption.commercial_mwh: 56800
+    app.consumption.municipal_mwh: 2400
+    # Anteil von Gewerbe/Industrie, der als Bandlast (rund um die Uhr konstant) statt nach G25 verteilt wird
+    app.consumption.commercial_band_share: 0.5
+    app.consumption.source_title: 'Interkommunaler Energienutzungsplan und kommunale Wärmeplanung LAG Begegnungsland Lech-Wertach / ILE Zwischen Lech und Wertach, bifa Umweltinstitut, 2025'
+    app.consumption.source_url: 'https://schwabmuenchen.de/wp-content/uploads/2025/06/550629_bifa_iENP_KWP_LechWertach_Gem-einden_Gemeindeteil-Schwabmuenchen.pdf'
+    app.consumption.data_year: 2022
+    # Einordnung auf /ueber: Anteil erneuerbarer Erzeugung (alle Quellen, nicht nur PV) am Verbrauch laut Bericht
+    app.consumption.report_renewable_share: 0.44
+    app.consumption.profile_file: '%kernel.project_dir%/config/load-profiles/bdew-2025.json'
