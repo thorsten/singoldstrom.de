@@ -2,6 +2,7 @@ import type { Meta } from '../api/types';
 import { useApi } from '../hooks/useApi';
 import { formatDateTime, formatNumber, formatPercent } from '../lib/format';
 import { ProsePage } from './ProsePage';
+import portrait from '../assets/thorsten-rinne.webp';
 
 function azimuthLabel(azimuth: number): string {
   return azimuth === 0 ? 'Süd' : `${formatNumber(azimuth)}° (0° = Süd)`;
@@ -90,6 +91,24 @@ export function AboutPage() {
           })}
         </ul>
       ) : null}
+
+      <h2>Über mich</h2>
+      <div className="flex flex-col items-start gap-5 sm:flex-row">
+        <img
+          src={portrait}
+          alt="Thorsten Rinne"
+          width={160}
+          height={160}
+          loading="lazy"
+          className="m-0 size-32 shrink-0 rounded-full object-cover sm:size-40"
+        />
+        <p className="m-0">
+          Ich bin Thorsten Rinne, wohne in Schwabmünchen und entwickle beruflich Software. Auf meinem eigenen Dach erzeugt
+          eine Photovoltaikanlage Strom, und irgendwann wollte ich wissen, was alle Anlagen der Stadt zusammen leisten.
+          Singoldstrom betreibe ich privat und ohne Werbung; Hinweise, Fehler und Ideen nehme ich gern per{' '}
+          <a href="mailto:thorsten@singoldstrom.de">E-Mail</a> an.
+        </p>
+      </div>
     </ProsePage>
   );
 }

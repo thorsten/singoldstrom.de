@@ -16,6 +16,8 @@ describe('AboutPage', () => {
     expect(screen.getByRole('link', { name: 'Open-Meteo' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Satellitendaten EUMETSAT LSA SAF' })).toBeInTheDocument();
     expect(screen.getByText(/Hochnebel/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Über mich' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Thorsten Rinne' })).toBeInTheDocument();
     expect(screen.getByText(/Marktstammdatenregister/, { selector: 'a' }).parentElement).toHaveTextContent('Stand 14.12.2026');
   });
 
