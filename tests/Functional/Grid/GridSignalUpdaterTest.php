@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Grid;
 
 use App\Entity\GridSignal;
+use App\Grid\EnergyChartsClient;
 use App\Grid\GridSignalUpdater;
 use App\Repository\GridSignalRepository;
 use App\Tests\Functional\EstimationTestCase;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpClient\Response\JsonMockResponse;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
 final class GridSignalUpdaterTest extends EstimationTestCase
@@ -52,6 +54,31 @@ final class GridSignalUpdaterTest extends EstimationTestCase
         static::assertSame(60.0, $signal->priceEurMwh);
         static::assertSame(80.0, $signal->renewableShare);
         static::assertSame(192, self::repository()->count());
+    }
+
+    public function testRequestsPricesWithAMarginAroundTodayAndTomorrow(): void
+    {
+        static::mockTime(self::NOW);
+        static::bootKernel();
+        $urls = [];
+        self::mockEnergyCharts(new MockHttpClient(static function (string $_method, string $url) use (
+            &$urls,
+        ): JsonMockResponse {
+            $urls[] = $url;
+
+            return new JsonMockResponse([
+                EnergyChartsClient::LICENSE_KEY => 'CC BY 4.0',
+                EnergyChartsClient::TIME_KEY => [1_766_052_000],
+                EnergyChartsClient::PRICE_KEY => [80.0],
+                EnergyChartsClient::SHARE_KEY => [50.0],
+            ]);
+        }));
+
+        self::updater()->updateIfDue();
+
+        // Date-only bounds may be read as UTC or as exclusive: one day of margin on each side covers both local days
+        static::assertStringContainsString('start=2026-12-16', $urls[0]);
+        static::assertStringContainsString('end=2026-12-19', $urls[0]);
     }
 
     public function testStoresFetchTimeInUtc(): void

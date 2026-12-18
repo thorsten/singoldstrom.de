@@ -67,7 +67,8 @@ final readonly class GridSignalUpdater
     private function update(): void
     {
         $today = $this->time->today();
-        $prices = $this->client->prices($today, $today->modify('+1 day'));
+        // Date-only bounds may be read as UTC or as exclusive: one day of margin on each side covers both local days
+        $prices = $this->client->prices($today->modify('-1 day'), $today->modify('+2 days'));
         $shares = $this->client->renewableShares();
         $timestamps = array_keys($prices + $shares);
         if ([] === $timestamps) {
