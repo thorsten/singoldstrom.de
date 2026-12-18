@@ -49,12 +49,7 @@ final readonly class OpenMeteoClient
             ]);
         }
 
-        $series = [];
-        foreach ($responses as $key => $response) {
-            $series[$key] = $this->parse(IrradianceSeries::decode($response));
-        }
-
-        return $series;
+        return array_map($this->parse(...), IrradianceSeries::decodeAll($responses));
     }
 
     /**

@@ -18,6 +18,23 @@ final class IrradianceSeries
     public const string VARIABLE = 'global_tilted_irradiance';
 
     /**
+     * Decodes several concurrent responses. Every status is read first: Symfony HttpClient throws on destruct for an
+     * unchecked error response, and that exception would replace the one carrying Open-Meteo's reason.
+     *
+     * @param array<string, ResponseInterface> $responses
+     *
+     * @return array<string, array<array-key, mixed>>
+     */
+    public static function decodeAll(array $responses): array
+    {
+        foreach ($responses as $response) {
+            $response->getStatusCode();
+        }
+
+        return array_map(self::decode(...), $responses);
+    }
+
+    /**
      * Decodes a JSON response. On an error status Open-Meteo explains the cause in "reason" (e.g. which rate limit
      * was hit); that text goes into the exception so the import run shows it.
      *

@@ -62,11 +62,9 @@ final readonly class SatelliteIrradianceClient
             ]);
         }
 
-        $series = [];
-        foreach ($responses as $key => $response) {
-            $series[$key] = IrradianceSeries::parse(IrradianceSeries::decode($response), 'hourly');
-        }
-
-        return $series;
+        return array_map(static fn(array $data): array => IrradianceSeries::parse(
+            $data,
+            'hourly',
+        ), IrradianceSeries::decodeAll($responses));
     }
 }
