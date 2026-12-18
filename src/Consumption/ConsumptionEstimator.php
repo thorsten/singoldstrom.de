@@ -24,6 +24,9 @@ final class ConsumptionEstimator
     /** @var array<string, float> "profile/year" => factor that turns raw profile kWh into kWh per 1 kWh/a */
     private array $normalisation = [];
 
+    /** @var array<string, float> "profile/month/daytype" => sum of the 96 quarter hour values */
+    private array $daySums = [];
+
     public function __construct(
         private readonly LoadProfiles $profiles,
         private readonly DayTypeResolver $dayTypes,
@@ -58,8 +61,8 @@ final class ConsumptionEstimator
         $households = $this->share('H25', $local, $slot) * $this->householdsMwh;
         $g25Mwh = $this->municipalMwh + ($this->commercialMwh * (1 - $this->commercialBandShare));
         $commercial = $this->share('G25', $local, $slot) * $g25Mwh;
-        $quarterHours = (int) new DateTimeImmutable(sprintf('%d-12-31', $year))->format('z') + 1;
-        $band = ($this->commercialMwh * $this->commercialBandShare) / ($quarterHours * 96);
+        $days = (int) new DateTimeImmutable(sprintf('%d-12-31', $year))->format('z') + 1;
+        $band = ($this->commercialMwh * $this->commercialBandShare) / ($days * 96);
 
         // MWh per quarter hour → kW
         return ($households + $commercial + $band) * 1000 * 4;
@@ -74,12 +77,34 @@ final class ConsumptionEstimator
     private function raw(string $profile, DateTimeImmutable $local, int $slot): float
     {
         $value = $this->profiles->value($profile, (int) $local->format('n'), $this->dayTypes->resolve($local), $slot);
-        if ('H25' !== $profile) {
-            return $value;
-        }
-        $t = (int) $local->format('z') + 1;
 
-        return $value * ((-3.92e-10 * ($t ** 4)) + (3.2e-7 * ($t ** 3)) - (7.02e-5 * ($t ** 2)) + (2.1e-3 * $t) + 1.24);
+        return $value * $this->dynamisation($profile, (int) $local->format('z') + 1);
+    }
+
+    /** BDEW dynamisation of H25 for the day of the year (1-based); 1.0 for every other profile */
+    private function dynamisation(string $profile, int $t): float
+    {
+        if ('H25' !== $profile) {
+            return 1.0;
+        }
+
+        return (-3.92e-10 * ($t ** 4)) + (3.2e-7 * ($t ** 3)) - (7.02e-5 * ($t ** 2)) + (2.1e-3 * $t) + 1.24;
+    }
+
+    /** Sum of the 96 profile values of one month and day type; computed once per combination */
+    private function daySum(string $profile, int $month, DayType $type): float
+    {
+        $key = $profile . '/' . $month . '/' . $type->value;
+        $cached = $this->daySums[$key] ?? null;
+        if (null !== $cached) {
+            return $cached;
+        }
+        $sum = 0.0;
+        for ($slot = 0; $slot < 96; ++$slot) {
+            $sum += $this->profiles->value($profile, $month, $type, $slot);
+        }
+
+        return $this->daySums[$key] = $sum;
     }
 
     /** 1 / (sum of all raw quarter hour values of the year); computed once per profile and year */
@@ -94,9 +119,9 @@ final class ConsumptionEstimator
         $sum = 0.0;
         $day = new DateTimeImmutable(sprintf('%d-01-01', $year), $this->zone);
         while ((int) $day->format('Y') === $year) {
-            for ($slot = 0; $slot < 96; ++$slot) {
-                $sum += $this->raw($profile, $day, $slot);
-            }
+            $sum +=
+                $this->daySum($profile, (int) $day->format('n'), $this->dayTypes->resolve($day))
+                * $this->dynamisation($profile, (int) $day->format('z') + 1);
             $day = $day->modify('+1 day');
         }
 
