@@ -264,6 +264,11 @@ Wie 5.1, mit `app:charging:extract` → `POST /api/internal/import/charging`.
   - **Rate-Limits:** etwa 2 Anfragen pro Minute (`price` 2/min, `signal` 20/min), bei HTTP 429 den `Retry-After`-Header beachten. Ein Abruf pro Tag mit Cache in der DB reicht, niemals aus dem Frontend direkt abfragen.
   - **Footer und `/ueber`:** „Börsenstrompreise: Bundesnetzagentur | SMARD.de (CC BY 4.0) via Energy-Charts. Erneuerbaren-Anteil: Energy-Charts / Fraunhofer ISE (CC BY 4.0)“
   - Fallback für die Preise: direkt von SMARD.de, das als Ursprungsquelle ebenfalls die Lizenz CC BY 4.0 hat
+- [ ] **Strom und Markt:** lokale PV-Schätzung mit den Energy-Charts-Daten verbinden (Abruf per Cron, Cache in der DB, `license`-Feld jeder Antwort prüfen und mitspeichern)
+  - **Marktwert des Sonnenstroms:** geschätzte Erzeugung je Viertelstunde × Day-Ahead-Preis (DE-LU) → „Der Sonnenstrom aus Schwabmünchen war heute rund X € wert“; dazu Monats- und Jahreskurve. Klar als Schätzung kennzeichnen
+  - **Negative Strompreise:** Stunden mit negativem Preis pro Tag und die in dieser Zeit geschätzt eingespeiste Energie („Heute 4 Stunden negative Preise, Schwabmünchen hat dabei 6,2 MWh eingespeist“). Kurzer Erklärtext zu Mittagsspitze, Speichern und flexiblen Verbrauchern
+  - **Stromampel für morgen:** grün/gelb/rot pro Stunde aus `/v2/signal`, verknüpft mit „Beste Zeit für Strom“; als Komponente wiederverwendbar (Widget, Home-Assistant-Sensor)
+  - Neue Endpoints z. B. `GET /api/market?date=` und `GET /api/signal`; Quellenangaben im Footer ergänzen
 
 ## 9. Ideen für später
 
@@ -280,6 +285,12 @@ Wie 5.1, mit `app:charging:extract` → `POST /api/internal/import/charging`.
 - **Offene API und Home-Assistant-Sensor:** öffentliche, dokumentierte API (OpenAPI) und eine kleine HA-Integration „PV Schwabmünchen jetzt“
 - **Vergleich und Ziele:** kWp pro Einwohner gegenüber Bobingen, Königsbrunn und dem Landkreis Augsburg; Fortschrittsbalken zu einem offiziellen Ausbauziel, falls es eines gibt
 - **Kiosk-Modus:** Vollbildansicht ohne Navigation mit automatischem Wechsel zwischen den Ansichten (Rathaus, Stadthalle, Schulen)
+- **Solaranteil lokal und bundesweit:** „Schwabmünchen deckt gerade 38 %, Deutschland 24 %“ (Energy-Charts `/v2/solar_share`)
+- **Strommix Deutschland jetzt:** kleines Diagramm (Solar, Wind, Kohle, Gas, Import) neben dem lokalen Wert
+- **Preis-Heatmap:** Viertelstundenpreise der letzten 30 Tage als Kalender-Heatmap
+- **Netzfrequenz live:** Tacho um 50,00 Hz mit Erklärung
+- **Last- und Erzeugungsprognose Deutschland** (`/v2/public_power_forecast`) als Hintergrund der Tageskurve
+- Stromimporte/-exporte und Ländervergleich: eher Randthemen, nur bei Bedarf
 
 ---
 
