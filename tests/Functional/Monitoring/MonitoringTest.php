@@ -64,6 +64,24 @@ final class MonitoringTest extends EstimationTestCase
         static::assertSame([], self::problems());
     }
 
+    public function testMissingPricesForTomorrowAfterTheStaleHour(): void
+    {
+        static::mockTime('2026-12-17 14:30:00 UTC'); // 15:30 local
+        static::bootKernel();
+        self::save(ImportType::Irradiance, '2026-12-17 14:15 UTC', true);
+
+        static::assertSame(['Die Strompreise für morgen fehlen.'], self::problems());
+    }
+
+    public function testNoPriceWarningBeforeTheStaleHour(): void
+    {
+        static::mockTime('2026-12-17 13:30:00 UTC'); // 14:30 local
+        static::bootKernel();
+        self::save(ImportType::Irradiance, '2026-12-17 13:15 UTC', true);
+
+        static::assertSame([], self::problems());
+    }
+
     public function testStaleCronAndFailedImports(): void
     {
         static::mockTime(self::NOW);

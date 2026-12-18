@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace App\Monitoring;
 
+use App\Api\LocalTime;
 use App\Enum\ImportStatus;
 use App\Enum\ImportType;
+use App\Repository\GridSignalRepository;
 use App\Repository\ImportRunRepository;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Decides whether the dashboard shows "Daten veraltet": a failed last import, a cron that has not
- * run for too long, or MaStR/charging data older than two weeks.
+ * run for too long, MaStR/charging data older than two weeks, or missing day-ahead prices for tomorrow in the
+ * afternoon.
  */
 final readonly class DataHealth
 {
@@ -23,6 +26,10 @@ final readonly class DataHealth
         private ClockInterface $clock,
         #[Autowire('%app.monitoring.max_cron_age_minutes%')]
         private int $maxCronAgeMinutes,
+        private GridSignalRepository $gridSignals,
+        private LocalTime $time,
+        #[Autowire('%app.best_times.stale_hour%')]
+        private int $priceStaleHour,
     ) {}
 
     /**
@@ -38,6 +45,14 @@ final readonly class DataHealth
         if (null === $irradianceAt || ($now - $irradianceAt->getTimestamp()) > ($this->maxCronAgeMinutes * 60)) {
             $problems[] =
                 'Die Einstrahlung wurde seit über ' . $this->maxCronAgeMinutes . ' Minuten nicht aktualisiert.';
+        }
+
+        [$tomorrowFrom, $tomorrowTo] = $this->time->dayRange($this->time->today()->modify('+1 day'));
+        if (
+            (int) $this->time->now()->format('G') >= $this->priceStaleHour
+            && !$this->gridSignals->hasPriceBetween($tomorrowFrom, $tomorrowTo)
+        ) {
+            $problems[] = 'Die Strompreise für morgen fehlen.';
         }
 
         return [
