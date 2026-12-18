@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Consumption;
 
 use App\Consumption\ConsumptionEstimator;
+use App\Consumption\DayType;
 use App\Consumption\DayTypeResolver;
 use App\Consumption\LoadProfiles;
 use DateTimeImmutable;
@@ -48,6 +49,25 @@ final class ConsumptionEstimatorTest extends TestCase
         }
 
         return $sum / 1000;
+    }
+
+    public function testHouseholdDynamisationIsApplied(): void
+    {
+        $zone = new DateTimeZone('Europe/Berlin');
+        $early = new DateTimeImmutable('2026-01-08 12:00', $zone); // Thursday, day 8
+        $late = new DateTimeImmutable('2026-01-29 12:00', $zone); // Thursday, day 29
+        $resolver = new DayTypeResolver();
+        static::assertSame(DayType::Workday, $resolver->resolve($early));
+        static::assertSame(DayType::Workday, $resolver->resolve($late));
+
+        $estimator = self::estimator(1_000, 0, 0, 0.0);
+        $f = static fn(int $t): float => (
+            (-3.92e-10 * ($t ** 4)) + (3.2e-7 * ($t ** 3)) - (7.02e-5 * ($t ** 2)) + (2.1e-3 * $t) + 1.24
+        );
+
+        $ratio = $estimator->kw($early->modify('+15 minutes')) / $estimator->kw($late->modify('+15 minutes'));
+
+        static::assertEqualsWithDelta($f(8) / $f(29), $ratio, 1e-9 * ($f(8) / $f(29)));
     }
 
     public function testYearSumsToTheConfiguredConsumption(): void
