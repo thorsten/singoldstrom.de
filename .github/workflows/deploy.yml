@@ -96,10 +96,24 @@ jobs:
             **/node_modules/**
 
       - name: Migrationen ausführen
+        env:
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
         run: |
+          if [ -z "${IMPORT_TOKEN}" ]; then
+            echo "::error::Secret IMPORT_TOKEN fehlt im Environment production"
+            exit 1
+          fi
           curl -fsS -X POST \
-            -H "Authorization: Bearer ${{ secrets.IMPORT_TOKEN }}" \
+            -H "Authorization: Bearer ${IMPORT_TOKEN}" \
             "${APP_URL}/api/internal/migrate"
 
+      # Prüft die ganze Kette: Startseite, Rewrite per public/.htaccess, Symfony-Boot (.env) und Token-Firewall
       - name: Smoke-Test
-        run: curl -fsS -o /dev/null "${APP_URL}/"
+        run: |
+          curl -fsS -o /dev/null "${APP_URL}/"
+          curl -fsS -o /dev/null "${APP_URL}/api/meta"
+          status=$(curl -sS -o /dev/null -w '%{http_code}' -X POST "${APP_URL}/api/internal/migrate")
+          if [ "${status}" != "401" ]; then
+            echo "::error::/api/internal/migrate ohne Token liefert ${status} statt 401 (.htaccess oder .env fehlen?)"
+            exit 1
+          fi
