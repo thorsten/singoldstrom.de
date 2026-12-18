@@ -73,6 +73,13 @@ export const meta: Meta = {
     { key: 'mastr', name: 'Marktstammdatenregister', publisher: 'Bundesnetzagentur', url: 'https://www.marktstammdatenregister.de', license: 'DL-DE-BY-2.0' },
     { key: 'charging', name: 'Ladesäulenregister', publisher: 'Bundesnetzagentur', url: 'https://www.bundesnetzagentur.de', license: 'CC BY 4.0' },
     { key: 'open-meteo', name: 'Open-Meteo', publisher: 'Open-Meteo.com', url: 'https://open-meteo.com', license: 'CC BY 4.0' },
+    {
+      key: 'satellite',
+      name: 'Satellitendaten EUMETSAT LSA SAF',
+      publisher: 'EUMETSAT, über Open-Meteo.com',
+      url: 'https://lsa-saf.eumetsat.int',
+      license: 'CC BY 4.0 (Open-Meteo)',
+    },
   ],
   imports: {
     mastr: { lastSuccessAt: '2026-12-14T03:10:00+01:00', lastRunAt: '2026-12-14T03:10:00+01:00', lastStatus: 'success' },

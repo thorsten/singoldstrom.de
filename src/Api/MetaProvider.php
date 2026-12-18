@@ -77,6 +77,13 @@ final readonly class MetaProvider
                     'url' => 'https://open-meteo.com',
                     'license' => 'CC BY 4.0',
                 ],
+                [
+                    'key' => 'satellite',
+                    'name' => 'Satellitendaten EUMETSAT LSA SAF',
+                    'publisher' => 'EUMETSAT, über Open-Meteo.com',
+                    'url' => 'https://lsa-saf.eumetsat.int',
+                    'license' => 'CC BY 4.0 (Open-Meteo)',
+                ],
             ],
             'imports' => [
                 'mastr' => $this->run(ImportType::Mastr),

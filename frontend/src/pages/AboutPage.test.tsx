@@ -14,6 +14,8 @@ describe('AboutPage', () => {
     expect(list).toHaveTextContent('Süd und 30° Neigung');
     expect(list).toHaveTextContent('Faktor 1,2');
     expect(screen.getByRole('link', { name: 'Open-Meteo' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Satellitendaten EUMETSAT LSA SAF' })).toBeInTheDocument();
+    expect(screen.getByText(/Hochnebel/)).toBeInTheDocument();
     expect(screen.getByText(/Marktstammdatenregister/, { selector: 'a' }).parentElement).toHaveTextContent('Stand 14.12.2026');
   });
 

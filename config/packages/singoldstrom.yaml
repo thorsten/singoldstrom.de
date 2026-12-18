@@ -28,6 +28,9 @@ parameters:
     app.estimation.tracked_factor: 1.2
     # „Jetzt grün laden“, wenn die aktuelle Schätzung mindestens diesen Anteil des heutigen Maximums erreicht
     app.estimation.green_threshold: 0.6
+    # Nachkorrektur vergangener Werte mit Satellitendaten (Open-Meteo Satellite Radiation API), einmal pro Stunde.
+    # Wettermodelle übersehen Hochnebel; leer = aus. MSG: 15-Minuten-Raster, 1–2 h Verzögerung
+    app.estimation.satellite_model: 'eumetsat_lsa_saf_msg'
 
     # Ladesäulen im Umkreis um die Stadtmitte
     app.charging.radius_km: 5.0

@@ -21,7 +21,8 @@ export function Footer({ dataStatus }: FooterProps) {
               Bundesnetzagentur, CC BY 4.0
             </li>
             <li>
-              Einstrahlung: <a className="underline hover:text-white" href="https://open-meteo.com">Open-Meteo.com</a>, CC BY 4.0
+              Einstrahlung: <a className="underline hover:text-white" href="https://open-meteo.com">Open-Meteo.com</a>, CC BY 4.0;
+              Nachkorrektur mit Satellitendaten von <a className="underline hover:text-white" href="https://lsa-saf.eumetsat.int">EUMETSAT LSA SAF</a>
             </li>
             <li>
               Karte: © <a className="underline hover:text-white" href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende, ODbL

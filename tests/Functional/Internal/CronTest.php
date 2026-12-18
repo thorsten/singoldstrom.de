@@ -107,4 +107,70 @@ final class CronTest extends EstimationTestCase
         static::assertInstanceOf(ImportRun::class, $run);
         static::assertSame(ImportStatus::Failed, $run->status);
     }
+
+    public function testSatelliteCorrectsThePastOncePerHourAndIsNotOverwritten(): void
+    {
+        static::mockTime(self::NOW);
+        $client = static::createClient();
+        $client->disableReboot();
+        self::importMastrFixture();
+        self::mockOpenMeteo();
+
+        $client->request('GET', '/api/internal/cron/irradiance?token=test-cron-token');
+        static::assertResponseIsSuccessful();
+
+        $run = self::latestRun();
+        static::assertStringContainsString('corrected by satellite', (string) $run->message);
+
+        $repository = self::em()->getRepository(GenerationEstimate::class);
+        $corrected = $repository->findOneBy(['timestamp' => new DateTimeImmutable('2026-12-17 10:00:00')]);
+        static::assertInstanceOf(GenerationEstimate::class, $corrected);
+        static::assertSame('satellite', $corrected->source);
+        $correctedKw = $corrected->estimatedKw;
+
+        // Missing scan: the model value stays
+        $missing = $repository->findOneBy(['timestamp' => new DateTimeImmutable('2026-12-17 10:45:00')]);
+        static::assertInstanceOf(GenerationEstimate::class, $missing);
+        static::assertSame('open-meteo', $missing->source);
+        // The fixture halves the irradiance, so the corrected value is about half the model value
+        static::assertEqualsWithDelta($missing->estimatedKw / 2, $correctedKw, $missing->estimatedKw * 0.15);
+
+        // A quarter past: forecast only (no satellite message), and it must not overwrite the correction
+        static::mockTime('2026-12-17 11:15:00 UTC');
+        $client->request('GET', '/api/internal/cron/irradiance?token=test-cron-token');
+        static::assertResponseIsSuccessful();
+        static::assertStringNotContainsString('satellite', (string) self::latestRun()->message);
+
+        self::em()->clear();
+        $again = $repository->findOneBy(['timestamp' => new DateTimeImmutable('2026-12-17 10:00:00')]);
+        static::assertInstanceOf(GenerationEstimate::class, $again);
+        static::assertSame('satellite', $again->source);
+        static::assertSame($correctedKw, $again->estimatedKw);
+    }
+
+    public function testSatelliteFailureDoesNotFailTheRun(): void
+    {
+        static::mockTime(self::NOW);
+        $client = static::createClient();
+        $client->disableReboot();
+        self::importMastrFixture();
+        self::mockOpenMeteo(satellite: new MockResponse('', ['http_code' => 503]));
+
+        $client->request('GET', '/api/internal/cron/irradiance?token=test-cron-token');
+        static::assertResponseIsSuccessful();
+
+        $run = self::latestRun();
+        static::assertSame(ImportStatus::Success, $run->status);
+        static::assertStringContainsString('satellite correction failed', (string) $run->message);
+    }
+
+    private static function latestRun(): ImportRun
+    {
+        $run = self::em()
+            ->getRepository(ImportRun::class)
+            ->findOneBy(['type' => ImportType::Irradiance], ['id' => 'DESC']);
+        static::assertInstanceOf(ImportRun::class, $run);
+
+        return $run;
+    }
 }

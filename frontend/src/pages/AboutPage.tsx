@@ -29,6 +29,12 @@ export function AboutPage() {
           Stadtmitte.
         </li>
         <li>
+          Wettermodelle übersehen oft Nebel und Hochnebel und überschätzen dann die Einstrahlung. Deshalb ersetzen wir einmal pro
+          Stunde die Werte der letzten zwei Tage durch die Einstrahlung, die Satelliten tatsächlich gemessen haben (EUMETSAT LSA
+          SAF, über Open-Meteo). Die Satellitendaten kommen mit ein bis zwei Stunden Verzögerung: Die Zahl „erzeugt gerade“
+          beruht auf dem Wettermodell, „Heute bisher“, „Gestern“ und der Tagesverlauf werden nachträglich korrigiert.
+        </li>
+        <li>
           Geschätzte Leistung = Σ installierte Leistung × Einstrahlung ÷ 1000 W/m² × Performance Ratio. Die Performance Ratio
           fasst Verluste durch Wechselrichter, Temperatur, Verschmutzung und Verschattung pauschal zusammen.
         </li>
@@ -70,7 +76,11 @@ export function AboutPage() {
       {meta.status === 'ok' ? (
         <ul>
           {meta.data.sources.map((source) => {
-            const run = meta.data.imports[source.key === 'open-meteo' ? 'irradiance' : (source.key as 'mastr' | 'charging')];
+            // Forecast and satellite irradiance are fetched by the same cron run
+            const run =
+              meta.data.imports[
+                source.key === 'open-meteo' || source.key === 'satellite' ? 'irradiance' : (source.key as 'mastr' | 'charging')
+              ];
             return (
               <li key={source.key}>
                 <a href={source.url}>{source.name}</a>, {source.publisher}, {source.license}

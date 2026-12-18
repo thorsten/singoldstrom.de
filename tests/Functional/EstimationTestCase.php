@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Functional;
 
 use App\Estimation\OpenMeteoClient;
+use App\Estimation\SatelliteIrradianceClient;
 use App\Import\MastrImporter;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
@@ -12,7 +13,7 @@ use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
 /**
- * Shared setup: fixed clock (17.12.2026, 11:00 UTC), MaStR fixture imported, Open-Meteo mocked.
+ * Shared setup: fixed clock (17.12.2026, 11:00 UTC), MaStR fixture imported, Open-Meteo (forecast and satellite) mocked.
  */
 abstract class EstimationTestCase extends WebTestCase
 {
@@ -33,10 +34,22 @@ abstract class EstimationTestCase extends WebTestCase
         $importer->import($payload);
     }
 
-    protected static function mockOpenMeteo(?MockResponse $response = null): void
+    protected static function mockOpenMeteo(?MockResponse $response = null, ?MockResponse $satellite = null): void
     {
         $fixture = (string) file_get_contents(__DIR__ . '/../Fixtures/open-meteo/gti.json');
         $client = new MockHttpClient(static fn(): MockResponse => $response ?? new MockResponse($fixture));
         static::getContainer()->set(OpenMeteoClient::class, new OpenMeteoClient($client, 48.1789, 10.7578));
+        self::mockSatellite($satellite);
+    }
+
+    /** Satellite fixture: half the modelled irradiance (fog) until 10:30 UTC, the 10:45 scan is missing. */
+    private static function mockSatellite(?MockResponse $response): void
+    {
+        $fixture = (string) file_get_contents(__DIR__ . '/../Fixtures/open-meteo/satellite.json');
+        $client = new MockHttpClient(static fn(): MockResponse => $response ?? new MockResponse($fixture));
+        static::getContainer()->set(
+            SatelliteIrradianceClient::class,
+            new SatelliteIrradianceClient($client, 48.1789, 10.7578, 'eumetsat_lsa_saf_msg'),
+        );
     }
 }

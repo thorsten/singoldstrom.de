@@ -35,10 +35,15 @@ class GenerationEstimate
         public private(set) DateTimeImmutable $createdAt,
     ) {}
 
-    public function update(float $estimatedKw, float $irradianceWeighted, DateTimeImmutable $createdAt): void
-    {
+    public function update(
+        float $estimatedKw,
+        float $irradianceWeighted,
+        string $source,
+        DateTimeImmutable $createdAt,
+    ): void {
         $this->estimatedKw = $estimatedKw;
         $this->irradianceWeighted = $irradianceWeighted;
+        $this->source = $source;
         $this->createdAt = $createdAt;
     }
 }

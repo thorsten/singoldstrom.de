@@ -22,17 +22,20 @@ use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpClientExcep
 
 /**
  * Runs every 15 minutes: irradiance per orientation bucket → estimate → upsert per timestamp.
- * Idempotent; only HTTP calls and a few hundred row updates.
+ * Once per hour the past days are corrected with satellite irradiance (weather models miss fog); corrected rows
+ * are never overwritten by the forecast again. Idempotent; only HTTP calls and a few hundred row updates.
  */
 final readonly class IrradianceUpdater
 {
     public const string SOURCE = 'open-meteo';
+    public const string SOURCE_SATELLITE = 'satellite';
 
     public function __construct(
         private OrientationBucketRepository $buckets,
         private GenerationEstimateRepository $estimates,
         private ImportRunRepository $importRuns,
         private OpenMeteoClient $client,
+        private SatelliteIrradianceClient $satellite,
         private EntityManagerInterface $entityManager,
         private EventDispatcherInterface $dispatcher,
         private ClockInterface $clock,
@@ -46,8 +49,12 @@ final readonly class IrradianceUpdater
         $this->importRuns->save($run);
 
         try {
-            $count = $this->store($this->estimate());
-            $run->succeed($count, $this->clock->now(), sprintf('%d estimates', $count));
+            $buckets = $this->buckets();
+            $count = $this->store(
+                $this->estimate($buckets, $this->client->fetch($this->planes($buckets))),
+                self::SOURCE,
+            );
+            $run->succeed($count, $this->clock->now(), sprintf('%d estimates%s', $count, $this->correct($buckets)));
         } catch (HttpClientException|RuntimeException $exception) {
             $run->fail($exception->getMessage(), $this->clock->now());
         }
@@ -59,21 +66,41 @@ final readonly class IrradianceUpdater
     }
 
     /**
-     * @return array<int, array{kw: float, irradiance: float}>
+     * @return list<OrientationBucket>
      */
-    private function estimate(): array
+    private function buckets(): array
     {
-        $buckets = $this->buckets->findAll();
+        $buckets = array_values($this->buckets->findAll());
         if ([] === $buckets) {
             throw new RuntimeException('No orientation buckets. Import the MaStR data first.');
         }
 
+        return $buckets;
+    }
+
+    /**
+     * @param list<OrientationBucket> $buckets
+     *
+     * @return array<string, PlaneOfArray>
+     */
+    private function planes(array $buckets): array
+    {
         $planes = [];
         foreach ($buckets as $bucket) {
             $planes[$this->planeKey($bucket)] = new PlaneOfArray($bucket->azimuthDeg, $bucket->tiltDeg);
         }
-        $series = $this->client->fetch($planes);
 
+        return $planes;
+    }
+
+    /**
+     * @param list<OrientationBucket> $buckets
+     * @param array<string, array<int, float|null>> $series plane key => timestamp => GTI
+     *
+     * @return array<int, array{kw: float, irradiance: float}>
+     */
+    private function estimate(array $buckets, array $series): array
+    {
         $inputs = array_map(fn(OrientationBucket $bucket): array => [
             'kwp' => $bucket->totalKwp,
             'factor' => $bucket->factor,
@@ -84,9 +111,37 @@ final readonly class IrradianceUpdater
     }
 
     /**
+     * Satellite correction, only in the first run of each hour (the data arrives with 1–2 hours delay).
+     * A failure here must not fail the run: the forecast values are already stored.
+     *
+     * @param list<OrientationBucket> $buckets
+     *
+     * @return string suffix for the run message
+     */
+    private function correct(array $buckets): string
+    {
+        $now = $this->clock->now();
+        if (!$this->satellite->isEnabled() || (int) $now->format('i') >= 15) {
+            return '';
+        }
+
+        try {
+            $series = IrradianceSeries::complete(
+                $this->satellite->fetch($this->planes($buckets)),
+                $now->getTimestamp(),
+            );
+            $count = $this->store($this->estimate($buckets, $series), self::SOURCE_SATELLITE);
+        } catch (HttpClientException|RuntimeException $exception) {
+            return ', satellite correction failed: ' . $exception->getMessage();
+        }
+
+        return sprintf(', %d corrected by satellite', $count);
+    }
+
+    /**
      * @param array<int, array{kw: float, irradiance: float}> $values
      */
-    private function store(array $values): int
+    private function store(array $values, string $source): int
     {
         if ([] === $values) {
             return 0;
@@ -101,7 +156,11 @@ final readonly class IrradianceUpdater
         foreach ($values as $timestamp => $value) {
             $estimate = $existing[$timestamp] ?? null;
             if (null !== $estimate) {
-                $estimate->update($value['kw'], $value['irradiance'], $now);
+                // Measured beats modelled: the forecast never overwrites a satellite correction
+                if (self::SOURCE === $source && self::SOURCE_SATELLITE === $estimate->source) {
+                    continue;
+                }
+                $estimate->update($value['kw'], $value['irradiance'], $source, $now);
                 continue;
             }
             $this->entityManager->persist(
@@ -109,7 +168,7 @@ final readonly class IrradianceUpdater
                     new DateTimeImmutable('@' . $timestamp),
                     $value['kw'],
                     $value['irradiance'],
-                    self::SOURCE,
+                    $source,
                     $now,
                 ),
             );

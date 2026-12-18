@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Estimation;
 
-use DateTimeImmutable;
-use DateTimeZone;
-use RuntimeException;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
@@ -67,24 +64,6 @@ final readonly class OpenMeteoClient
      */
     public function parse(array $data): array
     {
-        $block = $data['minutely_15'] ?? null;
-        $times = is_array($block) ? $block['time'] ?? null : null;
-        $values = is_array($block) ? $block['global_tilted_irradiance'] ?? null : null;
-        if (!is_array($times) || !is_array($values)) {
-            throw new RuntimeException('Open-Meteo response has no minutely_15.global_tilted_irradiance');
-        }
-
-        $utc = new DateTimeZone('UTC');
-        $series = [];
-        foreach ($times as $index => $time) {
-            $date = is_string($time) ? DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $time, $utc) : false;
-            if (false === $date) {
-                continue;
-            }
-            $value = $values[$index] ?? null;
-            $series[$date->getTimestamp()] = is_int($value) || is_float($value) ? max(0.0, (float) $value) : null;
-        }
-
-        return $series;
+        return IrradianceSeries::parse($data, 'minutely_15');
     }
 }

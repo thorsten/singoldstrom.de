@@ -176,6 +176,6 @@ final class DashboardApiTest extends EstimationTestCase
         static::assertSame('success', $data['imports']['mastr']['lastStatus']);
         static::assertSame('success', $data['imports']['irradiance']['lastStatus']);
         static::assertNull($data['imports']['charging']['lastRunAt']);
-        static::assertCount(3, $data['sources']);
+        static::assertCount(4, $data['sources']);
     }
 }
