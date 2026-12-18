@@ -109,23 +109,29 @@ function DayColumn({ title, day, now, isToday }: { title: string; day: BestTimeD
         : 'Keine Empfehlung möglich';
   const stripLabel = day.window ? `Beste Zeit ${lower} ${windowLabel(day.window).replace('–', ' bis ')}` : `Stundenwerte ${lower}`;
 
+  // Drei Zeilen im Subgrid der Karte (Titel, Text, Band): So stehen die Bänder beider Tage auf gleicher Höhe,
+  // auch wenn bei einem Tag ein Hinweis mehr steht oder die Überschrift umbricht.
   return (
-    <div>
+    <div data-testid="best-times-day" className="row-span-3 grid grid-rows-subgrid gap-y-0">
       <h3 className="text-sm font-semibold text-muted">{title}</h3>
-      <p className="mt-1 font-display text-3xl font-semibold tabular-nums">{headline}</p>
-      {day.window ? <p className="mt-1 text-sm text-muted">{USES}</p> : null}
-      {day.window && day.withoutGridForecast ? (
-        <p className="mt-1 text-sm text-muted">Ohne Netzprognose: nur Börsenpreis und Solarprognose</p>
-      ) : null}
-      {day.hours.length > 0 ? (
-        <>
-          <HourStrip day={day} label={stripLabel} now={now} />
-          <details className="mt-3 text-sm">
-            <summary className="inline-flex min-h-11 cursor-pointer items-center">Stundenwerte anzeigen</summary>
-            <HourTable day={day} caption={`Stundenwerte ${lower}`} />
-          </details>
-        </>
-      ) : null}
+      <div>
+        <p className="mt-1 font-display text-3xl font-semibold tabular-nums">{headline}</p>
+        {day.window ? <p className="mt-1 text-sm text-muted">{USES}</p> : null}
+        {day.window && day.withoutGridForecast ? (
+          <p className="mt-1 text-sm text-muted">Ohne Netzprognose: nur Börsenpreis und Solarprognose</p>
+        ) : null}
+      </div>
+      <div>
+        {day.hours.length > 0 ? (
+          <>
+            <HourStrip day={day} label={stripLabel} now={now} />
+            <details className="mt-3 text-sm">
+              <summary className="inline-flex min-h-11 cursor-pointer items-center">Stundenwerte anzeigen</summary>
+              <HourTable day={day} caption={`Stundenwerte ${lower}`} />
+            </details>
+          </>
+        ) : null}
+      </div>
     </div>
   );
 }

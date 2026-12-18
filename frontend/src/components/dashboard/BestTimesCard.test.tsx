@@ -17,6 +17,17 @@ describe('BestTimesCard', () => {
     expect(strip.querySelectorAll('[data-window="true"]')).toHaveLength(3);
   });
 
+  it('places both days in the same three grid rows so the strips line up', () => {
+    render(<BestTimesCard bestTimes={bestTimes} now={NOW} />);
+
+    const days = screen.getAllByTestId('best-times-day');
+    expect(days).toHaveLength(2);
+    for (const day of days) {
+      expect(day).toHaveClass('grid-rows-subgrid', 'row-span-3');
+      expect(day.children).toHaveLength(3);
+    }
+  });
+
   it('shows pending tomorrow', () => {
     render(<BestTimesCard bestTimes={bestTimes} now={NOW} />);
 
