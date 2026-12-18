@@ -213,7 +213,12 @@ final class DashboardApiTest extends EstimationTestCase
         static::assertSame('success', $data['imports']['mastr']['lastStatus']);
         static::assertSame('success', $data['imports']['irradiance']['lastStatus']);
         static::assertNull($data['imports']['charging']['lastRunAt']);
-        static::assertCount(6, $data['sources']);
+        static::assertCount(7, $data['sources']);
+        static::assertContains('energy-charts', array_column($data['sources'], 'key'));
+        static::assertSame(
+            ['weightRenewable' => 0.5, 'weightPrice' => 0.3, 'weightPv' => 0.2, 'windowHours' => 3],
+            $data['assumptions']['bestTimes'],
+        );
         static::assertContains('consumption', array_column($data['sources'], 'key'));
         static::assertContains('load-profiles', array_column($data['sources'], 'key'));
         static::assertSame(76_500.0, $data['assumptions']['consumption']['annualMwh']);

@@ -38,6 +38,14 @@ final readonly class MetaProvider
         private float $latitude,
         #[Autowire('%app.city.longitude%')]
         private float $longitude,
+        #[Autowire('%app.best_times.weight_renewable%')]
+        private float $bestTimesWeightRenewable,
+        #[Autowire('%app.best_times.weight_price%')]
+        private float $bestTimesWeightPrice,
+        #[Autowire('%app.best_times.weight_pv%')]
+        private float $bestTimesWeightPv,
+        #[Autowire('%app.best_times.window_hours%')]
+        private int $bestTimesWindowHours,
     ) {}
 
     /**
@@ -85,6 +93,13 @@ final readonly class MetaProvider
                     'url' => 'https://lsa-saf.eumetsat.int',
                     'license' => 'CC BY 4.0 (Open-Meteo)',
                 ],
+                [
+                    'key' => 'energy-charts',
+                    'name' => 'Börsenstrompreise und Erneuerbaren-Anteil',
+                    'publisher' => 'Bundesnetzagentur | SMARD.de und Fraunhofer ISE, über Energy-Charts',
+                    'url' => 'https://www.energy-charts.info',
+                    'license' => 'CC BY 4.0',
+                ],
                 ...$this->consumption->sources(),
             ],
             'imports' => [
@@ -102,6 +117,12 @@ final readonly class MetaProvider
                 'fallbackShare' => $total > 0 ? round($fallback / $total, 4) : 0.0,
                 'location' => ['latitude' => $this->latitude, 'longitude' => $this->longitude],
                 'consumption' => $this->consumption->assumptions(),
+                'bestTimes' => [
+                    'weightRenewable' => $this->bestTimesWeightRenewable,
+                    'weightPrice' => $this->bestTimesWeightPrice,
+                    'weightPv' => $this->bestTimesWeightPv,
+                    'windowHours' => $this->bestTimesWindowHours,
+                ],
             ],
         ];
     }

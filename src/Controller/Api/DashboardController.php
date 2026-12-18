@@ -11,6 +11,7 @@ use App\Api\LocalTime;
 use App\Api\MetaProvider;
 use App\Api\SegmentProvider;
 use App\Api\SummaryProvider;
+use App\Grid\BestTimesProvider;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\Cache;
@@ -29,6 +30,7 @@ final readonly class DashboardController
         private MetaProvider $meta,
         private ChargingProvider $charging,
         private LocalTime $time,
+        private BestTimesProvider $bestTimes,
     ) {}
 
     /**
@@ -91,5 +93,12 @@ final readonly class DashboardController
     public function meta(): JsonResponse
     {
         return self::json($this->meta->meta());
+    }
+
+    #[Route('/api/best-times', name: 'api_best_times', methods: ['GET'])]
+    #[Cache(maxage: 300, public: true)]
+    public function bestTimes(): JsonResponse
+    {
+        return self::json($this->bestTimes->bestTimes());
     }
 }
