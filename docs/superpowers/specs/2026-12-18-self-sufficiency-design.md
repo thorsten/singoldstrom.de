@@ -47,7 +47,7 @@ x = x₀ · (−3,92E−10 t⁴ + 3,20E−7 t³ − 7,02E−5 t² + 2,10E−3 t 
 ## Berechnung
 
 **Konvertierung (einmalig):** `bin/console app:load-profiles:convert <xlsx>` liest die Excel-Datei mit
-`ZipArchive` und `XMLReader` (keine neue Abhängigkeit) und schreibt `config/load-profiles/bdew-2025.json`:
+`ZipArchive` und `SimpleXML` (keine neue Abhängigkeit) und schreibt `config/load-profiles/bdew-2025.json`:
 `{ "H25": { "1": { "SA": [96 Werte], "FT": […], "WT": […] }, … "12": … }, "G25": … }` plus Metadaten (Quelle,
 Normierung). Die JSON-Datei wird eingecheckt, die Excel-Datei nicht. Zur Laufzeit wird keine Excel-Datei gelesen.
 
