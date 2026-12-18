@@ -27,4 +27,29 @@ describe('LiveTile', () => {
     render(<LiveTile live={{ ...summary.live, todayKwhForecast: 8000 }} />);
     expect(screen.getByText('−50 % zu gestern')).toBeInTheDocument();
   });
+
+  it('shows the current self-sufficiency and the day tile', () => {
+    render(<LiveTile live={summary.live} consumption={summary.consumption} />);
+
+    expect(screen.getByTestId('self-sufficiency')).toHaveTextContent('Das deckt gerade rund 82 % des Strombedarfs der Stadt (geschätzt)');
+    expect(screen.getByText('Eigenversorgung heute')).toBeInTheDocument();
+    expect(screen.getByText('41 %')).toBeInTheDocument();
+  });
+
+  it('shows the day share at night and more than 100 % at noon', () => {
+    const { rerender } = render(
+      <LiveTile live={{ ...summary.live, currentKw: 0 }} consumption={{ ...summary.consumption, shareNow: 0 }} />,
+    );
+    expect(screen.getByTestId('self-sufficiency')).toHaveTextContent('Heute bisher: 41 % des Strombedarfs aus Sonnenstrom');
+
+    rerender(<LiveTile live={summary.live} consumption={{ ...summary.consumption, shareNow: 1.37 }} />);
+    expect(screen.getByTestId('self-sufficiency')).toHaveTextContent('rund 137 %');
+  });
+
+  it('hides the line without estimates', () => {
+    render(<LiveTile live={summary.live} consumption={{ nowKw: 9000, shareNow: null, shareToday: null }} />);
+
+    expect(screen.queryByTestId('self-sufficiency')).not.toBeInTheDocument();
+    expect(screen.getByText('Eigenversorgung heute').nextElementSibling).toHaveTextContent('–');
+  });
 });

@@ -10,7 +10,7 @@ describe('Footer', () => {
 
   it('lists all sources', () => {
     render(<Footer />);
-    for (const source of ['Marktstammdatenregister', 'Ladesäulenregister', 'Open-Meteo.com', 'EUMETSAT LSA SAF']) {
+    for (const source of ['Marktstammdatenregister', 'Ladesäulenregister', 'Open-Meteo.com', 'EUMETSAT LSA SAF', 'Energienutzungsplan Lech-Wertach', 'BDEW']) {
       expect(screen.getByRole('link', { name: source })).toBeInTheDocument();
     }
     expect(screen.queryByTestId('data-status')).not.toBeInTheDocument();

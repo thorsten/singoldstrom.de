@@ -19,6 +19,12 @@ describe('AboutPage', () => {
     expect(screen.getByRole('heading', { name: 'Über mich' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Thorsten Rinne' })).toBeInTheDocument();
     expect(screen.getByText(/Marktstammdatenregister/, { selector: 'a' }).parentElement).toHaveTextContent('Stand 14.12.2026');
+    expect(screen.getByRole('heading', { name: 'Eigenversorgung' })).toBeInTheDocument();
+    const consumption = screen.getByTestId('consumption-assumptions');
+    expect(consumption).toHaveTextContent('76.500 MWh');
+    expect(consumption).toHaveTextContent('Datenstand 2022');
+    expect(consumption).toHaveTextContent('50 %');
+    expect(consumption).toHaveTextContent('44 %');
   });
 
   it('labels other fallback azimuths and handles errors', async () => {

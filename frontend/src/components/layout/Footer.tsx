@@ -25,6 +25,19 @@ export function Footer({ dataStatus }: FooterProps) {
               Nachkorrektur mit Satellitendaten von <a className="underline hover:text-white" href="https://lsa-saf.eumetsat.int">EUMETSAT LSA SAF</a>
             </li>
             <li>
+              Stromverbrauch:{' '}
+              <a
+                className="underline hover:text-white"
+                href="https://schwabmuenchen.de/wp-content/uploads/2025/06/550629_bifa_iENP_KWP_LechWertach_Gem-einden_Gemeindeteil-Schwabmuenchen.pdf"
+              >
+                Energienutzungsplan Lech-Wertach
+              </a>{' '}
+              (bifa Umweltinstitut, 2025); Lastprofile:{' '}
+              <a className="underline hover:text-white" href="https://www.bdew.de/energie/standardlastprofile-strom/">
+                BDEW
+              </a>
+            </li>
+            <li>
               Karte: © <a className="underline hover:text-white" href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende, ODbL
             </li>
           </ul>

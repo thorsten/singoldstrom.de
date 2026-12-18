@@ -10,6 +10,22 @@ export interface LiveData {
   greenCharging: boolean;
 }
 
+export interface Consumption {
+  nowKw: number;
+  shareNow: number | null;
+  shareToday: number | null;
+}
+
+export interface ConsumptionAssumptions {
+  householdsMwh: number;
+  commercialMwh: number;
+  municipalMwh: number;
+  annualMwh: number;
+  commercialBandShare: number;
+  dataYear: number;
+  reportRenewableShare: number;
+}
+
 export interface Summary {
   pv: { installedKwp: number; unitCount: number; addedKwpThisYear: number; addedUnitsThisYear: number };
   storage: { capacityKwh: number; unitCount: number; addedKwhThisYear: number; addedUnitsThisYear: number };
@@ -21,6 +37,7 @@ export interface Summary {
     addedChargePointsThisYear: number;
   };
   live: LiveData;
+  consumption: Consumption;
   dataStatus: { stale: boolean; problems: string[] };
   year: number;
 }
@@ -88,6 +105,7 @@ export interface Meta {
     greenThreshold: number;
     fallbackShare: number;
     location: { latitude: number; longitude: number };
+    consumption: ConsumptionAssumptions;
   };
 }
 

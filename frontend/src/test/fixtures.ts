@@ -34,6 +34,7 @@ export const summary: Summary = {
     peakKwToday: 9000,
     greenCharging: true,
   },
+  consumption: { nowKw: 10_250, shareNow: 0.8207, shareToday: 0.4123 },
   dataStatus: { stale: false, problems: [] },
   year: 2026,
 };
@@ -80,6 +81,20 @@ export const meta: Meta = {
       url: 'https://lsa-saf.eumetsat.int',
       license: 'CC BY 4.0 (Open-Meteo)',
     },
+    {
+      key: 'consumption',
+      name: 'Stromverbrauch (Datenstand 2022)',
+      publisher: 'Interkommunaler Energienutzungsplan Lech-Wertach, bifa Umweltinstitut, 2025',
+      url: 'https://schwabmuenchen.de/wp-content/uploads/2025/06/550629_bifa_iENP_KWP_LechWertach_Gem-einden_Gemeindeteil-Schwabmuenchen.pdf',
+      license: 'Veröffentlichung der Stadt Schwabmünchen',
+    },
+    {
+      key: 'load-profiles',
+      name: 'Standardlastprofile Strom 2025 (H25, G25)',
+      publisher: 'BDEW',
+      url: 'https://www.bdew.de/energie/standardlastprofile-strom/',
+      license: 'Nutzung freigegeben',
+    },
   ],
   imports: {
     mastr: { lastSuccessAt: '2026-12-14T03:10:00+01:00', lastRunAt: '2026-12-14T03:10:00+01:00', lastStatus: 'success' },
@@ -95,6 +110,15 @@ export const meta: Meta = {
     greenThreshold: 0.6,
     fallbackShare: 0.028,
     location: { latitude: 48.1789, longitude: 10.7578 },
+    consumption: {
+      householdsMwh: 17_300,
+      commercialMwh: 56_800,
+      municipalMwh: 2_400,
+      annualMwh: 76_500,
+      commercialBandShare: 0.5,
+      dataYear: 2022,
+      reportRenewableShare: 0.44,
+    },
   },
 };
 

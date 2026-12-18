@@ -67,6 +67,33 @@ export function AboutPage() {
         <p role="status">{meta.status === 'loading' ? 'Annahmen werden geladen …' : 'Annahmen konnten nicht geladen werden.'}</p>
       )}
 
+      <h2>Eigenversorgung</h2>
+      <p>
+        Die Eigenversorgungsquote vergleicht die geschätzte Erzeugung aller Solaranlagen mit dem geschätzten Stromverbrauch
+        der Stadt, Viertelstunde für Viertelstunde. Sie ist bilanziell gemeint: Ob der Strom physikalisch in Schwabmünchen
+        verbraucht wird, spielt keine Rolle, und mittags im Sommer sind Werte über 100 % möglich.
+      </p>
+      {meta.status === 'ok' ? (
+        <ul data-testid="consumption-assumptions">
+          <li>
+            Jahresverbrauch {formatNumber(meta.data.assumptions.consumption.annualMwh)} MWh (Datenstand{' '}
+            {meta.data.assumptions.consumption.dataYear}): Haushalte {formatNumber(meta.data.assumptions.consumption.householdsMwh)} MWh,
+            Gewerbe und Industrie {formatNumber(meta.data.assumptions.consumption.commercialMwh)} MWh, Kommune{' '}
+            {formatNumber(meta.data.assumptions.consumption.municipalMwh)} MWh, laut Energienutzungsplan Lech-Wertach.
+          </li>
+          <li>
+            Verteilt über die Standardlastprofile 2025 des BDEW: Haushalte nach H25, Kommune nach G25. Von Gewerbe und Industrie
+            folgen {formatPercent(1 - meta.data.assumptions.consumption.commercialBandShare)} dem Profil G25, der Rest{' '}
+            ({formatPercent(meta.data.assumptions.consumption.commercialBandShare)}) gilt als gleichmäßige Grundlast rund um die Uhr.
+          </li>
+          <li>Sonntage und Feiertage in Bayern rechnen wir wie im Profil vorgesehen, Heiligabend und Silvester wie Samstage.</li>
+          <li>
+            Wir zählen nur Solarstrom. Laut Energienutzungsplan decken alle erneuerbaren Quellen zusammen, also auch Wasserkraft
+            und Biogas, bilanziell {formatPercent(meta.data.assumptions.consumption.reportRenewableShare)} des Verbrauchs.
+          </li>
+        </ul>
+      ) : null}
+
       <h2>Grenzen</h2>
       <p>
         Schnee, Verschattung, Abregelung und Ausfälle einzelner Anlagen kennt die Schätzung nicht. Die Einstrahlung gilt für die
@@ -78,14 +105,17 @@ export function AboutPage() {
         <ul>
           {meta.data.sources.map((source) => {
             // Forecast and satellite irradiance are fetched by the same cron run
-            const run =
-              meta.data.imports[
-                source.key === 'open-meteo' || source.key === 'satellite' ? 'irradiance' : (source.key as 'mastr' | 'charging')
-              ];
+            const importKey: 'mastr' | 'charging' | 'irradiance' | null =
+              source.key === 'open-meteo' || source.key === 'satellite'
+                ? 'irradiance'
+                : source.key === 'mastr' || source.key === 'charging'
+                  ? source.key
+                  : null;
+            const run = importKey === null ? null : meta.data.imports[importKey];
             return (
               <li key={source.key}>
                 <a href={source.url}>{source.name}</a>, {source.publisher}, {source.license}
-                {run.lastSuccessAt ? ` – Stand ${formatDateTime(run.lastSuccessAt)}` : ''}
+                {run?.lastSuccessAt ? ` – Stand ${formatDateTime(run.lastSuccessAt)}` : ''}
               </li>
             );
           })}

@@ -1,11 +1,19 @@
-import type { LiveData } from '../../api/types';
-import { clockTime, formatEnergy, formatNumber } from '../../lib/format';
+import type { Consumption, LiveData } from '../../api/types';
+import { clockTime, formatEnergy, formatNumber, formatPercent } from '../../lib/format';
 
 /**
  * Überschrift und Erklärsatz stehen sofort (LCP), Zahl und Kacheln kommen mit den Daten.
  * live = null: Daten laden noch; error: Laden fehlgeschlagen.
  */
-export function LiveTile({ live, error = false }: { live: LiveData | null; error?: boolean }) {
+export function LiveTile({
+  live,
+  consumption = null,
+  error = false,
+}: {
+  live: LiveData | null;
+  consumption?: Consumption | null;
+  error?: boolean;
+}) {
   const delta = live && live.yesterdayKwh > 0 ? (live.todayKwhForecast - live.yesterdayKwh) / live.yesterdayKwh : null;
   const value = (format: (data: LiveData) => string): string => (live ? format(live) : '–');
 
@@ -22,6 +30,17 @@ export function LiveTile({ live, error = false }: { live: LiveData | null; error
         <span className="text-live-mobile sm:text-live">{value((data) => formatNumber(data.currentKw))}</span>
         <span className="ml-3 text-3xl font-medium text-hero-muted sm:text-4xl">kW</span>
       </p>
+      {consumption?.shareNow != null && consumption.shareNow > 0 ? (
+        <p className="mt-3 text-hero-muted" data-testid="self-sufficiency">
+          Das deckt gerade rund <strong className="text-white">{formatPercent(consumption.shareNow)}</strong> des Strombedarfs
+          der Stadt (geschätzt)
+        </p>
+      ) : consumption?.shareToday != null ? (
+        <p className="mt-3 text-hero-muted" data-testid="self-sufficiency">
+          Heute bisher: <strong className="text-white">{formatPercent(consumption.shareToday)}</strong> des Strombedarfs aus
+          Sonnenstrom
+        </p>
+      ) : null}
       {error ? (
         <p role="alert" className="mt-4 text-hero-muted">
           Die Live-Schätzung konnte nicht geladen werden.
@@ -40,7 +59,7 @@ export function LiveTile({ live, error = false }: { live: LiveData | null; error
           So rechnen wir
         </a>
       </p>
-      <dl className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Tile label="Heute bisher" value={value((data) => formatEnergy(data.todayKwhSoFar))} />
         <Tile
           label="Prognose heute"
@@ -48,6 +67,11 @@ export function LiveTile({ live, error = false }: { live: LiveData | null; error
           note={delta === null ? undefined : `${delta >= 0 ? '+' : '−'}${formatNumber(Math.abs(delta) * 100)} % zu gestern`}
         />
         <Tile label="Gestern" value={value((data) => formatEnergy(data.yesterdayKwh))} />
+        <Tile
+          label="Eigenversorgung heute"
+          value={consumption?.shareToday != null ? formatPercent(consumption.shareToday) : '–'}
+          note="geschätzt"
+        />
       </dl>
     </section>
   );
