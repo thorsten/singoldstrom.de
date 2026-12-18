@@ -105,7 +105,7 @@ services:
   # Simuliert den all-inkl-Cronjob: ruft alle 15 Minuten den Cron-Endpoint auf.
   # Start mit: docker compose --profile cron up -d
   cron:
-    image: curlimages/curl:8.17.0
+    image: curlimages/curl:8.24.0
     profiles: ["cron"]
     environment:
       CRON_TOKEN: ${CRON_TOKEN:-dev-cron-token}
