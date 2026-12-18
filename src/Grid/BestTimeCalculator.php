@@ -137,7 +137,10 @@ final readonly class BestTimeCalculator
 
         return [
             'from' => $hours[$best]['start'],
-            'to' => $hours[$best + $this->windowHours - 1]['start']->modify('+1 hour'),
+            // One real hour, not wall-clock: modify('+1 hour') skips an hour on the autumn change
+            'to' => $hours[$best]['start']->setTimestamp(
+                $hours[$best + $this->windowHours - 1]['start']->getTimestamp() + 3600,
+            ),
         ];
     }
 }

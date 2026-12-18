@@ -27,9 +27,13 @@ function tooltip(hour: BestTimeHour): string {
   return `${clockTime(hour.start)} Uhr: Erneuerbare ${percent(hour.renewableShare)}, Börsenpreis ${centsPerKwh(hour.priceEurMwh)} (ohne Steuern und Netzentgelte), Solar Schwabmünchen ${kw(hour.pvKw)}`;
 }
 
+/** Vergleich über Zeitpunkte: Am Ende der Sommerzeit gibt es 02:00 zweimal */
 function isInWindow(day: BestTimeDay, hour: BestTimeHour): boolean {
-  const time = clockTime(hour.start);
-  return day.window !== null && time >= day.window.from && time < day.window.to;
+  if (day.window === null) {
+    return false;
+  }
+  const start = new Date(hour.start).getTime();
+  return start >= new Date(day.window.start).getTime() && start < new Date(day.window.end).getTime();
 }
 
 function HourStrip({ day, label, now }: { day: BestTimeDay; label: string; now: Date }) {

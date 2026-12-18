@@ -51,6 +51,29 @@ describe('BestTimesCard', () => {
     expect(row).toHaveTextContent('6,0 ct/kWh');
   });
 
+  it('marks the window by instant on the autumn change with two 02:00 hours', () => {
+    const hour = (start: string) => ({ start, score: 0.5, renewableShare: 50, priceEurMwh: 80, pvKw: 0 });
+    const day = {
+      date: '2026-10-25',
+      pending: false,
+      // second 02:00 (CET) to 05:00
+      window: { from: '02:00', to: '05:00', start: '2026-10-25T02:00:00+01:00', end: '2026-10-25T05:00:00+01:00' },
+      hours: [
+        hour('2026-10-25T00:00:00+02:00'),
+        hour('2026-10-25T01:00:00+02:00'),
+        hour('2026-10-25T02:00:00+02:00'),
+        hour('2026-10-25T02:00:00+01:00'),
+        hour('2026-10-25T03:00:00+01:00'),
+        hour('2026-10-25T04:00:00+01:00'),
+        hour('2026-10-25T05:00:00+01:00'),
+      ],
+    };
+    render(<BestTimesCard bestTimes={{ ...bestTimes, days: [day] }} now={new Date('2026-10-24T12:00:00+02:00')} />);
+
+    const cells = screen.getByRole('img', { name: 'Beste Zeit heute 2 bis 5 Uhr' }).children;
+    expect(Array.from(cells).map((cell) => cell.getAttribute('data-window'))).toEqual([null, null, null, 'true', 'true', 'true', null]);
+  });
+
   it('maps scores to five levels', () => {
     expect(scoreLevel(null)).toBe(0);
     expect(scoreLevel(0)).toBe(1);

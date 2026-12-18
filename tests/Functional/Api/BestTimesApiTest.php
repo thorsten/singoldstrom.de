@@ -14,7 +14,7 @@ final class BestTimesApiTest extends EstimationTestCase
 {
     /**
      * @return array{
-     *     days: list<array{date: string, pending: bool, window: ?array{from: string, to: string}, hours: list<array<string, mixed>>}>,
+     *     days: list<array{date: string, pending: bool, window: ?array{from: string, to: string, start: string, end: string}, hours: list<array<string, mixed>>}>,
      *     updatedAt: ?string,
      *     attribution: string,
      * }
@@ -24,7 +24,7 @@ final class BestTimesApiTest extends EstimationTestCase
         $client->request('GET', '/api/best-times');
         static::assertResponseIsSuccessful();
 
-        /** @var array{days: list<array{date: string, pending: bool, window: ?array{from: string, to: string}, hours: list<array<string, mixed>>}>, updatedAt: ?string, attribution: string} */
+        /** @var array{days: list<array{date: string, pending: bool, window: ?array{from: string, to: string, start: string, end: string}, hours: list<array<string, mixed>>}>, updatedAt: ?string, attribution: string} */
         return json_decode((string) $client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
     }
 
@@ -59,7 +59,15 @@ final class BestTimesApiTest extends EstimationTestCase
         static::assertFalse($today['pending']);
         static::assertCount(24, $today['hours']);
         // Best grid hours: 10–14 UTC = 11–15 local; PV peaks around noon
-        static::assertSame(['from' => '11:00', 'to' => '14:00'], $today['window']);
+        static::assertSame(
+            [
+                'from' => '11:00',
+                'to' => '14:00',
+                'start' => '2026-12-17T11:00:00+01:00',
+                'end' => '2026-12-17T14:00:00+01:00',
+            ],
+            $today['window'],
+        );
         static::assertSame('2026-12-17T00:00:00+01:00', $today['hours'][0]['start']);
         static::assertSame(120.0, $today['hours'][0]['priceEurMwh']);
         static::assertSame(40.0, $today['hours'][0]['renewableShare']);
@@ -100,6 +108,14 @@ final class BestTimesApiTest extends EstimationTestCase
         }
         $em->flush();
 
-        static::assertSame(['from' => '21:00', 'to' => '24:00'], self::fetch($client)['days'][0]['window']);
+        static::assertSame(
+            [
+                'from' => '21:00',
+                'to' => '24:00',
+                'start' => '2026-12-17T21:00:00+01:00',
+                'end' => '2026-12-18T00:00:00+01:00',
+            ],
+            self::fetch($client)['days'][0]['window'],
+        );
     }
 }

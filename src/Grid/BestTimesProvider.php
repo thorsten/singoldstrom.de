@@ -110,6 +110,9 @@ final readonly class BestTimesProvider
                 : [
                     'from' => $window['from']->setTimezone($this->time->zone)->format('H:i'),
                     'to' => $this->endLabel($window['to'], $day),
+                    // Instants for matching hours: the labels repeat 02:00 on the autumn change
+                    'start' => $this->time->format($window['from']),
+                    'end' => $this->time->format($window['to']),
                 ],
             'hours' => array_map(fn(array $hour): array => [
                 'start' => $this->time->format($hour['start']),

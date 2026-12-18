@@ -145,7 +145,8 @@ export interface BestTimeHour {
 export interface BestTimeDay {
   date: string;
   pending: boolean;
-  window: { from: string; to: string } | null;
+  /** from/to: Uhrzeit für die Anzeige („24:00“ möglich); start/end: Zeitpunkte zum Zuordnen der Stunden */
+  window: { from: string; to: string; start: string; end: string } | null;
   hours: BestTimeHour[];
 }
 

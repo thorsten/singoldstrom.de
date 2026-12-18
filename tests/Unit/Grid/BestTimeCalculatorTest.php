@@ -132,6 +132,24 @@ final class BestTimeCalculatorTest extends TestCase
         static::assertSame('02:00', $autumn[3]->format('H:i'));
     }
 
+    public function testWindowEndIsOneRealHourAfterTheLastHourOnTheAutumnChange(): void
+    {
+        $zone = new DateTimeZone('Europe/Berlin');
+        $starts = BestTimeCalculator::hourStarts(new DateTimeImmutable('2026-10-25', $zone));
+        $hours = [];
+        foreach ($starts as $index => $start) {
+            // Hours 00, 01 and the first 02 (CEST) are the best
+            $hours[] = ['start' => $start, 'price' => 100.0, 'renewable' => $index <= 2 ? 90.0 : 20.0, 'pvKw' => 0.0];
+        }
+
+        $window = self::calculator()->day($hours, 0.0)['window'];
+
+        static::assertNotNull($window);
+        static::assertSame($starts[0]->getTimestamp(), $window['from']->getTimestamp());
+        // Ends at the start of the second 02:00 (CET), three real hours later
+        static::assertSame($starts[3]->getTimestamp(), $window['to']->getTimestamp());
+    }
+
     public function testAverageOfTheQuarterHoursInAnHour(): void
     {
         $hour = new DateTimeImmutable('2026-12-18 10:00 UTC');
