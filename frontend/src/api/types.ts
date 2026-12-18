@@ -106,6 +106,7 @@ export interface Meta {
     fallbackShare: number;
     location: { latitude: number; longitude: number };
     consumption: ConsumptionAssumptions;
+    bestTimes: { weightRenewable: number; weightPrice: number; weightPv: number; windowHours: number };
   };
 }
 
@@ -131,4 +132,25 @@ export interface ChargingStationFeature {
 export interface ChargingStations {
   type: 'FeatureCollection';
   features: ChargingStationFeature[];
+}
+
+export interface BestTimeHour {
+  start: string;
+  score: number | null;
+  renewableShare: number | null;
+  priceEurMwh: number | null;
+  pvKw: number;
+}
+
+export interface BestTimeDay {
+  date: string;
+  pending: boolean;
+  window: { from: string; to: string } | null;
+  hours: BestTimeHour[];
+}
+
+export interface BestTimes {
+  days: BestTimeDay[];
+  updatedAt: string | null;
+  attribution: string;
 }

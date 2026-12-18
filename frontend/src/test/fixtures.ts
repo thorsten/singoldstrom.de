@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { Buildout, ChargingStationFeature, ChargingStations, Generation, Meta, Segments, Summary } from '../api/types';
+import type { BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, Generation, Meta, Segments, Summary } from '../api/types';
 
 const quarter = (day: string, index: number): string => {
   const minutes = index * 15;
@@ -119,6 +119,7 @@ export const meta: Meta = {
       dataYear: 2022,
       reportRenewableShare: 0.44,
     },
+    bestTimes: { weightRenewable: 0.5, weightPrice: 0.3, weightPv: 0.2, windowHours: 3 },
   },
 };
 
@@ -148,7 +149,30 @@ export const chargingStations: ChargingStations = {
   ],
 };
 
+const bestTimeHours = (day: string, windowFrom: number | null, missing: number[] = []): BestTimeHour[] =>
+  Array.from({ length: 24 }, (_, hour) => {
+    const good = windowFrom !== null && hour >= windowFrom && hour < windowFrom + 3;
+    const empty = missing.includes(hour);
+    return {
+      start: `${day}T${String(hour).padStart(2, '0')}:00:00+01:00`,
+      score: empty ? null : good ? 0.82 : 0.3,
+      renewableShare: empty ? null : good ? 80 : 40,
+      priceEurMwh: empty ? null : good ? 60 : 120,
+      pvKw: good ? 250 : 0,
+    };
+  });
+
+export const bestTimes: BestTimes = {
+  days: [
+    { date: '2026-12-17', pending: false, window: { from: '11:00', to: '14:00' }, hours: bestTimeHours('2026-12-17', 11, [2]) },
+    { date: '2026-12-18', pending: true, window: null, hours: [] },
+  ],
+  updatedAt: '2026-12-17T12:00:00+01:00',
+  attribution: 'Börsenstrompreise: Bundesnetzagentur | SMARD.de (CC BY 4.0) via Energy-Charts. Erneuerbaren-Anteil: Energy-Charts / Fraunhofer ISE (CC BY 4.0)',
+};
+
 export const API: Record<string, unknown> = {
+  '/api/best-times': bestTimes,
   '/api/charging-stations': chargingStations,
   '/api/summary': summary,
   '/api/generation': generation,

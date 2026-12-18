@@ -29,6 +29,12 @@
   --sg-sun: #abc950;
   --sg-bar: #273c82;
   --sg-teal: #007976;
+  /* „Beste Zeit für Strom“: Stufen 1–5 aus teal, in OKLab zur Fläche gemischt (18/36/55/76/100 %) */
+  --sg-score-1: #d7e6e5;
+  --sg-score-2: #b0cecc;
+  --sg-score-3: #86b4b1;
+  --sg-score-4: #569895;
+  --sg-score-5: #007976;
   --sg-delta: #007976;
   --sg-normal: #0a69ce;
   --sg-normal-soft: #dceafb;
@@ -62,6 +68,11 @@
   --sg-sun: #abc950;
   --sg-bar: #5b7bd8;
   --sg-teal: #3fb3ae;
+  --sg-score-1: #1a3758;
+  --sg-score-2: #22506a;
+  --sg-score-3: #2a6c7e;
+  --sg-score-4: #348d94;
+  --sg-score-5: #3fb3ae;
   --sg-delta: #5cc7c2;
   --sg-normal: #4c9bef;
   --sg-normal-soft: #1b3263;
@@ -93,6 +104,11 @@
   --color-sun: var(--sg-sun);
   --color-bar: var(--sg-bar);
   --color-teal: var(--sg-teal);
+  --color-score-1: var(--sg-score-1);
+  --color-score-2: var(--sg-score-2);
+  --color-score-3: var(--sg-score-3);
+  --color-score-4: var(--sg-score-4);
+  --color-score-5: var(--sg-score-5);
   --color-delta: var(--sg-delta);
   --color-normal: var(--sg-normal);
   --color-normal-soft: var(--sg-normal-soft);
@@ -241,4 +257,9 @@
 .sg-map .leaflet-control-attribution {
   background-color: color-mix(in srgb, var(--sg-surface) 85%, transparent);
   color: var(--sg-muted);
+}
+
+/* Stunden ohne Daten im Stundenband „Beste Zeit für Strom“ */
+.score-none {
+  background: repeating-linear-gradient(45deg, var(--color-track) 0 3px, transparent 3px 6px);
 }
