@@ -67,7 +67,8 @@ export function AboutPage() {
             {formatPercent(meta.data.assumptions.bestTimes.weightRenewable)}, Börsenpreis{' '}
             {formatPercent(meta.data.assumptions.bestTimes.weightPrice)}, Solarprognose{' '}
             {formatPercent(meta.data.assumptions.bestTimes.weightPv)} und empfiehlt pro Tag die besten{' '}
-            {meta.data.assumptions.bestTimes.windowHours} zusammenhängenden Stunden. Das ist eine Schätzung, keine
+            {meta.data.assumptions.bestTimes.windowHours} zusammenhängenden Stunden. Ohne Netzprognose (für morgen meist noch
+            nicht verfügbar) zählen nur Börsenpreis und Solarprognose, im selben Verhältnis. Das ist eine Schätzung, keine
             Tarifberatung; der Börsenpreis enthält keine Steuern, Umlagen und Netzentgelte.
           </li>
         </ul>

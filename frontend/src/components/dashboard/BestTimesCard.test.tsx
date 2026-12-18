@@ -56,6 +56,7 @@ describe('BestTimesCard', () => {
     const day = {
       date: '2026-10-25',
       pending: false,
+      withoutGridForecast: false,
       // second 02:00 (CET) to 05:00
       window: { from: '02:00', to: '05:00', start: '2026-10-25T02:00:00+01:00', end: '2026-10-25T05:00:00+01:00' },
       hours: [
@@ -72,6 +73,15 @@ describe('BestTimesCard', () => {
 
     const cells = screen.getByRole('img', { name: 'Beste Zeit heute 2 bis 5 Uhr' }).children;
     expect(Array.from(cells).map((cell) => cell.getAttribute('data-window'))).toEqual([null, null, null, 'true', 'true', 'true', null]);
+  });
+
+  it('marks a recommendation without grid forecast', () => {
+    const [today] = bestTimes.days;
+    const tomorrow = { ...today!, date: '2026-12-18', withoutGridForecast: true };
+    render(<BestTimesCard bestTimes={{ ...bestTimes, days: [today!, tomorrow] }} now={NOW} />);
+
+    expect(screen.getAllByText('11–14 Uhr')).toHaveLength(2);
+    expect(screen.getByText('Ohne Netzprognose: nur Börsenpreis und Solarprognose')).toBeInTheDocument();
   });
 
   it('maps scores to five levels', () => {

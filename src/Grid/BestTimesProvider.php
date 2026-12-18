@@ -96,7 +96,13 @@ final readonly class BestTimesProvider
     ): array {
         $hasPrice = [] !== array_filter($hours, static fn(array $hour): bool => null !== $hour['price']);
         if ($mayBePending && !$hasPrice) {
-            return ['date' => $day->format('Y-m-d'), 'pending' => true, 'window' => null, 'hours' => []];
+            return [
+                'date' => $day->format('Y-m-d'),
+                'pending' => true,
+                'withoutGridForecast' => false,
+                'window' => null,
+                'hours' => [],
+            ];
         }
 
         $result = $this->calculator->day($hours, $pvPeak, $notBefore);
@@ -105,6 +111,8 @@ final readonly class BestTimesProvider
         return [
             'date' => $day->format('Y-m-d'),
             'pending' => false,
+            // Energy-Charts forecasts the renewable share only for the current day: tomorrow is scored without it
+            'withoutGridForecast' => $result['withoutGridForecast'],
             'window' => null === $window
                 ? null
                 : [

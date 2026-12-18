@@ -14,7 +14,7 @@ final class BestTimesApiTest extends EstimationTestCase
 {
     /**
      * @return array{
-     *     days: list<array{date: string, pending: bool, window: ?array{from: string, to: string, start: string, end: string}, hours: list<array<string, mixed>>}>,
+     *     days: list<array{date: string, pending: bool, withoutGridForecast: bool, window: ?array{from: string, to: string, start: string, end: string}, hours: list<array<string, mixed>>}>,
      *     updatedAt: ?string,
      *     attribution: string,
      * }
@@ -24,7 +24,7 @@ final class BestTimesApiTest extends EstimationTestCase
         $client->request('GET', '/api/best-times');
         static::assertResponseIsSuccessful();
 
-        /** @var array{days: list<array{date: string, pending: bool, window: ?array{from: string, to: string, start: string, end: string}, hours: list<array<string, mixed>>}>, updatedAt: ?string, attribution: string} */
+        /** @var array{days: list<array{date: string, pending: bool, withoutGridForecast: bool, window: ?array{from: string, to: string, start: string, end: string}, hours: list<array<string, mixed>>}>, updatedAt: ?string, attribution: string} */
         return json_decode((string) $client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
     }
 
@@ -72,9 +72,43 @@ final class BestTimesApiTest extends EstimationTestCase
         static::assertSame(120.0, $today['hours'][0]['priceEurMwh']);
         static::assertSame(40.0, $today['hours'][0]['renewableShare']);
 
-        static::assertSame(['date' => '2026-12-18', 'pending' => true, 'window' => null, 'hours' => []], $tomorrow);
+        static::assertSame(
+            [
+                'date' => '2026-12-18',
+                'pending' => true,
+                'withoutGridForecast' => false,
+                'window' => null,
+                'hours' => [],
+            ],
+            $tomorrow,
+        );
         static::assertNotNull($data['updatedAt']);
         static::assertStringContainsString('SMARD.de', $data['attribution']);
+    }
+
+    public function testTomorrowWithPricesButNoGridForecastGetsAMarkedRecommendation(): void
+    {
+        static::mockTime('2026-12-17 13:00:00 UTC'); // 14:00 local, tomorrow's prices are published
+        $client = static::createClient();
+        $client->disableReboot();
+        self::importMastrFixture();
+        self::mockOpenMeteo();
+        $client->request('GET', '/api/internal/cron/irradiance?token=test-cron-token');
+
+        // Energy-Charts forecasts the renewable share only for the current day
+        self::em()
+            ->createQuery('UPDATE ' . GridSignal::class . ' s SET s.renewableShare = NULL WHERE s.timestamp >= :from')
+            ->setParameter('from', new DateTimeImmutable('2026-12-17 23:00:00'))
+            ->execute();
+
+        [$today, $tomorrow] = self::fetch($client)['days'];
+
+        static::assertFalse($today['withoutGridForecast']);
+        static::assertFalse($tomorrow['pending']);
+        static::assertTrue($tomorrow['withoutGridForecast']);
+        static::assertNotNull($tomorrow['window']);
+        static::assertNull($tomorrow['hours'][12]['renewableShare']);
+        static::assertNotNull($tomorrow['hours'][12]['score']);
     }
 
     public function testTodayWithoutSignalsHasHoursButNoWindow(): void

@@ -107,17 +107,35 @@ final class BestTimeCalculatorTest extends TestCase
         static::assertNull(self::calculator()->day(self::hours($values), 0.0, $late)['window']);
     }
 
-    public function testHoursWithMissingValuesHaveNoScoreAndBreakWindows(): void
+    public function testHoursWithoutPriceHaveNoScoreAndBreakWindows(): void
     {
-        $values = array_fill(0, 6, [100.0, 50.0, 0.0]);
-        $values[1] = [null, 50.0, 0.0];
-        $values[4] = [100.0, null, 0.0];
+        $values = array_fill(0, 5, [100.0, 50.0, 0.0]);
+        $values[2] = [null, 50.0, 0.0];
 
         $result = self::calculator()->day(self::hours($values), 0.0);
 
-        static::assertNull($result['hours'][1]['score']);
-        static::assertNull($result['hours'][4]['score']);
+        static::assertNull($result['hours'][2]['score']);
         static::assertNull($result['window']);
+        static::assertFalse($result['withoutGridForecast']);
+    }
+
+    public function testHoursWithoutRenewableShareAreScoredByPriceAndPvAlone(): void
+    {
+        // Energy-Charts only forecasts the renewable share for the current day; tomorrow has prices only
+        $result = self::calculator()->day(
+            self::hours([
+                [50.0, null, 10.0], // cheapest, PV peak → (0.3·1 + 0.2·1) / 0.5 = 1.0
+                [150.0, null, 0.0], // most expensive, no PV → 0.0
+                [100.0, null, 5.0], // (0.3·0.5 + 0.2·0.5) / 0.5 = 0.5
+            ]),
+            10.0,
+        );
+
+        static::assertEqualsWithDelta(1.0, $result['hours'][0]['score'], 1e-9);
+        static::assertEqualsWithDelta(0.0, $result['hours'][1]['score'], 1e-9);
+        static::assertEqualsWithDelta(0.5, $result['hours'][2]['score'], 1e-9);
+        static::assertNotNull($result['window']);
+        static::assertTrue($result['withoutGridForecast']);
     }
 
     public function testHourStartsFollowDaylightSaving(): void

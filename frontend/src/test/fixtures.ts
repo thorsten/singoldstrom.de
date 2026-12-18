@@ -164,8 +164,8 @@ const bestTimeHours = (day: string, windowFrom: number | null, missing: number[]
 
 export const bestTimes: BestTimes = {
   days: [
-    { date: '2026-12-17', pending: false, window: { from: '11:00', to: '14:00', start: '2026-12-17T11:00:00+01:00', end: '2026-12-17T14:00:00+01:00' }, hours: bestTimeHours('2026-12-17', 11, [2]) },
-    { date: '2026-12-18', pending: true, window: null, hours: [] },
+    { date: '2026-12-17', pending: false, withoutGridForecast: false, window: { from: '11:00', to: '14:00', start: '2026-12-17T11:00:00+01:00', end: '2026-12-17T14:00:00+01:00' }, hours: bestTimeHours('2026-12-17', 11, [2]) },
+    { date: '2026-12-18', pending: true, withoutGridForecast: false, window: null, hours: [] },
   ],
   updatedAt: '2026-12-17T12:00:00+01:00',
   attribution: 'Börsenstrompreise: Bundesnetzagentur | SMARD.de (CC BY 4.0) via Energy-Charts. Erneuerbaren-Anteil: Energy-Charts / Fraunhofer ISE (CC BY 4.0)',

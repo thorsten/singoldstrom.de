@@ -114,6 +114,9 @@ function DayColumn({ title, day, now, isToday }: { title: string; day: BestTimeD
       <h3 className="text-sm font-semibold text-muted">{title}</h3>
       <p className="mt-1 font-display text-3xl font-semibold tabular-nums">{headline}</p>
       {day.window ? <p className="mt-1 text-sm text-muted">{USES}</p> : null}
+      {day.window && day.withoutGridForecast ? (
+        <p className="mt-1 text-sm text-muted">Ohne Netzprognose: nur Börsenpreis und Solarprognose</p>
+      ) : null}
       {day.hours.length > 0 ? (
         <>
           <HourStrip day={day} label={stripLabel} now={now} />

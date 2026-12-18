@@ -65,8 +65,14 @@ Teilwerte pro Stunde, jeweils 0 bis 1:
 
 Gesamtwert = 0,5 × Netz + 0,3 × Preis + 0,2 × PV.
 
-Eine Stunde ohne Preis oder ohne Erneuerbaren-Anteil hat keinen Gesamtwert. Im Band ist sie als „keine Daten“
-markiert, und sie kann nicht Teil eines Fensters sein.
+Eine Stunde ohne Preis hat keinen Gesamtwert. Im Band ist sie als „keine Daten“ markiert, und sie kann nicht Teil
+eines Fensters sein.
+
+Eine Stunde mit Preis, aber ohne Erneuerbaren-Anteil wird nur nach Preis und PV bewertet, mit hochgerechneten
+Gewichten: (0,3 × Preis + 0,2 × PV) / 0,5. Energy-Charts prognostiziert den Erneuerbaren-Anteil nur für den laufenden
+Tag (geprüft am 18.12.2026 mit `/ren_share_forecast`, `/signal` und `/v2/signal`), die Preise für morgen gibt es
+dagegen ab etwa 13 Uhr. Der Tag bekommt dann `withoutGridForecast: true`, und die Karte zeigt „Ohne Netzprognose: nur
+Börsenpreis und Solarprognose“. Entscheidung des Betreibers vom 18.12.2026.
 
 Fenster: die zusammenhängenden 3 Stunden mit dem höchsten durchschnittlichen Gesamtwert. Bei Gleichstand gilt das
 frühere Fenster. Für heute zählen nur Stunden, die noch nicht begonnen haben. Gibt es keine 3 passenden Stunden
@@ -125,6 +131,7 @@ dessen Meldung an die Lauf-Meldung an. Fehler von Energy-Charts lassen den Einst
     {
       "date": "2026-12-18",
       "pending": false,
+      "withoutGridForecast": false,
       "window": {"from": "11:00", "to": "14:00"},
       "hours": [
         {"start": "2026-12-18T00:00:00+01:00", "score": 0.42, "renewableShare": 61.0, "priceEurMwh": 87.3, "pvKw": 0.0}

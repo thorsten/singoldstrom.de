@@ -10,7 +10,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 /**
  * Scores local hours for „Beste Zeit für Strom“ and picks the best window. Pure logic, no I/O.
  * Score = weighted renewable share (absolute), price (relative within the day) and local PV (relative to the
- * two-day peak); hours without price or renewable share have no score.
+ * two-day peak). Hours without price have no score; hours without renewable share (no grid forecast yet) are scored
+ * by price and PV alone with their weights scaled up.
  */
 final readonly class BestTimeCalculator
 {
@@ -69,6 +70,7 @@ final readonly class BestTimeCalculator
      * @return array{
      *     hours: list<array{start: DateTimeImmutable, price: ?float, renewable: ?float, pvKw: float, score: ?float}>,
      *     window: ?array{from: DateTimeImmutable, to: DateTimeImmutable},
+     *     withoutGridForecast: bool,
      * }
      */
     public function day(array $hours, float $pvPeak, ?DateTimeImmutable $notBefore = null): array
@@ -85,7 +87,16 @@ final readonly class BestTimeCalculator
             $scored[] = [...$hour, 'score' => $this->score($hour, $min, $max, $pvPeak)];
         }
 
-        return ['hours' => $scored, 'window' => $this->window($scored, $notBefore)];
+        $withoutGridForecast = [] !== array_filter(
+            $hours,
+            static fn(array $hour): bool => null !== $hour['price'] && null === $hour['renewable'],
+        );
+
+        return [
+            'hours' => $scored,
+            'window' => $this->window($scored, $notBefore),
+            'withoutGridForecast' => $withoutGridForecast,
+        ];
     }
 
     /**
@@ -93,14 +104,21 @@ final readonly class BestTimeCalculator
      */
     private function score(array $hour, float $min, float $max, float $pvPeak): ?float
     {
-        if (null === $hour['price'] || null === $hour['renewable']) {
+        if (null === $hour['price']) {
             return null;
         }
         $price = $max > $min ? ($max - $hour['price']) / ($max - $min) : 0.5;
-        $renewable = max(0.0, min(1.0, $hour['renewable'] / 100));
         $pv = $pvPeak > 0 ? max(0.0, min(1.0, $hour['pvKw'] / $pvPeak)) : 0.0;
+        $priceAndPv = ($this->weightPrice * $price) + ($this->weightPv * $pv);
 
-        return ($this->weightRenewable * $renewable) + ($this->weightPrice * $price) + ($this->weightPv * $pv);
+        if (null === $hour['renewable']) {
+            // No grid forecast (Energy-Charts only covers the current day): price and PV with their weights scaled up
+            $weights = $this->weightPrice + $this->weightPv;
+
+            return $weights > 0 ? $priceAndPv / $weights : null;
+        }
+
+        return ($this->weightRenewable * max(0.0, min(1.0, $hour['renewable'] / 100))) + $priceAndPv;
     }
 
     /**
