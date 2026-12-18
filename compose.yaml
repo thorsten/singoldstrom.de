@@ -29,7 +29,7 @@ services:
       - "host.docker.internal:host-gateway"
 
   nginx:
-    image: nginx:1.29-alpine
+    image: nginx:1.31-alpine
     ports:
       - "${HTTP_PORT:-8080}:80"
     volumes:
