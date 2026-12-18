@@ -37,7 +37,9 @@ final class LoadProfilesTest extends TestCase
 
     public function testMissingFileFails(): void
     {
+        $profiles = new LoadProfiles(self::FILE . '.missing'); // lazy: no error yet
+
         $this->expectException(RuntimeException::class);
-        new LoadProfiles(self::FILE . '.missing');
+        $profiles->value('H25', 1, DayType::Workday, 0);
     }
 }

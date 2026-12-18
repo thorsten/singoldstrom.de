@@ -11,7 +11,7 @@ export interface LiveData {
 }
 
 export interface Consumption {
-  nowKw: number;
+  nowKw: number | null;
   shareNow: number | null;
   shareToday: number | null;
 }

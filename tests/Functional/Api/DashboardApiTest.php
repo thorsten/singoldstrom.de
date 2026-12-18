@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Api;
 
+use App\Consumption\ConsumptionEstimator;
+use App\Consumption\DayTypeResolver;
+use App\Consumption\LoadProfiles;
 use App\Estimation\IrradianceUpdater;
 use App\Tests\Functional\EstimationTestCase;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -83,6 +86,28 @@ final class DashboardApiTest extends EstimationTestCase
         static::assertNull($data['consumption']['shareNow']);
         static::assertNull($data['consumption']['shareToday']);
         static::assertGreaterThan(0.0, $data['consumption']['nowKw']);
+    }
+
+    public function testSummarySurvivesBrokenLoadProfiles(): void
+    {
+        $this->world();
+        static::getContainer()->set(
+            ConsumptionEstimator::class,
+            new ConsumptionEstimator(
+                new LoadProfiles('/nonexistent/profiles.json'),
+                new DayTypeResolver(),
+                17_300.0,
+                56_800.0,
+                2_400.0,
+                0.5,
+                'Europe/Berlin',
+            ),
+        );
+        $data = $this->get('/api/summary');
+
+        static::assertSame(['nowKw' => null, 'shareNow' => null, 'shareToday' => null], $data['consumption']);
+        static::assertSame(5, $data['pv']['unitCount']);
+        static::assertGreaterThan(200.0, $data['live']['currentKw']);
     }
 
     public function testGenerationOfToday(): void

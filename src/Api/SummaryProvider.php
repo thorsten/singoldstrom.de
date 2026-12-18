@@ -9,6 +9,7 @@ use App\Monitoring\DataHealth;
 use App\Repository\GenerationEstimateRepository;
 use App\Repository\PvUnitRepository;
 use App\Repository\StorageUnitRepository;
+use RuntimeException;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
@@ -69,10 +70,24 @@ final readonly class SummaryProvider
             ],
             'charging' => $this->charging->summary($year),
             'live' => $this->live(),
-            'consumption' => $this->consumption->block(),
+            'consumption' => $this->consumption(),
             'dataStatus' => $this->dataStatus(),
             'year' => $year,
         ];
+    }
+
+    /**
+     * A broken or missing load profile file must not take the summary (and with it the cron watchdog) down.
+     *
+     * @return array{nowKw: ?float, shareNow: ?float, shareToday: ?float}
+     */
+    private function consumption(): array
+    {
+        try {
+            return $this->consumption->block();
+        } catch (RuntimeException) {
+            return ['nowKw' => null, 'shareNow' => null, 'shareToday' => null];
+        }
     }
 
     /**
