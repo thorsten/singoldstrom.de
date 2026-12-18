@@ -8,6 +8,7 @@ use App\Entity\GenerationEstimate;
 use App\Entity\ImportRun;
 use App\Entity\OrientationBucket;
 use App\Enum\ImportType;
+use App\Grid\GridSignalUpdater;
 use App\Import\ImportFinishedEvent;
 use App\Repository\GenerationEstimateRepository;
 use App\Repository\ImportRunRepository;
@@ -24,6 +25,7 @@ use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpClientExcep
  * Runs every 15 minutes: irradiance per orientation bucket → estimate → upsert per timestamp.
  * Once per hour the past days are corrected with satellite irradiance (weather models miss fog); corrected rows
  * are never overwritten by the forecast again. Idempotent; only HTTP calls and a few hundred row updates.
+ * Afterwards the grid signals for „Beste Zeit für Strom“ are refreshed when due.
  */
 final readonly class IrradianceUpdater
 {
@@ -38,6 +40,7 @@ final readonly class IrradianceUpdater
         private SatelliteIrradianceClient $satellite,
         private EntityManagerInterface $entityManager,
         private EventDispatcherInterface $dispatcher,
+        private GridSignalUpdater $grid,
         private ClockInterface $clock,
         #[Autowire('%app.estimation.performance_ratio%')]
         private float $performanceRatio,
@@ -50,22 +53,30 @@ final readonly class IrradianceUpdater
         $run = new ImportRun(ImportType::Irradiance, $this->clock->now());
         $this->importRuns->save($run);
 
+        $count = 0;
+        $message = '';
+        $error = null;
         try {
             $buckets = $this->buckets();
             [$series, $retried] = $this->fetchForecast($this->planes($buckets));
             $count = $this->store($this->estimate($buckets, $series), self::SOURCE);
-            $run->succeed(
+            $message = sprintf(
+                '%d estimates%s%s',
                 $count,
-                $this->clock->now(),
-                sprintf(
-                    '%d estimates%s%s',
-                    $count,
-                    null === $retried ? '' : ', retried after HTTP ' . $retried,
-                    $this->correct($buckets),
-                ),
+                null === $retried ? '' : ', retried after HTTP ' . $retried,
+                $this->correct($buckets),
             );
         } catch (HttpClientException|RuntimeException $exception) {
-            $run->fail($exception->getMessage(), $this->clock->now());
+            $error = $exception->getMessage();
+        }
+
+        // Grid signals do not depend on the irradiance: fetched even if Open-Meteo failed, and never fail the run
+        $grid = $this->grid->updateIfDue();
+        $suffix = '' === $grid ? '' : ', ' . $grid;
+        if (null === $error) {
+            $run->succeed($count, $this->clock->now(), $message . $suffix);
+        } else {
+            $run->fail($error . $suffix, $this->clock->now());
         }
 
         $this->importRuns->save($run);

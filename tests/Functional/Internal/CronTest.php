@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Internal;
 
 use App\Entity\GenerationEstimate;
+use App\Entity\GridSignal;
 use App\Entity\ImportRun;
 use App\Entity\OrientationBucket;
 use App\Enum\ImportStatus;
@@ -200,7 +201,10 @@ final class CronTest extends EstimationTestCase
         static::assertSame(10, $requests);
         $run = self::latestRun();
         static::assertSame(ImportStatus::Failed, $run->status);
-        static::assertSame('Open-Meteo HTTP 429: Minutely API request limit exceeded.', $run->message);
+        static::assertStringStartsWith(
+            'Open-Meteo HTTP 429: Minutely API request limit exceeded.',
+            (string) $run->message,
+        );
     }
 
     public function testOverloadedServiceIsRetriedOnce(): void
@@ -233,6 +237,39 @@ final class CronTest extends EstimationTestCase
 
         static::assertSame(5, $requests);
         static::assertEquals(new DateTimeImmutable(self::NOW), Clock::get()->now());
+    }
+
+    public function testGridFailureDoesNotFailTheRun(): void
+    {
+        static::mockTime(self::NOW);
+        $client = static::createClient();
+        $client->disableReboot();
+        self::importMastrFixture();
+        self::mockOpenMeteo(energyCharts: new MockHttpClient(new MockResponse('', ['http_code' => 503])));
+
+        $client->request('GET', '/api/internal/cron/irradiance?token=test-cron-token');
+        static::assertResponseIsSuccessful();
+
+        $run = self::latestRun();
+        static::assertSame(ImportStatus::Success, $run->status);
+        static::assertStringContainsString(', grid signals failed: Energy-Charts HTTP 503', (string) $run->message);
+    }
+
+    public function testGridSignalsAreFetchedEvenIfOpenMeteoFails(): void
+    {
+        static::mockTime(self::NOW);
+        $client = static::createClient();
+        $client->disableReboot();
+        self::importMastrFixture();
+        self::mockOpenMeteo(new MockResponse('', ['http_code' => 503]));
+
+        $client->request('GET', '/api/internal/cron/irradiance?token=test-cron-token');
+        static::assertResponseStatusCodeSame(502);
+
+        $run = self::latestRun();
+        static::assertSame(ImportStatus::Failed, $run->status);
+        static::assertStringEndsWith(', grid signals updated', (string) $run->message);
+        static::assertSame(192, self::em()->getRepository(GridSignal::class)->count());
     }
 
     /**

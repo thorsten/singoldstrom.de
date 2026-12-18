@@ -6,10 +6,13 @@ namespace App\Tests\Functional;
 
 use App\Estimation\OpenMeteoClient;
 use App\Estimation\SatelliteIrradianceClient;
+use App\Grid\EnergyChartsClient;
 use App\Import\MastrImporter;
+use DateTimeImmutable;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpClient\Response\JsonMockResponse;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
 /**
@@ -38,11 +41,54 @@ abstract class EstimationTestCase extends WebTestCase
         ?MockResponse $response = null,
         ?MockResponse $satellite = null,
         ?MockHttpClient $forecast = null,
+        ?MockHttpClient $energyCharts = null,
     ): void {
         $fixture = (string) file_get_contents(__DIR__ . '/../Fixtures/open-meteo/gti.json');
         $client = $forecast ?? new MockHttpClient(static fn(): MockResponse => $response ?? new MockResponse($fixture));
         static::getContainer()->set(OpenMeteoClient::class, new OpenMeteoClient($client, 48.1789, 10.7578));
         self::mockSatellite($satellite);
+        self::mockEnergyCharts($energyCharts);
+    }
+
+    /**
+     * Synthetic Energy-Charts data in 15-minute steps for the local days 17. and 18.12.2026: price 120 €/MWh at night and
+     * 60 €/MWh from 10 to 14 UTC, renewable share 40 % and 80 % from 10 to 14 UTC.
+     */
+    protected static function energyChartsResponses(): MockHttpClient
+    {
+        $times = [];
+        $prices = [];
+        $shares = [];
+        // Local days 17. and 18.12. (Europe/Berlin), so that 19.12. has no price
+        $start = new DateTimeImmutable('2026-12-16 23:00 UTC')->getTimestamp();
+        for ($timestamp = $start; $timestamp < ($start + (2 * 86_400)); $timestamp += 900) {
+            $hour = (int) gmdate('G', $timestamp);
+            $good = $hour >= 10 && $hour < 14;
+            $times[] = $timestamp;
+            $prices[] = $good ? 60.0 : 120.0;
+            $shares[] = $good ? 80.0 : 40.0;
+        }
+
+        return new MockHttpClient(static fn(string $_method, string $url): JsonMockResponse => (
+            str_contains($url, EnergyChartsClient::PRICE_PATH)
+                ? new JsonMockResponse([
+                    EnergyChartsClient::LICENSE_KEY => 'CC BY 4.0 from Bundesnetzagentur | SMARD.de',
+                    EnergyChartsClient::TIME_KEY => $times,
+                    EnergyChartsClient::PRICE_KEY => $prices,
+                ])
+                : new JsonMockResponse([
+                    EnergyChartsClient::TIME_KEY => $times,
+                    EnergyChartsClient::SHARE_KEY => $shares,
+                ])
+        ));
+    }
+
+    protected static function mockEnergyCharts(?MockHttpClient $client = null): void
+    {
+        static::getContainer()->set(
+            EnergyChartsClient::class,
+            new EnergyChartsClient($client ?? self::energyChartsResponses()),
+        );
     }
 
     /** Satellite fixture: half the modelled irradiance (fog) until 10:30 UTC, the 10:45 scan is missing. */
