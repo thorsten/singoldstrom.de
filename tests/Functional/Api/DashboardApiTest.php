@@ -61,16 +61,28 @@ final class DashboardApiTest extends EstimationTestCase
         static::assertGreaterThan($live['todayKwhSoFar'], $live['todayKwhForecast']);
         // 16.12. was the dull day of the fixture
         static::assertLessThan($live['todayKwhForecast'], $live['yesterdayKwh']);
+
+        $consumption = $data['consumption'];
+        \assert(is_float($live['currentKw']) && is_float($consumption['nowKw']), 'kW values are floats');
+        // 17.12.2026 12:00, Thursday: roughly 7–14 MW for 76.5 GWh/a
+        static::assertGreaterThan(7000.0, $consumption['nowKw']);
+        static::assertLessThan(14_000.0, $consumption['nowKw']);
+        static::assertEqualsWithDelta($live['currentKw'] / $consumption['nowKw'], $consumption['shareNow'], 0.0001);
+        static::assertGreaterThan(0.0, $consumption['shareToday']);
     }
 
     public function testSummaryWithoutEstimates(): void
     {
         $this->world(false);
-        $live = $this->get('/api/summary')['live'];
+        $data = $this->get('/api/summary');
+        $live = $data['live'];
 
         static::assertSame(0.0, $live['currentKw']);
         static::assertNull($live['timestamp']);
         static::assertFalse($live['greenCharging']);
+        static::assertNull($data['consumption']['shareNow']);
+        static::assertNull($data['consumption']['shareToday']);
+        static::assertGreaterThan(0.0, $data['consumption']['nowKw']);
     }
 
     public function testGenerationOfToday(): void
@@ -176,6 +188,12 @@ final class DashboardApiTest extends EstimationTestCase
         static::assertSame('success', $data['imports']['mastr']['lastStatus']);
         static::assertSame('success', $data['imports']['irradiance']['lastStatus']);
         static::assertNull($data['imports']['charging']['lastRunAt']);
-        static::assertCount(4, $data['sources']);
+        static::assertCount(6, $data['sources']);
+        static::assertContains('consumption', array_column($data['sources'], 'key'));
+        static::assertContains('load-profiles', array_column($data['sources'], 'key'));
+        static::assertSame(76_500.0, $data['assumptions']['consumption']['annualMwh']);
+        static::assertSame(0.5, $data['assumptions']['consumption']['commercialBandShare']);
+        static::assertSame(2022, $data['assumptions']['consumption']['dataYear']);
+        static::assertSame(0.44, $data['assumptions']['consumption']['reportRenewableShare']);
     }
 }

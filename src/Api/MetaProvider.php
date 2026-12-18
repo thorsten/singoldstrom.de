@@ -21,6 +21,7 @@ final readonly class MetaProvider
         private PvUnitRepository $pvUnits,
         private OrientationMapper $mapper,
         private LocalTime $time,
+        private ConsumptionMeta $consumption,
         #[Autowire('%app.estimation.performance_ratio%')]
         private float $performanceRatio,
         #[Autowire('%app.estimation.fallback_azimuth%')]
@@ -84,6 +85,7 @@ final readonly class MetaProvider
                     'url' => 'https://lsa-saf.eumetsat.int',
                     'license' => 'CC BY 4.0 (Open-Meteo)',
                 ],
+                ...$this->consumption->sources(),
             ],
             'imports' => [
                 'mastr' => $this->run(ImportType::Mastr),
@@ -99,6 +101,7 @@ final readonly class MetaProvider
                 'greenThreshold' => $this->greenThreshold,
                 'fallbackShare' => $total > 0 ? round($fallback / $total, 4) : 0.0,
                 'location' => ['latitude' => $this->latitude, 'longitude' => $this->longitude],
+                'consumption' => $this->consumption->assumptions(),
             ],
         ];
     }

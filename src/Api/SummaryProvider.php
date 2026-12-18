@@ -21,6 +21,7 @@ final readonly class SummaryProvider
         private StorageUnitRepository $storageUnits,
         private GenerationEstimateRepository $estimates,
         private GenerationProvider $generation,
+        private ConsumptionProvider $consumption,
         private ChargingProvider $charging,
         private DataHealth $health,
         private AdminNotifier $notifier,
@@ -68,6 +69,7 @@ final readonly class SummaryProvider
             ],
             'charging' => $this->charging->summary($year),
             'live' => $this->live(),
+            'consumption' => $this->consumption->block(),
             'dataStatus' => $this->dataStatus(),
             'year' => $year,
         ];
