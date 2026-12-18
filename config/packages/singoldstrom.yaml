@@ -35,6 +35,21 @@ parameters:
     # vollen Viertelstunde: einmal so viele Sekunden warten und erneut abfragen; 0 = kein zweiter Versuch
     app.estimation.retry_seconds: 70
 
+    # „Beste Zeit für Strom“: Gewichte des Gesamtwerts (Erneuerbaren-Anteil im Netz, Börsenpreis, lokale PV)
+    app.best_times.weight_renewable: 0.5
+    app.best_times.weight_price: 0.3
+    app.best_times.weight_pv: 0.2
+    # Länge des empfohlenen Zeitfensters in Stunden
+    app.best_times.window_hours: 3
+    # Day-Ahead-Preise erscheinen gegen 13 Uhr; ab dann wird auf die Werte für morgen gewartet
+    app.best_times.publish_hour: 13
+    # Erneuerbaren-Prognose auffrischen, wenn der letzte Abruf älter ist (Stunden)
+    app.best_times.refresh_hours: 3
+    # Ab dieser Stunde meldet das Monitoring fehlende Preise für morgen
+    app.best_times.stale_hour: 15
+    # Signale älter als so viele Tage werden gelöscht
+    app.best_times.retention_days: 7
+
     # Ladesäulen im Umkreis um die Stadtmitte
     app.charging.radius_km: 5.0
     # Seite mit dem Link auf die aktuelle CSV des Ladesäulenregisters (Link wird ausgelesen, nicht fest verdrahtet)
