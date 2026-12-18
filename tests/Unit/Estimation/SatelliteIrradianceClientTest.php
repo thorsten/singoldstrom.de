@@ -8,7 +8,9 @@ use App\Estimation\PlaneOfArray;
 use App\Estimation\SatelliteIrradianceClient;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpClient\Response\JsonMockResponse;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
 final class SatelliteIrradianceClientTest extends TestCase
@@ -51,5 +53,24 @@ final class SatelliteIrradianceClientTest extends TestCase
             new SatelliteIrradianceClient(new MockHttpClient(), 48.0, 10.0, 'eumetsat_lsa_saf_msg')->isEnabled(),
         );
         static::assertFalse(new SatelliteIrradianceClient(new MockHttpClient(), 48.0, 10.0, '')->isEnabled());
+    }
+
+    public function testRateLimitReportsTheReasonFromTheResponseBody(): void
+    {
+        $client = new MockHttpClient(
+            new JsonMockResponse([
+                'error' => true,
+                'reason' => 'Hourly API request limit exceeded. Please try again in the next hour.',
+            ], ['http_code' => 429]),
+        );
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIs(
+            'Open-Meteo HTTP 429: Hourly API request limit exceeded. Please try again in the next hour.',
+        );
+
+        new SatelliteIrradianceClient($client, 48.0, 10.0, 'eumetsat_lsa_saf_msg')->fetch([
+            'south' => new PlaneOfArray(0, 30),
+        ]);
     }
 }

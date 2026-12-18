@@ -51,7 +51,7 @@ final readonly class OpenMeteoClient
 
         $series = [];
         foreach ($responses as $key => $response) {
-            $series[$key] = $this->parse($response->toArray());
+            $series[$key] = $this->parse(IrradianceSeries::decode($response));
         }
 
         return $series;

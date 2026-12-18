@@ -56,6 +56,33 @@ final class OpenMeteoClientTest extends TestCase
         static::assertSame([new DateTimeImmutable('2026-12-17T12:00:00Z')->getTimestamp() => 0.0], $series);
     }
 
+    public function testRateLimitReportsTheReasonFromTheResponseBody(): void
+    {
+        $client = new MockHttpClient(
+            new JsonMockResponse([
+                'error' => true,
+                'reason' => 'Daily API request limit exceeded. Please try again tomorrow.',
+            ], ['http_code' => 429]),
+        );
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIs(
+            'Open-Meteo HTTP 429: Daily API request limit exceeded. Please try again tomorrow.',
+        );
+
+        new OpenMeteoClient($client, 48.0, 10.0)->fetch(['south' => new PlaneOfArray(0, 30)]);
+    }
+
+    public function testErrorWithoutReasonReportsTheStatusCode(): void
+    {
+        $client = new MockHttpClient(new MockResponse('<html>Bad Gateway</html>', ['http_code' => 502]));
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIs('Open-Meteo HTTP 502: no reason given');
+
+        new OpenMeteoClient($client, 48.0, 10.0)->fetch(['south' => new PlaneOfArray(0, 30)]);
+    }
+
     public function testInvalidResponseFails(): void
     {
         $client = new OpenMeteoClient(

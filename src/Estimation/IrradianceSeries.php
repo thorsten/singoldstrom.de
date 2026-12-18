@@ -7,6 +7,7 @@ namespace App\Estimation;
 use DateTimeImmutable;
 use DateTimeZone;
 use RuntimeException;
+use Symfony\Contracts\HttpClient\ResponseInterface;
 
 /**
  * Parses an Open-Meteo time series of global_tilted_irradiance (forecast and satellite API share the layout,
@@ -15,6 +16,25 @@ use RuntimeException;
 final class IrradianceSeries
 {
     public const string VARIABLE = 'global_tilted_irradiance';
+
+    /**
+     * Decodes a JSON response. On an error status Open-Meteo explains the cause in "reason" (e.g. which rate limit
+     * was hit); that text goes into the exception so the import run shows it.
+     *
+     * @return array<array-key, mixed>
+     */
+    public static function decode(ResponseInterface $response): array
+    {
+        $status = $response->getStatusCode();
+        if ($status < 400) {
+            return $response->toArray();
+        }
+
+        $body = json_decode($response->getContent(false), true);
+        $reason = is_array($body) && is_string($body['reason'] ?? null) ? $body['reason'] : 'no reason given';
+
+        throw new RuntimeException(sprintf('Open-Meteo HTTP %d: %s', $status, $reason));
+    }
 
     /**
      * @param array<array-key, mixed> $data

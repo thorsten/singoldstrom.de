@@ -64,7 +64,7 @@ final readonly class SatelliteIrradianceClient
 
         $series = [];
         foreach ($responses as $key => $response) {
-            $series[$key] = IrradianceSeries::parse($response->toArray(), 'hourly');
+            $series[$key] = IrradianceSeries::parse(IrradianceSeries::decode($response), 'hourly');
         }
 
         return $series;
