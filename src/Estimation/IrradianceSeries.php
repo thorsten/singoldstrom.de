@@ -52,7 +52,9 @@ final class IrradianceSeries
 
         $message = sprintf('Open-Meteo HTTP %d: %s', $status, $reason);
 
-        throw 429 === $status ? new RateLimitedException($message) : new RuntimeException($message);
+        throw in_array($status, [429, 503], true)
+            ? new RetryableException($message, $status)
+            : new RuntimeException($message);
     }
 
     /**

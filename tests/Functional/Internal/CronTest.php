@@ -182,7 +182,7 @@ final class CronTest extends EstimationTestCase
 
         static::assertSame(10, $requests);
         static::assertEquals(new DateTimeImmutable('2026-12-17 11:01:10 UTC'), Clock::get()->now());
-        static::assertStringContainsString('retried after rate limit', (string) self::latestRun()->message);
+        static::assertStringContainsString('retried after HTTP 429', (string) self::latestRun()->message);
     }
 
     public function testPersistentRateLimitFailsWithTheReasonAfterOneRetry(): void
@@ -203,18 +203,59 @@ final class CronTest extends EstimationTestCase
         static::assertSame('Open-Meteo HTTP 429: Minutely API request limit exceeded.', $run->message);
     }
 
-    /**
-     * Forecast mock whose first $rateLimited requests answer 429; $requests counts all requests.
-     */
-    private static function mockForecast(int $rateLimited, int &$requests): void
+    public function testOverloadedServiceIsRetriedOnce(): void
     {
+        static::mockTime(self::NOW);
+        $client = static::createClient();
+        $client->disableReboot();
+        self::importMastrFixture();
+        $requests = 0;
+        self::mockForecast(5, $requests, 503, 'The service is overloaded');
+
+        $client->request('GET', '/api/internal/cron/irradiance?token=test-cron-token');
+        static::assertResponseIsSuccessful();
+
+        static::assertSame(10, $requests);
+        static::assertStringContainsString('retried after HTTP 503', (string) self::latestRun()->message);
+    }
+
+    public function testOtherServerErrorsAreNotRetried(): void
+    {
+        static::mockTime(self::NOW);
+        $client = static::createClient();
+        $client->disableReboot();
+        self::importMastrFixture();
+        $requests = 0;
+        self::mockForecast(PHP_INT_MAX, $requests, 500, 'Internal error');
+
+        $client->request('GET', '/api/internal/cron/irradiance?token=test-cron-token');
+        static::assertResponseStatusCodeSame(502);
+
+        static::assertSame(5, $requests);
+        static::assertEquals(new DateTimeImmutable(self::NOW), Clock::get()->now());
+    }
+
+    /**
+     * Forecast mock whose first $failing requests answer with $status and an Open-Meteo reason; $requests counts all
+     * requests.
+     */
+    private static function mockForecast(
+        int $failing,
+        int &$requests,
+        int $status = 429,
+        string $reason = 'Minutely API request limit exceeded.',
+    ): void {
         $fixture = (string) file_get_contents(__DIR__ . '/../../Fixtures/open-meteo/gti.json');
-        $http = new MockHttpClient(static function () use (&$requests, $rateLimited, $fixture): MockResponse {
+        $http = new MockHttpClient(static function () use (
+            &$requests,
+            $failing,
+            $status,
+            $reason,
+            $fixture,
+        ): MockResponse {
             return (
-                $requests++ < $rateLimited
-                    ? new JsonMockResponse(['error' => true, 'reason' => 'Minutely API request limit exceeded.'], [
-                        'http_code' => 429,
-                    ])
+                $requests++ < $failing
+                    ? new JsonMockResponse(['error' => true, 'reason' => $reason], ['http_code' => $status])
                     : new MockResponse($fixture)
             );
         });

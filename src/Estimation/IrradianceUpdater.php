@@ -41,8 +41,8 @@ final readonly class IrradianceUpdater
         private ClockInterface $clock,
         #[Autowire('%app.estimation.performance_ratio%')]
         private float $performanceRatio,
-        #[Autowire('%app.estimation.rate_limit_retry_seconds%')]
-        private int $rateLimitRetrySeconds,
+        #[Autowire('%app.estimation.retry_seconds%')]
+        private int $retrySeconds,
     ) {}
 
     public function update(): ImportRun
@@ -60,7 +60,7 @@ final readonly class IrradianceUpdater
                 sprintf(
                     '%d estimates%s%s',
                     $count,
-                    $retried ? ', retried after rate limit' : '',
+                    null === $retried ? '' : ', retried after HTTP ' . $retried,
                     $this->correct($buckets),
                 ),
             );
@@ -75,24 +75,25 @@ final readonly class IrradianceUpdater
     }
 
     /**
-     * One retry after a rate limit: the cron starts on the full quarter hour together with many others on the
-     * shared host, so the minute limit of the shared IP is often used up. The wait reaches into the next minute.
+     * One retry after a rate limit (429) or an overloaded service (503): the cron starts on the full quarter hour
+     * together with many others, so the minute limit of the shared IP or the service itself is often exhausted.
+     * The wait reaches into the next minute.
      *
      * @param array<string, PlaneOfArray> $planes
      *
-     * @return array{array<string, array<int, float|null>>, bool} series and whether a retry was needed
+     * @return array{array<string, array<int, float|null>>, ?int} series and the HTTP status that caused a retry
      */
     private function fetchForecast(array $planes): array
     {
         try {
-            return [$this->client->fetch($planes), false];
-        } catch (RateLimitedException $exception) {
-            if ($this->rateLimitRetrySeconds <= 0) {
+            return [$this->client->fetch($planes), null];
+        } catch (RetryableException $exception) {
+            if ($this->retrySeconds <= 0) {
                 throw $exception;
             }
-            $this->clock->sleep($this->rateLimitRetrySeconds);
+            $this->clock->sleep($this->retrySeconds);
 
-            return [$this->client->fetch($planes), true];
+            return [$this->client->fetch($planes), $exception->getCode()];
         }
     }
 

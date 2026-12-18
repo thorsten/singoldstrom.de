@@ -31,9 +31,9 @@ parameters:
     # Nachkorrektur vergangener Werte mit Satellitendaten (Open-Meteo Satellite Radiation API), einmal pro Stunde.
     # Wettermodelle übersehen Hochnebel; leer = aus. MSG: 15-Minuten-Raster, 1–2 h Verzögerung
     app.estimation.satellite_model: 'eumetsat_lsa_saf_msg'
-    # Bei HTTP 429 (Minutenlimit der geteilten IP beim Hoster, viele Cronjobs zur vollen Viertelstunde) einmal
-    # so viele Sekunden warten und erneut abfragen; 0 = kein zweiter Versuch
-    app.estimation.rate_limit_retry_seconds: 70
+    # Bei HTTP 429 (Minutenlimit der geteilten IP beim Hoster) oder 503 (Open-Meteo überlastet), beides typisch zur
+    # vollen Viertelstunde: einmal so viele Sekunden warten und erneut abfragen; 0 = kein zweiter Versuch
+    app.estimation.retry_seconds: 70
 
     # Ladesäulen im Umkreis um die Stadtmitte
     app.charging.radius_km: 5.0
