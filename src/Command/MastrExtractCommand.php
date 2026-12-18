@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Command;
 
+use App\Mastr\DownloadProgress;
 use App\Mastr\MastrDownloader;
 use App\Mastr\MastrExtractor;
 use App\Mastr\MunicipalityFilter;
@@ -48,7 +49,9 @@ final readonly class MastrExtractCommand
             $zip = rtrim($source, '/') . '/' . $label;
             if (!is_file($zip)) {
                 $io->writeln(sprintf('Downloading %s …', $url));
-                $this->downloader->download($url, $zip);
+                $this->downloader->download($url, $zip, static fn(DownloadProgress $progress) => $io->writeln(
+                    '  ' . $progress->format(),
+                ));
             }
             $source = $zip;
         }

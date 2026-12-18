@@ -87,6 +87,7 @@ final class MastrExtractCommandTest extends KernelTestCase
         static::assertCount(7, $data['pvUnits']);
         static::assertCount(3, $data['storageUnits']);
         static::assertFileExists($this->dir . '/export/Gesamtdatenexport_20261214_25.2.zip');
+        static::assertStringContainsString('MB/s', $tester->getDisplay());
     }
 
     public function testFailsForMissingDirectory(): void

@@ -15,8 +15,12 @@ final readonly class MastrDownloader
 {
     public const string DOWNLOAD_PAGE = 'https://www.marktstammdatenregister.de/MaStR/Datendownload';
 
+    /** Report progress every 100 MB, so a stalled download is visible in the GitHub Actions log. */
+    public const int PROGRESS_STEP = 100 * 1024 * 1024;
+
     public function __construct(
         private HttpClientInterface $httpClient,
+        private int $progressStep = self::PROGRESS_STEP,
     ) {}
 
     public function locateExportUrl(): string
@@ -35,17 +39,39 @@ final readonly class MastrDownloader
         return $url;
     }
 
-    public function download(string $url, string $target): void
+    /**
+     * @param (callable(DownloadProgress): void)|null $onProgress called every progress step and once at the end
+     */
+    public function download(string $url, string $target, ?callable $onProgress = null): void
     {
         $handle = fopen($target . '.part', 'wb');
         if (false === $handle) {
             throw new RuntimeException('Cannot write ' . $target);
         }
 
+        $start = hrtime(true);
+        $bytes = 0;
+        $nextReport = $this->progressStep;
+        $total = null;
+
         try {
             $response = $this->httpClient->request('GET', $url, ['timeout' => 120, 'max_duration' => 0]);
             foreach ($this->httpClient->stream($response) as $chunk) {
-                fwrite($handle, $chunk->getContent());
+                if ($chunk->isFirst()) {
+                    $length = $response->getHeaders(false)['content-length'][0] ?? null;
+                    $total = null === $length ? null : (int) $length;
+                }
+
+                $content = $chunk->getContent();
+                fwrite($handle, $content);
+                $bytes += strlen($content);
+
+                if (null !== $onProgress && ($bytes >= $nextReport || $chunk->isLast())) {
+                    $onProgress(new DownloadProgress($bytes, $total, (hrtime(true) - $start) / 1e9));
+                    while ($nextReport <= $bytes) {
+                        $nextReport += $this->progressStep;
+                    }
+                }
             }
         } finally {
             fclose($handle);
