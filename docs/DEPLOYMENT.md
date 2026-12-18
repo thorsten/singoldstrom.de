@@ -34,4 +34,17 @@ Der Workflow startet nach grüner CI auf `main` oder manuell.
 3. `POST /api/internal/migrate` mit Bearer-Token: führt Doctrine-Migrationen aus und löscht die
    Container-Caches älterer Builds. Jeder Build bekommt über `APP_BUILD_ID` ein eigenes Cache-Verzeichnis
    (`var/cache/prod-<id>`), weil sich ohne SSH kein Cache leeren lässt.
-4. Smoke-Test auf die Startseite.
+4. Smoke-Test: Startseite, `/api/meta` und `/api/internal/migrate` ohne Token (muss 401 liefern).
+
+## Fehlersuche
+
+- **404 auf `/api/*` mit Apache-Fehlerseite:** `public/.htaccess` fehlt auf dem Server, der Rewrite auf
+  `index.php` greift nicht.
+- **Leere 500 ohne `var/log/`:** Die App stirbt vor dem Symfony-Boot. Typisch: `.env` fehlt auf dem Server,
+  `APP_SECRET` in `.env.local` leer oder falsche PHP-Version.
+- **Dateien mit Punkt fehlen (`.env`, `.htaccess`):** Die FTP-Deploy-Action lädt nur Dateien hoch, die laut
+  `.ftp-deploy-sync-state.json` auf dem Server geändert sind. Ist diese Datei veraltet, fehlen Dateien dauerhaft.
+  Abhilfe: `.ftp-deploy-sync-state.json` per FTP löschen und den Deploy neu starten (lädt dann alles hoch).
+- **Fehlermeldung ohne Log:** Kurzzeitig ein Skript in `public/` ablegen, das mit `display_errors` den Kernel
+  bootet, Ausgabe abrufen und das Skript **sofort wieder löschen** (es zeigt Pfade und Konfiguration).
+- **`Bearer ` ohne `***` im Log des Migrate-Schritts:** Secret `IMPORT_TOKEN` fehlt im Environment `production`.
