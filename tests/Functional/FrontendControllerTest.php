@@ -21,7 +21,6 @@ final class FrontendControllerTest extends WebTestCase
         yield 'privacy' => ['/datenschutz', 'Datenschutz – Singoldstrom'];
         yield 'scenario' => ['/szenario', 'Gedankenspiel: mehr Sonne, mehr Speicher – Singoldstrom'];
         yield 'my-unit' => ['/meine-anlage', 'Meine Anlage fehlt? – Singoldstrom'];
-        yield 'easy-language' => ['/leichte-sprache', 'Leichte Sprache – Singoldstrom'];
         yield 'data' => ['/daten', 'Daten – Singoldstrom'];
         yield 'status' => ['/status', 'Status – Singoldstrom'];
         yield 'records' => ['/rekorde', 'Rekorde – Singoldstrom'];
@@ -72,5 +71,13 @@ final class FrontendControllerTest extends WebTestCase
         $content = (string) $client->getResponse()->getContent();
         static::assertStringNotContainsString('fonts.googleapis', $content);
         static::assertStringNotContainsString('https://cdn', $content);
+    }
+
+    public function testEasyLanguagePageIsGone(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/leichte-sprache');
+
+        static::assertResponseStatusCodeSame(404);
     }
 }

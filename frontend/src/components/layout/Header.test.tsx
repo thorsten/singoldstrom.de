@@ -27,7 +27,7 @@ describe('Header', () => {
     expect(button).toHaveAccessibleName('Menü schließen');
     const menu = screen.getByRole('navigation', { name: 'Menü' });
     expect(button).toHaveAttribute('aria-controls', menu.id);
-    expect(within(menu).getAllByRole('link').map((link) => link.textContent)).toEqual(['Dashboard', 'Ladesäulen', 'Gedankenspiel', 'Rekorde', 'Über', 'Leichte Sprache']);
+    expect(within(menu).getAllByRole('link').map((link) => link.textContent)).toEqual(['Dashboard', 'Ladesäulen', 'Gedankenspiel', 'Rekorde', 'Über']);
     expect(within(menu).getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page');
 
     await user.click(button);
@@ -45,20 +45,18 @@ describe('Header', () => {
     expect(screen.getByRole('button', { name: 'Menü öffnen' })).toHaveFocus();
   });
 
-  it('links the easy language page in the header and in the mobile menu', async () => {
+  it('has no easy language link, neither in the header nor in the mobile menu', async () => {
     const user = userEvent.setup();
     render(<Header path="/" />);
-    expect(screen.getByRole('link', { name: 'Leichte Sprache' })).toHaveAttribute('href', '/leichte-sprache');
+    expect(screen.queryByRole('link', { name: 'Leichte Sprache' })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Menü öffnen' }));
-    const menu = screen.getByRole('navigation', { name: 'Menü' });
-    expect(within(menu).getByRole('link', { name: 'Leichte Sprache' })).toHaveAttribute('href', '/leichte-sprache');
+    expect(screen.queryByRole('link', { name: 'Leichte Sprache' })).not.toBeInTheDocument();
   });
 
-  it('switches to the pill navigation only from lg, where five items and the easy language link fit', () => {
+  it('switches to the pill navigation only from lg, where five items fit', () => {
     render(<Header path="/" />);
     expect(screen.getByRole('navigation', { name: 'Hauptnavigation' })).toHaveClass('hidden', 'lg:block');
     expect(screen.getByRole('button', { name: 'Menü öffnen' })).toHaveClass('lg:hidden');
-    expect(screen.getByRole('link', { name: 'Leichte Sprache' })).toHaveClass('hidden', 'lg:inline-flex');
   });
 });
