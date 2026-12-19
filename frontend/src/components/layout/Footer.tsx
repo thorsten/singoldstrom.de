@@ -31,7 +31,7 @@ export function Footer({ dataStatus, extraSources }: FooterProps) {
               , Daten verändert (auf den Umkreis gefiltert)
             </li>
             <li>
-              Einstrahlung: <a className="underline hover:text-white" href="https://open-meteo.com">Open-Meteo.com</a>, CC BY 4.0;
+              Einstrahlung und Temperatur: <a className="underline hover:text-white" href="https://open-meteo.com">Open-Meteo.com</a>, CC BY 4.0;
               Nachkorrektur mit Satellitendaten von <a className="underline hover:text-white" href="https://lsa-saf.eumetsat.int">EUMETSAT LSA SAF</a>
             </li>
             <li>

@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { Balcony, Review, ReviewYears, BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, StatusResponse, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
+import type { Balcony, HeatPump, Review, ReviewYears, BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, StatusResponse, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
 
 const quarter = (day: string, index: number): string => {
   const minutes = index * 15;
@@ -317,7 +317,15 @@ export const review: Review = {
 
 export const reviewYears: ReviewYears = { years: [2025, 2024] };
 
+export const heatPump: HeatPump = {
+  today: { date: '2026-12-17', meanC: 1.8, minC: -2.1, maxC: 5.0, copFloor: 4.2, copRadiator: 2.8, degreeDays: 18.2 },
+  tomorrow: { date: '2026-12-18', meanC: 3.0, minC: 0.4, maxC: 6.1, copFloor: 4.4, copRadiator: 2.9, degreeDays: 17.0 },
+  monthToDate: { from: '2026-12-01', to: '2026-12-16', degreeDays: 290.4, previousYear: 270.1, changePercent: 7.5 },
+  assumptions: { carnotEfficiency: 0.45, flowTempFloor: 35, flowTempRadiator: 55, maxCop: 7, indoorTemp: 20, heatingLimit: 15 },
+};
+
 export const API: Record<string, unknown> = {
+  '/api/heat-pump': heatPump,
   '/api/review': reviewYears,
   '/api/review/2025': review,
   '/api/review/2024': { ...review, year: 2024, previousYear: null, co2: null, evShare: null },

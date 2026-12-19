@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { mockApi } from '../test/fixtures';
 import { HomePage } from './HomePage';
 
@@ -67,5 +67,23 @@ describe('HomePage', () => {
     mockApi({}, ['/api/best-times']);
     render(<HomePage />);
     expect(await screen.findByText('Beste Zeit für Strom konnte nicht geladen werden.')).toBeInTheDocument();
+  });
+
+  it('puts the heat pump weather above the best times in winter and at the end in summer', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-17T10:00:00Z'));
+    mockApi();
+    const { unmount } = render(<HomePage />);
+    const card = await screen.findByRole('heading', { name: 'Wärmepumpen-Wetter' });
+    const best = await screen.findByRole('heading', { name: /Beste Zeit/ });
+    expect(card.compareDocumentPosition(best) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    unmount();
+
+    vi.setSystemTime(new Date('2026-07-15T10:00:00Z'));
+    mockApi();
+    render(<HomePage />);
+    const summerCard = await screen.findByRole('heading', { name: 'Wärmepumpen-Wetter' });
+    const summerBest = await screen.findByRole('heading', { name: /Beste Zeit/ });
+    expect(summerBest.compareDocumentPosition(summerCard) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

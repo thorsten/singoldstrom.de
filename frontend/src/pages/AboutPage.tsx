@@ -1,4 +1,4 @@
-import type { Meta } from '../api/types';
+import type { HeatPump, Meta } from '../api/types';
 import { useApi } from '../hooks/useApi';
 import { formatDateTime, formatNumber, formatPercent } from '../lib/format';
 import { ProsePage } from './ProsePage';
@@ -17,6 +17,7 @@ function azimuthLabel(azimuth: number): string {
 
 export function AboutPage() {
   const meta = useApi<Meta>('/api/meta');
+  const heatPump = useApi<HeatPump>('/api/heat-pump');
 
   return (
     <ProsePage title="Über & Methodik">
@@ -209,6 +210,34 @@ export function AboutPage() {
         Open-Meteo. Für jede Stunde nehmen wir den Ertrag pro kWp der heutigen Ausrichtungen und multiplizieren ihn mit der Leistung, die
         an diesem Tag laut Marktstammdatenregister in Betrieb war. Eine Satellitenkorrektur gibt es dabei nicht. Deshalb weichen die
         Summen etwas von den Tageswerten und Rekorden ab.
+      </p>
+      <h2 id="waermepumpen">Wärmepumpen-Wetter</h2>
+      <p>
+        Der COP sagt, wie viele Kilowattstunden Wärme eine Wärmepumpe aus einer Kilowattstunde Strom macht. Wir schätzen ihn für jede
+        Stunde mit der Carnot-Formel: COP = Gütegrad × T_Vorlauf / (T_Vorlauf − T_Außen), Temperaturen in Kelvin
+        {heatPump.status === 'ok' ? (
+          <>
+            , mit einem Gütegrad von {formatNumber(heatPump.data.assumptions.carnotEfficiency, 2)}, gedeckelt bei{' '}
+            {formatNumber(heatPump.data.assumptions.maxCop)}. Für Fußbodenheizung nehmen wir {formatNumber(heatPump.data.assumptions.flowTempFloor)} °C
+            Vorlauf an, für Heizkörper {formatNumber(heatPump.data.assumptions.flowTempRadiator)} °C
+          </>
+        ) : null}
+        . Den Tageswert gewichten wir nach Heizbedarf: Kalte Stunden zählen mehr als milde.
+      </p>
+      <p>
+        Das ist ein Richtwert für Luft-Wasser-Wärmepumpen. Echte Geräte liegen je nach Modell, Abtauung und Einstellung darüber oder
+        darunter. Die Temperatur stammt von Open-Meteo.
+      </p>
+      <p>
+        Gradtage zeigen, wie viel geheizt werden muss. Wir nutzen die Gradtagzahl G20/15 nach VDI 4710: An Tagen mit einem Tagesmittel
+        unter 15 °C zählt die Differenz zu 20 °C Raumtemperatur. Verglichen wird der Monat bis gestern mit denselben Tagen im Vorjahr.
+      </p>
+
+      <h2>Balkonkraftwerke</h2>
+      <p>
+        Balkonkraftwerke (Steckersolargeräte) müssen im Marktstammdatenregister angemeldet werden. Viele sind es nicht, deshalb liegt
+        die tatsächliche Zahl höher als die gezählte. Die Leistung eines Jahres zeigen wir erst ab drei Geräten, damit sich keine
+        einzelnen Geräte herauslesen lassen.
       </p>
       <h2>Grenzen</h2>
       <p>

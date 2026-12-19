@@ -352,3 +352,29 @@ export interface Review {
   evShare: { from: { period: string; sharePercent: number }; to: { period: string; sharePercent: number } } | null;
   source: string;
 }
+
+export interface HeatPumpDay {
+  date: string;
+  meanC: number;
+  minC: number;
+  maxC: number;
+  /** null ohne Heizbedarf */
+  copFloor: number | null;
+  copRadiator: number | null;
+  degreeDays: number;
+}
+
+export interface HeatPump {
+  today: HeatPumpDay | null;
+  tomorrow: HeatPumpDay | null;
+  /** null am 1. des Monats; previousYear null, wenn ein Vorjahrestag fehlt */
+  monthToDate: { from: string; to: string; degreeDays: number; previousYear: number | null; changePercent: number | null } | null;
+  assumptions: {
+    carnotEfficiency: number;
+    flowTempFloor: number;
+    flowTempRadiator: number;
+    maxCop: number;
+    indoorTemp: number;
+    heatingLimit: number;
+  };
+}

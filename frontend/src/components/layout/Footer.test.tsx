@@ -63,4 +63,9 @@ describe('Footer', () => {
     render(<Footer />);
     expect(screen.getByRole('link', { name: 'Jahresrückblick' })).toHaveAttribute('href', '/rueckblick');
   });
+
+  it('names the temperature as an Open-Meteo source', () => {
+    render(<Footer />);
+    expect(screen.getByText(/Einstrahlung und Temperatur/)).toBeInTheDocument();
+  });
 });
