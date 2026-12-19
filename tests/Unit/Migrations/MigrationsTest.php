@@ -22,6 +22,7 @@ final class MigrationsTest extends TestCase
         yield 'unit changes' => ['ALTER TABLE import_run ADD changes JSON DEFAULT NULL'];
         yield 'municipal units' => ['ALTER TABLE pv_unit ADD municipal'];
         yield 'ev share' => ['CREATE TABLE ev_share'];
+        yield 'daily generation' => ['CREATE TABLE daily_generation'];
     }
 
     #[DataProvider('statements')]

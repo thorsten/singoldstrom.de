@@ -63,6 +63,13 @@ class GenerationEstimateRepository extends ServiceEntityRepository
             ->getOneOrNullResult();
     }
 
+    public function findFirstTimestamp(): ?DateTimeImmutable
+    {
+        $first = $this->findOneBy([], ['timestamp' => 'ASC']);
+
+        return $first?->timestamp;
+    }
+
     /**
      * DATETIME columns have no zone: parameters must be in UTC like the stored values.
      */

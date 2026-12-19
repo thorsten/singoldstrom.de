@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Estimation;
 
+use App\Daily\DailyGenerationBuilder;
 use App\Entity\GenerationEstimate;
 use App\Entity\ImportRun;
 use App\Entity\OrientationBucket;
@@ -43,6 +44,7 @@ final readonly class IrradianceUpdater
         private EventDispatcherInterface $dispatcher,
         private GridSignalUpdater $grid,
         private MarketDayUpdater $market,
+        private DailyGenerationBuilder $daily,
         private ClockInterface $clock,
         #[Autowire('%app.estimation.performance_ratio%')]
         private float $performanceRatio,
@@ -77,6 +79,8 @@ final readonly class IrradianceUpdater
         $suffix = '' === $grid ? '' : ', ' . $grid;
         // Market value after the grid signals, so new prices count at once; it never fails the run either
         $suffix .= ', ' . $this->market->update();
+        // Daily figures last: they read the estimates just stored; never fail the run either
+        $suffix .= ', ' . $this->daily->updateRecent();
         if (null === $error) {
             $run->succeed($count, $this->clock->now(), $message . $suffix);
         } else {

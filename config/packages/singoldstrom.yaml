@@ -60,6 +60,12 @@ parameters:
     # Neu berechnet werden heute und so viele Vortage (die Satellitenkorrektur überschreibt die letzten 24–48 h)
     app.market.recompute_days: 2
 
+    # Tageswerte (daily_generation): Der Cron baut heute und so viele Vortage neu (die Satellitenkorrektur
+    # überschreibt die letzten 24–48 h)
+    app.daily.recompute_days: 2
+    # Höchstens so viele Tage je Aufruf von /api/internal/daily/rebuild (Zeitlimit beim Shared Hosting)
+    app.daily.max_rebuild_days: 62
+
     # „Was macht die Stadt selbst?“: MaStR-Nummern (ABR…) der städtischen Betreiber, ermittelt mit app:mastr:operators.
     # Nur Organisationen; ein Betreiber, der im Register als natürliche Person geführt wird, wird ignoriert
     app.mastr.municipal_operators: ['ABR979556554483'] # Stadt Schwabmünchen
