@@ -143,7 +143,8 @@ export function AboutPage() {
         />
         <p className="m-0">
           Ich bin Thorsten Rinne, wohne in Schwabmünchen und entwickle beruflich Software. Auf meinem eigenen Dach erzeugt
-          eine Photovoltaikanlage Strom, und irgendwann wollte ich wissen, was alle Anlagen der Stadt zusammen leisten.
+          eine PV-Anlage Strom, ich heize per Wärmepumpe und fahre seit 2021 rein elektrisch, und irgendwann wollte ich
+          wissen, was alle Anlagen der Stadt zusammen leisten.
           Singoldstrom betreibe ich privat und ohne Werbung; Hinweise, Fehler und Ideen nehme ich gern per{' '}
           <a href="mailto:thorsten@singoldstrom.de">E-Mail</a> an.
         </p>
