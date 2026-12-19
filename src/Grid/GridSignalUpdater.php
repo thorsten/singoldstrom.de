@@ -16,7 +16,8 @@ use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpClientExcep
 
 /**
  * Runs inside the 15-minute irradiance cron and fetches Energy-Charts only when due: no data yet, the last fetch is
- * older than refresh_hours, or it is after publish_hour and tomorrow has no price yet. Two requests per fetch.
+ * older than refresh_hours, or it is after publish_hour and tomorrow has no price yet. Three requests per fetch; the
+ * traffic light may fail on its own without losing prices and shares.
  */
 final readonly class GridSignalUpdater
 {
@@ -31,6 +32,8 @@ final readonly class GridSignalUpdater
         private int $refreshHours,
         #[Autowire('%app.best_times.retention_days%')]
         private int $retentionDays,
+        #[Autowire('%app.best_times.postal_code%')]
+        private string $postalCode,
     ) {}
 
     /**
@@ -43,12 +46,14 @@ final readonly class GridSignalUpdater
         }
 
         try {
-            $this->update();
+            $trafficLightError = $this->update();
         } catch (HttpClientException|RuntimeException $exception) {
             return 'grid signals failed: ' . $exception->getMessage();
         }
 
-        return 'grid signals updated';
+        return null === $trafficLightError
+            ? 'grid signals updated'
+            : 'grid signals updated, traffic light failed: ' . $trafficLightError;
     }
 
     public function isDue(): bool
@@ -64,13 +69,24 @@ final readonly class GridSignalUpdater
         return (int) $now->format('G') >= $this->publishHour && !$this->signals->hasPriceBetween($from, $to);
     }
 
-    private function update(): void
+    /**
+     * @return string|null error of the traffic light request, null on success
+     */
+    private function update(): ?string
     {
         $today = $this->time->today();
         // Date-only bounds may be read as UTC or as exclusive: one day of margin on each side covers both local days
         $prices = $this->client->prices($today->modify('-1 day'), $today->modify('+2 days'));
         $shares = $this->client->renewableShares();
-        $timestamps = array_keys($prices + $shares);
+        // The traffic light is extra information: its failure must not cost the prices and shares
+        $lights = [];
+        $trafficLightError = null;
+        try {
+            $lights = $this->client->trafficLights($this->postalCode);
+        } catch (HttpClientException|RuntimeException $exception) {
+            $trafficLightError = $exception->getMessage();
+        }
+        $timestamps = array_keys($prices + $shares + $lights);
         if ([] === $timestamps) {
             throw new RuntimeException('Energy-Charts returned no values');
         }
@@ -95,8 +111,14 @@ final readonly class GridSignalUpdater
             if (null !== $share) {
                 $signal->recordRenewableShare($share, $now);
             }
+            $light = $lights[$timestamp] ?? null;
+            if (null !== $light) {
+                $signal->recordTrafficLight($light, $now);
+            }
         }
         $this->entityManager->flush();
         $this->signals->deleteBefore($now->modify(sprintf('-%d days', $this->retentionDays)));
+
+        return $trafficLightError;
     }
 }

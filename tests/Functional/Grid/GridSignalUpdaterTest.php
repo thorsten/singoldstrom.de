@@ -53,6 +53,7 @@ final class GridSignalUpdaterTest extends EstimationTestCase
         static::assertInstanceOf(GridSignal::class, $signal);
         static::assertSame(60.0, $signal->priceEurMwh);
         static::assertSame(80.0, $signal->renewableShare);
+        static::assertSame(2, $signal->trafficLight);
         static::assertSame(192, self::repository()->count());
     }
 
@@ -71,6 +72,7 @@ final class GridSignalUpdaterTest extends EstimationTestCase
                 EnergyChartsClient::TIME_KEY => [1_766_052_000],
                 EnergyChartsClient::PRICE_KEY => [80.0],
                 EnergyChartsClient::SHARE_KEY => [50.0],
+                EnergyChartsClient::SIGNAL_KEY => [2],
             ]);
         }));
 
@@ -79,6 +81,52 @@ final class GridSignalUpdaterTest extends EstimationTestCase
         // Date-only bounds may be read as UTC or as exclusive: one day of margin on each side covers both local days
         static::assertStringContainsString('start=2026-12-16', $urls[0]);
         static::assertStringContainsString('end=2026-12-19', $urls[0]);
+    }
+
+    public function testRequestsTheTrafficLightForThePostalCode(): void
+    {
+        static::mockTime(self::NOW);
+        static::bootKernel();
+        $urls = [];
+        self::mockEnergyCharts(new MockHttpClient(static function (string $_method, string $url) use (
+            &$urls,
+        ): JsonMockResponse {
+            $urls[] = $url;
+
+            return self::energyChartsResponse($url);
+        }));
+
+        static::assertSame('grid signals updated', self::updater()->updateIfDue());
+
+        $signalUrls = array_values(array_filter($urls, static fn(string $url): bool => str_contains(
+            $url,
+            EnergyChartsClient::SIGNAL_PATH,
+        )));
+        static::assertCount(1, $signalUrls);
+        static::assertStringContainsString('postal_code=86830', $signalUrls[0]);
+        static::assertStringContainsString('country=de', $signalUrls[0]);
+    }
+
+    public function testTrafficLightFailureKeepsPricesAndShares(): void
+    {
+        static::mockTime(self::NOW);
+        static::bootKernel();
+        self::mockEnergyCharts(new MockHttpClient(static fn(string $_method, string $url): MockResponse => (
+            str_contains($url, EnergyChartsClient::SIGNAL_PATH)
+                ? new MockResponse('', ['http_code' => 503])
+                : self::energyChartsResponse($url)
+        )));
+
+        static::assertSame(
+            'grid signals updated, traffic light failed: Energy-Charts HTTP 503 on /signal',
+            self::updater()->updateIfDue(),
+        );
+
+        $signal = self::repository()->findOneBy(['timestamp' => new DateTimeImmutable('2026-12-17 11:00 UTC')]);
+        static::assertInstanceOf(GridSignal::class, $signal);
+        static::assertSame(60.0, $signal->priceEurMwh);
+        static::assertSame(80.0, $signal->renewableShare);
+        static::assertNull($signal->trafficLight);
     }
 
     public function testStoresFetchTimeInUtc(): void

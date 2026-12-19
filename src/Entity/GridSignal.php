@@ -10,7 +10,8 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * Grid signals of one 15-minute step (UTC) from Energy-Charts: day-ahead price and renewable share of the load.
+ * Grid signals of one 15-minute step (UTC) from Energy-Charts: day-ahead price, renewable share of the load and the
+ * Stromampel.
  */
 #[ORM\Entity(repositoryClass: GridSignalRepository::class)]
 #[ORM\Table(name: 'grid_signal')]
@@ -29,6 +30,10 @@ class GridSignal
     #[ORM\Column(type: Types::FLOAT, nullable: true)]
     public private(set) ?float $renewableShare = null;
 
+    /** Stromampel: -1 regional congestion, 0 red, 1 yellow, 2 green (see App\Enum\TrafficLight) */
+    #[ORM\Column(type: Types::SMALLINT, nullable: true)]
+    public private(set) ?int $trafficLight = null;
+
     public function __construct(
         #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
         public private(set) DateTimeImmutable $timestamp,
@@ -45,6 +50,12 @@ class GridSignal
     public function recordRenewableShare(float $share, DateTimeImmutable $at): void
     {
         $this->renewableShare = $share;
+        $this->fetchedAt = $at;
+    }
+
+    public function recordTrafficLight(int $light, DateTimeImmutable $at): void
+    {
+        $this->trafficLight = $light;
         $this->fetchedAt = $at;
     }
 }

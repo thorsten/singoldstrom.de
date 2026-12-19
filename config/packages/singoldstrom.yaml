@@ -49,6 +49,8 @@ parameters:
     app.best_times.stale_hour: 15
     # Signale älter als so viele Tage werden gelöscht
     app.best_times.retention_days: 7
+    # Postleitzahl für die Stromampel von Energy-Charts (meldet zusätzlich regionale Netzengpässe)
+    app.best_times.postal_code: '86830'
 
     # Marktwert des Sonnenstroms: Tage, deren Erzeugung zu weniger als diesem Anteil einen Preis hat, gelten als
     # unvollständig

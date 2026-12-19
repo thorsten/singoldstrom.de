@@ -52,13 +52,15 @@ abstract class EstimationTestCase extends WebTestCase
 
     /**
      * Synthetic Energy-Charts data in 15-minute steps for the local days 17. and 18.12.2026: price 120 €/MWh at night and
-     * 60 €/MWh from 10 to 14 UTC, renewable share 40 % and 80 % from 10 to 14 UTC.
+     * 60 €/MWh from 10 to 14 UTC, renewable share 40 % and 80 % from 10 to 14 UTC. Traffic light green from 10 to
+     * 14 UTC, red from 16 to 18 UTC with a regional congestion at exactly 17:00 UTC, yellow otherwise.
      */
-    protected static function energyChartsResponses(): MockHttpClient
+    protected static function energyChartsResponse(string $url): JsonMockResponse
     {
         $times = [];
         $prices = [];
         $shares = [];
+        $lights = [];
         // Local days 17. and 18.12. (Europe/Berlin), so that 19.12. has no price
         $start = new DateTimeImmutable('2026-12-16 23:00 UTC')->getTimestamp();
         for ($timestamp = $start; $timestamp < ($start + (2 * 86_400)); $timestamp += 900) {
@@ -67,20 +69,36 @@ abstract class EstimationTestCase extends WebTestCase
             $times[] = $timestamp;
             $prices[] = $good ? 60.0 : 120.0;
             $shares[] = $good ? 80.0 : 40.0;
+            $lights[] = match (true) {
+                $good => 2,
+                17 === $hour && '00' === gmdate('i', $timestamp) => -1,
+                $hour >= 16 && $hour < 18 => 0,
+                default => 1,
+            };
         }
 
-        return new MockHttpClient(static fn(string $_method, string $url): JsonMockResponse => (
-            str_contains($url, EnergyChartsClient::PRICE_PATH)
-                ? new JsonMockResponse([
-                    EnergyChartsClient::LICENSE_KEY => 'CC BY 4.0 from Bundesnetzagentur | SMARD.de',
-                    EnergyChartsClient::TIME_KEY => $times,
-                    EnergyChartsClient::PRICE_KEY => $prices,
-                ])
-                : new JsonMockResponse([
-                    EnergyChartsClient::TIME_KEY => $times,
-                    EnergyChartsClient::SHARE_KEY => $shares,
-                ])
-        ));
+        return match (true) {
+            str_contains($url, EnergyChartsClient::PRICE_PATH) => new JsonMockResponse([
+                EnergyChartsClient::LICENSE_KEY => 'CC BY 4.0 from Bundesnetzagentur | SMARD.de',
+                EnergyChartsClient::TIME_KEY => $times,
+                EnergyChartsClient::PRICE_KEY => $prices,
+            ]),
+            str_contains($url, EnergyChartsClient::SIGNAL_PATH) => new JsonMockResponse([
+                EnergyChartsClient::TIME_KEY => $times,
+                EnergyChartsClient::SIGNAL_KEY => $lights,
+            ]),
+            default => new JsonMockResponse([
+                EnergyChartsClient::TIME_KEY => $times,
+                EnergyChartsClient::SHARE_KEY => $shares,
+            ]),
+        };
+    }
+
+    protected static function energyChartsResponses(): MockHttpClient
+    {
+        return new MockHttpClient(
+            static fn(string $_method, string $url): JsonMockResponse => self::energyChartsResponse($url),
+        );
     }
 
     protected static function mockEnergyCharts(?MockHttpClient $client = null): void
