@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clockTime, formatDate, formatDateTime, formatEnergy, formatNumber, formatPeak, formatPercent, formatPower } from './format';
+import { clockTime, formatDate, formatDateTime, formatDuration, formatEnergy, formatEuro, formatNumber, formatPeak, formatPercent, formatPower } from './format';
 
 // Intl liefert geschützte Leerzeichen; für die Vergleiche normalisieren
 const n = (value: string): string => value.replace(/ | /g, ' ');
@@ -28,5 +28,22 @@ describe('format', () => {
     expect(clockTime('2026-12-17T12:15:00+01:00')).toBe('12:15');
     expect(formatDate('2026-12-14T03:10:00+01:00')).toBe('14.12.2026');
     expect(n(formatDateTime('2026-12-17T11:00:00Z'))).toBe('17.12.2026, 12:00');
+  });
+});
+
+describe('formatEuro', () => {
+  it('rounds to whole euros', () => {
+    expect(formatEuro(452.1)).toBe('452 €');
+    expect(formatEuro(12345.6)).toBe('12.346 €');
+  });
+});
+
+describe('formatDuration', () => {
+  it('names hours and minutes', () => {
+    expect(formatDuration(4)).toBe('4 Stunden');
+    expect(formatDuration(1)).toBe('1 Stunde');
+    expect(formatDuration(1.25)).toBe('1 Stunde 15 Minuten');
+    expect(formatDuration(0.75)).toBe('45 Minuten');
+    expect(formatDuration(0)).toBe('0 Stunden');
   });
 });

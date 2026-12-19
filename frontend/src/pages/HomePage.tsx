@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import type { BestTimes, Buildout, ChargingStations, Generation, Segments, Summary } from '../api/types';
+import type { BestTimes, Buildout, ChargingStations, Generation, Market, Segments, Summary } from '../api/types';
 import { ChargingSection } from '../components/charging/ChargingSection';
 import { BestTimesCard } from '../components/dashboard/BestTimesCard';
 import { GreenHint } from '../components/dashboard/GreenHint';
@@ -13,6 +13,7 @@ import { useApi } from '../hooks/useApi';
 // Recharts ist groß: Charts erst nachladen, damit Live-Zahl und KPIs sofort stehen
 const DayChart = lazy(() => import('../components/dashboard/DayChart').then((module) => ({ default: module.DayChart })));
 const BuildoutChart = lazy(() => import('../components/dashboard/BuildoutChart').then((module) => ({ default: module.BuildoutChart })));
+const MarketCard = lazy(() => import('../components/dashboard/MarketCard').then((module) => ({ default: module.MarketCard })));
 
 /** Live-Daten alle 5 Minuten neu laden */
 export const POLL_MS = 5 * 60 * 1000;
@@ -24,6 +25,7 @@ export function HomePage() {
   const segments = useApi<Segments>('/api/segments');
   const stations = useApi<ChargingStations>('/api/charging-stations');
   const bestTimes = useApi<BestTimes>('/api/best-times', POLL_MS);
+  const market = useApi<Market>('/api/market', POLL_MS);
 
   return (
     <>
@@ -53,6 +55,16 @@ export function HomePage() {
           <BestTimesCard bestTimes={bestTimes.data} />
         ) : (
           <Placeholder state={bestTimes.status} label="Beste Zeit für Strom" />
+        )}
+      </div>
+
+      <div className="container-page mt-8">
+        {market.status === 'ok' ? (
+          <Suspense fallback={<Placeholder state="loading" label="Sonnenstrom am Strommarkt" />}>
+            <MarketCard market={market.data} />
+          </Suspense>
+        ) : (
+          <Placeholder state={market.status} label="Sonnenstrom am Strommarkt" />
         )}
       </div>
 

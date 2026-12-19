@@ -46,3 +46,19 @@ export function formatDate(iso: string): string {
     new Date(iso),
   );
 }
+
+/** Euro ohne Nachkommastellen: „12.346 €“ */
+export function formatEuro(value: number): string {
+  return `${formatNumber(value)} €`;
+}
+
+/** Dauer aus Viertelstunden: „4 Stunden“, „1 Stunde 15 Minuten“, „45 Minuten“ */
+export function formatDuration(hours: number): string {
+  const whole = Math.floor(hours);
+  const minutes = Math.round((hours - whole) * 60);
+  const hourText = `${whole} ${whole === 1 ? 'Stunde' : 'Stunden'}`;
+  if (minutes === 0) {
+    return hourText;
+  }
+  return whole === 0 ? `${minutes} Minuten` : `${hourText} ${minutes} Minuten`;
+}

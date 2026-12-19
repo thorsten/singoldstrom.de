@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, Generation, Meta, Segments, Summary } from '../api/types';
+import type { BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, Generation, Market, MarketDay, Meta, Segments, Summary } from '../api/types';
 
 const quarter = (day: string, index: number): string => {
   const minutes = index * 15;
@@ -120,6 +120,7 @@ export const meta: Meta = {
       reportRenewableShare: 0.44,
     },
     bestTimes: { weightRenewable: 0.5, weightPrice: 0.3, weightPv: 0.2, windowHours: 3 },
+    market: { minPricedShare: 0.95 },
   },
 };
 
@@ -171,7 +172,26 @@ export const bestTimes: BestTimes = {
   attribution: 'Börsenstrompreise: Bundesnetzagentur | SMARD.de (CC BY 4.0) via Energy-Charts. Erneuerbaren-Anteil: Energy-Charts / Fraunhofer ISE (CC BY 4.0)',
 };
 
+const marketDay = (date: string, valueEur: number, negativeHours = 0, complete = true): MarketDay => ({
+  date,
+  complete,
+  energyKwh: 10_000,
+  valueEur,
+  negativeHours,
+  negativeEnergyKwh: negativeHours > 0 ? 6200 : 0,
+  pricedShare: complete ? 1 : 0.9,
+});
+
+export const market: Market = {
+  today: marketDay('2026-12-17', 452.1, 4, false),
+  days: [marketDay('2026-12-15', 980), marketDay('2026-12-16', 700, 0, false), marketDay('2026-12-17', 452.1, 4, false)],
+  months: [{ month: '2026-12', energyKwh: 30_000, valueEur: 2132.1, negativeHours: 4, negativeEnergyKwh: 6200, days: 3 }],
+  updatedAt: '2026-12-17T12:00:00+01:00',
+  attribution: 'Börsenstrompreise: Bundesnetzagentur | SMARD.de (CC BY 4.0) via Energy-Charts',
+};
+
 export const API: Record<string, unknown> = {
+  '/api/market': market,
   '/api/best-times': bestTimes,
   '/api/charging-stations': chargingStations,
   '/api/summary': summary,

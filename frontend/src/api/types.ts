@@ -107,6 +107,7 @@ export interface Meta {
     location: { latitude: number; longitude: number };
     consumption: ConsumptionAssumptions;
     bestTimes: { weightRenewable: number; weightPrice: number; weightPv: number; windowHours: number };
+    market: { minPricedShare: number };
   };
 }
 
@@ -154,6 +155,33 @@ export interface BestTimeDay {
 
 export interface BestTimes {
   days: BestTimeDay[];
+  updatedAt: string | null;
+  attribution: string;
+}
+
+export interface MarketDay {
+  date: string;
+  complete: boolean;
+  energyKwh: number;
+  valueEur: number;
+  negativeHours: number;
+  negativeEnergyKwh: number;
+  pricedShare: number;
+}
+
+export interface MarketMonth {
+  month: string;
+  energyKwh: number;
+  valueEur: number;
+  negativeHours: number;
+  negativeEnergyKwh: number;
+  days: number;
+}
+
+export interface Market {
+  today: MarketDay | null;
+  days: MarketDay[];
+  months: MarketMonth[];
   updatedAt: string | null;
   attribution: string;
 }
