@@ -10,6 +10,7 @@ use App\Entity\OrientationBucket;
 use App\Enum\ImportType;
 use App\Grid\GridSignalUpdater;
 use App\Import\ImportFinishedEvent;
+use App\Market\MarketDayUpdater;
 use App\Repository\GenerationEstimateRepository;
 use App\Repository\ImportRunRepository;
 use App\Repository\OrientationBucketRepository;
@@ -41,6 +42,7 @@ final readonly class IrradianceUpdater
         private EntityManagerInterface $entityManager,
         private EventDispatcherInterface $dispatcher,
         private GridSignalUpdater $grid,
+        private MarketDayUpdater $market,
         private ClockInterface $clock,
         #[Autowire('%app.estimation.performance_ratio%')]
         private float $performanceRatio,
@@ -73,6 +75,8 @@ final readonly class IrradianceUpdater
         // Grid signals do not depend on the irradiance: fetched even if Open-Meteo failed, and never fail the run
         $grid = $this->grid->updateIfDue();
         $suffix = '' === $grid ? '' : ', ' . $grid;
+        // Market value after the grid signals, so new prices count at once; it never fails the run either
+        $suffix .= ', ' . $this->market->update();
         if (null === $error) {
             $run->succeed($count, $this->clock->now(), $message . $suffix);
         } else {

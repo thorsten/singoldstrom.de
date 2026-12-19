@@ -269,7 +269,8 @@ final class CronTest extends EstimationTestCase
 
         $run = self::latestRun();
         static::assertSame(ImportStatus::Failed, $run->status);
-        static::assertStringEndsWith(', grid signals updated', (string) $run->message);
+        static::assertStringContainsString(', grid signals updated', (string) $run->message);
+        static::assertStringEndsWith(', market days updated', (string) $run->message);
         static::assertSame(192, self::em()->getRepository(GridSignal::class)->count());
     }
 
