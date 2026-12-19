@@ -298,6 +298,19 @@ Wie 5.1, mit `app:charging:extract` → `POST /api/internal/import/charging`.
 - [ ] **Leichte Sprache:** eigene Seite, die das Dashboard in Leichter Sprache erklärt (kurze Sätze, ein Gedanke pro Satz, Bilder bzw. Icons). Nach Möglichkeit von einer Prüfgruppe gegenlesen lassen
 - [ ] **Öffentliche Statusseite:** `/status` mit letztem Lauf, Ergebnis und Alter der Daten je Import bzw. Cron (MaStR, Ladesäulen, Einstrahlung, Preise, KBA). Ampel pro Quelle; Schwellwerte in der Config. Keine internen Details wie Tokens, Pfade oder Stacktraces
 
+### Phase 9 – Winter: Wasserkraft und Wärmepumpen
+- [ ] **Wasserkraft live:** geschätzte aktuelle Leistung der Wasserkraftanlagen im Stadtgebiet, analog zur PV-Schätzung
+  - Anlagen: aus dem MaStR (Energieträger Wasser, AGS `09772200`) mit Leistung, Inbetriebnahme, Standort und, falls angegeben, Gewässer. Laut Energienutzungsplan (Tabelle 29, Stand 2022): 8 Anlagen, 5.170 kW, 21.361 MWh/a. Abweichungen beim Import prüfen
+  - Abfluss: Daten des Gewässerkundlichen Dienstes Bayern (gkd.bayern.de). Je Anlage den passenden Abflusspegel am selben Gewässer zuordnen (Zuordnung in der Config, nicht automatisch raten). Lizenz CC BY 4.0, Quellenvermerk „Gewässerkundlicher Dienst Bayern“. Vor dem Bau klären: maschineller Zugriff (Download-Formate, Aktualisierungsintervall, Abrufregeln), welche Pegel für die betroffenen Gewässer existieren
+  - Modell (bewusst einfach, auf `/ueber` erklärt): Leistung je Anlage = Nennleistung × min(1, Q / Q_Ausbau). Q_Ausbau unbekannt, daher pro Anlage einen Kalibrierfaktor ansetzen, sodass die Jahressumme über alle Anlagen zur Erzeugung aus dem Energienutzungsplan passt (21.361 MWh/a). Mindestabfluss bzw. Restwasser vereinfacht als Abschlag. Klar als Schätzung kennzeichnen
+  - Darstellung: eigene Kachel und Linie in der Tageskurve, Anteil an der Eigenversorgungsquote, im Strommix. Keine Betreibernamen natürlicher Personen
+  - Cron: Abfluss stündlich (bzw. im Takt der Pegeldaten), Cache in der DB
+- [ ] **Wärmepumpen-Wetter:** „Heute arbeiten Wärmepumpen mit rund 3,4 kWh Wärme pro kWh Strom“
+  - Außentemperatur aus Open-Meteo (bereits angebunden), stündlich und Prognose für morgen
+  - Modell: COP-Schätzung für Luft-Wasser-Wärmepumpen über den Carnot-Ansatz (COP ≈ η × T_Vorlauf / (T_Vorlauf − T_Außen), Temperaturen in Kelvin, Gütegrad η ≈ 0,45) oder über eine typische Herstellerkurve, getrennt für Fußbodenheizung (Vorlauf 35 °C) und Heizkörper (Vorlauf 55 °C). Parameter in der Config, Methodik auf `/ueber`, klar als Richtwert kennzeichnen
+  - Zusatz: Heizgradtage des Tages und des Monats, Vergleich zum Vorjahr
+  - Saisonale Startseite: Von Oktober bis März stehen Wasserkraft und Wärmepumpen-Wetter weiter oben, von April bis September die PV
+
 ## 9. Ideen für später
 
 - Live-Belegung der Ladesäulen über die Mobilithek (dynamische Daten nach AFIR). Vorher prüfen,
