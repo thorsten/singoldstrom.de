@@ -181,16 +181,19 @@
 }
 
 @layer components {
+  /* Seitenrand mindestens so breit wie die Safe Area (Notch im Querformat, installierte PWA) */
   .container-page {
     margin-inline: auto;
     width: 100%;
     max-width: 1280px;
-    padding-inline: 16px;
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
   }
 
   @media (min-width: 640px) {
     .container-page {
-      padding-inline: 32px;
+      padding-left: max(32px, env(safe-area-inset-left));
+      padding-right: max(32px, env(safe-area-inset-right));
     }
   }
 

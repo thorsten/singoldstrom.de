@@ -72,7 +72,7 @@ Kartenschatten hell: `0 1px 2px rgba(18,26,51,.06), 0 8px 24px rgba(18,26,51,.07
 - Zahlenformat deutsch: `3.412 kW`, `38,6 MWp` (`Intl.NumberFormat('de-DE')`)
 
 ## Form und Raum
-- Container `max-width: 1280px`, Seitenrand 32 px (mobil 16 px)
+- Container `max-width: 1280px`, Seitenrand 32 px (mobil 16 px), mindestens so breit wie die Safe Area (`env(safe-area-inset-*)`, installierte App)
 - Radien: Karten 20–24 px, innere Kacheln 14 px, Pills und Buttons voll rund
 - Abstände im 4er-Raster; zwischen Sektionen 32 px, in Karten 28 px Innenabstand (unter 640 px: 20 px)
 - Mobil (ab 320 px) scrollt nichts quer: Einspaltige Grids mit `grid-cols-[minmax(0,1fr)]`, breite Tabellen in `overflow-x-auto`, Umschalter-Pills mobil über die volle Breite. `html, body` haben `overflow-x: clip` nur als Netz.

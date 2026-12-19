@@ -14,7 +14,7 @@ const NAV: NavItem[] = [
 
 export function Header({ path }: { path: string }) {
   return (
-    <header className="bg-hero text-white">
+    <header className="bg-hero pt-[env(safe-area-inset-top)] text-white">
       {/* Mobil steht die Navigation immer in einer eigenen Zeile: kein schriftabhängiger Umbruch, kein Layout-Shift */}
       <div className="container-page grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-4 py-5 md:grid-cols-[1fr_auto_auto]">
         <Logo />

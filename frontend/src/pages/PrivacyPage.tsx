@@ -24,6 +24,11 @@ export function PrivacyPage() {
         (localStorage) unter dem Schlüssel <code>singoldstrom-theme</code>. Der Wert verlässt Ihr Gerät nicht und dient nur
         der Darstellung. Sie können ihn jederzeit über die Browsereinstellungen löschen.
       </p>
+      <p>
+        Damit sich die Seite als App installieren lässt und offline lesbar bleibt, legt ein Service Worker die Seiten, die
+        Programmdateien und die zuletzt abgerufenen Energiedaten im Cache Ihres Browsers ab. Darin stehen keine Angaben über
+        Sie, und nichts davon wird an uns oder Dritte übertragen. Sie können den Cache über die Browsereinstellungen löschen.
+      </p>
       <h2>Karte</h2>
       <p>
         Die Kartenkacheln von OpenStreetMap werden über unseren eigenen Server ausgeliefert und zwischengespeichert. Ihr Browser

@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     {# Theme vor dem ersten Paint setzen, damit nichts aufblitzt. Schlüssel wie in frontend/src/theme/theme.ts #}
     <script>
         (function () {
@@ -20,6 +20,10 @@
     <link rel="canonical" href="{{ canonical }}">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Singoldstrom">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     {% set og_image = app.request.schemeAndHttpHost ~ '/og-image.png' %}
     <meta property="og:type" content="website">
     <meta property="og:locale" content="de_DE">
