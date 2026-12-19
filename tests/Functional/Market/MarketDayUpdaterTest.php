@@ -4,16 +4,26 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Market;
 
+use App\Api\LocalTime;
 use App\Entity\GenerationEstimate;
 use App\Entity\GridSignal;
+use App\Entity\ImportRun;
 use App\Entity\MarketDay;
+use App\Enum\ImportStatus;
+use App\Enum\ImportType;
 use App\Market\MarketDayFigures;
 use App\Market\MarketDayUpdater;
+use App\Repository\GenerationEstimateRepository;
+use App\Repository\GridSignalRepository;
 use App\Repository\MarketDayRepository;
 use App\Tests\Functional\EstimationTestCase;
 use DateTimeImmutable;
 use DateTimeZone;
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Driver\PDO\Exception as PdoDriverException;
+use Doctrine\DBAL\Exception\ConnectionLost;
 use Doctrine\ORM\EntityManagerInterface;
+use PDOException;
 
 final class MarketDayUpdaterTest extends EstimationTestCase
 {
@@ -140,5 +150,43 @@ final class MarketDayUpdaterTest extends EstimationTestCase
         static::assertSame('market days updated', self::updater()->update());
 
         static::assertSame(450.0, self::repository()->findOneByDate(self::local('2026-12-16'))?->valueEur);
+    }
+
+    /**
+     * A database error while writing the market days must not fail the run or close the entity manager, which the
+     * run itself still needs afterwards.
+     */
+    public function testDatabaseErrorDoesNotFailTheCronRun(): void
+    {
+        static::mockTime(self::NOW);
+        $client = static::createClient();
+        $client->disableReboot();
+        self::importMastrFixture();
+        self::mockOpenMeteo();
+        $connection = static::createStub(Connection::class);
+        $connection
+            ->method('transactional')
+            ->willThrowException(
+                new ConnectionLost(PdoDriverException::new(new PDOException('server has gone away')), null),
+            );
+        $container = static::getContainer();
+        $estimates = $container->get(GenerationEstimateRepository::class);
+        $signals = $container->get(GridSignalRepository::class);
+        $time = $container->get(LocalTime::class);
+        static::assertInstanceOf(GenerationEstimateRepository::class, $estimates);
+        static::assertInstanceOf(GridSignalRepository::class, $signals);
+        static::assertInstanceOf(LocalTime::class, $time);
+        $container->set(MarketDayUpdater::class, new MarketDayUpdater($estimates, $signals, $connection, $time, 2));
+
+        $client->request('GET', '/api/internal/cron/irradiance?token=test-cron-token');
+        static::assertResponseIsSuccessful();
+
+        $run = self::em()
+            ->getRepository(ImportRun::class)
+            ->findOneBy(['type' => ImportType::Irradiance], ['id' => 'DESC']);
+        static::assertInstanceOf(ImportRun::class, $run);
+        static::assertSame(ImportStatus::Success, $run->status);
+        static::assertStringContainsString(', market days failed: ', (string) $run->message);
+        static::assertTrue(self::em()->isOpen());
     }
 }
