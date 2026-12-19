@@ -34,7 +34,9 @@
    "district": "Schwabmünchen",
    "municipalityKey": "09772200",
    "latitude": null,
-   "longitude": null
+   "longitude": null,
+   "municipal": false,
+   "municipalName": null
   },
   {
    "mastrNumber": "SEE900000000002",
@@ -52,7 +54,9 @@
    "district": "Mittelstetten",
    "municipalityKey": "09772200",
    "latitude": null,
-   "longitude": null
+   "longitude": null,
+   "municipal": false,
+   "municipalName": null
   },
   {
    "mastrNumber": "SEE900000000003",
@@ -70,7 +74,9 @@
    "district": "Schwabegg",
    "municipalityKey": "09772200",
    "latitude": 48.162,
-   "longitude": 10.721
+   "longitude": 10.721,
+   "municipal": true,
+   "municipalName": "PV Grundschule"
   },
   {
    "mastrNumber": "SEE900000000004",
@@ -88,7 +94,9 @@
    "district": "Schwabmünchen",
    "municipalityKey": "09772200",
    "latitude": null,
-   "longitude": null
+   "longitude": null,
+   "municipal": false,
+   "municipalName": null
   },
   {
    "mastrNumber": "SEE900000000005",
@@ -106,7 +114,9 @@
    "district": "Schwabmünchen",
    "municipalityKey": "09772200",
    "latitude": null,
-   "longitude": null
+   "longitude": null,
+   "municipal": false,
+   "municipalName": null
   },
   {
    "mastrNumber": "SEE900000000006",
@@ -124,7 +134,9 @@
    "district": "Birkach",
    "municipalityKey": "",
    "latitude": null,
-   "longitude": null
+   "longitude": null,
+   "municipal": false,
+   "municipalName": null
   },
   {
    "mastrNumber": "SEE900000000009",
@@ -142,7 +154,9 @@
    "district": "Klimmach",
    "municipalityKey": "09772200",
    "latitude": null,
-   "longitude": null
+   "longitude": null,
+   "municipal": false,
+   "municipalName": null
   }
  ],
  "storageUnits": [

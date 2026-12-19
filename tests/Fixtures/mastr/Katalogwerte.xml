@@ -23,5 +23,7 @@
   <Katalogwert><Id>852</Id><Wert>Freiflächensolaranlage</Wert><KatalogKategorieId>82</KatalogKategorieId></Katalogwert>
   <Katalogwert><Id>853</Id><Wert>Gebäudesolaranlage</Wert><KatalogKategorieId>82</KatalogKategorieId></Katalogwert>
   <Katalogwert><Id>2961</Id><Wert>Steckerfertige Solaranlage (sog. Balkonkraftwerk)</Wert><KatalogKategorieId>82</KatalogKategorieId></Katalogwert>
+  <Katalogwert><Id>517</Id><Wert>Natürliche Person</Wert><KatalogKategorieId>10</KatalogKategorieId></Katalogwert>
+  <Katalogwert><Id>518</Id><Wert>Organisation</Wert><KatalogKategorieId>10</KatalogKategorieId></Katalogwert>
   <Katalogwert><Id>999</Id><KatalogKategorieId>1</KatalogKategorieId></Katalogwert>
 </Katalogwerte>

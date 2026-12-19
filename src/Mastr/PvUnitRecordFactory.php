@@ -8,7 +8,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Maps the fields of one EinheitSolar element to a PvUnitRecord. Coordinates are only kept for
- * larger units; operator, unit name and address details are never copied.
+ * larger units; operator and address details are never copied, the unit name only for municipal operators.
  */
 final readonly class PvUnitRecordFactory
 {
@@ -20,8 +20,9 @@ final readonly class PvUnitRecordFactory
 
     /**
      * @param array<string, string> $fields
+     * @param array<string, true> $municipalOperators confirmed municipal operators (organisations only)
      */
-    public function create(array $fields, CatalogMapper $mapper): PvUnitRecord
+    public function create(array $fields, CatalogMapper $mapper, array $municipalOperators = []): PvUnitRecord
     {
         $grossKwp = XmlElementStream::float($fields, 'Bruttoleistung') ?? 0.0;
         $withCoordinates = $grossKwp >= $this->minKwpForCoordinates;
@@ -44,6 +45,22 @@ final readonly class PvUnitRecordFactory
             latitude: $withCoordinates ? XmlElementStream::float($fields, 'Breitengrad') : null,
             longitude: $withCoordinates ? XmlElementStream::float($fields, 'Laengengrad') : null,
             locationNumber: $fields['LokationMaStRNummer'] ?? null,
+            municipal: self::municipal($fields, $municipalOperators),
         );
+    }
+
+    /**
+     * @param array<string, string> $fields
+     * @param array<string, true> $municipalOperators
+     */
+    private static function municipal(array $fields, array $municipalOperators): ?MunicipalUnit
+    {
+        if (!array_key_exists($fields['AnlagenbetreiberMastrNummer'] ?? '', $municipalOperators)) {
+            return null;
+        }
+
+        $name = mb_substr(trim($fields['NameStromerzeugungseinheit'] ?? ''), 0, 120);
+
+        return new MunicipalUnit('' === $name ? null : $name);
     }
 }

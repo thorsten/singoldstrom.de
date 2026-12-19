@@ -73,6 +73,14 @@ class PvUnit
     #[ORM\Column(nullable: true)]
     public private(set) ?float $longitude = null;
 
+    /** Operated by the city or one of its municipal companies (app.mastr.municipal_operators) */
+    #[ORM\Column(options: ['default' => false])]
+    public private(set) bool $municipal = false;
+
+    /** Unit name from the register, only for municipal units */
+    #[ORM\Column(length: 120, nullable: true)]
+    public private(set) ?string $municipalName = null;
+
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     public private(set) DateTimeImmutable $importedAt;
 
@@ -107,6 +115,8 @@ class PvUnit
         $this->municipalityKey = $record->municipalityKey;
         $this->latitude = $record->latitude;
         $this->longitude = $record->longitude;
+        $this->municipal = null !== $record->municipal;
+        $this->municipalName = $record->municipal?->name;
         $this->importedAt = $importedAt;
     }
 }

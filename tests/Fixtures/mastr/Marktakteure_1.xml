@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Marktakteure>
+  <Marktakteur>
+    <MastrNummer>ABR900000000777</MastrNummer>
+    <Personenart>518</Personenart>
+    <Firmenname>Stadt Musterstadt</Firmenname>
+  </Marktakteur>
+  <Marktakteur>
+    <MastrNummer>ABR900000000888</MastrNummer>
+    <Personenart>517</Personenart>
+  </Marktakteur>
+  <Marktakteur>
+    <MastrNummer>ABR900000000999</MastrNummer>
+    <Personenart>518</Personenart>
+    <Firmenname>Fiktive Solar GmbH</Firmenname>
+  </Marktakteur>
+</Marktakteure>

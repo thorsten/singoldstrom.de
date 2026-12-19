@@ -58,7 +58,7 @@
     <EinheitMastrNummer>SEE900000000003</EinheitMastrNummer>
     <DatumLetzteAktualisierung>2026-11-02T10:12:00.0000000</DatumLetzteAktualisierung>
     <LokationMaStRNummer>SEL900000000003</LokationMaStRNummer>
-    <AnlagenbetreiberMastrNummer>ABR900000000999</AnlagenbetreiberMastrNummer>
+    <AnlagenbetreiberMastrNummer>ABR900000000777</AnlagenbetreiberMastrNummer>
     <Land>84</Land>
     <Bundesland>1403</Bundesland>
     <Landkreis>Augsburg</Landkreis>
@@ -73,7 +73,7 @@
 
     <EinheitSystemstatus>472</EinheitSystemstatus>
     <EinheitBetriebsstatus>35</EinheitBetriebsstatus>
-    <NameStromerzeugungseinheit>Fiktive Anlage</NameStromerzeugungseinheit>
+    <NameStromerzeugungseinheit>PV Grundschule</NameStromerzeugungseinheit>
     <Energietraeger>2495</Energietraeger>
     <Bruttoleistung>749.5</Bruttoleistung>
     <Nettonennleistung>749.5</Nettonennleistung>
@@ -86,7 +86,7 @@
     <EinheitMastrNummer>SEE900000000004</EinheitMastrNummer>
     <DatumLetzteAktualisierung>2026-11-02T10:12:00.0000000</DatumLetzteAktualisierung>
     <LokationMaStRNummer>SEL900000000004</LokationMaStRNummer>
-    <AnlagenbetreiberMastrNummer>ABR900000000999</AnlagenbetreiberMastrNummer>
+    <AnlagenbetreiberMastrNummer>ABR900000000888</AnlagenbetreiberMastrNummer>
     <Land>84</Land>
     <Bundesland>1403</Bundesland>
     <Landkreis>Augsburg</Landkreis>

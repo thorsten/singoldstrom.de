@@ -25,6 +25,9 @@ final class ExtractResult
         'storageScanned' => 0,
         'storageMatched' => 0,
         'storageWithoutCapacity' => 0,
+        'municipalUnits' => 0,
+        'municipalOperatorIsPerson' => 0,
+        'municipalOperatorUnknown' => 0,
     ];
 
     public function increment(string $key, int $by = 1): void

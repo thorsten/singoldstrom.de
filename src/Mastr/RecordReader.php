@@ -47,6 +47,12 @@ final readonly class RecordReader
         return '' === $value ? null : $value;
     }
 
+    /** Only a real JSON true counts; anything else (missing, "yes", 1) is false */
+    public function bool(string $key): bool
+    {
+        return true === ($this->data[$key] ?? false);
+    }
+
     public function float(string $key): ?float
     {
         if (!array_key_exists($key, $this->data)) {

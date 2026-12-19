@@ -13,6 +13,7 @@ use App\Mastr\CatalogMapper;
 use App\Mastr\DistrictResolver;
 use App\Mastr\MastrExtractor;
 use App\Mastr\MunicipalityFilter;
+use App\Mastr\OperatorDirectory;
 use App\Mastr\PvUnitRecord;
 use App\Mastr\PvUnitRecordFactory;
 use App\Mastr\StorageExtractor;
@@ -25,7 +26,10 @@ final class MastrExtractorTest extends TestCase
 {
     private const string FIXTURES = __DIR__ . '/../../Fixtures/mastr';
 
-    private function extractor(): MastrExtractor
+    /**
+     * @param list<string> $municipalOperators
+     */
+    private function extractor(array $municipalOperators = []): MastrExtractor
     {
         $districts = new DistrictResolver('Schwabmünchen');
         $filter = new MunicipalityFilter('09772200', ['86830']);
@@ -35,6 +39,8 @@ final class MastrExtractorTest extends TestCase
             $filter,
             new StorageExtractor($districts, $filter),
             new PvUnitRecordFactory($districts, 30.0),
+            new OperatorDirectory(),
+            $municipalOperators,
         );
     }
 
@@ -133,6 +139,40 @@ final class MastrExtractorTest extends TestCase
         static::assertStringNotContainsString('SEL9', $json);
         static::assertArrayHasKey('stats', $result->toArray([])['meta']);
         static::assertInstanceOf(StorageUnitRecord::class, $result->storageUnits[0]);
+    }
+
+    public function testMarksMunicipalUnitsOnlyForOrganisations(): void
+    {
+        $result = $this->extractor(['ABR900000000777', 'ABR900000000888', 'ABR900000000000'])->extract(self::FIXTURES);
+        $municipal = array_values(array_filter(
+            $result->pvUnits,
+            static fn(PvUnitRecord $record): bool => null !== $record->municipal,
+        ));
+
+        static::assertCount(1, $municipal);
+        static::assertSame('SEE900000000003', $municipal[0]->mastrNumber);
+        static::assertSame('PV Grundschule', $municipal[0]->municipal?->name);
+        static::assertSame(1, $result->stats['municipalUnits']);
+        static::assertSame(1, $result->stats['municipalOperatorIsPerson']);
+        static::assertSame(1, $result->stats['municipalOperatorUnknown']);
+        foreach ($result->pvUnits as $record) {
+            static::assertSame('SEE900000000003' === $record->mastrNumber, null !== $record->municipal);
+        }
+
+        $json = json_encode($result->toArray([]), JSON_THROW_ON_ERROR);
+        static::assertStringNotContainsString('Fiktive Anlage', $json);
+        static::assertStringNotContainsString('ABR900000000', $json);
+    }
+
+    public function testWithoutConfiguredOperatorsNoUnitIsMunicipal(): void
+    {
+        $result = $this->extractor()->extract(self::FIXTURES);
+
+        static::assertSame(
+            [],
+            array_filter($result->pvUnits, static fn(PvUnitRecord $record): bool => null !== $record->municipal),
+        );
+        static::assertSame(0, $result->stats['municipalUnits']);
     }
 
     public function testReadsDirectlyFromZip(): void

@@ -51,6 +51,9 @@ final class MastrExtractCommandTest extends KernelTestCase
         static::assertCount(3, $data['storageUnits']);
         static::assertSame('09772200', $data['meta']['municipalityKey']);
         static::assertStringContainsString('Operating kWp', $tester->getDisplay());
+        // The test config lists ABR900000000888, which the fixture registers as a natural person
+        static::assertStringContainsString('natural person', $tester->getDisplay());
+        static::assertSame(1, $data['meta']['stats']['municipalUnits']);
     }
 
     public function testDownloadsExportFirst(): void

@@ -100,6 +100,14 @@ final readonly class MastrExtractCommand
                 $result->stats,
             ),
         );
+        if (
+            ($result->stats['municipalOperatorIsPerson'] ?? 0) > 0
+            || ($result->stats['municipalOperatorUnknown'] ?? 0) > 0
+        ) {
+            $io->warning(
+                'Some entries of app.mastr.municipal_operators were ignored: unknown in Marktakteure or registered as natural person.',
+            );
+        }
         $io->success(sprintf('Written %s', $output));
 
         return Command::SUCCESS;

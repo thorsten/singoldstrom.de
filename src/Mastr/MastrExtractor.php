@@ -4,27 +4,39 @@ declare(strict_types=1);
 
 namespace App\Mastr;
 
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+
 /**
  * Streams the MaStR full export (ZIP or unpacked directory) and keeps solar and storage units of one municipality.
  *
- * Files used: Katalogwerte.xml, EinheitenSolar_*.xml, EinheitenStromSpeicher_*.xml, AnlagenStromSpeicher_*.xml.
- * Personal data (operator, unit names, streets) is never copied into the result.
+ * Files used: Katalogwerte.xml, EinheitenSolar_*.xml, EinheitenStromSpeicher_*.xml, AnlagenStromSpeicher_*.xml and
+ * Marktakteure_*.xml (only to confirm that configured municipal operators are organisations).
+ * Personal data (operator, unit names, streets) is never copied into the result; unit names only for confirmed
+ * municipal operators.
  */
 final readonly class MastrExtractor
 {
+    /**
+     * @param list<string> $municipalOperators MaStR numbers of municipal operators (app.mastr.municipal_operators)
+     */
     public function __construct(
         private CatalogMapper $catalogMapper,
         private MunicipalityFilter $filter,
         private StorageExtractor $storageExtractor,
         private PvUnitRecordFactory $recordFactory,
+        private OperatorDirectory $operators,
+        #[Autowire('%app.mastr.municipal_operators%')]
+        private array $municipalOperators = [],
     ) {}
 
     public function extract(string $directory): ExtractResult
     {
-        $mapper = $this->catalogMapper->withCatalog($this->loadCatalog($directory));
+        $catalog = $this->loadCatalog($directory);
+        $mapper = $this->catalogMapper->withCatalog($catalog);
         $result = new ExtractResult();
 
-        $locationToPv = $this->extractSolar($directory, $mapper, $result);
+        $municipal = $this->operators->confirmOrganisations($directory, $catalog, $this->municipalOperators, $result);
+        $locationToPv = $this->extractSolar($directory, $mapper, $result, $municipal);
         $this->storageExtractor->extract($directory, $mapper, $result, $locationToPv);
 
         return $result;
@@ -48,10 +60,16 @@ final readonly class MastrExtractor
     }
 
     /**
+     * @param array<string, true> $municipal confirmed municipal operators
+     *
      * @return array<string, string> Lokation number => PV unit number (to link storage units)
      */
-    private function extractSolar(string $directory, CatalogMapper $mapper, ExtractResult $result): array
-    {
+    private function extractSolar(
+        string $directory,
+        CatalogMapper $mapper,
+        ExtractResult $result,
+        array $municipal,
+    ): array {
         $locationToPv = [];
         foreach (XmlElementStream::files($directory, 'EinheitenSolar') as $file) {
             foreach (XmlElementStream::read($file, 'EinheitSolar', $this->filter->mightMatch(...)) as $fields) {
@@ -67,8 +85,11 @@ final readonly class MastrExtractor
                     continue;
                 }
 
-                $record = $this->recordFactory->create($fields, $mapper);
+                $record = $this->recordFactory->create($fields, $mapper, $municipal);
                 $result->pvUnits[] = $record;
+                if (null !== $record->municipal) {
+                    $result->increment('municipalUnits');
+                }
                 if (null !== $record->locationNumber) {
                     $locationToPv[$record->locationNumber] = $record->mastrNumber;
                 }

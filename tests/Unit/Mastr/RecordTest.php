@@ -51,6 +51,26 @@ final class RecordTest extends TestCase
         static::assertSame(PvUnitRecord::fromArray($record->toArray())->toArray(), $record->toArray());
     }
 
+    public function testPvRecordKeepsTheMunicipalFlagAndName(): void
+    {
+        $record = PvUnitRecord::fromArray([
+            'mastrNumber' => 'SEE1',
+            'municipal' => true,
+            'municipalName' => 'PV Grundschule',
+        ]);
+
+        static::assertSame('PV Grundschule', $record->municipal?->name);
+        static::assertSame(PvUnitRecord::fromArray($record->toArray())->toArray(), $record->toArray());
+    }
+
+    public function testOlderRecordsWithoutTheMunicipalFieldsStayReadable(): void
+    {
+        $record = PvUnitRecord::fromArray(['mastrNumber' => 'SEE1', 'municipal' => 'yes']);
+
+        static::assertNull($record->municipal);
+        static::assertFalse($record->toArray()['municipal']);
+    }
+
     public function testPvRecordDefaultsForUnknownValues(): void
     {
         $record = PvUnitRecord::fromArray(['mastrNumber' => 'SEE1', 'orientation' => 'sideways', 'status' => []]);

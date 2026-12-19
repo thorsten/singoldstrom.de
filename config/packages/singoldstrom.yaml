@@ -60,6 +60,14 @@ parameters:
     # Neu berechnet werden heute und so viele Vortage (die Satellitenkorrektur überschreibt die letzten 24–48 h)
     app.market.recompute_days: 2
 
+    # „Was macht die Stadt selbst?“: MaStR-Nummern (ABR…) der städtischen Betreiber, ermittelt mit app:mastr:operators.
+    # Nur Organisationen; ein Betreiber, der im Register als natürliche Person geführt wird, wird ignoriert
+    app.mastr.municipal_operators: []
+    # Ertrag je kWp der städtischen Anlagen, solange keine Referenzdatei (app:scenario:build-reference) vorliegt
+    app.municipal.fallback_specific_yield: 950
+    # Referenzjahr für Szenario-Regler und Jahresertrag (eingecheckt, ohne externe Calls zur Laufzeit)
+    app.scenario.reference_file: '%kernel.project_dir%/config/scenario/reference-2025.json'
+
     # Umrechnungen unter der Live-Zahl: Energie je Einheit (kWh) mit Quelle; Texte im Frontend (lib/equivalents.ts)
     app.equivalents:
         - { key: 'household_day', kwh: 8.2, source: 'Annahme: Durchschnittshaushalt mit 3.000 kWh im Jahr, vom Betreiber zu bestätigen' }
@@ -93,3 +101,8 @@ parameters:
     # Einordnung auf /ueber: Anteil erneuerbarer Erzeugung (alle Quellen, nicht nur PV) am Verbrauch laut Bericht
     app.consumption.report_renewable_share: 0.44
     app.consumption.profile_file: '%kernel.project_dir%/config/load-profiles/bdew-2025.json'
+
+when@test:
+    parameters:
+        app.mastr.municipal_operators: ['ABR900000000777', 'ABR900000000888']
+        app.scenario.reference_file: '%kernel.project_dir%/tests/Fixtures/scenario/missing.json'

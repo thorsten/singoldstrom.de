@@ -60,6 +60,9 @@ final class MastrImportTest extends WebTestCase
         $em = self::em();
         static::assertSame(7, $em->getRepository(PvUnit::class)->count());
         static::assertSame(3, $em->getRepository(StorageUnit::class)->count());
+        $municipal = $em->getRepository(PvUnit::class)->findBy(['municipal' => true]);
+        static::assertCount(1, $municipal);
+        static::assertSame('PV Grundschule', $municipal[0]->municipalName);
         $run = $em->getRepository(ImportRun::class)->findOneBy([]);
         static::assertInstanceOf(ImportRun::class, $run);
         static::assertSame(ImportStatus::Success, $run->status);

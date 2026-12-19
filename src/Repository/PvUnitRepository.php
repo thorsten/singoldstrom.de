@@ -36,6 +36,16 @@ class PvUnitRepository extends ServiceEntityRepository
         return $this->findBy(['status' => UnitStatus::Operating]);
     }
 
+    /**
+     * Operating units of municipal operators, largest first.
+     *
+     * @return list<PvUnit>
+     */
+    public function findMunicipalOperating(): array
+    {
+        return $this->findBy(['status' => UnitStatus::Operating, 'municipal' => true], ['grossKwp' => 'DESC']);
+    }
+
     public function sumOperatingKwp(): float
     {
         $value = $this
