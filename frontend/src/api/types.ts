@@ -129,6 +129,7 @@ export interface Meta {
     consumption: ConsumptionAssumptions;
     bestTimes: { weightRenewable: number; weightPrice: number; weightPv: number; windowHours: number };
     market: { minPricedShare: number };
+    scenario: { roundTripEfficiency: number; fallbackSpecificYield: number };
   };
 }
 

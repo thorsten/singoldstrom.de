@@ -13,6 +13,7 @@ use App\Api\GenerationProvider;
 use App\Api\LocalTime;
 use App\Api\MetaProvider;
 use App\Api\MunicipalProvider;
+use App\Api\ScenarioAssumptions;
 use App\Api\ScenarioProvider;
 use App\Api\SegmentProvider;
 use App\Api\SummaryProvider;
@@ -43,6 +44,7 @@ final readonly class DashboardController
         private MunicipalProvider $municipal,
         private ScenarioProvider $scenario,
         private EvShareProvider $evShare,
+        private ScenarioAssumptions $scenarioAssumptions,
     ) {}
 
     /**
@@ -104,7 +106,14 @@ final readonly class DashboardController
     #[Cache(maxage: 3600, public: true)]
     public function meta(): JsonResponse
     {
-        return self::json([...$this->meta->meta(), 'equivalents' => $this->equivalents->equivalents()]);
+        $meta = $this->meta->meta();
+        $assumptions = is_array($meta['assumptions'] ?? null) ? $meta['assumptions'] : [];
+
+        return self::json([
+            ...$meta,
+            'assumptions' => [...$assumptions, 'scenario' => $this->scenarioAssumptions->assumptions()],
+            'equivalents' => $this->equivalents->equivalents(),
+        ]);
     }
 
     #[Route('/api/best-times', name: 'api_best_times', methods: ['GET'])]

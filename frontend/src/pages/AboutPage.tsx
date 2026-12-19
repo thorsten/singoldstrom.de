@@ -130,7 +130,7 @@ export function AboutPage() {
         fest. Es sind immer Organisationen, nie natürliche Personen; nur bei diesen Anlagen zeigen wir den Namen aus dem Register.
       </p>
       <p>
-        Der Jahresertrag ist geschätzt: installierte Leistung × durchschnittlicher Ertrag je kWp aller Anlagen der Stadt im
+        Der Jahresertrag ist geschätzt: installierte Leistung × durchschnittlicher Ertrag je kWp aller Anlagen in Schwabmünchen im
         Referenzjahr (bzw. ein pauschaler Wert, solange das Referenzjahr fehlt). Ausrichtung und Verschattung der einzelnen Anlage
         bleiben unberücksichtigt.
       </p>
@@ -143,6 +143,17 @@ export function AboutPage() {
         heutigen. Alle Speicher zählen als ein gemeinsamer Speicher, der nur mit Überschuss lädt; die zeitgleiche Deckung ist deshalb
         eine Obergrenze. Das ist ein Gedankenspiel, keine Prognose.
       </p>
+      {meta.status === 'ok' ? (
+        <ul data-testid="scenario-assumptions">
+          <li>
+            Wirkungsgrad eines vollen Lade- und Entladezyklus: {formatPercent(meta.data.assumptions.scenario.roundTripEfficiency)}
+          </li>
+          <li>
+            Ertrag der städtischen Anlagen, solange das Wetterjahr fehlt:{' '}
+            {formatNumber(meta.data.assumptions.scenario.fallbackSpecificYield)} kWh je kWp und Jahr
+          </li>
+        </ul>
+      ) : null}
 
       <h2>E-Auto-Anteil</h2>
       <p>

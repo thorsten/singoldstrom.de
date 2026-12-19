@@ -29,6 +29,9 @@ describe('AboutPage', () => {
     expect(screen.getByRole('heading', { name: 'Eigenversorgung' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Anlagen der Stadt' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Gedankenspiel' })).toBeInTheDocument();
+    expect(screen.getByTestId('scenario-assumptions')).toHaveTextContent('Wirkungsgrad eines vollen Lade- und Entladezyklus: 90 %');
+    expect(screen.getByTestId('scenario-assumptions')).toHaveTextContent('950 kWh je kWp');
+    expect(screen.getByText(/aller Anlagen in Schwabmünchen/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'E-Auto-Anteil' })).toBeInTheDocument();
     expect(screen.getByText(/Plug-in-Hybride/)).toBeInTheDocument();
     expect(screen.getByText(/Pkw mit Elektroantrieb/, { selector: 'a' }).parentElement).toHaveTextContent('Stand 01.12.2026');

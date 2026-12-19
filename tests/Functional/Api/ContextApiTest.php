@@ -1,0 +1,155 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Functional\Api;
+
+use App\Entity\EvShare;
+use App\Entity\ImportRun;
+use App\Enum\ImportType;
+use App\Scenario\ReferenceYear;
+use DateTimeImmutable;
+use Doctrine\ORM\EntityManagerInterface;
+
+/**
+ * Phase 7 endpoints: municipal units, scenario, electric car share.
+ */
+final class ContextApiTest extends ApiTestCase
+{
+    public function testMunicipalUnitsWithTheFallbackYield(): void
+    {
+        $this->world(withEstimates: false);
+        $data = $this->get('/api/municipal');
+
+        static::assertSame(
+            [[
+                'name' => 'PV Grundschule',
+                'kwp' => 749.5,
+                'commissionedYear' => 2021,
+                'estimatedAnnualKwh' => 712_030.0,
+            ]],
+            $data['units'],
+        );
+        static::assertSame(['count' => 1, 'kwp' => 749.5, 'estimatedAnnualKwh' => 712_030.0], $data['totals']);
+        static::assertSame(950.0, $data['specificYieldKwhPerKwp']);
+        static::assertSame('config', $data['specificYieldSource']);
+    }
+
+    public function testMunicipalUnitsUseTheReferenceYear(): void
+    {
+        $this->world(withEstimates: false);
+        $file = (string) tempnam(sys_get_temp_dir(), 'ref');
+        file_put_contents($file, json_encode([
+            'year' => 2025,
+            'pvPerKwp' => [600.0, 400.5],
+            'consumptionKw' => [1.0, 1.0],
+        ]));
+        static::getContainer()->set(ReferenceYear::class, new ReferenceYear($file));
+
+        try {
+            $data = $this->get('/api/municipal');
+        } finally {
+            unlink($file);
+        }
+
+        static::assertSame(1001.0, $data['specificYieldKwhPerKwp']);
+        static::assertSame('reference-2025', $data['specificYieldSource']);
+        static::assertSame(749_870.0, $data['units'][0]['estimatedAnnualKwh']); // 749.5 × 1000.5
+    }
+
+    public function testScenarioIsUnavailableWithoutReferenceYear(): void
+    {
+        $this->world(withEstimates: false);
+        $this->client->request('GET', '/api/scenario');
+
+        static::assertResponseStatusCodeSame(503);
+        static::assertStringContainsString(
+            'private',
+            (string) $this->client->getResponse()->headers->get('Cache-Control'),
+        );
+        static::assertStringContainsString(
+            'no-store',
+            (string) $this->client->getResponse()->headers->get('Cache-Control'),
+        );
+        static::assertStringContainsString(
+            'app:scenario:build-reference',
+            (string) $this->client->getResponse()->getContent(),
+        );
+    }
+
+    public function testScenarioDeliversSeriesCurrentFleetAndAssumptions(): void
+    {
+        $this->world(withEstimates: false);
+        $file = (string) tempnam(sys_get_temp_dir(), 'ref');
+        file_put_contents($file, json_encode([
+            'year' => 2025,
+            'pvPerKwp' => [0.0, 0.5, 0.1],
+            'consumptionKw' => [10.0, 12.0, 11.0],
+        ]));
+        static::getContainer()->set(ReferenceYear::class, new ReferenceYear($file));
+
+        try {
+            $data = $this->get('/api/scenario');
+        } finally {
+            unlink($file);
+        }
+
+        static::assertSame(2025, $data['year']);
+        static::assertSame([0.0, 0.5, 0.1], $data['pvPerKwp']);
+        static::assertSame([10.0, 12.0, 11.0], $data['consumptionKw']);
+        // Operating units of the fixture: 9.86 + 14.4 + 749.5 + 0.8 + 6.2 kWp
+        static::assertSame(
+            ['pvKwp' => 780.8, 'pvUnits' => 5, 'storageKwh' => 24.6, 'storageUnits' => 3],
+            $data['current'],
+        );
+        static::assertSame(
+            ['roundTripEfficiency' => 0.9, 'strategy' => 'greedy', 'gridCharging' => false],
+            $data['assumptions'],
+        );
+    }
+
+    public function testEvShareListsEveryConfiguredMunicipalityInOrder(): void
+    {
+        $this->world(withEstimates: false);
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        static::assertInstanceOf(EntityManagerInterface::class, $em);
+        $fetchedAt = new DateTimeImmutable('2026-12-01 03:00 UTC');
+        foreach ([
+            ['09772200', '2026-10-01', 8.2],
+            ['09772200', '2023-01-01', 3.7],
+            ['09772125', '2026-07-01', 7.1],
+        ] as [$ags, $period, $share]) {
+            $row = new EvShare($ags, new DateTimeImmutable($period), $fetchedAt);
+            $row->update('x', $share, $fetchedAt);
+            $em->persist($row);
+        }
+        $run = new ImportRun(ImportType::EvShare, $fetchedAt);
+        $run->succeed(3, $fetchedAt);
+        $em->persist($run);
+        $em->flush();
+
+        $data = $this->get('/api/ev-share');
+
+        static::assertSame('09772200', $data['primaryAgs']);
+        static::assertSame('2026-12-01', $data['fetchedAt']);
+        static::assertSame(['09772200', '09772125', '09772147', '09761000'], array_column($data['series'], 'ags'));
+        static::assertSame('Schwabmünchen', $data['series'][0]['name']);
+        static::assertSame(
+            [['period' => '2023-01', 'share' => 3.7], ['period' => '2026-10', 'share' => 8.2]],
+            $data['series'][0]['points'],
+        );
+        static::assertSame([], $data['series'][2]['points']);
+    }
+
+    public function testMetaListsTheScenarioAssumptions(): void
+    {
+        $this->world(withEstimates: false);
+        $data = $this->get('/api/meta');
+
+        static::assertSame(
+            ['roundTripEfficiency' => 0.9, 'fallbackSpecificYield' => 950.0],
+            $data['assumptions']['scenario'],
+        );
+        static::assertSame(0.8, $data['assumptions']['performanceRatio']);
+    }
+}

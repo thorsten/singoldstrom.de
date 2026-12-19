@@ -139,6 +139,7 @@ export const meta: Meta = {
     },
     bestTimes: { weightRenewable: 0.5, weightPrice: 0.3, weightPv: 0.2, windowHours: 3 },
     market: { minPricedShare: 0.95 },
+    scenario: { roundTripEfficiency: 0.9, fallbackSpecificYield: 950 },
   },
 };
 
