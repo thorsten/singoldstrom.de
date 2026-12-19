@@ -50,11 +50,19 @@ final class ChangesProviderTest extends TestCase
                 'comparedTo' => '2026-12-10',
                 'minGroup' => 3,
                 'pv' => ['added' => 12, 'addedKwp' => 84.3, 'removed' => 2, 'removedKwp' => null],
-                'balcony' => ['added' => 3, 'addedKwp' => 2.4],
+                'balcony' => ['added' => 3],
                 'storage' => ['added' => 0, 'addedKwh' => null, 'removed' => 0, 'removedKwh' => null],
             ],
             self::present(self::changes()),
         );
+    }
+
+    public function testBalconyCapacityIsNeverPublished(): void
+    {
+        // 4 new units, 3 of them balcony: both groups pass the threshold, but their difference is one single unit
+        $data = self::present(self::changes(pvAdded: 4));
+
+        static::assertSame(['added' => 3], $data['balcony']);
     }
 
     public function testThreshold(): void

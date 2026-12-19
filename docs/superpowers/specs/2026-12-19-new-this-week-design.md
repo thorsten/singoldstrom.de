@@ -122,7 +122,7 @@ Migration: eine Spalte `changes JSON DEFAULT NULL` an `import_run`. Bestehende L
     "comparedTo": "2026-12-10",
     "minGroup": 3,
     "pv": { "added": 12, "addedKwp": 84.2, "removed": 2, "removedKwp": null },
-    "balcony": { "added": 5, "addedKwp": 4.1 },
+    "balcony": { "added": 5 },
     "storage": { "added": 7, "addedKwh": 63.0, "removed": 0, "removedKwh": null }
   }
 }
@@ -157,8 +157,9 @@ Satzformen (Zahlen über `formatNumber`, `formatPeak` und `formatEnergy` aus `li
 | Alles 0 | „Seit dem 10.12.2026 keine neuen Anlagen im Register.“ |
 | `latestChanges` ist `null` | nichts |
 
-Das Datum ist `comparedTo` (Datum des vorigen Imports). Die Balkonkraftwerke zeigen nur die Anzahl, damit der Satz
-kurz bleibt; `balcony.addedKwp` steht für spätere Nutzung in der API, wird aber nicht angezeigt.
+Das Datum ist `comparedTo` (Datum des vorigen Imports). Die Balkonkraftwerke zeigen nur die Anzahl. Die API liefert
+für sie bewusst keine Leistung: Aus PV-Leistung minus Balkon-Leistung ließe sich sonst die Leistung von ein oder
+zwei übrigen Anlagen errechnen, auch wenn beide Gruppen für sich über der Schwelle liegen.
 
 ## `/ueber`
 

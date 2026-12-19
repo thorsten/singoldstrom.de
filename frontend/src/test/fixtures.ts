@@ -44,7 +44,7 @@ export const latestChanges: LatestChanges = {
   comparedTo: '2026-12-10',
   minGroup: 3,
   pv: { added: 12, addedKwp: 84.2, removed: 2, removedKwp: null },
-  balcony: { added: 5, addedKwp: 4.1 },
+  balcony: { added: 5 },
   storage: { added: 7, addedKwh: 63, removed: 0, removedKwh: null },
 };
 

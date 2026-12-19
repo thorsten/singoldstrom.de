@@ -78,7 +78,8 @@ export interface LatestChanges {
   /** Gruppen mit weniger Anlagen haben keine Leistung (null) */
   minGroup: number;
   pv: { added: number; addedKwp: number | null; removed: number; removedKwp: number | null };
-  balcony: { added: number; addedKwp: number | null };
+  /** Nur die Anzahl: aus PV minus Balkon ließe sich sonst die Leistung weniger Einzelanlagen errechnen */
+  balcony: { added: number };
   storage: { added: number; addedKwh: number | null; removed: number; removedKwh: number | null };
 }
 

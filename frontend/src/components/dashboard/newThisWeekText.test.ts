@@ -6,7 +6,7 @@ import { newThisWeekText } from './newThisWeekText';
 const none: LatestChanges = {
   ...latestChanges,
   pv: { added: 0, addedKwp: null, removed: 0, removedKwp: null },
-  balcony: { added: 0, addedKwp: null },
+  balcony: { added: 0 },
   storage: { added: 0, addedKwh: null, removed: 0, removedKwh: null },
 };
 
@@ -30,7 +30,7 @@ describe('newThisWeekText', () => {
       newThisWeekText({
         ...none,
         pv: { added: 1, addedKwp: null, removed: 1, removedKwp: null },
-        balcony: { added: 1, addedKwp: null },
+        balcony: { added: 1 },
         storage: { added: 1, addedKwh: null, removed: 1, removedKwh: null },
       }),
     ).toBe('Seit dem 10.12.2026: 1 neue Anlage, davon 1 Balkonkraftwerk. Dazu 1 neuer Speicher. 1 Anlage außer Betrieb. 1 Speicher außer Betrieb.');

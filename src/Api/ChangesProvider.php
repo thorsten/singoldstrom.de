@@ -15,7 +15,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * Additions and removals of the latest successful MaStR import for the „Neu seit dem letzten Import“ sentence.
  * Groups smaller than the threshold carry no capacity, so no single unit can be recognised.
  *
- * @phpstan-type Changes array{importedAt: string, comparedTo: string, minGroup: int, pv: array{added: int, addedKwp: ?float, removed: int, removedKwp: ?float}, balcony: array{added: int, addedKwp: ?float}, storage: array{added: int, addedKwh: ?float, removed: int, removedKwh: ?float}}
+ * @phpstan-type Changes array{importedAt: string, comparedTo: string, minGroup: int, pv: array{added: int, addedKwp: ?float, removed: int, removedKwp: ?float}, balcony: array{added: int}, storage: array{added: int, addedKwh: ?float, removed: int, removedKwh: ?float}}
  */
 final readonly class ChangesProvider
 {
@@ -63,10 +63,8 @@ final readonly class ChangesProvider
                 'removed' => $changes->pvRemoved,
                 'removedKwp' => $capacity($changes->pvRemoved, $changes->pvRemovedKwp),
             ],
-            'balcony' => [
-                'added' => $changes->balconyAdded,
-                'addedKwp' => $capacity($changes->balconyAdded, $changes->balconyAddedKwp),
-            ],
+            // Count only: PV minus balcony capacity would reveal the capacity of the few remaining units
+            'balcony' => ['added' => $changes->balconyAdded],
             'storage' => [
                 'added' => $changes->storageAdded,
                 'addedKwh' => $capacity($changes->storageAdded, $changes->storageAddedKwh),

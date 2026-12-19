@@ -205,7 +205,7 @@ final class DashboardApiTest extends EstimationTestCase
         static::assertIsArray($changes);
         static::assertSame(3, $changes['minGroup']);
         static::assertSame(['added' => 3, 'addedKwp' => 2.4, 'removed' => 0, 'removedKwp' => null], $changes['pv']);
-        static::assertSame(['added' => 3, 'addedKwp' => 2.4], $changes['balcony']);
+        static::assertSame(['added' => 3], $changes['balcony']);
         static::assertSame(
             ['added' => 0, 'addedKwh' => null, 'removed' => 0, 'removedKwh' => null],
             $changes['storage'],
