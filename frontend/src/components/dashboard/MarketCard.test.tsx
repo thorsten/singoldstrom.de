@@ -46,10 +46,23 @@ describe('MarketCard', () => {
     expect(screen.getByRole('cell', { name: 'November 2026' })).toBeInTheDocument();
   });
 
-  it('copes without today', () => {
+  it('claims nothing about today without data for today', () => {
     render(<MarketCard market={{ ...market, today: null }} />);
 
     expect(screen.getByTestId('market-value')).toHaveTextContent('–');
+    expect(screen.getByTestId('market-negative')).toHaveTextContent('–');
+    expect(screen.queryByText('Heute keine negativen Preise')).not.toBeInTheDocument();
+    // The last stored day is not today: it must not be marked as running
+    expect(screen.queryByText(/läuft noch\)/)).not.toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Marktwert pro Tag im Dezember 2026/ })).toBeInTheDocument();
+  });
+
+  it('shows a placeholder until the first day is computed', () => {
+    render(<MarketCard market={{ ...market, today: null, days: [], months: [] }} />);
+
+    expect(screen.getByRole('heading', { name: 'Sonnenstrom am Strommarkt' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Noch keine Marktdaten');
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
 
   it('explains negative prices on request', async () => {

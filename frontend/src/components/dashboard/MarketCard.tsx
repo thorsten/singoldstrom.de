@@ -53,7 +53,11 @@ function Figures({ today }: { today: MarketDay | null }) {
       </div>
       <div>
         <h3 className="text-sm font-semibold text-muted">Negative Preise heute</h3>
-        {today && today.negativeHours > 0 ? (
+        {today === null ? (
+          <p data-testid="market-negative" className="mt-1 font-display text-3xl font-semibold tabular-nums">
+            –
+          </p>
+        ) : today.negativeHours > 0 ? (
           <>
             <p data-testid="market-negative" className="mt-1 font-display text-3xl font-semibold tabular-nums">
               {formatDuration(today.negativeHours)}
@@ -78,16 +82,31 @@ function Figures({ today }: { today: MarketDay | null }) {
 export function MarketCard({ market }: { market: Market }) {
   const colors = useThemeColors();
   const [mode, setMode] = useState<Mode>('month');
-  const today = market.today?.date ?? market.days[market.days.length - 1]?.date ?? '';
+  // Nur ein Eintrag für heute ist „läuft noch“; fehlt er (vor dem ersten Lauf des Tages), ist der letzte Tag abgeschlossen
+  const today = market.today?.date ?? '';
+  const month = (market.today?.date ?? market.days[market.days.length - 1]?.date ?? '').slice(0, 7);
   const showYear = market.months.length >= 2;
   const active: Mode = showYear ? mode : 'month';
-  const rows = active === 'month' ? market.days.map((day) => dayRow(day, today)) : market.months.map((month) => monthRow(month, today.slice(0, 7)));
+  const rows = active === 'month' ? market.days.map((day) => dayRow(day, today)) : market.months.map((item) => monthRow(item, month));
   const total = rows.reduce((sum, row) => sum + row.valueEur, 0);
   const label =
     active === 'month'
-      ? `Marktwert pro Tag im ${today ? monthName(today.slice(0, 7)) : 'laufenden Monat'}, bisher ${formatEuro(total)}.`
+      ? `Marktwert pro Tag im ${month ? monthName(month) : 'laufenden Monat'}, bisher ${formatEuro(total)}.`
       : `Marktwert pro Monat in den letzten zwölf Monaten, zusammen ${formatEuro(total)}.`;
   const fill = (row: Row): string => (row.state === 'running' ? colors.sun : row.state === 'incomplete' ? 'url(#market-hatch)' : colors.bar);
+
+  if (market.today === null && market.days.length === 0) {
+    return (
+      <section aria-labelledby="market-heading" className="card">
+        <h2 id="market-heading" className="text-h2 font-semibold">
+          Sonnenstrom am Strommarkt
+        </h2>
+        <p role="status" className="mt-4 text-sm text-muted">
+          Noch keine Marktdaten. Die erste Berechnung folgt mit dem nächsten Datenabruf.
+        </p>
+      </section>
+    );
+  }
 
   return (
     <section aria-labelledby="market-heading" className="card">
