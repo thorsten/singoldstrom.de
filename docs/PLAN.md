@@ -290,16 +290,17 @@ Wie 5.1, mit `app:charging:extract` → `POST /api/internal/import/charging`.
   - all-inkl-Cronjob für `/api/internal/cron/ev-share` angelegt (19.12.2026, monatlich am 5. um 4:37 Uhr)
 
 ### Phase 8 – Rahmen, Alltag, Offenheit
-- [ ] **Ausschöpfung des Dachpotenzials:** Fortschrittsbalken „Schwabmünchen nutzt X % seines PV-Dachpotenzials“ (installierte Dach-PV aus dem MaStR geteilt durch das technische Dachpotenzial)
-  - Quelle für das Potenzial: Energienutzungsplan (bifa, 27.03.2025), Kapitel 15 Schwabmünchen, Abbildung 100 (Potenzialdiagramm, S. 122). Achtung: Der Text nennt keinen Zahlenwert, das Potenzial steht nur im Diagramm. Wert dort ablesen oder bei der Stadt bzw. beim bifa erfragen; alternativ das Statistikdatenblatt des LfU (Energie-Atlas Bayern) für Schwabmünchen prüfen, das eine Potenzial-Spalte hat. Nicht schätzen
-  - Bestand laut Tabelle 29 (Stand 2022) als Plausibilitätscheck für den MaStR-Import: PV-Dachflächen 1.090 Anlagen, 15.095 kW, 12.077 MWh/a; PV-Freifläche 1 Anlage, 161 kW; Wasserkraft 8 Anlagen, 5.170 kW, 21.361 MWh/a (für den Strommix interessant)
-  - Wert, Quelle und Datenstand in die Config und auf `/ueber`
-- [ ] **Kalender-Abo für grüne Stunden:** iCal-Feed (`GET /api/best-times.ics`) mit den Zeitfenstern aus „Beste Zeit für Strom“ für heute und morgen. Ohne Konto, ohne personenbezogene Daten, `Cache-Control` passend zum täglichen Cron. Anleitung zum Abonnieren (iPhone, Android, Outlook) auf der Seite
-- [ ] **Rekorde-Seite:** sonnigster Tag, höchste geschätzte Leistung, längste „grüne“ Phase, erster Tag über X MWh, Monats- und Jahresbestwerte. Aus den gespeicherten Schätzungen berechnet; Rekorde nach einer Satelliten-Nachkorrektur neu bewerten
-- [ ] **Vermiedenes CO₂:** geschätzte PV-Erzeugung × Emissionsfaktor des deutschen Strommixes („Heute rund 7 t CO₂ vermieden“). Faktor mit Quelle und Jahr in der Config (z. B. Umweltbundesamt, CO₂-Emissionsfaktor Strommix; Lizenz/Zitierweise prüfen). Klar als Schätzung kennzeichnen, Methodik auf `/ueber`
-- [ ] **Datendownloads:** aggregierte Zeitreihen (Tageserträge, Zubau pro Jahr, Ortsteile, E-Auto-Anteil) als CSV unter `/daten`. Pro Datei die Quellen und Lizenzen der Ursprungsdaten (MaStR, Open-Meteo CC BY 4.0, KBA dl-de/by-2-0, Energy-Charts/SMARD CC BY 4.0) und eine Lizenz für die eigenen Schätzungen (z. B. CC BY 4.0) angeben. Keine Einzelanlagen
-- [ ] **Leichte Sprache:** eigene Seite, die das Dashboard in Leichter Sprache erklärt (kurze Sätze, ein Gedanke pro Satz, Bilder bzw. Icons). Nach Möglichkeit von einer Prüfgruppe gegenlesen lassen
-- [ ] **Öffentliche Statusseite:** `/status` mit letztem Lauf, Ergebnis und Alter der Daten je Import bzw. Cron (MaStR, Ladesäulen, Einstrahlung, Preise, KBA). Ampel pro Quelle; Schwellwerte in der Config. Keine internen Details wie Tokens, Pfade oder Stacktraces
+- [x] **Kalender-Abo für grüne Stunden:** iCal-Feed (`GET /api/best-times.ics`) mit den Zeitfenstern aus „Beste Zeit für Strom“ für heute und morgen. Ohne Konto, ohne personenbezogene Daten, `Cache-Control` passend zum täglichen Cron. Anleitung zum Abonnieren (iPhone, Android, Outlook) auf der Seite (umgesetzt am 19.12.2026, Entwurf: `docs/superpowers/specs/2026-12-19-phase-8-design.md`)
+- [x] **Rekorde-Seite:** sonnigster Tag, höchste geschätzte Leistung, längste „grüne“ Phase, erster Tag über X MWh, Monats- und Jahresbestwerte. Aus den gespeicherten Schätzungen berechnet; Rekorde nach einer Satelliten-Nachkorrektur neu bewerten (umgesetzt am 19.12.2026, Entwurf: `docs/superpowers/specs/2026-12-19-phase-8-design.md`)
+- [x] **Vermiedenes CO₂:** geschätzte PV-Erzeugung × Emissionsfaktor des deutschen Strommixes („Heute rund 7 t CO₂ vermieden“). Faktor mit Quelle und Jahr in der Config (z. B. Umweltbundesamt, CO₂-Emissionsfaktor Strommix; Lizenz/Zitierweise prüfen). Klar als Schätzung kennzeichnen, Methodik auf `/ueber` (umgesetzt am 19.12.2026, Entwurf: `docs/superpowers/specs/2026-12-19-phase-8-design.md`)
+- [x] **Datendownloads:** aggregierte Zeitreihen (Tageserträge, Zubau pro Jahr, Ortsteile, E-Auto-Anteil) als CSV unter `/daten`. Pro Datei die Quellen und Lizenzen der Ursprungsdaten (MaStR, Open-Meteo CC BY 4.0, KBA dl-de/by-2-0, Energy-Charts/SMARD CC BY 4.0) und eine Lizenz für die eigenen Schätzungen (z. B. CC BY 4.0) angeben. Keine Einzelanlagen (umgesetzt am 19.12.2026 mit Nutzungsbereichen statt Ortsteilen, weil das MaStR keine Ortsteile kennt; Entwurf: `docs/superpowers/specs/2026-12-19-phase-8-design.md`)
+- [x] **Leichte Sprache:** eigene Seite, die das Dashboard in Leichter Sprache erklärt (kurze Sätze, ein Gedanke pro Satz, Bilder bzw. Icons). Nach Möglichkeit von einer Prüfgruppe gegenlesen lassen (umgesetzt am 19.12.2026, Entwurf: `docs/superpowers/specs/2026-12-19-phase-8-design.md`)
+- [x] **Öffentliche Statusseite:** `/status` mit letztem Lauf, Ergebnis und Alter der Daten je Import bzw. Cron (MaStR, Ladesäulen, Einstrahlung, Preise, KBA). Ampel pro Quelle; Schwellwerte in der Config. Keine internen Details wie Tokens, Pfade oder Stacktraces (umgesetzt am 19.12.2026, Entwurf: `docs/superpowers/specs/2026-12-19-phase-8-design.md`)
+- [ ] Schritte des Betreibers zu Phase 8:
+  - CO₂-Faktor und Jahr aus der aktuellen UBA-Veröffentlichung in `app.co2.*` eintragen (Lizenz bzw. Zitierweise prüfen); bis dahin bleibt alles CO₂-Bezogene ausgeblendet
+  - Nach dem Deploy `daily_generation` einmalig füllen: `POST /api/internal/daily/rebuild?from=JJJJ-MM-TT&to=JJJJ-MM-TT` mit dem Import-Token als Bearer, je Aufruf höchstens 62 Tage, ab der ältesten Schätzung
+  - Leichte Sprache von einer Prüfgruppe gegenlesen lassen
+  - Desktop-Navigation mit fünf Einträgen und den Seitenkopf mit „Leichte Sprache“ bei 320 px prüfen
 
 ### Phase 9 – Winter: Wasserkraft und Wärmepumpen
 - [ ] **Wasserkraft live:** geschätzte aktuelle Leistung der Wasserkraftanlagen im Stadtgebiet, analog zur PV-Schätzung
@@ -327,6 +328,10 @@ Grundlage: Art. 20 AFIR (VO (EU) 2023/1804). Betreiber öffentlich zugänglicher
 
 ## 9. Ideen für später
 
+- **Ausschöpfung des Dachpotenzials:** Fortschrittsbalken „Schwabmünchen nutzt X % seines PV-Dachpotenzials“ (installierte Dach-PV aus dem MaStR geteilt durch das technische Dachpotenzial) Zurückgestellt am 19.12.2026: Der Wert liegt nicht vor und wird nicht geschätzt.
+  - Quelle für das Potenzial: Energienutzungsplan (bifa, 27.03.2025), Kapitel 15 Schwabmünchen, Abbildung 100 (Potenzialdiagramm, S. 122). Achtung: Der Text nennt keinen Zahlenwert, das Potenzial steht nur im Diagramm. Wert dort ablesen oder bei der Stadt bzw. beim bifa erfragen; alternativ das Statistikdatenblatt des LfU (Energie-Atlas Bayern) für Schwabmünchen prüfen, das eine Potenzial-Spalte hat. Nicht schätzen
+  - Bestand laut Tabelle 29 (Stand 2022) als Plausibilitätscheck für den MaStR-Import: PV-Dachflächen 1.090 Anlagen, 15.095 kW, 12.077 MWh/a; PV-Freifläche 1 Anlage, 161 kW; Wasserkraft 8 Anlagen, 5.170 kW, 21.361 MWh/a (für den Strommix interessant)
+  - Wert, Quelle und Datenstand in die Config und auf `/ueber`
 - Nachbargemeinden (Lechfeld-Region) mit Vergleich, dann mehrere Gemeinden über die Config
 - Eigene Messwerte: Freiwillige stellen ihre PV-Leistung anonym bereit (z. B. per Home-Assistant-Integration) und kalibrieren damit die Schätzung
 - Wochen- und Jahresrückblick („Schwabmünchen hat 2026 X MWh Sonnenstrom erzeugt“)
