@@ -19,6 +19,10 @@ final class FrontendController extends AbstractController
             'title' => 'Singoldstrom – Sonnenstrom in Schwabmünchen',
             'description' => 'Wie viel Sonnenstrom erzeugt Schwabmünchen gerade? Geschätzte PV-Leistung, Ausbau von Photovoltaik und Speichern sowie alle öffentlichen Ladesäulen.',
         ],
+        'charging' => [
+            'title' => 'Ladesäulen – Singoldstrom',
+            'description' => 'Alle öffentlichen Ladesäulen im Umkreis von 5 km um Schwabmünchen: Karte, Liste, Ladeleistung und Steckertypen laut Ladesäulenregister der Bundesnetzagentur.',
+        ],
         'about' => [
             'title' => 'Über & Methodik – Singoldstrom',
             'description' => 'Wie Singoldstrom die PV-Erzeugung in Schwabmünchen schätzt: Datenquellen, Annahmen und Grenzen.',
@@ -34,6 +38,7 @@ final class FrontendController extends AbstractController
     ];
 
     #[Route('/', name: 'home', methods: ['GET'])]
+    #[Route('/ladesaeulen', name: 'charging', methods: ['GET'])]
     #[Route('/ueber', name: 'about', methods: ['GET'])]
     #[Route('/impressum', name: 'imprint', methods: ['GET'])]
     #[Route('/datenschutz', name: 'privacy', methods: ['GET'])]

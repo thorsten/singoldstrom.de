@@ -48,7 +48,7 @@ export function LiveTile({
       ) : null}
       {live?.greenCharging ? (
         <p className="mt-4">
-          <a href="#ladesaeulen" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-sun px-4 font-semibold text-[#0b1330]">
+          <a href="/ladesaeulen" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-sun px-4 font-semibold text-[#0b1330]">
             Jetzt grün laden
           </a>
         </p>

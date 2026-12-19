@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import type { BestTimes, Buildout, ChargingStations, Generation, Market, Segments, Summary } from '../api/types';
-import { ChargingSection } from '../components/charging/ChargingSection';
+import { ChargingTeaser } from '../components/charging/ChargingTeaser';
 import { BestTimesCard } from '../components/dashboard/BestTimesCard';
 import { GreenHint } from '../components/dashboard/GreenHint';
 import { KpiRow, summaryKpis } from '../components/dashboard/KpiRow';
@@ -50,7 +50,7 @@ export function HomePage() {
       {summary.status === 'ok' ? <KpiRow kpis={summaryKpis(summary.data)} /> : null}
       {summary.status === 'ok' && summary.data.live.greenCharging ? <GreenHint /> : null}
 
-      <div className="container-page mt-8">
+      <div id="beste-zeit" className="container-page mt-8 scroll-mt-6">
         {bestTimes.status === 'ok' ? (
           <BestTimesCard bestTimes={bestTimes.data} />
         ) : (
@@ -84,7 +84,7 @@ export function HomePage() {
       </div>
 
       <div className="container-page mt-8">
-        {stations.status === 'ok' ? <ChargingSection stations={stations.data} /> : <Placeholder state={stations.status} label="Ladesäulen" />}
+        {stations.status === 'ok' ? <ChargingTeaser stations={stations.data} /> : <Placeholder state={stations.status} label="Ladesäulen" />}
       </div>
     </>
   );

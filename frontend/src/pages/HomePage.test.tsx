@@ -18,7 +18,11 @@ describe('HomePage', () => {
     expect(await screen.findByRole('heading', { name: 'Sonnenstrom am Strommarkt' })).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Wer erzeugt den Strom?' })).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Ladesäulen' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Karte und Liste ansehen' })).toHaveAttribute('href', '/ladesaeulen');
+    // The map lives on its own page now: Leaflet is not loaded on the dashboard
+    expect(screen.queryByTestId('map')).not.toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Jetzt grün laden' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Zu den Ladesäulen' })).toHaveAttribute('href', '/ladesaeulen');
   });
 
   it('hides the green hint when the estimate is low', async () => {

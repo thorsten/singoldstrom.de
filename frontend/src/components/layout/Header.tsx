@@ -8,7 +8,7 @@ interface NavItem {
 
 const NAV: NavItem[] = [
   { href: '/', label: 'Dashboard' },
-  { href: '/#ladesaeulen', label: 'Ladesäulen' },
+  { href: '/ladesaeulen', label: 'Ladesäulen' },
   { href: '/ueber', label: 'Über' },
 ];
 

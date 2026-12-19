@@ -12,7 +12,7 @@ export function GreenHint() {
             <strong className="font-semibold">Jetzt grün laden:</strong> Die Solaranlagen der Stadt liefern gerade besonders viel Strom.
           </span>
         </p>
-        <a href="#ladesaeulen" className="inline-flex min-h-11 items-center rounded-full bg-btn px-5 font-semibold text-btn-text">
+        <a href="/ladesaeulen" className="inline-flex min-h-11 items-center rounded-full bg-btn px-5 font-semibold text-btn-text">
           Zu den Ladesäulen
         </a>
       </div>

@@ -11,6 +11,7 @@ describe('App', () => {
 
   it.each([
     ['/ueber', 'Über & Methodik'],
+    ['/ladesaeulen', 'Ladesäulen in Schwabmünchen'],
     ['/impressum', 'Impressum'],
     ['/datenschutz', 'Datenschutz'],
     ['/gibtsnicht', 'Seite nicht gefunden'],
@@ -31,5 +32,12 @@ describe('App', () => {
   it('marks the current navigation item', () => {
     render(<App path="/" />);
     expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('links the charging page from the navigation', () => {
+    render(<App path="/ladesaeulen" />);
+    expect(screen.getByRole('link', { name: 'Ladesäulen' })).toHaveAttribute('href', '/ladesaeulen');
+    expect(screen.getByRole('link', { name: 'Ladesäulen' })).toHaveAttribute('aria-current', 'page');
+    expect(document.title).toBe('Ladesäulen – Singoldstrom');
   });
 });

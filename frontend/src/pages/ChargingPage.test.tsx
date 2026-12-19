@@ -1,0 +1,32 @@
+import { render, screen, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { mockApi } from '../test/fixtures';
+import { ChargingPage } from './ChargingPage';
+
+vi.mock('../components/charging/StationMap', () => ({ default: () => <div data-testid="map" /> }));
+
+describe('ChargingPage', () => {
+  it('shows key figures, map and list', async () => {
+    mockApi();
+    render(<ChargingPage />);
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Ladesäulen in Schwabmünchen' })).toBeInTheDocument();
+    const figures = await screen.findByRole('region', { name: 'Kennzahlen' });
+    expect(within(figures).getByText('Standorte').nextElementSibling).toHaveTextContent('3');
+    expect(within(figures).getByText('Ladepunkte').nextElementSibling).toHaveTextContent('7');
+    expect(within(figures).getByText('Schnellladepunkte').nextElementSibling).toHaveTextContent('4');
+    expect(within(figures).getByText('57 % aller Ladepunkte')).toBeInTheDocument();
+    expect(await screen.findByTestId('map')).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Liste der Ladestandorte' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Beste Zeit für Strom' })).toHaveAttribute('href', '/#beste-zeit');
+  });
+
+  it('shows loading and error states', async () => {
+    mockApi({}, ['/api/charging-stations']);
+    render(<ChargingPage />);
+
+    expect(screen.getByRole('status')).toBeInTheDocument();
+    expect(await screen.findByText('Ladesäulen konnte nicht geladen werden.')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Kennzahlen' })).not.toBeInTheDocument();
+  });
+});

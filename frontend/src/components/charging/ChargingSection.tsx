@@ -20,11 +20,11 @@ export function ChargingSection({ stations }: { stations: ChargingStations }) {
   const points = visible.reduce((sum, station) => sum + station.properties.chargePoints, 0);
 
   return (
-    <section id="ladesaeulen" aria-labelledby="charging-heading" className="card scroll-mt-6">
+    <section aria-labelledby="charging-map-heading" className="card">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="charging-heading" className="text-h2 font-semibold">
-            Ladesäulen
+          <h2 id="charging-map-heading" className="text-h2 font-semibold">
+            Karte und Liste
           </h2>
           <p className="text-sm text-muted" aria-live="polite">
             {formatNumber(visible.length)} Standorte mit {formatNumber(points)} Ladepunkten im Umkreis von 5 km
@@ -46,12 +46,12 @@ export function ChargingSection({ stations }: { stations: ChargingStations }) {
       </div>
 
       <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <div className="h-80 lg:h-[28rem]">
+        <div className="h-96 lg:h-[36rem]">
           <Suspense fallback={<div className="h-full rounded-tile bg-track" role="status">Karte wird geladen …</div>}>
             <StationMap stations={visible} selected={selected} onSelect={setSelected} />
           </Suspense>
         </div>
-        <ul className="max-h-[28rem] space-y-2 overflow-y-auto pr-1" aria-label="Liste der Ladestandorte">
+        <ul className="max-h-[36rem] space-y-2 overflow-y-auto pr-1" aria-label="Liste der Ladestandorte">
           {visible.map((station) => (
             <li key={station.id}>
               <button
