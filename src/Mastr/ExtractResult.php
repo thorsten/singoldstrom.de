@@ -15,6 +15,16 @@ final class ExtractResult
     /** @var list<StorageUnitRecord> */
     public array $storageUnits = [];
 
+    /** @var list<HydroUnitRecord> */
+    public array $hydroUnits = [];
+
+    /**
+     * Internal while extracting, never serialised: unit number => operator MaStR number.
+     *
+     * @var array<string, string>
+     */
+    public array $operatorNumbers = [];
+
     /** @var array<string, int|float|string> */
     public array $stats = [
         'solarScanned' => 0,
@@ -28,7 +38,22 @@ final class ExtractResult
         'municipalUnits' => 0,
         'municipalOperatorIsPerson' => 0,
         'municipalOperatorUnknown' => 0,
+        'hydroMatched' => 0,
+        'operatorsOrganisation' => 0,
+        'operatorsPersonOrUnknown' => 0,
     ];
+
+    /**
+     * @param array<string, string> $fields unit fields from the export
+     */
+    public function rememberOperator(array $fields): void
+    {
+        $unit = $fields['EinheitMastrNummer'] ?? '';
+        $operator = $fields['AnlagenbetreiberMastrNummer'] ?? '';
+        if ('' !== $unit && '' !== $operator) {
+            $this->operatorNumbers[$unit] = $operator;
+        }
+    }
 
     public function increment(string $key, int $by = 1): void
     {
@@ -39,7 +64,7 @@ final class ExtractResult
     /**
      * @param array<string, mixed> $meta
      *
-     * @return array{meta: array<string, mixed>, pvUnits: list<array<string, scalar|null>>, storageUnits: list<array<string, scalar|null>>}
+     * @return array{meta: array<string, mixed>, pvUnits: list<array<string, scalar|null>>, storageUnits: list<array<string, scalar|null>>, hydroUnits: list<array<string, scalar|null>>}
      */
     public function toArray(array $meta): array
     {
@@ -50,6 +75,7 @@ final class ExtractResult
                 static fn(StorageUnitRecord $unit): array => $unit->toArray(),
                 $this->storageUnits,
             ),
+            'hydroUnits' => array_map(static fn(HydroUnitRecord $unit): array => $unit->toArray(), $this->hydroUnits),
         ];
     }
 }

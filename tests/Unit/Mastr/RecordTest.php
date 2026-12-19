@@ -9,7 +9,9 @@ use App\Enum\PvLocation;
 use App\Enum\PvUsage;
 use App\Enum\TiltClass;
 use App\Enum\UnitStatus;
+use App\Mastr\HydroUnitRecord;
 use App\Mastr\InvalidRecordException;
+use App\Mastr\Operator;
 use App\Mastr\PvUnitRecord;
 use App\Mastr\RecordReader;
 use App\Mastr\StorageUnitRecord;
@@ -61,6 +63,65 @@ final class RecordTest extends TestCase
 
         static::assertSame('PV Grundschule', $record->municipal?->name);
         static::assertSame(PvUnitRecord::fromArray($record->toArray())->toArray(), $record->toArray());
+    }
+
+    public function testOperatorRoundTripAndNoNameForPersons(): void
+    {
+        $organisation = PvUnitRecord::fromArray([
+            'mastrNumber' => 'SEE1',
+            'operatorOrganisation' => true,
+            'operatorName' => ' Stadtwerke ',
+        ]);
+        static::assertTrue($organisation->operator->organisation);
+        static::assertSame('Stadtwerke', $organisation->operator->name);
+        static::assertSame(PvUnitRecord::fromArray($organisation->toArray())->toArray(), $organisation->toArray());
+
+        // A name next to a natural person is dropped on reading
+        $person = PvUnitRecord::fromArray([
+            'mastrNumber' => 'SEE2',
+            'operatorOrganisation' => false,
+            'operatorName' => 'Max',
+        ]);
+        static::assertFalse($person->operator->organisation);
+        static::assertNull($person->operator->name);
+        static::assertNull($person->toArray()['operatorName']);
+
+        // Older JSON without the fields: natural person
+        static::assertFalse(PvUnitRecord::fromArray(['mastrNumber' => 'SEE3'])->operator->organisation);
+        static::assertSame('Werk', $person->withOperator(new Operator(true, 'Werk'))->operator->name);
+    }
+
+    public function testStorageAndHydroRecordsCarryCoordinatesAndOperator(): void
+    {
+        $storage = StorageUnitRecord::fromArray([
+            'mastrNumber' => 'SEE5',
+            'usableKwh' => 500,
+            'powerKw' => 250,
+            'latitude' => 48.17,
+            'longitude' => 10.76,
+            'operatorOrganisation' => true,
+            'operatorName' => 'Speicher GmbH',
+        ]);
+        static::assertSame(48.17, $storage->latitude);
+        static::assertSame('Speicher GmbH', $storage->operator->name);
+        static::assertSame(StorageUnitRecord::fromArray($storage->toArray())->toArray(), $storage->toArray());
+        static::assertSame('X', $storage->withOperator(new Operator(true, 'X'))->operator->name);
+
+        $hydro = HydroUnitRecord::fromArray([
+            'mastrNumber' => 'SEE6',
+            'grossKw' => '160',
+            'netKw' => 150,
+            'commissionedAt' => '1952-06-01',
+            'status' => 'operating',
+            'latitude' => 48.18,
+            'longitude' => 10.75,
+            'operatorOrganisation' => false,
+            'operatorName' => 'Privat',
+        ]);
+        static::assertSame(160.0, $hydro->grossKw);
+        static::assertNull($hydro->operator->name);
+        static::assertSame(HydroUnitRecord::fromArray($hydro->toArray())->toArray(), $hydro->toArray());
+        static::assertSame('Y', $hydro->withOperator(new Operator(true, 'Y'))->operator->name);
     }
 
     public function testOlderRecordsWithoutTheMunicipalFieldsStayReadable(): void

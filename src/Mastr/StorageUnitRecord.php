@@ -8,7 +8,8 @@ use App\Enum\UnitStatus;
 use DateTimeImmutable;
 
 /**
- * One battery storage unit as written by app:mastr:extract.
+ * One battery storage unit as written by app:mastr:extract. Coordinates only from the configured capacity on (the
+ * register publishes them only above 30 kW); of the operator only the organisation flag and, only then, its name.
  */
 final readonly class StorageUnitRecord
 {
@@ -23,7 +24,15 @@ final readonly class StorageUnitRecord
         public string $city,
         public ?string $district,
         public ?string $linkedPvUnitNumber,
+        public ?float $latitude = null,
+        public ?float $longitude = null,
+        public Operator $operator = new Operator(),
     ) {}
+
+    public function withOperator(Operator $operator): self
+    {
+        return clone($this, ['operator' => $operator]);
+    }
 
     /**
      * @param array<array-key, mixed> $data
@@ -45,6 +54,9 @@ final readonly class StorageUnitRecord
             city: $reader->string('city') ?? '',
             district: $reader->string('district'),
             linkedPvUnitNumber: $reader->string('linkedPvUnitNumber'),
+            latitude: $reader->float('latitude'),
+            longitude: $reader->float('longitude'),
+            operator: Operator::fromReader($reader),
         );
     }
 
@@ -64,6 +76,9 @@ final readonly class StorageUnitRecord
             'city' => $this->city,
             'district' => $this->district,
             'linkedPvUnitNumber' => $this->linkedPvUnitNumber,
+            'latitude' => $this->latitude,
+            'longitude' => $this->longitude,
+            ...$this->operator->toArray(),
         ];
     }
 }

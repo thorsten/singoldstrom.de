@@ -11,11 +11,14 @@ use App\Enum\TiltClass;
 use App\Enum\UnitStatus;
 use App\Mastr\CatalogMapper;
 use App\Mastr\DistrictResolver;
+use App\Mastr\HydroExtractor;
 use App\Mastr\MastrExtractor;
 use App\Mastr\MunicipalityFilter;
+use App\Mastr\OperatorAssigner;
 use App\Mastr\OperatorDirectory;
 use App\Mastr\PvUnitRecord;
 use App\Mastr\PvUnitRecordFactory;
+use App\Mastr\StorageCapacities;
 use App\Mastr\StorageExtractor;
 use App\Mastr\StorageUnitRecord;
 use PHPUnit\Framework\TestCase;
@@ -29,7 +32,7 @@ final class MastrExtractorTest extends TestCase
     /**
      * @param list<string> $municipalOperators
      */
-    private function extractor(array $municipalOperators = []): MastrExtractor
+    public static function extractor(array $municipalOperators = []): MastrExtractor
     {
         $districts = new DistrictResolver('Schwabmünchen');
         $filter = new MunicipalityFilter('09772200', ['86830']);
@@ -37,16 +40,18 @@ final class MastrExtractorTest extends TestCase
         return new MastrExtractor(
             new CatalogMapper(),
             $filter,
-            new StorageExtractor($districts, $filter),
+            new StorageExtractor($districts, $filter, new StorageCapacities(), 30.0),
             new PvUnitRecordFactory($districts, 30.0),
             new OperatorDirectory(),
+            new HydroExtractor($filter, 30.0),
+            new OperatorAssigner(new OperatorDirectory()),
             $municipalOperators,
         );
     }
 
     public function testExtractsOnlyUnitsOfTheMunicipality(): void
     {
-        $result = $this->extractor()->extract(self::FIXTURES);
+        $result = self::extractor()->extract(self::FIXTURES);
 
         $numbers = array_map(static fn(PvUnitRecord $unit): string => $unit->mastrNumber, $result->pvUnits);
         static::assertSame(
@@ -69,7 +74,7 @@ final class MastrExtractorTest extends TestCase
     public function testMapsCatalogValues(): void
     {
         $units = [];
-        foreach ($this->extractor()->extract(self::FIXTURES)->pvUnits as $unit) {
+        foreach (self::extractor()->extract(self::FIXTURES)->pvUnits as $unit) {
             $units[$unit->mastrNumber] = $unit;
         }
 
@@ -112,26 +117,35 @@ final class MastrExtractorTest extends TestCase
 
     public function testExtractsStorageWithCapacityAndLink(): void
     {
-        $result = $this->extractor()->extract(self::FIXTURES);
+        $result = self::extractor()->extract(self::FIXTURES);
         $storage = [];
         foreach ($result->storageUnits as $unit) {
             $storage[$unit->mastrNumber] = $unit;
         }
 
-        static::assertSame(['SEE900000000101', 'SEE900000000102', 'SEE900000000103'], array_keys($storage));
+        static::assertSame(
+            ['SEE900000000101', 'SEE900000000102', 'SEE900000000103', 'SEE900000000105', 'SEE900000000106'],
+            array_keys($storage),
+        );
         static::assertSame(9.6, $storage['SEE900000000101']->usableKwh);
         static::assertSame('SEE900000000001', $storage['SEE900000000101']->linkedPvUnitNumber);
         static::assertSame(15.0, $storage['SEE900000000102']->usableKwh);
         static::assertNull($storage['SEE900000000102']->linkedPvUnitNumber);
         static::assertSame('Mittelstetten', $storage['SEE900000000102']->district);
         static::assertSame(0.0, $storage['SEE900000000103']->usableKwh);
-        static::assertSame(1, $result->stats['storageWithoutCapacity']);
-        static::assertSame(3, $result->stats['storageMatched']);
+        static::assertSame(2, $result->stats['storageWithoutCapacity']);
+        static::assertSame(5, $result->stats['storageMatched']);
+        // Coordinates only from 30 kW on, like for PV
+        static::assertSame(48.1755, $storage['SEE900000000105']->latitude);
+        static::assertSame(10.76, $storage['SEE900000000105']->longitude);
+        static::assertSame(500.0, $storage['SEE900000000105']->usableKwh);
+        static::assertNull($storage['SEE900000000106']->latitude);
+        static::assertNull($storage['SEE900000000106']->longitude);
     }
 
     public function testOutputContainsNoPersonalData(): void
     {
-        $result = $this->extractor()->extract(self::FIXTURES);
+        $result = self::extractor()->extract(self::FIXTURES);
         $json = json_encode($result->toArray(['source' => 'test']), JSON_THROW_ON_ERROR);
 
         static::assertStringNotContainsString('Fiktive Anlage', $json);
@@ -143,7 +157,7 @@ final class MastrExtractorTest extends TestCase
 
     public function testMarksMunicipalUnitsOnlyForOrganisations(): void
     {
-        $result = $this->extractor(['ABR900000000777', 'ABR900000000888', 'ABR900000000000'])->extract(self::FIXTURES);
+        $result = self::extractor(['ABR900000000777', 'ABR900000000888', 'ABR900000000000'])->extract(self::FIXTURES);
         $municipal = array_values(array_filter(
             $result->pvUnits,
             static fn(PvUnitRecord $record): bool => null !== $record->municipal,
@@ -166,7 +180,7 @@ final class MastrExtractorTest extends TestCase
 
     public function testWithoutConfiguredOperatorsNoUnitIsMunicipal(): void
     {
-        $result = $this->extractor()->extract(self::FIXTURES);
+        $result = self::extractor()->extract(self::FIXTURES);
 
         static::assertSame(
             [],
@@ -186,6 +200,8 @@ final class MastrExtractorTest extends TestCase
             'EinheitenSolar_2',
             'EinheitenStromSpeicher_1',
             'AnlagenStromSpeicher_1',
+            'EinheitenWasser',
+            'Marktakteure_1',
         ] as $name) {
             $zip->addFile(self::FIXTURES . '/' . $name . '.xml', 'Gesamtdatenexport/' . $name . '.xml');
         }
@@ -195,8 +211,8 @@ final class MastrExtractorTest extends TestCase
         $zip->close();
 
         try {
-            $fromZip = $this->extractor()->extract($zipFile)->toArray([]);
-            $fromDirectory = $this->extractor()->extract(self::FIXTURES)->toArray([]);
+            $fromZip = self::extractor()->extract($zipFile)->toArray([]);
+            $fromDirectory = self::extractor()->extract(self::FIXTURES)->toArray([]);
             static::assertSame($fromDirectory, $fromZip);
         } finally {
             unlink($zipFile);
@@ -210,7 +226,7 @@ final class MastrExtractorTest extends TestCase
 
         try {
             $this->expectException(RuntimeException::class);
-            $this->extractor()->extract($zipFile);
+            self::extractor()->extract($zipFile);
         } finally {
             unlink($zipFile);
         }
@@ -218,7 +234,7 @@ final class MastrExtractorTest extends TestCase
 
     public function testEmptyDirectory(): void
     {
-        $result = $this->extractor()->extract(sys_get_temp_dir() . '/does-not-exist-' . uniqid());
+        $result = self::extractor()->extract(sys_get_temp_dir() . '/does-not-exist-' . uniqid());
 
         static::assertSame([], $result->pvUnits);
         static::assertSame([], $result->storageUnits);

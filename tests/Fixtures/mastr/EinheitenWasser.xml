@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<EinheitenWasser>
+  <EinheitWasser>
+    <EinheitMastrNummer>SEE900000000201</EinheitMastrNummer>
+    <AnlagenbetreiberMastrNummer>ABR900000000777</AnlagenbetreiberMastrNummer>
+    <Gemeindeschluessel>09772200</Gemeindeschluessel>
+    <Postleitzahl>86830</Postleitzahl>
+    <Ort>Schwabmünchen</Ort>
+    <Strasse>Fiktive Mühlstraße</Strasse>
+    <Breitengrad>48.1801</Breitengrad>
+    <Laengengrad>10.7522</Laengengrad>
+    <Inbetriebnahmedatum>1952-06-01</Inbetriebnahmedatum>
+    <EinheitBetriebsstatus>35</EinheitBetriebsstatus>
+    <NameStromerzeugungseinheit>Fiktive Mühle</NameStromerzeugungseinheit>
+    <Bruttoleistung>160</Bruttoleistung>
+    <Nettonennleistung>150</Nettonennleistung>
+  </EinheitWasser>
+  <EinheitWasser>
+    <EinheitMastrNummer>SEE900000000202</EinheitMastrNummer>
+    <AnlagenbetreiberMastrNummer>ABR900000000888</AnlagenbetreiberMastrNummer>
+    <Gemeindeschluessel>09772200</Gemeindeschluessel>
+    <Postleitzahl>86830</Postleitzahl>
+    <Ort>Schwabmünchen</Ort>
+    <Inbetriebnahmedatum>1990-01-01</Inbetriebnahmedatum>
+    <EinheitBetriebsstatus>35</EinheitBetriebsstatus>
+    <Bruttoleistung>12</Bruttoleistung>
+    <Nettonennleistung>11</Nettonennleistung>
+  </EinheitWasser>
+  <EinheitWasser>
+    <EinheitMastrNummer>SEE900000000203</EinheitMastrNummer>
+    <AnlagenbetreiberMastrNummer>ABR900000000777</AnlagenbetreiberMastrNummer>
+    <Gemeindeschluessel>09772130</Gemeindeschluessel>
+    <Postleitzahl>86399</Postleitzahl>
+    <Ort>Bobingen</Ort>
+    <Breitengrad>48.27</Breitengrad>
+    <Laengengrad>10.83</Laengengrad>
+    <Inbetriebnahmedatum>1960-01-01</Inbetriebnahmedatum>
+    <EinheitBetriebsstatus>35</EinheitBetriebsstatus>
+    <Bruttoleistung>300</Bruttoleistung>
+  </EinheitWasser>
+</EinheitenWasser>

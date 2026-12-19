@@ -83,7 +83,8 @@ final readonly class OperatorDirectory
     }
 
     /**
-     * Only a known label without "natürlich" counts as organisation; an unresolved catalog id does not.
+     * Only an organisation without personal reference counts (catalog „Organisation (Unternehmen, …)“). Natural persons,
+     * „… mit Personenbezug“, unknown labels and unresolved catalog ids count as natural person (see docs/DECISIONS.md).
      *
      * @param array<string, string> $catalog
      */
@@ -92,6 +93,10 @@ final readonly class OperatorDirectory
         $label = $catalog[$type] ?? (ctype_digit($type) ? '' : $type);
         $label = mb_strtolower(trim($label));
 
-        return '' === $label || str_contains($label, 'natürlich');
+        return (
+            !str_contains($label, 'organisation')
+            || str_contains($label, 'natürlich')
+            || str_contains($label, 'personenbezug')
+        );
     }
 }

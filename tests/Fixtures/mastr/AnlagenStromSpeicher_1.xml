@@ -13,4 +13,8 @@
     <MaStRNummer>SSE900000000104</MaStRNummer>
     <NutzbareSpeicherkapazitaet>12</NutzbareSpeicherkapazitaet>
   </AnlageStromSpeicher>
+  <AnlageStromSpeicher>
+    <MaStRNummer>SSE900000000105</MaStRNummer>
+    <NutzbareSpeicherkapazitaet>500</NutzbareSpeicherkapazitaet>
+  </AnlageStromSpeicher>
 </AnlagenStromSpeicher>

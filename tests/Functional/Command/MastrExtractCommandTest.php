@@ -48,7 +48,8 @@ final class MastrExtractCommandTest extends KernelTestCase
         $tester->assertCommandIsSuccessful();
         $data = json_decode((string) file_get_contents($output), true, flags: JSON_THROW_ON_ERROR);
         static::assertCount(7, $data['pvUnits']);
-        static::assertCount(3, $data['storageUnits']);
+        static::assertCount(5, $data['storageUnits']);
+        static::assertCount(2, $data['hydroUnits']);
         static::assertSame('09772200', $data['meta']['municipalityKey']);
         static::assertStringContainsString('Operating kWp', $tester->getDisplay());
         // The test config lists ABR900000000888, which the fixture registers as a natural person
@@ -67,6 +68,7 @@ final class MastrExtractCommandTest extends KernelTestCase
             'EinheitenSolar_2',
             'EinheitenStromSpeicher_1',
             'AnlagenStromSpeicher_1',
+            'EinheitenWasser',
         ] as $name) {
             $zip->addFile(self::FIXTURES . '/' . $name . '.xml', $name . '.xml');
         }
@@ -88,7 +90,8 @@ final class MastrExtractCommandTest extends KernelTestCase
         $data = json_decode((string) file_get_contents($this->dir . '/out.json'), true, flags: JSON_THROW_ON_ERROR);
         static::assertSame('Gesamtdatenexport_20261214_25.2.zip', $data['meta']['source']);
         static::assertCount(7, $data['pvUnits']);
-        static::assertCount(3, $data['storageUnits']);
+        static::assertCount(5, $data['storageUnits']);
+        static::assertCount(2, $data['hydroUnits']);
         static::assertFileExists($this->dir . '/export/Gesamtdatenexport_20261214_25.2.zip');
         static::assertStringContainsString('MB/s', $tester->getDisplay());
     }

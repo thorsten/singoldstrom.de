@@ -13,8 +13,9 @@ use DateTimeImmutable;
 
 /**
  * One solar unit as written by app:mastr:extract and read by the import endpoint.
- * Contains no personal data: no operator, no street. A unit name is only kept for municipal operators,
- * which are organisations (see app.mastr.municipal_operators).
+ * Contains no personal data: no street, and of the operator only whether it is an organisation and, only then, its
+ * company name. A unit name is only kept for municipal operators, which are organisations
+ * (see app.mastr.municipal_operators).
  */
 final readonly class PvUnitRecord
 {
@@ -37,7 +38,13 @@ final readonly class PvUnitRecord
         public ?float $longitude,
         public ?string $locationNumber = null,
         public ?MunicipalUnit $municipal = null,
+        public Operator $operator = new Operator(),
     ) {}
+
+    public function withOperator(Operator $operator): self
+    {
+        return clone($this, ['operator' => $operator]);
+    }
 
     /**
      * @param array<array-key, mixed> $data
@@ -66,6 +73,7 @@ final readonly class PvUnitRecord
             latitude: $reader->float('latitude'),
             longitude: $reader->float('longitude'),
             municipal: $reader->bool('municipal') ? new MunicipalUnit($reader->string('municipalName')) : null,
+            operator: Operator::fromReader($reader),
         );
     }
 
@@ -93,6 +101,7 @@ final readonly class PvUnitRecord
             'longitude' => $this->longitude,
             'municipal' => null !== $this->municipal,
             'municipalName' => $this->municipal?->name,
+            ...$this->operator->toArray(),
         ];
     }
 }

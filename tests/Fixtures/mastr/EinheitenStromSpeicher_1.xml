@@ -43,4 +43,29 @@
     <Bruttoleistung>8</Bruttoleistung>
     <SpeMastrNummer>SSE900000000104</SpeMastrNummer>
   </EinheitStromSpeicher>
+  <EinheitStromSpeicher>
+    <EinheitMastrNummer>SEE900000000105</EinheitMastrNummer>
+    <AnlagenbetreiberMastrNummer>ABR900000000777</AnlagenbetreiberMastrNummer>
+    <Gemeindeschluessel>09772200</Gemeindeschluessel>
+    <Postleitzahl>86830</Postleitzahl>
+    <Ort>Schwabmünchen</Ort>
+    <Breitengrad>48.1755</Breitengrad>
+    <Laengengrad>10.7600</Laengengrad>
+    <Inbetriebnahmedatum>2025-05-01</Inbetriebnahmedatum>
+    <EinheitBetriebsstatus>35</EinheitBetriebsstatus>
+    <Bruttoleistung>250</Bruttoleistung>
+    <SpeMastrNummer>SSE900000000105</SpeMastrNummer>
+  </EinheitStromSpeicher>
+  <EinheitStromSpeicher>
+    <EinheitMastrNummer>SEE900000000106</EinheitMastrNummer>
+    <AnlagenbetreiberMastrNummer>ABR900000000888</AnlagenbetreiberMastrNummer>
+    <Gemeindeschluessel>09772200</Gemeindeschluessel>
+    <Postleitzahl>86830</Postleitzahl>
+    <Ort>Schwabmünchen</Ort>
+    <Breitengrad>48.1700</Breitengrad>
+    <Laengengrad>10.7700</Laengengrad>
+    <Inbetriebnahmedatum>2025-06-01</Inbetriebnahmedatum>
+    <EinheitBetriebsstatus>35</EinheitBetriebsstatus>
+    <Bruttoleistung>20</Bruttoleistung>
+  </EinheitStromSpeicher>
 </EinheitenStromSpeicher>

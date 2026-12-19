@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Mastr;
 
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+
 /**
  * Battery storage units of the municipality plus their usable capacity, which lives in a
  * separate file (AnlagenStromSpeicher) linked via the SpeMastrNummer.
@@ -13,6 +15,9 @@ final readonly class StorageExtractor
     public function __construct(
         private DistrictResolver $districtResolver,
         private MunicipalityFilter $filter,
+        private StorageCapacities $capacities,
+        #[Autowire('%app.mastr.min_kwp_for_coordinates%')]
+        private float $minKwForCoordinates,
     ) {}
 
     /**
@@ -31,7 +36,7 @@ final readonly class StorageExtractor
             }
         }
 
-        $capacities = $this->storageCapacities(
+        $capacities = $this->capacities->read(
             $directory,
             array_filter(array_map(static fn(array $fields): ?string => $fields['SpeMastrNummer'] ?? null, $units)),
         );
@@ -42,11 +47,13 @@ final readonly class StorageExtractor
                 $result->increment('storageWithoutCapacity');
             }
             $location = $fields['LokationMaStRNummer'] ?? '';
+            $powerKw = XmlElementStream::float($fields, 'Bruttoleistung') ?? 0.0;
+            $withCoordinates = $powerKw >= $this->minKwForCoordinates;
 
             $result->storageUnits[] = new StorageUnitRecord(
                 mastrNumber: $number,
                 usableKwh: $capacity ?? 0.0,
-                powerKw: XmlElementStream::float($fields, 'Bruttoleistung') ?? 0.0,
+                powerKw: $powerKw,
                 commissionedAt: XmlElementStream::date($fields['Inbetriebnahmedatum'] ?? null),
                 decommissionedAt: XmlElementStream::date($fields['DatumEndgueltigeStilllegung'] ?? null),
                 status: $mapper->status($fields['EinheitBetriebsstatus'] ?? null),
@@ -54,42 +61,11 @@ final readonly class StorageExtractor
                 city: $fields['Ort'] ?? '',
                 district: $this->districtResolver->resolve($fields['Ort'] ?? null),
                 linkedPvUnitNumber: $locationToPv[$location] ?? null,
+                latitude: $withCoordinates ? XmlElementStream::float($fields, 'Breitengrad') : null,
+                longitude: $withCoordinates ? XmlElementStream::float($fields, 'Laengengrad') : null,
             );
+            $result->rememberOperator($fields);
             $result->increment('storageMatched');
         }
-    }
-
-    /**
-     * @param array<string, string> $plantNumbers unit number => plant number
-     *
-     * @return array<string, float> plant number => usable capacity in kWh
-     */
-    private function storageCapacities(string $directory, array $plantNumbers): array
-    {
-        if ([] === $plantNumbers) {
-            return [];
-        }
-
-        $wanted = array_flip($plantNumbers);
-        $prefilter = static function (string $xml) use ($wanted): bool {
-            $match = [];
-
-            return (
-                1 === preg_match('/<MaStRNummer>([^<]+)<\/MaStRNummer>/', $xml, $match)
-                && array_key_exists($match[1], $wanted)
-            );
-        };
-
-        $capacities = [];
-        foreach (XmlElementStream::files($directory, 'AnlagenStromSpeicher') as $file) {
-            foreach (XmlElementStream::read($file, 'AnlageStromSpeicher', $prefilter) as $fields) {
-                $capacity = XmlElementStream::float($fields, 'NutzbareSpeicherkapazitaet');
-                if (array_key_exists('MaStRNummer', $fields) && null !== $capacity) {
-                    $capacities[$fields['MaStRNummer']] = $capacity;
-                }
-            }
-        }
-
-        return $capacities;
     }
 }

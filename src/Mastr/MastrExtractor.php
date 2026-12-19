@@ -7,12 +7,13 @@ namespace App\Mastr;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Streams the MaStR full export (ZIP or unpacked directory) and keeps solar and storage units of one municipality.
+ * Streams the MaStR full export (ZIP or unpacked directory) and keeps solar, storage and hydropower units of one
+ * municipality.
  *
- * Files used: Katalogwerte.xml, EinheitenSolar_*.xml, EinheitenStromSpeicher_*.xml, AnlagenStromSpeicher_*.xml and
- * Marktakteure_*.xml (only to confirm that configured municipal operators are organisations).
- * Personal data (operator, unit names, streets) is never copied into the result; unit names only for confirmed
- * municipal operators.
+ * Files used: Katalogwerte.xml, EinheitenSolar_*.xml, EinheitenStromSpeicher_*.xml, AnlagenStromSpeicher_*.xml,
+ * EinheitenWasser.xml and Marktakteure_*.xml (operator type; company names only for organisations).
+ * Personal data (names of natural persons, operator numbers, unit names, streets) is never copied into the result;
+ * unit names only for confirmed municipal operators.
  */
 final readonly class MastrExtractor
 {
@@ -25,6 +26,8 @@ final readonly class MastrExtractor
         private StorageExtractor $storageExtractor,
         private PvUnitRecordFactory $recordFactory,
         private OperatorDirectory $operators,
+        private HydroExtractor $hydroExtractor,
+        private OperatorAssigner $operatorAssigner,
         #[Autowire('%app.mastr.municipal_operators%')]
         private array $municipalOperators = [],
     ) {}
@@ -38,6 +41,8 @@ final readonly class MastrExtractor
         $municipal = $this->operators->confirmOrganisations($directory, $catalog, $this->municipalOperators, $result);
         $locationToPv = $this->extractSolar($directory, $mapper, $result, $municipal);
         $this->storageExtractor->extract($directory, $mapper, $result, $locationToPv);
+        $this->hydroExtractor->extract($directory, $mapper, $result);
+        $this->operatorAssigner->assign($directory, $catalog, $result);
 
         return $result;
     }
@@ -87,6 +92,7 @@ final readonly class MastrExtractor
 
                 $record = $this->recordFactory->create($fields, $mapper, $municipal);
                 $result->pvUnits[] = $record;
+                $result->rememberOperator($fields);
                 if (null !== $record->municipal) {
                     $result->increment('municipalUnits');
                 }

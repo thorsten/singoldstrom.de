@@ -62,4 +62,43 @@ final class OperatorDirectoryTest extends TestCase
     {
         static::assertSame([], new OperatorDirectory()->lookup(self::FIXTURES, self::CATALOG, []));
     }
+
+    public function testOnlyOrganisationsWithoutPersonalReferenceCount(): void
+    {
+        $directory = sys_get_temp_dir() . '/mastr-actors-' . uniqid();
+        mkdir($directory);
+        $actor = static fn(string $number, string $type): string => sprintf(
+            '<Marktakteur><MastrNummer>%s</MastrNummer><Personenart>%s</Personenart><Firmenname>Name %s</Firmenname></Marktakteur>',
+            $number,
+            $type,
+            $number,
+        );
+        file_put_contents(
+            $directory . '/Marktakteure_1.xml',
+            '<Marktakteure>'
+            . $actor('A517', '517')
+            . $actor('A518', '518')
+            . $actor('A2984', '2984')
+            . $actor('A3251', '3251')
+            . '</Marktakteure>',
+        );
+        $catalog = [
+            '517' => 'Organisation (Unternehmen, Personengesellschaft, juristische Person, Behörde, Verband)',
+            '518' => 'Natürliche Person oder Organisation mit Personenbezug (z. B. Eheleute, Erbengemeinschaft, GbR mit Personenbezug)',
+            '2984' => 'Andere Organisation mit Personenbezug',
+            '3251' => 'Natürliche Person',
+        ];
+
+        try {
+            $result = new OperatorDirectory()->lookup($directory, $catalog, ['A517', 'A518', 'A2984', 'A3251']);
+
+            static::assertSame(['name' => 'Name A517', 'naturalPerson' => false], $result['A517']);
+            foreach (['A518', 'A2984', 'A3251'] as $number) {
+                static::assertSame(['name' => '', 'naturalPerson' => true], $result[$number], $number);
+            }
+        } finally {
+            unlink($directory . '/Marktakteure_1.xml');
+            rmdir($directory);
+        }
+    }
 }
