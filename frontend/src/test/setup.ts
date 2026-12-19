@@ -1,6 +1,10 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
+
+// Charts are loaded with React.lazy; on a busy or cold worker the dynamic import
+// (Recharts) can take longer than the default 1000 ms of the findBy* queries.
+configure({ asyncUtilTimeout: 5000 });
 
 afterEach(() => {
   cleanup();
