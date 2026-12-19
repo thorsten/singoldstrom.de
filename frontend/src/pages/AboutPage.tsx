@@ -203,6 +203,13 @@ export function AboutPage() {
         Eine „grüne Phase“ ist die längste zusammenhängende Zeit eines Tages, in der die geschätzte Solarleistung mindestens so
         hoch ist wie der geschätzte Strombedarf der Stadt (siehe Eigenversorgung).
       </p>
+      <h2 id="rueckblick">Jahresrückblick</h2>
+      <p>
+        Der Jahresrückblick rechnet nicht mit den Live-Schätzungen, sondern mit stündlichen Einstrahlungsdaten aus dem Wetterarchiv von
+        Open-Meteo. Für jede Stunde nehmen wir den Ertrag pro kWp der heutigen Ausrichtungen und multiplizieren ihn mit der Leistung, die
+        an diesem Tag laut Marktstammdatenregister in Betrieb war. Eine Satellitenkorrektur gibt es dabei nicht. Deshalb weichen die
+        Summen etwas von den Tageswerten und Rekorden ab.
+      </p>
       <h2>Grenzen</h2>
       <p>
         Schnee, Verschattung, Abregelung und Ausfälle einzelner Anlagen kennt die Schätzung nicht. Die Einstrahlung gilt für die

@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { Balcony, BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, StatusResponse, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
+import type { Balcony, Review, ReviewYears, BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, StatusResponse, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
 
 const quarter = (day: string, index: number): string => {
   const minutes = index * 15;
@@ -300,7 +300,27 @@ export const balcony: Balcony = {
   ],
 };
 
+const MONTH_MWH = [640.2, 1210.5, 2105.0, 2890.3, 3510.8, 3900.1, 3850.4, 3320.9, 2480.6, 1530.2, 720.3, 410.7];
+
+export const review: Review = {
+  year: 2025,
+  energyMwh: 26570.0,
+  previousYear: { year: 2024, energyMwh: 24100.0 },
+  months: MONTH_MWH.map((energyMwh, index) => ({ month: `2025-${String(index + 1).padStart(2, '0')}`, energyMwh })),
+  bestMonth: { month: '2025-06', energyMwh: 3900.1 },
+  worstMonth: { month: '2025-12', energyMwh: 410.7 },
+  buildout: { addedKwp: 3100.4, addedUnits: 310, addedStorageKwh: 2900.0, addedChargePoints: 8, balcony: { added: 120, addedKwp: 95.2 } },
+  co2: { tonnes: 9140.1, factorYear: 2025 },
+  evShare: { from: { period: '2025-01-01', sharePercent: 2.9 }, to: { period: '2026-01-01', sharePercent: 4.1 } },
+  source: 'Open-Meteo Archiv, Schätzung ohne Satellitenkorrektur',
+};
+
+export const reviewYears: ReviewYears = { years: [2025, 2024] };
+
 export const API: Record<string, unknown> = {
+  '/api/review': reviewYears,
+  '/api/review/2025': review,
+  '/api/review/2024': { ...review, year: 2024, previousYear: null, co2: null, evShare: null },
   '/api/balcony': balcony,
   '/api/status': status,
   '/api/records': records,

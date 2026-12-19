@@ -25,6 +25,8 @@ final class FrontendControllerTest extends WebTestCase
         yield 'data' => ['/daten', 'Daten – Singoldstrom'];
         yield 'status' => ['/status', 'Status – Singoldstrom'];
         yield 'records' => ['/rekorde', 'Rekorde – Singoldstrom'];
+        yield 'review' => ['/rueckblick', 'Jahresrückblick – Singoldstrom'];
+        yield 'review-year' => ['/rueckblick/2025', 'Jahresrückblick – Singoldstrom'];
     }
 
     #[DataProvider('pages')]

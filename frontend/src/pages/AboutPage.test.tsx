@@ -12,6 +12,7 @@ describe('AboutPage', () => {
     const list = await screen.findByTestId('assumptions');
     expect(screen.getByText(/vergleicht zwei wöchentliche Abzüge des Marktstammdatenregisters/)).toBeInTheDocument();
     expect(list).toHaveTextContent('Performance Ratio: 0,80');
+    expect(screen.getByRole('heading', { name: 'Jahresrückblick' })).toBeInTheDocument();
     expect(list).toHaveTextContent('Süd und 30° Neigung');
     expect(list).toHaveTextContent('Faktor 1,2');
     expect(list).toHaveTextContent('Erneuerbaren-Anteil im Netz 50 %, Börsenpreis 30 %, Solarprognose 20 %');

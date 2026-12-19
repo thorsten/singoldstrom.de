@@ -321,3 +321,34 @@ export interface Balcony {
   /** addedKwp ist null bei weniger als minGroup Geräten im Jahr */
   byYear: { year: number; added: number; addedKwp: number | null }[];
 }
+
+export interface ReviewYears {
+  /** neuestes Jahr zuerst */
+  years: number[];
+}
+
+export interface ReviewMonth {
+  month: string;
+  energyMwh: number;
+}
+
+export interface Review {
+  year: number;
+  energyMwh: number;
+  previousYear: { year: number; energyMwh: number } | null;
+  months: ReviewMonth[];
+  bestMonth: ReviewMonth;
+  worstMonth: ReviewMonth;
+  buildout: {
+    addedKwp: number;
+    addedUnits: number;
+    addedStorageKwh: number;
+    addedChargePoints: number;
+    balcony: { added: number; addedKwp: number | null };
+  };
+  /** null, solange kein CO₂-Faktor konfiguriert ist */
+  co2: { tonnes: number; factorYear: number } | null;
+  /** null bei weniger als zwei KBA-Ständen im Jahr */
+  evShare: { from: { period: string; sharePercent: number }; to: { period: string; sharePercent: number } } | null;
+  source: string;
+}

@@ -58,4 +58,9 @@ describe('Footer', () => {
     render(<Footer />);
     expect(screen.getByRole('link', { name: 'Leichte Sprache' })).toHaveAttribute('href', '/leichte-sprache');
   });
+
+  it('links the year review', () => {
+    render(<Footer />);
+    expect(screen.getByRole('link', { name: 'Jahresrückblick' })).toHaveAttribute('href', '/rueckblick');
+  });
 });

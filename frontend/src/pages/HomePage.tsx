@@ -5,6 +5,7 @@ import { GreenHint } from '../components/dashboard/GreenHint';
 import { KpiRow, summaryKpis } from '../components/dashboard/KpiRow';
 import { LiveTile } from '../components/dashboard/LiveTile';
 import { RecordHint } from '../components/dashboard/RecordHint';
+import { ReviewTeaser } from '../components/dashboard/ReviewTeaser';
 import { MunicipalSection } from '../components/dashboard/MunicipalSection';
 import { Placeholder } from '../components/dashboard/Placeholder';
 import { SegmentTable } from '../components/dashboard/SegmentTable';
@@ -57,6 +58,7 @@ export function HomePage() {
       {summary.status === 'ok' ? <KpiRow kpis={summaryKpis(summary.data)} /> : null}
       {summary.status === 'ok' && summary.data.live.greenCharging ? <GreenHint /> : null}
       {records.status === 'ok' ? <RecordHint records={records.data} /> : null}
+      <ReviewTeaser />
 
       <div id="beste-zeit" className="container-page mt-8 scroll-mt-6">
         {bestTimes.status === 'ok' ? (

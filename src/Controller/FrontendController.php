@@ -43,6 +43,10 @@ final class FrontendController extends AbstractController
             'title' => 'Rekorde – Singoldstrom',
             'description' => 'Sonnenstrom-Rekorde in Schwabmünchen: ertragsreichster Tag, höchste Leistung, längste grüne Phase.',
         ],
+        'review' => [
+            'title' => 'Jahresrückblick – Singoldstrom',
+            'description' => 'Ein Jahr Sonnenstrom in Schwabmünchen: Erzeugung je Monat, Zubau, CO₂ und E-Auto-Anteil.',
+        ],
         'status' => [
             'title' => 'Status – Singoldstrom',
             'description' => 'Aktualität der Datenquellen von Singoldstrom.',
@@ -72,10 +76,12 @@ final class FrontendController extends AbstractController
     #[Route('/daten', name: 'data', methods: ['GET'])]
     #[Route('/status', name: 'status', methods: ['GET'])]
     #[Route('/rekorde', name: 'records', methods: ['GET'])]
+    #[Route('/rueckblick', name: 'review', methods: ['GET'])]
+    #[Route('/rueckblick/{year}', name: 'review-year', requirements: ['year' => '\d{4}'], methods: ['GET'])]
     public function page(Request $request): Response
     {
         $name = (string) $request->attributes->get('_route');
-        $page = self::PAGES[$name] ?? self::PAGES['home'];
+        $page = self::PAGES['review-year' === $name ? 'review' : $name] ?? self::PAGES['home'];
 
         $response = $this->render('app.html.twig', [
             'title' => $page['title'],

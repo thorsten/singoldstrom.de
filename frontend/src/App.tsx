@@ -11,6 +11,7 @@ import { MyUnitPage } from './pages/MyUnitPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { RecordsPage } from './pages/RecordsPage';
+import { ReviewPage } from './pages/ReviewPage';
 import { ScenarioPage } from './pages/ScenarioPage';
 import { StatusPage } from './pages/StatusPage';
 
@@ -28,6 +29,9 @@ const ROUTES: Record<string, { title: string; render: () => ReactElement }> = {
   '/datenschutz': { title: 'Datenschutz – Singoldstrom', render: () => <PrivacyPage /> },
 };
 
+/** /rueckblick und /rueckblick/JJJJ */
+const REVIEW_PATH = /^\/rueckblick(?:\/(\d{4}))?$/;
+
 export function normalizePath(path: string): string {
   const trimmed = path.replace(/\/+$/, '');
   return trimmed === '' ? '/' : trimmed;
@@ -35,7 +39,10 @@ export function normalizePath(path: string): string {
 
 export function App({ path }: { path: string }) {
   const normalized = normalizePath(path);
-  const route = ROUTES[normalized];
+  const review = REVIEW_PATH.exec(normalized);
+  const route = review
+    ? { title: 'Jahresrückblick – Singoldstrom', render: () => <ReviewPage year={review[1] ? Number(review[1]) : null} /> }
+    : ROUTES[normalized];
   if (route) {
     document.title = route.title;
   }
