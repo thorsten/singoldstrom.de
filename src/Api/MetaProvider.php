@@ -46,6 +46,8 @@ final readonly class MetaProvider
         private float $bestTimesWeightPv,
         #[Autowire('%app.best_times.window_hours%')]
         private int $bestTimesWindowHours,
+        #[Autowire('%app.market.min_priced_share%')]
+        private float $marketMinPricedShare,
     ) {}
 
     /**
@@ -122,6 +124,9 @@ final readonly class MetaProvider
                     'weightPrice' => $this->bestTimesWeightPrice,
                     'weightPv' => $this->bestTimesWeightPv,
                     'windowHours' => $this->bestTimesWindowHours,
+                ],
+                'market' => [
+                    'minPricedShare' => $this->marketMinPricedShare,
                 ],
             ],
         ];

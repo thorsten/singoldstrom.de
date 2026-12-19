@@ -12,6 +12,7 @@ use App\Api\MetaProvider;
 use App\Api\SegmentProvider;
 use App\Api\SummaryProvider;
 use App\Grid\BestTimesProvider;
+use App\Market\MarketProvider;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\Cache;
@@ -31,6 +32,7 @@ final readonly class DashboardController
         private ChargingProvider $charging,
         private LocalTime $time,
         private BestTimesProvider $bestTimes,
+        private MarketProvider $market,
     ) {}
 
     /**
@@ -100,5 +102,12 @@ final readonly class DashboardController
     public function bestTimes(): JsonResponse
     {
         return self::json($this->bestTimes->bestTimes());
+    }
+
+    #[Route('/api/market', name: 'api_market', methods: ['GET'])]
+    #[Cache(maxage: 300, public: true)]
+    public function market(): JsonResponse
+    {
+        return self::json($this->market->market());
     }
 }

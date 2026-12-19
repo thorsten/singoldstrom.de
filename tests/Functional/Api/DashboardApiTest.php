@@ -219,6 +219,7 @@ final class DashboardApiTest extends EstimationTestCase
             ['weightRenewable' => 0.5, 'weightPrice' => 0.3, 'weightPv' => 0.2, 'windowHours' => 3],
             $data['assumptions']['bestTimes'],
         );
+        static::assertSame(['minPricedShare' => 0.95], $data['assumptions']['market']);
         static::assertContains('consumption', array_column($data['sources'], 'key'));
         static::assertContains('load-profiles', array_column($data['sources'], 'key'));
         static::assertSame(76_500.0, $data['assumptions']['consumption']['annualMwh']);
