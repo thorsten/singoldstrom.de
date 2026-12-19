@@ -121,18 +121,18 @@ function RecordsContent({ records }: { records: Records }) {
           <thead>
             <tr>
               <th scope="col">Jahr</th>
+              <th scope="col">Bester Tag</th>
               <th scope="col" className="text-right">
                 Summe
               </th>
-              <th scope="col">Bester Tag</th>
             </tr>
           </thead>
           <tbody>
             {records.years.map((year) => (
               <tr key={year.year}>
                 <td>{year.year}</td>
-                <td className="text-right">{formatEnergy(year.energyKwh)}</td>
                 <td>{formatDate(year.bestDay)}</td>
+                <td className="text-right">{formatEnergy(year.energyKwh)}</td>
               </tr>
             ))}
           </tbody>

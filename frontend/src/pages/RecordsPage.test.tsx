@@ -17,6 +17,9 @@ describe('RecordsPage', () => {
     const milestones = screen.getByRole('list', { name: 'Meilensteine' });
     expect(within(milestones).getByText(/noch nicht erreicht/)).toBeInTheDocument();
     expect(screen.getByRole('table', { name: 'Bester Tag je Monat' })).toBeInTheDocument();
+    const years = screen.getByRole('table', { name: 'Jahre' });
+    // Same column order as the month table: the right-aligned sum comes last, so it does not touch a left-aligned column
+    expect(within(years).getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['Jahr', 'Bester Tag', 'Summe']);
   });
 
   it('says so when there is no data yet', async () => {
