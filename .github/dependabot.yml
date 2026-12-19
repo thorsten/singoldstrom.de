@@ -75,3 +75,8 @@ updates:
       timezone: Europe/Berlin
     commit-message:
       prefix: build(docker)
+    # MariaDB muss zur CI (ci.yml), zu serverVersion in DATABASE_URL und zum Hosting passen:
+    # neue Haupt- und Minorversionen nur von Hand und überall zugleich
+    ignore:
+      - dependency-name: mariadb
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']

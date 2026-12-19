@@ -38,8 +38,9 @@ services:
     depends_on:
       - php
 
+  # Gleiche Hauptversion wie die CI (ci.yml) und serverVersion in DATABASE_URL; nur gemeinsam anheben
   db:
-    image: mariadb:13.1
+    image: mariadb:11.8
     environment:
       MARIADB_DATABASE: singoldstrom
       MARIADB_USER: singoldstrom
@@ -57,7 +58,7 @@ services:
 
   # Testdatenbank, getrennt von der Dev-DB; PHPUnit nutzt sie über .env.test
   db-test:
-    image: mariadb:13.1
+    image: mariadb:11.8
     environment:
       MARIADB_DATABASE: singoldstrom_test
       MARIADB_USER: singoldstrom
