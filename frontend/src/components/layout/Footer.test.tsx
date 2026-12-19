@@ -73,4 +73,10 @@ describe('Footer', () => {
     render(<Footer />);
     expect(screen.getByRole('link', { name: 'Anlagenkarte' })).toHaveAttribute('href', '/karte');
   });
+
+  it('says that the code is open source and links the repository', () => {
+    render(<Footer />);
+    expect(screen.getByText(/Der Quellcode ist Open Source \(MIT-Lizenz\)/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Quellcode auf GitHub' })).toHaveAttribute('href', 'https://github.com/thorsten/singoldstrom.de');
+  });
 });

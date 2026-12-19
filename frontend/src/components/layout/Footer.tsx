@@ -65,6 +65,12 @@ export function Footer({ dataStatus, extraSources }: FooterProps) {
           </ul>
           {dataStatus ? <p data-testid="data-status">{dataStatus}</p> : null}
           <p className="pt-2">Ein privates Projekt aus Schwabmünchen – kein offizielles Angebot der Stadt Schwabmünchen.</p>
+          <p>
+            Der Quellcode ist Open Source (MIT-Lizenz):{' '}
+            <a className="underline hover:text-white" href="https://github.com/thorsten/singoldstrom.de">
+              Quellcode auf GitHub
+            </a>
+          </p>
         </div>
         <nav aria-label="Weitere Seiten" className="md:justify-self-end">
           <ul className="flex flex-wrap gap-x-5 gap-y-2 md:flex-col">

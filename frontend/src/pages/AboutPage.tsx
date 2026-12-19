@@ -296,6 +296,13 @@ export function AboutPage() {
         Wie aktuell die Quellen sind, zeigt der <a href="/status">Status</a>.
       </p>
 
+      <h2>Quellcode</h2>
+      <p>
+        Singoldstrom ist Open Source unter der MIT-Lizenz. Der komplette Quellcode, also Datenimport, Schätzung und Oberfläche, liegt auf
+        GitHub: <a href="https://github.com/thorsten/singoldstrom.de">github.com/thorsten/singoldstrom.de</a>. Fehler und Ideen gern als
+        Issue oder Pull Request.
+      </p>
+
       <h2>Über mich</h2>
       <div className="flex flex-col items-start gap-5 sm:flex-row">
         <img
