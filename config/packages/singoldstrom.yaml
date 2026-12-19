@@ -72,7 +72,7 @@ parameters:
 
     # Umrechnungen unter der Live-Zahl: Energie je Einheit (kWh) mit Quelle; Texte im Frontend (lib/equivalents.ts)
     app.equivalents:
-        - { key: 'household_day', kwh: 8.2, source: 'Annahme: Durchschnittshaushalt mit 3.000 kWh im Jahr, vom Betreiber zu bestätigen' }
+        - { key: 'household_day', kwh: 8.2, source: 'Annahme: Durchschnittshaushalt mit 3.000 kWh im Jahr (vom Betreiber am 19.12.2026 bestätigt)' }
         - { key: 'ev_100km', kwh: 18.0, source: 'ADAC Ecotest, Mittelwert inkl. Ladeverluste' }
         - { key: 'coffee', kwh: 0.025, source: 'Annahme, Größenordnung für eine Tasse aus dem Vollautomaten' }
         - { key: 'phone_charge', kwh: 0.015, source: 'Annahme, Größenordnung für eine volle Smartphone-Ladung' }
