@@ -2,7 +2,8 @@
 # Alle Befehle laufen in den Docker-Containern.
 
 DC      = docker compose
-PHP     = $(DC) exec php
+# -T: ohne TTY, sonst scheitert exec in Git-Hooks ("cannot attach stdin to a TTY-enabled container")
+PHP     = $(DC) exec -T php
 NODE    = $(DC) run --rm node
 # LOCAL=1 führt PHP- und Node-Befehle ohne Docker aus (z. B. in der CI oder in einer Sandbox)
 ifdef LOCAL
@@ -34,7 +35,7 @@ logs: ## Logs verfolgen
 	$(DC) logs -f
 
 sh: ## Shell im PHP-Container
-	$(PHP) bash
+	$(DC) exec php bash
 
 install: ## Composer-Abhängigkeiten installieren (npm installiert der node-Service selbst beim Start)
 	$(PHP) composer install
