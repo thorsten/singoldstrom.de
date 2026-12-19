@@ -54,4 +54,11 @@ describe('Header', () => {
     const menu = screen.getByRole('navigation', { name: 'Menü' });
     expect(within(menu).getByRole('link', { name: 'Leichte Sprache' })).toHaveAttribute('href', '/leichte-sprache');
   });
+
+  it('switches to the pill navigation only from lg, where five items and the easy language link fit', () => {
+    render(<Header path="/" />);
+    expect(screen.getByRole('navigation', { name: 'Hauptnavigation' })).toHaveClass('hidden', 'lg:block');
+    expect(screen.getByRole('button', { name: 'Menü öffnen' })).toHaveClass('lg:hidden');
+    expect(screen.getByRole('link', { name: 'Leichte Sprache' })).toHaveClass('hidden', 'lg:inline-flex');
+  });
 });

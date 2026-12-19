@@ -16,7 +16,7 @@ const NAV: NavItem[] = [
 ];
 
 /**
- * Ab md steht die Navigation als Pille in der Kopfzeile, darunter öffnet ein Hamburger-Button ein Menü unter der
+ * Ab lg steht die Navigation als Pille in der Kopfzeile, darunter öffnet ein Hamburger-Button ein Menü unter der
  * Kopfzeile. Escape schließt es und gibt den Fokus an den Button zurück.
  */
 export function Header({ path }: { path: string }) {
@@ -45,7 +45,7 @@ export function Header({ path }: { path: string }) {
           <div className="min-w-0 flex-1">
             <Logo />
           </div>
-          <nav aria-label="Hauptnavigation" className="hidden md:block">
+          <nav aria-label="Hauptnavigation" className="hidden lg:block">
             <ul className="flex gap-1 rounded-full bg-hero-card p-1">
               {NAV.map((item) => (
                 <li key={item.href}>
@@ -54,7 +54,7 @@ export function Header({ path }: { path: string }) {
               ))}
             </ul>
           </nav>
-          <a href="/leichte-sprache" className="hidden min-h-11 items-center text-sm text-hero-muted underline hover:text-white sm:inline-flex">
+          <a href="/leichte-sprache" className="hidden min-h-11 items-center text-sm text-hero-muted underline hover:text-white lg:inline-flex">
             Leichte Sprache
           </a>
           <ThemeToggle />
@@ -65,7 +65,7 @@ export function Header({ path }: { path: string }) {
             aria-controls={menuId}
             aria-label={open ? 'Menü schließen' : 'Menü öffnen'}
             onClick={() => setOpen((value) => !value)}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-hero-card text-white md:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-hero-card text-white lg:hidden"
           >
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
@@ -73,7 +73,7 @@ export function Header({ path }: { path: string }) {
           </button>
         </div>
         {open ? (
-          <nav id={menuId} aria-label="Menü" className="mt-4 md:hidden">
+          <nav id={menuId} aria-label="Menü" className="mt-4 lg:hidden">
             <ul className="flex flex-col gap-1 rounded-3xl bg-hero-card p-2">
               {NAV.map((item) => (
                 <li key={item.href}>
