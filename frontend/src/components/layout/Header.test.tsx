@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { Header } from './Header';
 
@@ -11,5 +12,36 @@ describe('Header', () => {
     expect(links.map((link) => link.getAttribute('href'))).toEqual(['/', '/ladesaeulen', '/szenario', '/ueber']);
     expect(within(nav).getByRole('link', { name: 'Gedankenspiel' })).toHaveAttribute('aria-current', 'page');
     expect(within(nav).getByRole('link', { name: 'Dashboard' })).not.toHaveAttribute('aria-current');
+  });
+
+  it('opens and closes the mobile menu with the hamburger button', async () => {
+    const user = userEvent.setup();
+    render(<Header path="/" />);
+
+    const button = screen.getByRole('button', { name: 'Menü öffnen' });
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('navigation', { name: 'Menü' })).not.toBeInTheDocument();
+
+    await user.click(button);
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    expect(button).toHaveAccessibleName('Menü schließen');
+    const menu = screen.getByRole('navigation', { name: 'Menü' });
+    expect(button).toHaveAttribute('aria-controls', menu.id);
+    expect(within(menu).getAllByRole('link').map((link) => link.textContent)).toEqual(['Dashboard', 'Ladesäulen', 'Gedankenspiel', 'Über']);
+    expect(within(menu).getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page');
+
+    await user.click(button);
+    expect(screen.queryByRole('navigation', { name: 'Menü' })).not.toBeInTheDocument();
+  });
+
+  it('closes the mobile menu with Escape and returns the focus to the button', async () => {
+    const user = userEvent.setup();
+    render(<Header path="/" />);
+
+    await user.click(screen.getByRole('button', { name: 'Menü öffnen' }));
+    await user.keyboard('{Escape}');
+
+    expect(screen.queryByRole('navigation', { name: 'Menü' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Menü öffnen' })).toHaveFocus();
   });
 });
