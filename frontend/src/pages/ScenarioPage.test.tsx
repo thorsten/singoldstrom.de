@@ -30,7 +30,15 @@ describe('ScenarioPage', () => {
     expect(screen.getByRole('table', { name: /Deckung je Monat/ })).toBeInTheDocument();
   });
 
-  it('explains a missing reference year', async () => {
+  it('says honestly when the reference year is not set up yet', async () => {
+    const fetchMock = mockApi();
+    fetchMock.mockImplementation(() => Promise.resolve(new Response('{"error":"missing"}', { status: 503 })));
+    render(<App path="/szenario" />);
+
+    expect(await screen.findByText(/Das Gedankenspiel ist noch nicht eingerichtet/)).toBeInTheDocument();
+  });
+
+  it('explains other errors as temporary', async () => {
     mockApi({}, ['/api/scenario']);
     render(<App path="/szenario" />);
 

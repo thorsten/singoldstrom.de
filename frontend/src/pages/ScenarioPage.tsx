@@ -36,7 +36,12 @@ export function ScenarioPage() {
         {scenario.status === 'ok' ? (
           <ScenarioSliders data={scenario.data} />
         ) : scenario.status === 'error' ? (
-          <p className="card">Das Gedankenspiel ist gerade nicht verfügbar. Bitte später noch einmal versuchen.</p>
+          <p className="card">
+            {/* 503: the reference year file has not been built yet, which no retry fixes */}
+            {scenario.error === 'HTTP 503'
+              ? 'Das Gedankenspiel ist noch nicht eingerichtet: Es fehlt noch das Wetterjahr, auf dem es rechnet.'
+              : 'Das Gedankenspiel ist gerade nicht verfügbar. Bitte später noch einmal versuchen.'}
+          </p>
         ) : (
           <Placeholder state="loading" label="Gedankenspiel" />
         )}
