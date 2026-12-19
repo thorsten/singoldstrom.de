@@ -17,7 +17,7 @@ Live unter https://singoldstrom.de
   dazu die Ausbaukurve der Ladeleistung
 - **„Jetzt grün laden“-Hinweis:** abgeleitet aus der aktuellen PV-Schätzung im Verhältnis zum Tagesmaximum
 
-Nicht-Ziele (vorerst): Nutzerkonten, Tracking, Live-Belegung der Ladesäulen (siehe Abschnitt 9),
+Nicht-Ziele (vorerst): Nutzerkonten, Tracking, Live-Belegung der Ladesäulen (kommt in Phase 10),
 genaue Ertragsmodellierung mit Verschattung und Temperatur.
 
 ---
@@ -311,10 +311,19 @@ Wie 5.1, mit `app:charging:extract` → `POST /api/internal/import/charging`.
   - Zusatz: Heizgradtage des Tages und des Monats, Vergleich zum Vorjahr
   - Saisonale Startseite: Von Oktober bis März stehen Wasserkraft und Wärmepumpen-Wetter weiter oben, von April bis September die PV
 
+### Phase 10 – Ladesäulen live (AFIR / Mobilithek)
+Grundlage: Art. 20 AFIR (VO (EU) 2023/1804). Betreiber öffentlich zugänglicher Ladepunkte müssen seit 14.04.2025 statische und dynamische Daten kostenfrei und diskriminierungsfrei über den nationalen Zugangspunkt bereitstellen, in Deutschland die Mobilithek; seit 14.04.2026 im Format DATEX II (deutsches AFIR-Recharging-Profil). Dynamische Daten (Status frei/belegt/außer Betrieb, Ad-hoc-Preis) sind innerhalb einer Minute zu aktualisieren, statische innerhalb von 24 Stunden.
+
+- [ ] **Schritt 1 – Abgleich der Betreiber (vor jeder Implementierung, macht Thorsten mit seinem Mobilithek-Account):** Für jeden Betreiber in `/api/charging-stations` (Stand 19.12.2026: 12 Betreiber, 35 Stationen, 54 Ladepunkte; u. a. LEW Natur, Georg Jos. Kaes, Präg, EWE Go, KreuterMedeleSchäfer, Autohäuser, EDEKA) in der Mobilithek nach „AFIR recharging“ suchen: Gibt es ein `AFIR-recharging-stat-…` und `AFIR-recharging-dyn-…` Angebot, direkt oder über einen Bündler (z. B. MobiData BW, MOBIDROM, Backend-Anbieter)? Ergebnis als Tabelle in `docs/DECISIONS.md` (Betreiber, Angebot, Bündler, Abo beantragt/freigegeben). Ladepunkte ohne Angebot bleiben ohne Live-Status
+- [ ] **Schritt 2 – Abos:** je Angebot (statisch und dynamisch) abonnieren; der Betreiber muss das Abo freigeben. Maschinenzertifikat für den Client-Pull einrichten. Zertifikat und Schlüssel nie ins Repo, nur als Secret bzw. in `.env.local` auf dem Server
+- [ ] **Schritt 3 – Import:** Client-Pull `GET https://mobilithek.info:8443/mobilithek/api/v1.0/subscription?subscriptionID=<id>` mit Client-Zertifikat (Symfony HttpClient `local_cert`/`local_pk`), ETag-Kette nutzen (nur neue Pakete). DATEX-II-Parser für statische und dynamische Publikation; Zuordnung zu den Ladepunkten aus dem Ladesäulenregister über die EVSE-ID bzw. Koordinaten, Fälle ohne Treffer loggen. Ein gut dokumentiertes Open-Source-Projekt (github.com/felixschirrmann/mobilithek) als Referenz für Format und Abruf ansehen, Lizenz beachten, nichts ungeprüft übernehmen
+  - Abrufintervall: 5–15 Minuten reichen für eine Stadtkarte. Prüfen, ob all-inkl-Cronjobs dieses Intervall und Requests mit Client-Zertifikat schaffen; sonst Alternative festlegen (z. B. kleiner externer Worker) und in `docs/DECISIONS.md` begründen
+- [ ] **Schritt 4 – Anzeige:** auf `/ladesaeulen` Status je Ladepunkt (frei/belegt/außer Betrieb/unbekannt) mit „Stand vor X Minuten“, Filter „jetzt frei“, Ad-hoc-Preis je Ladepunkt (Preisbestandteile wie geliefert, Quelle und Zeitpunkt nennen). Ladepunkte ohne Live-Daten klar als „kein Live-Status“ kennzeichnen
+- [ ] **Schritt 5 – Auswertungen:** aus der Statushistorie Auslastung je Station und Tageszeit („Schnelllader im Schnitt zu X % belegt“) und Verfügbarkeit („an X % der Zeit betriebsbereit“). Nur aggregiert, keine Rückschlüsse auf einzelne Ladevorgänge veröffentlichen. Speicherdauer der Rohdaten begrenzen (z. B. 90 Tage), danach nur Aggregate
+- [ ] Nutzungsbedingungen der Mobilithek und der einzelnen Datenangebote vor der Veröffentlichung prüfen (Lizenz je Angebot) und Quellenvermerk im Footer ergänzen
+
 ## 9. Ideen für später
 
-- Live-Belegung der Ladesäulen über die Mobilithek (dynamische Daten nach AFIR). Vorher prüfen,
-  welche Betreiber in Schwabmünchen tatsächlich liefern.
 - Nachbargemeinden (Lechfeld-Region) mit Vergleich, dann mehrere Gemeinden über die Config
 - Eigene Messwerte: Freiwillige stellen ihre PV-Leistung anonym bereit (z. B. per Home-Assistant-Integration) und kalibrieren damit die Schätzung
 - Wochen- und Jahresrückblick („Schwabmünchen hat 2026 X MWh Sonnenstrom erzeugt“)
