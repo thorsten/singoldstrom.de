@@ -84,6 +84,7 @@ Kartenschatten hell: `0 1px 2px rgba(18,26,51,.06), 0 8px 24px rgba(18,26,51,.07
 3. **KPI-Reihe**: installierte Leistung, Anlagen, Speicher, Ladepunkte, jeweils mit dem Zubau im laufenden Jahr
 4. **Hinweisband „grün laden“** mit CTA zu den Ladesäulen (nur sichtbar, wenn die Schätzung über einem Schwellwert liegt)
 4b. **Beste Zeit für Strom**: Karte mit „Heute“ und „Morgen“, je das empfohlene Fenster als Text und ein Stundenband (Stufen `score-1` bis `score-5`, darunter ein Balken in `text` unter den Fensterstunden, vergangene Stunden abgeschwächt, Stunden ohne Daten schraffiert in `track`), Stundenwerte als Tabelle zum Aufklappen
+4c. **Sonnenstrom am Strommarkt**: Karte mit „Marktwert heute bisher“ und „Negative Preise heute“ als große Zahlen, darunter Balken pro Tag im laufenden Monat (`bar`, heute `sun`, unvollständige Tage schraffiert in `bar`), ab zwei Monaten Daten Umschalter „Monat | Jahr“; Erklärtext zu negativen Preisen zum Aufklappen, Hinweis „Schätzung, nicht die Vergütung der Betreiber“
 5. **PV-Zubau pro Jahr** (Balken `bar`, laufendes Jahr `sun`) neben **Ortsteilen** (Fortschrittsbalken `teal`)
 6. **Ladesäulen**: Filter-Pills (Alle / Normal / Schnell), Karte links, Liste rechts
 7. **Footer** (`hero`): Quellenangaben, Datenstand, Hinweis „privates Projekt“, Über / Impressum / Datenschutz

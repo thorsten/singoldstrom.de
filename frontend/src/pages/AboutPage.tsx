@@ -71,6 +71,13 @@ export function AboutPage() {
             nicht verfügbar) zählen nur Börsenpreis und Solarprognose, im selben Verhältnis. Das ist eine Schätzung, keine
             Tarifberatung; der Börsenpreis enthält keine Steuern, Umlagen und Netzentgelte.
           </li>
+          <li>
+            Der Marktwert des Sonnenstroms ist die geschätzte Erzeugung jeder Viertelstunde mal dem Day-Ahead-Börsenpreis
+            (Gebotszone Deutschland/Luxemburg). Negative Preise mindern den Wert. Hat weniger als{' '}
+            {formatPercent(meta.data.assumptions.market.minPricedShare)} der Erzeugung eines Tages einen Preis, gilt der Tag
+            als unvollständig. Das ist nicht die Vergütung der Anlagenbetreiber: Viele erhalten eine feste EEG-Vergütung,
+            und ein Teil des Stroms wird selbst verbraucht.
+          </li>
         </ul>
       ) : (
         <p role="status">{meta.status === 'loading' ? 'Annahmen werden geladen …' : 'Annahmen konnten nicht geladen werden.'}</p>
