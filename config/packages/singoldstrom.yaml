@@ -50,6 +50,12 @@ parameters:
     # Signale älter als so viele Tage werden gelöscht
     app.best_times.retention_days: 7
 
+    # Marktwert des Sonnenstroms: Tage, deren Erzeugung zu weniger als diesem Anteil einen Preis hat, gelten als
+    # unvollständig
+    app.market.min_priced_share: 0.95
+    # Neu berechnet werden heute und so viele Vortage (die Satellitenkorrektur überschreibt die letzten 24–48 h)
+    app.market.recompute_days: 2
+
     # Ladesäulen im Umkreis um die Stadtmitte
     app.charging.radius_km: 5.0
     # Seite mit dem Link auf die aktuelle CSV des Ladesäulenregisters (Link wird ausgelesen, nicht fest verdrahtet)
