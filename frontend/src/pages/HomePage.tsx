@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react';
 import type { Balcony, HeatPump, BestTimes, Buildout, Generation, Market, Meta, Municipal, Records, Segments, Summary } from '../api/types';
 import { BestTimesCard } from '../components/dashboard/BestTimesCard';
 import { GreenHint } from '../components/dashboard/GreenHint';
-import { HeatPumpCard, isHeatingSeason } from '../components/dashboard/HeatPumpCard';
+import { HeatPumpCard } from '../components/dashboard/HeatPumpCard';
 import { KpiRow, summaryKpis } from '../components/dashboard/KpiRow';
 import { LiveTile } from '../components/dashboard/LiveTile';
 import { RecordHint } from '../components/dashboard/RecordHint';
@@ -34,14 +34,6 @@ export function HomePage() {
   const records = useApi<Records>('/api/records');
   const balcony = useApi<Balcony>('/api/balcony');
   const heatPump = useApi<HeatPump>('/api/heat-pump', POLL_MS);
-  // Von Oktober bis März steht das Wärmepumpen-Wetter oben, sonst am Ende
-  const winter = isHeatingSeason(new Date());
-  const heatPumpCard =
-    heatPump.status === 'ok' ? (
-      <div className="container-page mt-8">
-        <HeatPumpCard data={heatPump.data} />
-      </div>
-    ) : null;
 
   return (
     <>
@@ -69,7 +61,6 @@ export function HomePage() {
       {summary.status === 'ok' && summary.data.live.greenCharging ? <GreenHint /> : null}
       {records.status === 'ok' ? <RecordHint records={records.data} /> : null}
       <ReviewTeaser />
-      {winter ? heatPumpCard : null}
 
       <div id="beste-zeit" className="container-page mt-8 scroll-mt-6">
         {bestTimes.status === 'ok' ? (
@@ -116,7 +107,12 @@ export function HomePage() {
           <MunicipalSection data={municipal.data} />
         </div>
       ) : null}
-      {winter ? null : heatPumpCard}
+      {/* Wärmepumpen-Wetter steht das ganze Jahr am Ende (Entscheidung des Betreibers) */}
+      {heatPump.status === 'ok' ? (
+        <div className="container-page mt-8">
+          <HeatPumpCard data={heatPump.data} />
+        </div>
+      ) : null}
     </>
   );
 }

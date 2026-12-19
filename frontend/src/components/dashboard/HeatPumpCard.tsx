@@ -1,14 +1,7 @@
 import type { HeatPump, HeatPumpDay } from '../../api/types';
 import { formatNumber } from '../../lib/format';
-import { berlinMonth } from '../review/reviewText';
 
 const MONTH = new Intl.DateTimeFormat('de-DE', { month: 'long', timeZone: 'UTC' });
-
-/** Oktober bis März: Wärmepumpen-Wetter steht oben auf der Startseite */
-export function isHeatingSeason(date: Date): boolean {
-  const month = berlinMonth(date);
-  return month >= 10 || month <= 3;
-}
 
 /** Richtwerte für Luft-Wasser-Wärmepumpen heute und morgen, dazu die Gradtagzahl des Monats */
 export function HeatPumpCard({ data }: { data: HeatPump }) {

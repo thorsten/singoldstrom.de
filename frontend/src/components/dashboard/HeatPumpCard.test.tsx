@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { HeatPumpDay } from '../../api/types';
 import { heatPump } from '../../test/fixtures';
-import { HeatPumpCard, isHeatingSeason } from './HeatPumpCard';
+import { HeatPumpCard } from './HeatPumpCard';
 
 const today = heatPump.today as HeatPumpDay;
 
@@ -48,13 +48,5 @@ describe('HeatPumpCard', () => {
   it('renders nothing without today and tomorrow', () => {
     const { container } = render(<HeatPumpCard data={{ ...heatPump, today: null, tomorrow: null }} />);
     expect(container).toBeEmptyDOMElement();
-  });
-
-  it('knows the heating season in Berlin', () => {
-    expect(isHeatingSeason(new Date('2026-10-01T10:00:00Z'))).toBe(true);
-    expect(isHeatingSeason(new Date('2026-03-31T10:00:00Z'))).toBe(true);
-    expect(isHeatingSeason(new Date('2026-04-01T10:00:00Z'))).toBe(false);
-    expect(isHeatingSeason(new Date('2026-09-30T21:30:00Z'))).toBe(false);
-    expect(isHeatingSeason(new Date('2026-09-30T22:30:00Z'))).toBe(true);
   });
 });

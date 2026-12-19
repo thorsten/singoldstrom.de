@@ -69,21 +69,16 @@ describe('HomePage', () => {
     expect(await screen.findByText('Beste Zeit für Strom konnte nicht geladen werden.')).toBeInTheDocument();
   });
 
-  it('puts the heat pump weather above the best times in winter and at the end in summer', async () => {
+  it('puts the heat pump weather at the very end all year', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date('2026-12-17T10:00:00Z'));
-    mockApi();
-    const { unmount } = render(<HomePage />);
-    const card = await screen.findByRole('heading', { name: 'Wärmepumpen-Wetter' });
-    const best = await screen.findByRole('heading', { name: /Beste Zeit/ });
-    expect(card.compareDocumentPosition(best) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    unmount();
-
-    vi.setSystemTime(new Date('2026-07-15T10:00:00Z'));
-    mockApi();
-    render(<HomePage />);
-    const summerCard = await screen.findByRole('heading', { name: 'Wärmepumpen-Wetter' });
-    const summerBest = await screen.findByRole('heading', { name: /Beste Zeit/ });
-    expect(summerBest.compareDocumentPosition(summerCard) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    for (const now of ['2026-12-17T10:00:00Z', '2026-07-15T10:00:00Z']) {
+      vi.setSystemTime(new Date(now));
+      mockApi();
+      const { unmount } = render(<HomePage />);
+      const card = await screen.findByRole('heading', { name: 'Wärmepumpen-Wetter' });
+      const municipal = await screen.findByRole('heading', { name: 'Was macht die Stadt selbst?' });
+      expect(municipal.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      unmount();
+    }
   });
 });

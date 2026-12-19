@@ -313,7 +313,7 @@ Wie 5.1, mit `app:charging:extract` → `POST /api/internal/import/charging`.
   - Außentemperatur aus Open-Meteo (bereits angebunden), stündlich und Prognose für morgen
   - Modell: COP-Schätzung für Luft-Wasser-Wärmepumpen über den Carnot-Ansatz (COP ≈ η × T_Vorlauf / (T_Vorlauf − T_Außen), Temperaturen in Kelvin, Gütegrad η ≈ 0,45) oder über eine typische Herstellerkurve, getrennt für Fußbodenheizung (Vorlauf 35 °C) und Heizkörper (Vorlauf 55 °C). Parameter in der Config, Methodik auf `/ueber`, klar als Richtwert kennzeichnen
   - Zusatz: Heizgradtage des Tages und des Monats, Vergleich zum Vorjahr
-  - Saisonale Startseite: Von Oktober bis März stehen Wasserkraft und Wärmepumpen-Wetter weiter oben, von April bis September die PV
+  - ~~Saisonale Startseite~~: entfällt (Entscheidung des Betreibers am 19.12.2026), das Wärmepumpen-Wetter steht das ganze Jahr am Ende der Startseite
 - [x] **Jahresrückblick:** `/rueckblick` mit Jahressumme, Monaten, Zubau, CO₂ und E-Auto-Anteil, aus den Referenzjahr-Dateien (umgesetzt am 19.12.2026, gleicher Entwurf; der Wochenrückblick aus den Ideen entfällt vorerst)
 - [x] **Balkonkraftwerke:** eigene Karte auf der Startseite mit Anzahl, Leistung und Zubau je Jahr (umgesetzt am 19.12.2026, gleicher Entwurf)
 - [ ] Schritte des Betreibers:
@@ -330,6 +330,19 @@ Grundlage: Art. 20 AFIR (VO (EU) 2023/1804). Betreiber öffentlich zugänglicher
 - [ ] **Schritt 4 – Anzeige:** auf `/ladesaeulen` Status je Ladepunkt (frei/belegt/außer Betrieb/unbekannt) mit „Stand vor X Minuten“, Filter „jetzt frei“, Ad-hoc-Preis je Ladepunkt (Preisbestandteile wie geliefert, Quelle und Zeitpunkt nennen). Ladepunkte ohne Live-Daten klar als „kein Live-Status“ kennzeichnen
 - [ ] **Schritt 5 – Auswertungen:** aus der Statushistorie Auslastung je Station und Tageszeit („Schnelllader im Schnitt zu X % belegt“) und Verfügbarkeit („an X % der Zeit betriebsbereit“). Nur aggregiert, keine Rückschlüsse auf einzelne Ladevorgänge veröffentlichen. Speicherdauer der Rohdaten begrenzen (z. B. 90 Tage), danach nur Aggregate
 - [ ] Nutzungsbedingungen der Mobilithek und der einzelnen Datenangebote vor der Veröffentlichung prüfen (Lizenz je Angebot) und Quellenvermerk im Footer ergänzen
+
+### Phase 11 – Anlagenkarte
+- [ ] **Karte der großen Anlagen und Speicher** (eigene Seite `/karte` oder Ebene auf der bestehenden Karte)
+  - Datengrundlage: MaStR-Export; Koordinaten (`Breitengrad`/`Laengengrad`) beim Import mitnehmen. Laut MaStRV sind Straße, Hausnummer und Geokoordinaten nur bei Einheiten ≤ 30 kW vertraulich (Anlage MaStRV, V*1), Betreiberdaten natürlicher Personen werden nie veröffentlicht (§ 15 MaStRV)
+  - **Eigene, strengere Anzeigeregel (verbindlich):** einzeln gezeigt werden nur
+    - Anlagen von Betreibern, die keine natürlichen Personen sind (Unternehmen, Stadt und Eigenbetriebe, Genossenschaften, Vereine),
+    - alle PV-Freiflächenanlagen, Wasserkraftanlagen und Batteriespeicher mit öffentlichen Koordinaten.
+    - Private Anlagen über 30 kW werden trotz öffentlicher Koordinaten **nicht** einzeln gezeigt, sondern nur aggregiert je Ortsteil. Die Regel steht in der Config und wird mit Tests abgesichert (u. a. Testfall: private 35-kW-Anlage erscheint nicht als Punkt)
+  - Ebenen zum Ein- und Ausschalten: PV-Dach (Gewerbe/Kommune), PV-Freifläche, Wasserkraft, Batteriespeicher, Ladesäulen; Farben nach `docs/DESIGN.md`, Kreisgröße nach Leistung (kW) bzw. Kapazität (kWh)
+  - Popup: Typ, Leistung, Inbetriebnahme, bei Speichern nutzbare Kapazität und Leistung, Betreibername nur bei nicht natürlichen Personen, Link zur Einheit im MaStR
+  - Hinweis unter der Karte: „Kleinere und private Anlagen werden aus Datenschutzgründen nur zusammengefasst je Ortsteil gezeigt.“
+  - Verknüpfung: „Was macht die Stadt selbst?“ (Phase 7) und Wasserkraft (Phase 9) nutzen dieselbe Ebene bzw. denselben Datenbestand
+  - Kartenkacheln wie bei den Ladesäulen datenschutzkonform einbinden; Quellenvermerk MaStR im Footer der Karte
 
 ## 9. Ideen für später
 

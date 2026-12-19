@@ -237,6 +237,7 @@ app.heat_pump.heating_limit: 15         # °C, Heizgrenze (Gradtagzahl)
   Nachkommastelle) und Gradtagzahl
 - darunter: „Dezember bisher: 290 Gradtage, 7 % mehr als im Vorjahr“
 - Kennzeichnung „Richtwert“ mit Link auf `/ueber#waermepumpen`
+- Nachtrag 19.12.2026: Die saisonale Position entfällt, die Karte steht das ganze Jahr ganz am Ende (Entscheidung des Betreibers).
 - **Saisonale Position:** von Oktober bis März direkt unter den Hero-Kacheln, von April bis September weiter unten
   vor den Datenquellen. Maßgeblich ist der Monat im Browser (Europe/Berlin).
 
