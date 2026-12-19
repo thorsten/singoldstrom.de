@@ -70,7 +70,7 @@ final readonly class HeatPumpProvider
     }
 
     /**
-     * From the 1st until yesterday. The comparison needs every counted day complete last year as well.
+     * From the 1st until yesterday. The comparison with last year uses only the days complete in both years.
      *
      * @param array<string, list<float>> $days
      * @param array<string, list<float>> $lastYear
@@ -84,37 +84,40 @@ final readonly class HeatPumpProvider
         array $lastYear,
     ): ?array {
         $current = 0.0;
+        $currentCommon = 0.0;
         $previous = 0.0;
-        $comparable = true;
+        $common = 0;
         $last = null;
         for ($day = $monthStart; $day < $today; $day = $day->modify('+1 day')) {
             $temperatures = self::complete($days[$day->format('Y-m-d')] ?? []);
             if (null === $temperatures) {
                 continue;
             }
-            $current += $this->model->degreeDays(array_sum($temperatures) / count($temperatures));
+            $degreeDays = $this->model->degreeDays(array_sum($temperatures) / count($temperatures));
+            $current += $degreeDays;
             $last = $day;
             $before = self::complete($lastYear[$day->modify('-1 year')->format('Y-m-d')] ?? []);
             if (null === $before) {
-                $comparable = false;
                 continue;
             }
+            $currentCommon += $degreeDays;
             $previous += $this->model->degreeDays(array_sum($before) / count($before));
+            ++$common;
         }
         if (null === $last) {
             return null;
         }
-        $current = round($current, 1);
         $previous = round($previous, 1);
 
         return [
             'from' => $monthStart->format('Y-m-d'),
             'to' => $last->format('Y-m-d'),
-            'degreeDays' => $current,
-            'previousYear' => $comparable ? $previous : null,
-            'changePercent' => $comparable && $previous > 0.0
-                ? round((($current - $previous) / $previous) * 100, 1)
-                : null,
+            'degreeDays' => round($current, 1),
+            'previousYear' => $common > 0 ? $previous : null,
+            'changePercent' =>
+                $common > 0 && $previous > 0.0
+                    ? round(((round($currentCommon, 1) - $previous) / $previous) * 100, 1)
+                    : null,
         ];
     }
 

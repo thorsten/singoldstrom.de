@@ -96,6 +96,22 @@ final class HeatPumpProviderTest extends TestCase
         static::assertNull($data['monthToDate']['changePercent']);
     }
 
+    public function testComparesOnlyDaysCompleteInBothYears(): void
+    {
+        // This year 1.–16.12. complete (2 °C); last year only 1.–10.12. (4 °C)
+        $hours =
+            self::hours('2025-11-30 23:00 UTC', '2025-12-10 23:00 UTC', 4.0)
+            + self::hours('2026-11-30 23:00 UTC', '2026-12-18 23:00 UTC', 2.0);
+
+        $month = self::provider($hours)->heatPump()['monthToDate'];
+
+        static::assertNotNull($month);
+        // All complete days of this year count; the comparison uses the 10 common days: 180 vs. 160
+        static::assertSame(288.0, $month['degreeDays']);
+        static::assertSame(160.0, $month['previousYear']);
+        static::assertSame(12.5, $month['changePercent']);
+    }
+
     public function testDstDayWith23HoursIsComplete(): void
     {
         // 29.03.2026 in Berlin: 23 hours (23:00 UTC on 28.03. until 22:00 UTC on 29.03.)
