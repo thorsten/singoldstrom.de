@@ -131,4 +131,18 @@ final class RecordsProviderTest extends TestCase
 
         static::assertSame(['bestDay', 'longestGreen'], $records['today']['records']);
     }
+
+    public function testCo2OfTheCurrentYear(): void
+    {
+        $records = RecordsProvider::fromDays(
+            [self::day('2025-12-31', 5_000.0), self::day('2026-01-01', 10_000.0), self::day('2026-06-01', 15_000.0)],
+            '2026-12-19',
+            [],
+            static fn(DateTimeImmutable $t): string => $t->format(DATE_ATOM),
+            400.0,
+        );
+
+        static::assertSame(['yearTonnes' => 10.0], $records['co2']);
+        static::assertNull(self::records([])['co2']);
+    }
 }

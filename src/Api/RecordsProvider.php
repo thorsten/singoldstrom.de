@@ -23,6 +23,7 @@ final readonly class RecordsProvider
     public function __construct(
         private DailyGenerationRepository $days,
         private LocalTime $time,
+        private Co2Factor $co2,
         #[Autowire('%app.records.milestones_mwh%')]
         private array $milestonesMwh,
     ) {}
@@ -39,6 +40,7 @@ final readonly class RecordsProvider
             $today->format('Y-m-d'),
             $this->milestonesMwh,
             $this->time->format(...),
+            $this->co2->gramsPerKwh(),
         );
     }
 
@@ -46,11 +48,17 @@ final readonly class RecordsProvider
      * @param list<DailyGeneration> $days ordered by day
      * @param list<int> $milestonesMwh
      * @param callable(DateTimeImmutable): string $format
+     * @param ?float $gramsPerKwh CO2 factor, null hides the CO2 figure
      *
      * @return array<string, mixed>
      */
-    public static function fromDays(array $days, string $today, array $milestonesMwh, callable $format): array
-    {
+    public static function fromDays(
+        array $days,
+        string $today,
+        array $milestonesMwh,
+        callable $format,
+        ?float $gramsPerKwh = null,
+    ): array {
         $best = self::max($days, self::energy(...));
 
         return [
@@ -66,6 +74,12 @@ final readonly class RecordsProvider
                 'firstDay' => DailyAggregates::firstAbove($days, $mwh * 1000.0),
             ], $milestonesMwh),
             'today' => ['day' => $today, 'provisional' => true, 'records' => self::todayRecords($days, $today)],
+            'co2' => null === $gramsPerKwh
+                ? null
+                : [
+                    'yearTonnes' =>
+                        (DailyAggregates::yearKwh($days, (int) substr($today, 0, 4)) * $gramsPerKwh) / 1_000_000,
+                ],
         ];
     }
 

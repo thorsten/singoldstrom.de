@@ -39,6 +39,7 @@ export function HomePage() {
             live={summary.status === 'ok' ? summary.data.live : null}
             consumption={summary.status === 'ok' ? summary.data.consumption : null}
             equivalents={meta.status === 'ok' ? meta.data.equivalents : undefined}
+            co2={meta.status === 'ok' ? meta.data.co2 : null}
             error={summary.status === 'error'}
           />
           {generation.status === 'ok' ? (

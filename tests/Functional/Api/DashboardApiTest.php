@@ -7,6 +7,8 @@ namespace App\Tests\Functional\Api;
 use App\Consumption\ConsumptionEstimator;
 use App\Consumption\DayTypeResolver;
 use App\Consumption\LoadProfiles;
+use App\Enum\ImportStatus;
+use App\Estimation\IrradianceUpdater;
 use App\Import\MastrImporter;
 
 final class DashboardApiTest extends ApiTestCase
@@ -57,7 +59,8 @@ final class DashboardApiTest extends ApiTestCase
 
     public function testSummarySurvivesBrokenLoadProfiles(): void
     {
-        $this->world();
+        // The cron reads the consumption too (daily figures): replace the estimator before it runs
+        $this->world(withEstimates: false);
         static::getContainer()->set(
             ConsumptionEstimator::class,
             new ConsumptionEstimator(
@@ -70,6 +73,13 @@ final class DashboardApiTest extends ApiTestCase
                 'Europe/Berlin',
             ),
         );
+        self::mockOpenMeteo();
+        $updater = static::getContainer()->get(IrradianceUpdater::class);
+        static::assertInstanceOf(IrradianceUpdater::class, $updater);
+        $run = $updater->update();
+        // The cron survives; only the daily figures fail
+        static::assertSame(ImportStatus::Success, $run->status);
+        static::assertStringContainsString('daily figures failed', (string) $run->message);
         $data = $this->get('/api/summary');
 
         static::assertSame(['nowKw' => null, 'shareNow' => null, 'shareToday' => null], $data['consumption']);

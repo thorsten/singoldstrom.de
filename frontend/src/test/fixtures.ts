@@ -80,6 +80,7 @@ export const segments: Segments = {
 };
 
 export const meta: Meta = {
+  co2: { gramsPerKwh: 400, year: 2024, source: 'Umweltbundesamt, Strommix', url: 'https://www.umweltbundesamt.de' },
   equivalents: [
     { key: 'household_day', kwh: 8.2, source: 'Annahme: Durchschnittshaushalt mit 3.000 kWh im Jahr' },
     { key: 'ev_100km', kwh: 18, source: 'ADAC Ecotest, Mittelwert inkl. Ladeverluste' },

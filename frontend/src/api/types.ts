@@ -113,7 +113,16 @@ export interface Equivalent {
   source: string;
 }
 
+export interface Co2Meta {
+  gramsPerKwh: number;
+  year: number;
+  source: string;
+  url: string | null;
+}
+
 export interface Meta {
+  /** null, solange kein CO₂-Faktor konfiguriert ist */
+  co2: Co2Meta | null;
   sources: { key: string; name: string; publisher: string; url: string; license: string }[];
   equivalents: Equivalent[];
   imports: { mastr: ImportStatus; charging: ImportStatus; irradiance: ImportStatus; evShare: ImportStatus };

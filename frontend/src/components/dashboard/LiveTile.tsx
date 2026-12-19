@@ -1,4 +1,5 @@
-import type { Consumption, Equivalent, LiveData } from '../../api/types';
+import type { Co2Meta, Consumption, Equivalent, LiveData } from '../../api/types';
+import { formatCo2 } from '../../lib/co2';
 import { equivalentSentences } from '../../lib/equivalents';
 import { clockTime, formatEnergy, formatNumber, formatPercent } from '../../lib/format';
 import { EquivalentLine } from './EquivalentLine';
@@ -11,11 +12,13 @@ export function LiveTile({
   live,
   consumption = null,
   equivalents,
+  co2 = null,
   error = false,
 }: {
   live: LiveData | null;
   consumption?: Consumption | null;
   equivalents?: Equivalent[] | undefined;
+  co2?: Co2Meta | null;
   error?: boolean;
 }) {
   const delta = live && live.yesterdayKwh > 0 ? (live.todayKwhForecast - live.yesterdayKwh) / live.yesterdayKwh : null;
@@ -48,6 +51,11 @@ export function LiveTile({
         </p>
       ) : null}
       {live && equivalents ? <EquivalentLine sentences={equivalentSentences(live.todayKwhSoFar, equivalents)} /> : null}
+      {live && co2 && live.todayKwhSoFar > 0 ? (
+        <p className="mt-2 text-hero-muted" data-testid="co2-today">
+          Heute bisher {formatCo2(live.todayKwhSoFar, co2.gramsPerKwh)} CO₂ vermieden (geschätzt).
+        </p>
+      ) : null}
       {error ? (
         <p role="alert" className="mt-4 text-hero-muted">
           Die Live-Schätzung konnte nicht geladen werden.

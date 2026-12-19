@@ -28,4 +28,24 @@ final class OpenDataApiTest extends ApiTestCase
         static::assertNull($data['bestDay']);
         static::assertSame([], $data['years']);
     }
+
+    public function testMetaAndRecordsCarryTheCo2Factor(): void
+    {
+        $this->world();
+
+        $meta = $this->get('/api/meta');
+        static::assertSame(
+            [
+                'gramsPerKwh' => 400.0,
+                'year' => 2024,
+                'source' => 'Umweltbundesamt, Entwicklung der spezifischen Treibhausgas-Emissionen des deutschen Strommix',
+                'url' => 'https://www.umweltbundesamt.de/publikationen',
+            ],
+            $meta['co2'],
+        );
+
+        $records = $this->get('/api/records');
+        static::assertIsArray($records['co2']);
+        static::assertGreaterThan(0.0, $records['co2']['yearTonnes']);
+    }
 }

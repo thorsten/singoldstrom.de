@@ -3,9 +3,11 @@ import type { ReactNode } from 'react';
 export interface FooterProps {
   /** Datenstand, z. B. „MaStR: 14.12.2026“ – kommt aus /api/meta */
   dataStatus?: ReactNode;
+  /** Zusätzliche Quellenzeilen (<li>), z. B. der CO₂-Faktor, sobald konfiguriert */
+  extraSources?: ReactNode;
 }
 
-export function Footer({ dataStatus }: FooterProps) {
+export function Footer({ dataStatus, extraSources }: FooterProps) {
   return (
     <footer className="mt-16 bg-hero pb-[env(safe-area-inset-bottom)] text-hero-muted">
       <div className="container-page grid grid-cols-[minmax(0,1fr)] gap-8 py-10 text-sm md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
@@ -56,6 +58,7 @@ export function Footer({ dataStatus }: FooterProps) {
               </a>
               , eigene Darstellung
             </li>
+            {extraSources}
             <li>
               Karte: © <a className="underline hover:text-white" href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende, ODbL
             </li>

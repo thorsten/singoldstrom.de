@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { summary } from '../../test/fixtures';
+import { meta, summary } from '../../test/fixtures';
 import { LiveTile } from './LiveTile';
 
 describe('LiveTile', () => {
@@ -52,5 +52,12 @@ describe('LiveTile', () => {
 
     expect(screen.queryByTestId('self-sufficiency')).not.toBeInTheDocument();
     expect(screen.getByText('Eigenversorgung heute').nextElementSibling).toHaveTextContent('–');
+  });
+
+  it('shows the avoided CO2 only with a factor', () => {
+    const { rerender } = render(<LiveTile live={summary.live} co2={meta.co2} />);
+    expect(screen.getByTestId('co2-today')).toHaveTextContent(/CO₂ vermieden/);
+    rerender(<LiveTile live={summary.live} co2={null} />);
+    expect(screen.queryByTestId('co2-today')).not.toBeInTheDocument();
   });
 });

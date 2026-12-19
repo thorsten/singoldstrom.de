@@ -38,4 +38,9 @@ describe('Footer', () => {
     expect(charging).toHaveTextContent('Daten verändert');
     expect(charging?.querySelector('a[href="https://creativecommons.org/licenses/by/4.0/deed.de"]')).toHaveTextContent('CC BY 4.0');
   });
+
+  it('lists extra sources when given', () => {
+    render(<Footer extraSources={<li>CO₂-Faktor: Umweltbundesamt</li>} />);
+    expect(screen.getByText('CO₂-Faktor: Umweltbundesamt')).toBeInTheDocument();
+  });
 });

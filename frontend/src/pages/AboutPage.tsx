@@ -179,6 +179,20 @@ export function AboutPage() {
         </ul>
       ) : null}
 
+      <h2 id="co2">Vermiedenes CO₂</h2>
+      {meta.status === 'ok' && meta.data.co2 ? (
+        <p>
+          Wir multiplizieren die geschätzte Solarstrommenge mit dem durchschnittlichen CO₂-Emissionsfaktor des deutschen
+          Strommixes: {formatNumber(meta.data.co2.gramsPerKwh)} g CO₂ je kWh ({meta.data.co2.year}, {meta.data.co2.source}).
+        </p>
+      ) : (
+        <p>Sobald ein Emissionsfaktor hinterlegt ist, zeigen wir hier, wie viel CO₂ der Sonnenstrom rechnerisch vermeidet.</p>
+      )}
+      <p>
+        Das ist eine grobe Schätzung: Der Durchschnittsfaktor ist nicht der Kraftwerksmix, den Solarstrom tatsächlich verdrängt.
+        Eigenverbrauch und Einspeisung behandeln wir gleich, die Herstellung der Anlagen ist nicht berücksichtigt.
+      </p>
+
       <h2 id="rekorde">Rekorde</h2>
       <p>
         Die Rekorde stammen aus Tageswerten, die aus den geschätzten Viertelstundenwerten berechnet werden. Wird ein Tag mit

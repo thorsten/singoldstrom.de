@@ -7,6 +7,7 @@ namespace App\Controller\Api;
 use App\Api\BuildoutProvider;
 use App\Api\ChangesProvider;
 use App\Api\ChargingProvider;
+use App\Api\Co2Factor;
 use App\Api\EquivalentsMeta;
 use App\Api\EvShareProvider;
 use App\Api\GenerationProvider;
@@ -45,6 +46,7 @@ final readonly class DashboardController
         private ScenarioProvider $scenario,
         private EvShareProvider $evShare,
         private ScenarioAssumptions $scenarioAssumptions,
+        private Co2Factor $co2,
     ) {}
 
     /**
@@ -113,6 +115,7 @@ final readonly class DashboardController
             ...$meta,
             'assumptions' => [...$assumptions, 'scenario' => $this->scenarioAssumptions->assumptions()],
             'equivalents' => $this->equivalents->equivalents(),
+            'co2' => $this->co2->meta(),
         ]);
     }
 
