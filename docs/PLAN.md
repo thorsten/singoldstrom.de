@@ -309,11 +309,16 @@ Wie 5.1, mit `app:charging:extract` → `POST /api/internal/import/charging`.
   - Modell (bewusst einfach, auf `/ueber` erklärt): Leistung je Anlage = Nennleistung × min(1, Q / Q_Ausbau). Q_Ausbau unbekannt, daher pro Anlage einen Kalibrierfaktor ansetzen, sodass die Jahressumme über alle Anlagen zur Erzeugung aus dem Energienutzungsplan passt (21.361 MWh/a). Mindestabfluss bzw. Restwasser vereinfacht als Abschlag. Klar als Schätzung kennzeichnen
   - Darstellung: eigene Kachel und Linie in der Tageskurve, Anteil an der Eigenversorgungsquote, im Strommix. Keine Betreibernamen natürlicher Personen
   - Cron: Abfluss stündlich (bzw. im Takt der Pegeldaten), Cache in der DB
-- [ ] **Wärmepumpen-Wetter:** „Heute arbeiten Wärmepumpen mit rund 3,4 kWh Wärme pro kWh Strom“
+- [x] **Wärmepumpen-Wetter:** „Heute arbeiten Wärmepumpen mit rund 3,4 kWh Wärme pro kWh Strom“ (umgesetzt am 19.12.2026, Entwurf: `docs/superpowers/specs/2026-12-19-review-balcony-heat-pump-design.md`)
   - Außentemperatur aus Open-Meteo (bereits angebunden), stündlich und Prognose für morgen
   - Modell: COP-Schätzung für Luft-Wasser-Wärmepumpen über den Carnot-Ansatz (COP ≈ η × T_Vorlauf / (T_Vorlauf − T_Außen), Temperaturen in Kelvin, Gütegrad η ≈ 0,45) oder über eine typische Herstellerkurve, getrennt für Fußbodenheizung (Vorlauf 35 °C) und Heizkörper (Vorlauf 55 °C). Parameter in der Config, Methodik auf `/ueber`, klar als Richtwert kennzeichnen
   - Zusatz: Heizgradtage des Tages und des Monats, Vergleich zum Vorjahr
   - Saisonale Startseite: Von Oktober bis März stehen Wasserkraft und Wärmepumpen-Wetter weiter oben, von April bis September die PV
+- [x] **Jahresrückblick:** `/rueckblick` mit Jahressumme, Monaten, Zubau, CO₂ und E-Auto-Anteil, aus den Referenzjahr-Dateien (umgesetzt am 19.12.2026, gleicher Entwurf; der Wochenrückblick aus den Ideen entfällt vorerst)
+- [x] **Balkonkraftwerke:** eigene Karte auf der Startseite mit Anzahl, Leistung und Zubau je Jahr (umgesetzt am 19.12.2026, gleicher Entwurf)
+- [ ] Schritte des Betreibers:
+  - Anfang Januar 2027 `app:scenario:build-reference --year=2026` ausführen und `config/scenario/reference-2026.json` einchecken
+  - Nach dem Deploy auf `/status` prüfen, dass „Temperatur (Open-Meteo)“ grün ist (der erste Lauf holt das Archiv ab 1.1.2025)
 
 ### Phase 10 – Ladesäulen live (AFIR / Mobilithek)
 Grundlage: Art. 20 AFIR (VO (EU) 2023/1804). Betreiber öffentlich zugänglicher Ladepunkte müssen seit 14.04.2025 statische und dynamische Daten kostenfrei und diskriminierungsfrei über den nationalen Zugangspunkt bereitstellen, in Deutschland die Mobilithek; seit 14.04.2026 im Format DATEX II (deutsches AFIR-Recharging-Profil). Dynamische Daten (Status frei/belegt/außer Betrieb, Ad-hoc-Preis) sind innerhalb einer Minute zu aktualisieren, statische innerhalb von 24 Stunden.
@@ -334,10 +339,8 @@ Grundlage: Art. 20 AFIR (VO (EU) 2023/1804). Betreiber öffentlich zugänglicher
   - Wert, Quelle und Datenstand in die Config und auf `/ueber`
 - Nachbargemeinden (Lechfeld-Region) mit Vergleich, dann mehrere Gemeinden über die Config
 - Eigene Messwerte: Freiwillige stellen ihre PV-Leistung anonym bereit (z. B. per Home-Assistant-Integration) und kalibrieren damit die Schätzung
-- Wochen- und Jahresrückblick („Schwabmünchen hat 2026 X MWh Sonnenstrom erzeugt“)
 - Embeddable Widget für die Stadt-Website bzw. Vereinsseiten
 - **Strommix der Stadt:** alle Erzeugungsanlagen aus dem MaStR (Biogas, BHKW, Wasserkraft, Wind) als Übersicht, PV als Live-Anteil
-- **Balkonkraftwerke:** Steckersolargeräte im MaStR gesondert zählen und als eigene Kennzahl zeigen
 - **Großanlagen-Porträts:** Freiflächen- und Bürgerenergie-Anlagen mit öffentlichen Koordinaten auf der Karte (Leistung, Baujahr, Ertragsschätzung)
 - **Dach-Rechner:** Ausrichtung, Neigung und Fläche eingeben und eine Ertragsschätzung über die PVGIS-API (EU JRC) bekommen, dazu ein Link zum Solarkataster im Energie-Atlas Bayern. Keine Adressen speichern
 - **Offene API und Home-Assistant-Sensor:** öffentliche, dokumentierte API (OpenAPI) und eine kleine HA-Integration „PV Schwabmünchen jetzt“
