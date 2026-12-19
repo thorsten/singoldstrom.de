@@ -78,8 +78,9 @@ export function LiveTile({
 }
 
 function Tile({ label, value, note }: { label: string; value: string; note?: string | undefined }) {
+  // Subgrid: label, value and note share their rows across the tiles, so values line up even when a label wraps
   return (
-    <div className="rounded-tile bg-hero-card px-4 py-3">
+    <div className="row-span-3 grid grid-rows-subgrid content-start gap-y-0 rounded-tile bg-hero-card px-4 py-3">
       <dt className="text-sm text-hero-muted">{label}</dt>
       <dd className="font-display text-xl font-semibold text-white tabular-nums">{value}</dd>
       {note ? <dd className="text-xs text-hero-muted tabular-nums">{note}</dd> : null}
