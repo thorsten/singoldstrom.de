@@ -101,3 +101,37 @@ Maßnahmen: Charts (Recharts) und Karte (Leaflet) werden per `React.lazy` nachge
 Erklärsatz der Live-Kachel stehen sofort (LCP), die Navigation bricht mobil immer in eine eigene Zeile um
 (kein schriftabhängiger Layout-Shift), `public/.htaccess` aktiviert gzip und ein Jahr Cache für `/build/`.
 Auf all-inkl nach dem ersten Deploy noch einmal gegen die echte Domain messen.
+
+## Anlagenkarte: Datenlage im MaStR (Phase 11)
+
+Geprüft am 19.12.2026 am Gesamtdatenexport vom 17.12.2026 (Gemeindeschlüssel `09772200`):
+
+| Typ | Einheiten | mit `Breitengrad`/`Laengengrad` |
+|---|---|---|
+| Solar (`EinheitenSolar_*.xml`) | 2.071 | 86 (alle > 30 kW; 84 in Betrieb, 2 in Planung) |
+| Stromspeicher (`EinheitenStromSpeicher_*.xml`) | 908 | 5 (alle > 30 kW, alle Organisationen) |
+| Wasser (`EinheitenWasser.xml`) | 6 | 3 (alle > 30 kW, alle Organisationen) |
+
+- **Koordinaten:** Die Felder `Breitengrad` und `Laengengrad` stehen direkt in den Einheiten-Dateien. Der Export
+  enthält sie nur für Einheiten über 30 kW, kleinere sind nach MaStRV vertraulich. Bei Speichern ohne eigene
+  Koordinaten wird nichts aus der verknüpften PV-Einheit übernommen.
+- **Betreibertyp:** `AnlagenbetreiberMastrNummer` der Einheit führt zum Marktakteur (`Marktakteure_*.xml`), dessen
+  Feld `Personenart` ein Katalogwert ist. Im Export: 517 „Organisation (Unternehmen, Personengesellschaft,
+  juristische Person, Behörde, Verband)“, 518 „Natürliche Person oder Organisation mit Personenbezug (z. B.
+  Eheleute, Erbengemeinschaft, GbR mit Personenbezug)“, 3251 „Natürliche Person“ und 2984 „Andere Organisation mit
+  Personenbezug“. **Entscheidung des Betreibers:** Nur „Organisation (…)“ ohne Personenbezug gilt als
+  nicht natürliche Person. Personenbezug, unbekannte Werte und nicht auffindbare Betreiber (12 Einheiten) zählen als
+  natürliche Person. Erkannt wird am Klartext, nicht an der ID. Den Namen (`Firmenname`) übernimmt der Extraktor
+  nur bei Organisationen.
+- **PV-Freifläche:** Das Feld `ArtDerSolaranlage` hat den Wert „Freiflächensolaranlage“ (ältere Exporte: `Lage`). Im
+  Export gibt es genau eine: 1.882 kWp, Organisation, Status „In Planung“.
+- **Ortsteile:** `Ort` ist bei allen 2.985 Einheiten „Schwabmünchen“, die Postleitzahl immer 86830. Ein Aggregat je
+  Ortsteil ist damit nicht möglich. **Entscheidung des Betreibers:** Was nicht einzeln gezeigt wird, erscheint als
+  ein Aggregat für das ganze Stadtgebiet (Anzahl und Leistung je Typ).
+- **Status:** **Entscheidung des Betreibers:** Auf die Karte kommen nur Einheiten „In Betrieb“. Die geplante
+  Freifläche erscheint erst nach ihrer Inbetriebnahme.
+- **Wasserkraft:** Im MaStR stehen 6 Einheiten. Der Energienutzungsplan nennt 8 (Stand 2022). 2 der 6 gehören
+  natürlichen Personen und haben keine Koordinaten.
+- **Link zur Einheit:** Der Export enthält keine interne Einheiten-ID für die Detailseite. Der Link geht deshalb
+  auf die öffentliche Einheitenübersicht, gefiltert nach der MaStR-Nummer. Die URL-Vorlage steht in der Config
+  und muss einmal im Browser geprüft werden, denn die Sandbox erreicht marktstammdatenregister.de nicht.
