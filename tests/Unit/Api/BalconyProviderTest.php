@@ -66,7 +66,8 @@ final class BalconyProviderTest extends TestCase
         $data = $provider->balcony();
 
         static::assertSame(4, $data['units']);
-        static::assertSame(2.6, $data['kwp']);
+        // 2024 is hidden (2 devices) and one of them still runs: total minus the visible years would reveal it
+        static::assertNull($data['kwp']);
         static::assertSame(round(4 / 6, 4), $data['shareOfUnits']);
         static::assertSame(3, $data['addedThisYear']);
         static::assertSame(3, $data['minGroup']);
@@ -82,12 +83,35 @@ final class BalconyProviderTest extends TestCase
         static::assertSame(['added' => 0, 'addedKwp' => null], $provider->addedInYear(2019));
     }
 
+    public function testShowsTheTotalOnlyWhenNoSingleDeviceCanBeDerived(): void
+    {
+        $visible = [
+            self::unit('SEE1', 'balcony', '2026-02-01', 0.6),
+            self::unit('SEE2', 'balcony', '2026-03-01', 0.8),
+            self::unit('SEE3', 'balcony', '2026-07-01', 0.4),
+        ];
+
+        static::assertSame(1.8, self::provider($visible)->balcony()['kwp']);
+        // Three hidden devices in 2020 and 2021 are not enough to single one out
+        static::assertSame(
+            4.2,
+            self::provider([
+                ...$visible,
+                self::unit('SEE4', 'balcony', '2020-05-01', 0.8),
+                self::unit('SEE5', 'balcony', '2021-05-01', 0.8),
+                self::unit('SEE6', 'balcony', '2021-06-01', 0.8),
+            ])->balcony()['kwp'],
+        );
+        // Fewer devices than the group size: no total either
+        static::assertNull(self::provider([self::unit('SEE1', 'balcony', '2026-02-01')])->balcony()['kwp']);
+    }
+
     public function testWithoutBalconyUnits(): void
     {
         $data = self::provider([self::unit('SEE1', 'building', '2020-05-01')])->balcony();
 
         static::assertSame(0, $data['units']);
-        static::assertSame(0.0, $data['kwp']);
+        static::assertNull($data['kwp']);
         static::assertSame(0.0, $data['shareOfUnits']);
         static::assertSame([], $data['byYear']);
     }

@@ -20,6 +20,12 @@ describe('BalconyCard', () => {
     expect(screen.getByRole('img', { name: 'Neue Balkonkraftwerke je Jahr seit 2023' })).toBeInTheDocument();
   });
 
+  it('leaves out the total capacity when it is hidden', () => {
+    render(<BalconyCard data={{ ...balcony, kwp: null }} />);
+    expect(screen.getByText('+97 in diesem Jahr')).toBeInTheDocument();
+    expect(screen.queryByText(/kWp ·/)).not.toBeInTheDocument();
+  });
+
   it('renders nothing without balcony units', () => {
     const { container } = render(<BalconyCard data={{ ...balcony, units: 0, byYear: [] }} />);
     expect(container).toBeEmptyDOMElement();

@@ -313,7 +313,8 @@ export interface StatusResponse {
 
 export interface Balcony {
   units: number;
-  kwp: number;
+  /** null, wenn sich daraus einzelne Geräte zurückrechnen ließen */
+  kwp: number | null;
   /** Anteil an allen PV-Anlagen in Betrieb, nach Anzahl (0–1) */
   shareOfUnits: number;
   addedThisYear: number;
@@ -367,7 +368,7 @@ export interface HeatPumpDay {
 export interface HeatPump {
   today: HeatPumpDay | null;
   tomorrow: HeatPumpDay | null;
-  /** null am 1. des Monats; previousYear null, wenn ein Vorjahrestag fehlt */
+  /** null am 1. des Monats; der Vorjahresvergleich nutzt nur Tage, die in beiden Jahren vollständig sind (null ohne solche Tage) */
   monthToDate: { from: string; to: string; degreeDays: number; previousYear: number | null; changePercent: number | null } | null;
   assumptions: {
     carnotEfficiency: number;

@@ -19,7 +19,8 @@ export function BalconyCard({ data }: { data: Balcony }) {
       </h2>
       <p className="mt-3 font-display text-4xl font-semibold tabular-nums">{formatNumber(data.units)}</p>
       <p className="mt-1 text-muted">
-        {formatPeak(data.kwp)} · <span>+{formatNumber(data.addedThisYear)} in diesem Jahr</span>
+        {data.kwp === null ? null : `${formatPeak(data.kwp)} · `}
+        <span>+{formatNumber(data.addedThisYear)} in diesem Jahr</span>
       </p>
       <p className="mt-2 text-sm">Das sind {formatPercent(data.shareOfUnits)} aller Solaranlagen in der Stadt, gezählt nach Anzahl.</p>
       {first !== undefined ? (
