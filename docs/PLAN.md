@@ -271,6 +271,13 @@ Wie 5.1, mit `app:charging:extract` → `POST /api/internal/import/charging`.
   - **Stromampel für morgen:** grün/gelb/rot pro Stunde aus `/v2/signal`, verknüpft mit „Beste Zeit für Strom“; als Komponente wiederverwendbar (Widget, Home-Assistant-Sensor)
   - Neue Endpoints z. B. `GET /api/market?date=` und `GET /api/signal`; Quellenangaben im Footer ergänzen
 
+### Phase 7 – Mitmachen, Spielen, Kontext
+- [ ] **„Neu diese Woche“-Ticker:** aus dem Vergleich der wöchentlichen MaStR-Importe, nur aggregiert („12 neue Anlagen mit zusammen 84 kWp, davon 5 Balkonkraftwerke“). Dafür beim Import neue und stillgelegte Einheiten je Lauf festhalten (z. B. `ImportRun` um Zugänge/Abgänge erweitern). Keine Einzelanlagen nennen
+- [ ] **„Meine Anlage fehlt?“:** Erklärseite, wie man eine PV-Anlage oder ein Balkonkraftwerk im Marktstammdatenregister registriert, mit Link zum MaStR; Hinweis, dass die Seite wöchentlich aktualisiert wird
+- [ ] **Szenario-Regler:** „Was wäre, wenn jedes zweite Dach PV hätte?“ bzw. „… wenn jede Anlage einen Speicher hätte?“ Regler für zusätzliche kWp und Speicherkapazität, die Eigenversorgungsquote rechnet live mit. Berechnung im Frontend auf Basis der Tages- bzw. Jahreskurven aus der API; Annahmen (Speicherwirkungsgrad, Lade-/Entladestrategie) offen dokumentieren. Klar als Gedankenspiel kennzeichnen
+- [ ] **Umrechnungen mit trockenem Humor:** rotierender Satz unter der Live-Zahl („Das reicht gerade für 1.240 Haushalte, 86 E-Auto-Ladungen oder 2,3 Millionen Tassen Kaffee“). Umrechnungsfaktoren mit Quelle in der Config, Texte als Templates mit Tests; `prefers-reduced-motion` beachten (dann kein automatisches Wechseln)
+- [ ] **Was macht die Stadt selbst?:** Anlagen, die im MaStR die Stadt Schwabmünchen (bzw. ihre Eigenbetriebe) als Betreiber haben, etwa auf Schulen, Kläranlage oder Bauhof. Nur Betreiber, die keine natürlichen Personen sind. Leistung, Baujahr, geschätzter Ertrag; rein sachlich, ohne Wertung oder Vergleich mit anderen Kommunen
+
 ## 9. Ideen für später
 
 - Live-Belegung der Ladesäulen über die Mobilithek (dynamische Daten nach AFIR). Vorher prüfen,
