@@ -69,7 +69,7 @@ export function HomePage() {
       <div className="container-page mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         {buildout.status === 'ok' && summary.status === 'ok' ? (
           <Suspense fallback={<Placeholder state="loading" label="Ausbau" />}>
-            <BuildoutChart years={buildout.data.years} currentYear={summary.data.year} />
+            <BuildoutChart years={buildout.data.years} currentYear={summary.data.year} latestChanges={buildout.data.latestChanges} />
           </Suspense>
         ) : (
           <Placeholder state={buildout.status === 'error' ? 'error' : 'loading'} label="Ausbau" />

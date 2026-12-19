@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import type { BuildoutYear } from '../../api/types';
+import type { BuildoutYear, LatestChanges } from '../../api/types';
 import { useThemeColors } from '../../hooks/useThemeColors';
 import { formatNumber, formatPeak } from '../../lib/format';
 import { ChartTable } from './ChartTable';
+import { NewThisWeek } from './NewThisWeek';
 
 type Mode = 'added' | 'cumulative' | 'charging';
 
@@ -23,7 +24,17 @@ const VALUE: Record<Mode, (year: BuildoutYear) => number> = {
  * Balken je Jahr, laufendes Jahr in Hellgrün. Zubau und Gesamtleistung teilen sich keine Achse
  * (keine Doppelachse), deshalb ein Umschalter.
  */
-export function BuildoutChart({ years, currentYear, fromYear = 2005 }: { years: BuildoutYear[]; currentYear: number; fromYear?: number }) {
+export function BuildoutChart({
+  years,
+  currentYear,
+  fromYear = 2005,
+  latestChanges = null,
+}: {
+  years: BuildoutYear[];
+  currentYear: number;
+  fromYear?: number;
+  latestChanges?: LatestChanges | null;
+}) {
   const colors = useThemeColors();
   const [mode, setMode] = useState<Mode>('added');
   const visible = years.filter((year) => year.year >= fromYear);
@@ -58,6 +69,7 @@ export function BuildoutChart({ years, currentYear, fromYear = 2005 }: { years: 
           ))}
         </div>
       </div>
+      <NewThisWeek changes={latestChanges} />
       <div role="img" aria-label={label} className="h-64 w-full">
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 560, height: 256 }}>
           <BarChart data={visible} margin={{ top: 8, right: 0, bottom: 0, left: -8 }} barCategoryGap={2}>

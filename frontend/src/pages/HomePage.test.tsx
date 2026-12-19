@@ -14,6 +14,7 @@ describe('HomePage', () => {
     expect(await screen.findByText('Installierte PV-Leistung')).toBeInTheDocument();
     expect(screen.getByText('25,1 MWp')).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Ausbau' })).toBeInTheDocument();
+    expect(screen.getByTestId('new-this-week')).toHaveTextContent('davon 5 Balkonkraftwerke');
     expect(await screen.findByRole('heading', { name: 'Sonnenstrom am Strommarkt' })).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Wer erzeugt den Strom?' })).toBeInTheDocument();
     // Charging stations live on their own page; the dashboard only links there
