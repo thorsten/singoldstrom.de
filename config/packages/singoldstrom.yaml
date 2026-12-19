@@ -83,11 +83,11 @@ parameters:
     app.charging.download_page: 'https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/start.html'
 
     # E-Auto-Anteil (KBA, Pkw mit Elektroantrieb je Gemeinde). Erste Gemeinde = Schwabmünchen; die AGS der Nachbarn beim
-    # ersten Abruf über das Feld „Gemeinde“ prüfen (app:ev-share:fetch warnt bei Abweichungen)
+    # ersten Abruf über das Feld „Gemeinde“ prüfen (app:ev-share:fetch warnt bei Abweichungen); alle vier am 19.12.2026 geprüft
     app.ev_share.municipalities:
         - { ags: '09772200', name: 'Schwabmünchen' }
         - { ags: '09772125', name: 'Bobingen' }
-        - { ags: '09772147', name: 'Königsbrunn' }
+        - { ags: '09772163', name: 'Königsbrunn' }
         - { ags: '09761000', name: 'Augsburg' }
     app.ev_share.endpoint: 'https://services-eu1.arcgis.com/U09msXRZoxesNntH/arcgis/rest/services/FZ%%20Pkw%%20mit%%20Elektroantrieb%%20Gemeinde/FeatureServer/0/query'
     # Datenstatus: veraltet, wenn der letzte erfolgreiche Abruf älter ist (Tage); das KBA veröffentlicht vierteljährlich

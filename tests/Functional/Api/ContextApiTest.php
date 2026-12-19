@@ -132,7 +132,7 @@ final class ContextApiTest extends ApiTestCase
 
         static::assertSame('09772200', $data['primaryAgs']);
         static::assertSame('2026-12-01', $data['fetchedAt']);
-        static::assertSame(['09772200', '09772125', '09772147', '09761000'], array_column($data['series'], 'ags'));
+        static::assertSame(['09772200', '09772125', '09772163', '09761000'], array_column($data['series'], 'ags'));
         static::assertSame('Schwabmünchen', $data['series'][0]['name']);
         static::assertSame(
             [['period' => '2023-01', 'share' => 3.7], ['period' => '2026-10', 'share' => 8.2]],

@@ -252,7 +252,7 @@ export const evShare: EvShare = {
       ],
     },
     { ags: '09772125', name: 'Bobingen', points: [{ period: '2026-10', share: 7.4 }] },
-    { ags: '09772147', name: 'Königsbrunn', points: [] },
+    { ags: '09772163', name: 'Königsbrunn', points: [] },
   ],
   fetchedAt: '2026-12-01',
   primaryAgs: '09772200',

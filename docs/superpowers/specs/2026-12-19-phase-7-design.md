@@ -192,7 +192,7 @@ Schwabmünchen und die Nachbarn neben der Ausbaukurve der Ladesäulen.
 **Quelle:** KBA, „FZ Pkw mit Elektroantrieb Gemeinde“ (ArcGIS Feature Service, URL und Felder in `docs/PLAN.md`).
 
 **Config:** `app.ev_share.municipalities`: Liste `{ ags, name }`. Schwabmünchen `09772200`; Nachbarn
-Bobingen `09772125`, Königsbrunn `09772147`, Stadt Augsburg `09761000`. Die Nachbar-AGS sind ungeprüft und
+Bobingen `09772125`, Königsbrunn `09772163`, Stadt Augsburg `09761000`. Die Nachbar-AGS sind ungeprüft und
 werden beim ersten echten Abruf über das Feld `Gemeinde` kontrolliert; der Befehl warnt, wenn für eine AGS
 keine Zeilen oder ein anderer Gemeindename kommen.
 

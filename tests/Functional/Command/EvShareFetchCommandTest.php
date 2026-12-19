@@ -22,7 +22,7 @@ final class EvShareFetchCommandTest extends KernelTestCase
 
         $tester->assertCommandIsSuccessful();
         static::assertStringContainsString('3 rows', $tester->getDisplay());
-        static::assertStringContainsString('no rows for 09772147', $tester->getDisplay());
+        static::assertStringContainsString('no rows for 09772163', $tester->getDisplay());
     }
 
     public function testFailsWhenTheKbaFails(): void
