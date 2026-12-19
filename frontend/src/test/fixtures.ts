@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Segments, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
+import type { BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Scenario, Segments, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
 
 const quarter = (day: string, index: number): string => {
   const minutes = index * 15;
@@ -228,7 +228,18 @@ export const municipal: Municipal = {
   specificYieldSource: 'config',
 };
 
+const SCENARIO_DAY_PV = [0, 0, 0, 0, 0, 0, 0, 0, 0.05, 0.15, 0.25, 0.3, 0.3, 0.25, 0.15, 0.05, 0, 0, 0, 0, 0, 0, 0, 0];
+
+export const scenario: Scenario = {
+  year: 2025,
+  pvPerKwp: [...SCENARIO_DAY_PV, ...SCENARIO_DAY_PV],
+  consumptionKw: new Array<number>(48).fill(9000),
+  current: { pvKwp: 25_100, pvUnits: 2045, storageKwh: 26_000, storageUnits: 898 },
+  assumptions: { roundTripEfficiency: 0.9, strategy: 'greedy', gridCharging: false },
+};
+
 export const API: Record<string, unknown> = {
+  '/api/scenario': scenario,
   '/api/municipal': municipal,
   '/api/market': market,
   '/api/best-times': bestTimes,

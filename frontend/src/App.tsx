@@ -8,11 +8,13 @@ import { ImprintPage } from './pages/ImprintPage';
 import { MyUnitPage } from './pages/MyUnitPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { PrivacyPage } from './pages/PrivacyPage';
+import { ScenarioPage } from './pages/ScenarioPage';
 
 const ROUTES: Record<string, { title: string; render: () => ReactElement }> = {
   '/': { title: 'Singoldstrom – Sonnenstrom in Schwabmünchen', render: () => <HomePage /> },
   '/ladesaeulen': { title: 'Ladesäulen – Singoldstrom', render: () => <ChargingPage /> },
   '/meine-anlage': { title: 'Meine Anlage fehlt? – Singoldstrom', render: () => <MyUnitPage /> },
+  '/szenario': { title: 'Gedankenspiel: mehr Sonne, mehr Speicher – Singoldstrom', render: () => <ScenarioPage /> },
   '/ueber': { title: 'Über & Methodik – Singoldstrom', render: () => <AboutPage /> },
   '/impressum': { title: 'Impressum – Singoldstrom', render: () => <ImprintPage /> },
   '/datenschutz': { title: 'Datenschutz – Singoldstrom', render: () => <PrivacyPage /> },

@@ -135,6 +135,15 @@ export function AboutPage() {
         bleiben unberücksichtigt.
       </p>
 
+      <h2>Gedankenspiel</h2>
+      <p>
+        Auf der Seite <a href="/szenario">Gedankenspiel ausprobieren</a> lässt sich ausprobieren, wie viel ihres Strombedarfs die
+        Stadt mit mehr Solaranlagen und Speichern decken könnte. Grundlage ist ein ganzes Wetterjahr: die stündliche Einstrahlung aus
+        dem Open-Meteo-Archiv und der geschätzte Verbrauch derselben Stunden. Zusätzliche Anlagen sind so ausgerichtet wie die
+        heutigen. Alle Speicher zählen als ein gemeinsamer Speicher, der nur mit Überschuss lädt; die zeitgleiche Deckung ist deshalb
+        eine Obergrenze. Das ist ein Gedankenspiel, keine Prognose.
+      </p>
+
       <h2>Umrechnungen</h2>
       <p>
         Unter der Live-Zahl rechnen wir den heutigen Ertrag in Alltagsgrößen um. Das ist eine Spielerei mit runden Werten, keine

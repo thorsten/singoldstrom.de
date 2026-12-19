@@ -37,12 +37,14 @@ export function LiveTile({
       {consumption?.shareNow != null && consumption.shareNow > 0 ? (
         <p className="mt-3 text-hero-muted" data-testid="self-sufficiency">
           Das deckt gerade rund <strong className="text-white">{formatPercent(consumption.shareNow)}</strong> des Strombedarfs
-          der Stadt (geschätzt)
+          der Stadt (geschätzt).{' '}
+          <ScenarioLink />
         </p>
       ) : consumption?.shareToday != null ? (
         <p className="mt-3 text-hero-muted" data-testid="self-sufficiency">
           Heute bisher: <strong className="text-white">{formatPercent(consumption.shareToday)}</strong> des Strombedarfs aus
-          Sonnenstrom
+          Sonnenstrom.{' '}
+          <ScenarioLink />
         </p>
       ) : null}
       {live && equivalents ? <EquivalentLine sentences={equivalentSentences(live.todayKwhSoFar, equivalents)} /> : null}
@@ -79,6 +81,14 @@ export function LiveTile({
         />
       </dl>
     </section>
+  );
+}
+
+function ScenarioLink() {
+  return (
+    <a href="/szenario" className="underline hover:text-white">
+      Gedankenspiel: Was wäre mit mehr Sonne und Speicher?
+    </a>
   );
 }
 

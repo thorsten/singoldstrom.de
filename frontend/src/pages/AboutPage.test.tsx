@@ -28,6 +28,8 @@ describe('AboutPage', () => {
     expect(screen.getByText(/Marktstammdatenregister/, { selector: 'a' }).parentElement).toHaveTextContent('Stand 14.12.2026');
     expect(screen.getByRole('heading', { name: 'Eigenversorgung' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Anlagen der Stadt' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Gedankenspiel' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Gedankenspiel ausprobieren' })).toHaveAttribute('href', '/szenario');
     expect(screen.getByText(/nie natürliche Personen/)).toBeInTheDocument();
     expect(screen.getByTestId('equivalents')).toHaveTextContent('100 km mit dem E-Auto: 18,0 kWh – ADAC Ecotest');
     const consumption = screen.getByTestId('consumption-assumptions');

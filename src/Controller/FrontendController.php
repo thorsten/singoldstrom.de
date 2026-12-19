@@ -31,6 +31,10 @@ final class FrontendController extends AbstractController
             'title' => 'Impressum – Singoldstrom',
             'description' => 'Impressum von Singoldstrom.',
         ],
+        'scenario' => [
+            'title' => 'Gedankenspiel: mehr Sonne, mehr Speicher – Singoldstrom',
+            'description' => 'Wie viel ihres Strombedarfs könnte Schwabmünchen mit mehr Solaranlagen und Speichern decken?',
+        ],
         'my-unit' => [
             'title' => 'Meine Anlage fehlt? – Singoldstrom',
             'description' => 'So tragen Sie eine PV-Anlage oder ein Balkonkraftwerk ins Marktstammdatenregister ein.',
@@ -47,6 +51,7 @@ final class FrontendController extends AbstractController
     #[Route('/impressum', name: 'imprint', methods: ['GET'])]
     #[Route('/datenschutz', name: 'privacy', methods: ['GET'])]
     #[Route('/meine-anlage', name: 'my-unit', methods: ['GET'])]
+    #[Route('/szenario', name: 'scenario', methods: ['GET'])]
     public function page(Request $request): Response
     {
         $name = (string) $request->attributes->get('_route');

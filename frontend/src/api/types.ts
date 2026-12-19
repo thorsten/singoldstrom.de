@@ -148,6 +148,17 @@ export interface Municipal {
   specificYieldSource: string;
 }
 
+export interface Scenario {
+  /** Referenzjahr; Stunde i beginnt am 1. Januar 00:00 UTC + i Stunden */
+  year: number;
+  /** Ertrag je kWp und Stunde (kWh) */
+  pvPerKwp: number[];
+  /** geschätzter Stromverbrauch der Stadt je Stunde (kW) */
+  consumptionKw: number[];
+  current: { pvKwp: number; pvUnits: number; storageKwh: number; storageUnits: number };
+  assumptions: { roundTripEfficiency: number; strategy: string; gridCharging: boolean };
+}
+
 export type ChargingType = 'normal' | 'fast';
 
 export interface ChargingStationFeature {
