@@ -100,7 +100,7 @@ Neue Migration.
 ```json
 {
   "units": [
-    { "name": "PV Grundschule", "kwp": 49.5, "commissionedYear": 2012, "estimatedAnnualKwh": 48000, "status": "operating" }
+    { "name": "PV Grundschule", "kwp": 49.5, "commissionedYear": 2012, "estimatedAnnualKwh": 48000 }
   ],
   "totals": { "count": 7, "kwp": 312.4, "estimatedAnnualKwh": 301000 },
   "specificYieldKwhPerKwp": 970,
