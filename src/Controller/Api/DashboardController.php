@@ -7,6 +7,7 @@ namespace App\Controller\Api;
 use App\Api\BuildoutProvider;
 use App\Api\ChangesProvider;
 use App\Api\ChargingProvider;
+use App\Api\EquivalentsMeta;
 use App\Api\GenerationProvider;
 use App\Api\LocalTime;
 use App\Api\MetaProvider;
@@ -35,6 +36,7 @@ final readonly class DashboardController
         private BestTimesProvider $bestTimes,
         private MarketProvider $market,
         private ChangesProvider $changes,
+        private EquivalentsMeta $equivalents,
     ) {}
 
     /**
@@ -96,7 +98,7 @@ final readonly class DashboardController
     #[Cache(maxage: 3600, public: true)]
     public function meta(): JsonResponse
     {
-        return self::json($this->meta->meta());
+        return self::json([...$this->meta->meta(), 'equivalents' => $this->equivalents->equivalents()]);
     }
 
     #[Route('/api/best-times', name: 'api_best_times', methods: ['GET'])]

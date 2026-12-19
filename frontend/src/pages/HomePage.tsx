@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import type { BestTimes, Buildout, Generation, Market, Segments, Summary } from '../api/types';
+import type { BestTimes, Buildout, Generation, Market, Meta, Segments, Summary } from '../api/types';
 import { BestTimesCard } from '../components/dashboard/BestTimesCard';
 import { GreenHint } from '../components/dashboard/GreenHint';
 import { KpiRow, summaryKpis } from '../components/dashboard/KpiRow';
@@ -24,6 +24,7 @@ export function HomePage() {
   const segments = useApi<Segments>('/api/segments');
   const bestTimes = useApi<BestTimes>('/api/best-times', POLL_MS);
   const market = useApi<Market>('/api/market', POLL_MS);
+  const meta = useApi<Meta>('/api/meta');
 
   return (
     <>
@@ -33,6 +34,7 @@ export function HomePage() {
           <LiveTile
             live={summary.status === 'ok' ? summary.data.live : null}
             consumption={summary.status === 'ok' ? summary.data.consumption : null}
+            equivalents={meta.status === 'ok' ? meta.data.equivalents : undefined}
             error={summary.status === 'error'}
           />
           {generation.status === 'ok' ? (

@@ -10,6 +10,7 @@ describe('HomePage', () => {
     render(<HomePage />);
 
     expect(await screen.findByTestId('live-kw')).toHaveTextContent('8.412');
+    expect(await screen.findByTestId('equivalent')).toHaveTextContent('Das reicht für den Tagesbedarf von 2.560 Haushalten.');
     expect(await screen.findByRole('img', { name: /Tagesverlauf|PV-Erzeugung heute/ })).toBeInTheDocument();
     expect(await screen.findByText('Installierte PV-Leistung')).toBeInTheDocument();
     expect(screen.getByText('25,1 MWp')).toBeInTheDocument();

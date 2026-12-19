@@ -60,6 +60,13 @@ parameters:
     # Neu berechnet werden heute und so viele Vortage (die Satellitenkorrektur überschreibt die letzten 24–48 h)
     app.market.recompute_days: 2
 
+    # Umrechnungen unter der Live-Zahl: Energie je Einheit (kWh) mit Quelle; Texte im Frontend (lib/equivalents.ts)
+    app.equivalents:
+        - { key: 'household_day', kwh: 8.2, source: 'Annahme: Durchschnittshaushalt mit 3.000 kWh im Jahr, vom Betreiber zu bestätigen' }
+        - { key: 'ev_100km', kwh: 18.0, source: 'ADAC Ecotest, Mittelwert inkl. Ladeverluste' }
+        - { key: 'coffee', kwh: 0.025, source: 'Annahme, Größenordnung für eine Tasse aus dem Vollautomaten' }
+        - { key: 'phone_charge', kwh: 0.015, source: 'Annahme, Größenordnung für eine volle Smartphone-Ladung' }
+
     # Ladesäulen im Umkreis um die Stadtmitte
     app.charging.radius_km: 5.0
     # Seite mit dem Link auf die aktuelle CSV des Ladesäulenregisters (Link wird ausgelesen, nicht fest verdrahtet)

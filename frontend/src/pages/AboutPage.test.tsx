@@ -27,6 +27,7 @@ describe('AboutPage', () => {
     expect(screen.getByRole('img', { name: 'Thorsten Rinne' })).toBeInTheDocument();
     expect(screen.getByText(/Marktstammdatenregister/, { selector: 'a' }).parentElement).toHaveTextContent('Stand 14.12.2026');
     expect(screen.getByRole('heading', { name: 'Eigenversorgung' })).toBeInTheDocument();
+    expect(screen.getByTestId('equivalents')).toHaveTextContent('100 km mit dem E-Auto: 18,0 kWh – ADAC Ecotest');
     const consumption = screen.getByTestId('consumption-assumptions');
     expect(consumption).toHaveTextContent('76.500 MWh');
     expect(consumption).toHaveTextContent('Datenstand 2022');

@@ -80,6 +80,12 @@ export const segments: Segments = {
 };
 
 export const meta: Meta = {
+  equivalents: [
+    { key: 'household_day', kwh: 8.2, source: 'Annahme: Durchschnittshaushalt mit 3.000 kWh im Jahr' },
+    { key: 'ev_100km', kwh: 18, source: 'ADAC Ecotest, Mittelwert inkl. Ladeverluste' },
+    { key: 'coffee', kwh: 0.025, source: 'Annahme' },
+    { key: 'phone_charge', kwh: 0.015, source: 'Annahme' },
+  ],
   sources: [
     { key: 'mastr', name: 'Marktstammdatenregister', publisher: 'Bundesnetzagentur', url: 'https://www.marktstammdatenregister.de', license: 'DL-DE-BY-2.0' },
     { key: 'charging', name: 'Ladesäulenregister', publisher: 'Bundesnetzagentur', url: 'https://www.bundesnetzagentur.de', license: 'CC BY 4.0' },

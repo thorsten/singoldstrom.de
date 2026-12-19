@@ -265,4 +265,14 @@ final class DashboardApiTest extends EstimationTestCase
         static::assertSame(2022, $data['assumptions']['consumption']['dataYear']);
         static::assertSame(0.44, $data['assumptions']['consumption']['reportRenewableShare']);
     }
+
+    public function testMetaListsEquivalents(): void
+    {
+        $this->world(withEstimates: false);
+        $data = $this->get('/api/meta');
+
+        static::assertSame('household_day', $data['equivalents'][0]['key']);
+        static::assertSame(18.0, $data['equivalents'][1]['kwh']);
+        static::assertNotSame('', $data['equivalents'][2]['source']);
+    }
 }

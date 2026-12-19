@@ -4,6 +4,13 @@ import { formatDateTime, formatNumber, formatPercent } from '../lib/format';
 import { ProsePage } from './ProsePage';
 import portrait from '../assets/thorsten-rinne.webp';
 
+const EQUIVALENT_LABELS: Record<string, string> = {
+  household_day: 'Tagesbedarf eines Haushalts',
+  ev_100km: '100 km mit dem E-Auto',
+  coffee: 'eine Tasse Kaffee',
+  phone_charge: 'eine Handyladung',
+};
+
 function azimuthLabel(azimuth: number): string {
   return azimuth === 0 ? 'Süd' : `${formatNumber(azimuth)}° (0° = Süd)`;
 }
@@ -113,6 +120,21 @@ export function AboutPage() {
             Wir zählen nur Solarstrom. Laut Energienutzungsplan decken alle erneuerbaren Quellen zusammen, also auch Wasserkraft
             und Biogas, bilanziell {formatPercent(meta.data.assumptions.consumption.reportRenewableShare)} des Verbrauchs.
           </li>
+        </ul>
+      ) : null}
+
+      <h2>Umrechnungen</h2>
+      <p>
+        Unter der Live-Zahl rechnen wir den heutigen Ertrag in Alltagsgrößen um. Das ist eine Spielerei mit runden Werten, keine
+        Messung.
+      </p>
+      {meta.status === 'ok' ? (
+        <ul data-testid="equivalents">
+          {meta.data.equivalents.map((item) => (
+            <li key={item.key}>
+              {EQUIVALENT_LABELS[item.key] ?? item.key}: {formatNumber(item.kwh, item.kwh < 1 ? 3 : 1)} kWh – {item.source}
+            </li>
+          ))}
         </ul>
       ) : null}
 

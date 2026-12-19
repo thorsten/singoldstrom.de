@@ -1,5 +1,7 @@
-import type { Consumption, LiveData } from '../../api/types';
+import type { Consumption, Equivalent, LiveData } from '../../api/types';
+import { equivalentSentences } from '../../lib/equivalents';
 import { clockTime, formatEnergy, formatNumber, formatPercent } from '../../lib/format';
+import { EquivalentLine } from './EquivalentLine';
 
 /**
  * Überschrift und Erklärsatz stehen sofort (LCP), Zahl und Kacheln kommen mit den Daten.
@@ -8,10 +10,12 @@ import { clockTime, formatEnergy, formatNumber, formatPercent } from '../../lib/
 export function LiveTile({
   live,
   consumption = null,
+  equivalents,
   error = false,
 }: {
   live: LiveData | null;
   consumption?: Consumption | null;
+  equivalents?: Equivalent[] | undefined;
   error?: boolean;
 }) {
   const delta = live && live.yesterdayKwh > 0 ? (live.todayKwhForecast - live.yesterdayKwh) / live.yesterdayKwh : null;
@@ -41,6 +45,7 @@ export function LiveTile({
           Sonnenstrom
         </p>
       ) : null}
+      {live && equivalents ? <EquivalentLine sentences={equivalentSentences(live.todayKwhSoFar, equivalents)} /> : null}
       {error ? (
         <p role="alert" className="mt-4 text-hero-muted">
           Die Live-Schätzung konnte nicht geladen werden.

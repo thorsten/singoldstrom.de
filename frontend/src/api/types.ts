@@ -107,8 +107,15 @@ export interface ImportStatus {
   lastStatus: 'running' | 'success' | 'failed' | null;
 }
 
+export interface Equivalent {
+  key: string;
+  kwh: number;
+  source: string;
+}
+
 export interface Meta {
   sources: { key: string; name: string; publisher: string; url: string; license: string }[];
+  equivalents: Equivalent[];
   imports: { mastr: ImportStatus; charging: ImportStatus; irradiance: ImportStatus };
   assumptions: {
     performanceRatio: number;
