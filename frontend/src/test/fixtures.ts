@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, Generation, Market, MarketDay, Meta, Segments, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
+import type { BestTimeHour, BestTimes, Buildout, ChargingStationFeature, LatestChanges, ChargingStations, Generation, Market, MarketDay, Meta, Segments, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
 
 const quarter = (day: string, index: number): string => {
   const minutes = index * 15;
@@ -39,6 +39,15 @@ export const summary: Summary = {
   year: 2026,
 };
 
+export const latestChanges: LatestChanges = {
+  importedAt: '2026-12-17',
+  comparedTo: '2026-12-10',
+  minGroup: 3,
+  pv: { added: 12, addedKwp: 84.2, removed: 2, removedKwp: null },
+  balcony: { added: 5, addedKwp: 4.1 },
+  storage: { added: 7, addedKwh: 63, removed: 0, removedKwh: null },
+};
+
 export const buildout: Buildout = {
   years: [2004, 2010, 2023, 2025, 2026].map((year, index) => ({
     year,
@@ -53,6 +62,7 @@ export const buildout: Buildout = {
     addedChargePoints: [0, 2, 2, 0, 4][index] ?? 0,
     cumulativeChargePoints: [0, 2, 4, 4, 8][index] ?? 0,
   })),
+  latestChanges,
 };
 
 export const segments: Segments = {

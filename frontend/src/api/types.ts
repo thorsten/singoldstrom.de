@@ -70,8 +70,21 @@ export interface BuildoutYear {
   cumulativeChargePoints: number;
 }
 
+export interface LatestChanges {
+  /** Datum des letzten erfolgreichen MaStR-Imports (YYYY-MM-DD) */
+  importedAt: string;
+  /** Datum des Imports davor, mit dem verglichen wurde (YYYY-MM-DD) */
+  comparedTo: string;
+  /** Gruppen mit weniger Anlagen haben keine Leistung (null) */
+  minGroup: number;
+  pv: { added: number; addedKwp: number | null; removed: number; removedKwp: number | null };
+  balcony: { added: number; addedKwp: number | null };
+  storage: { added: number; addedKwh: number | null; removed: number; removedKwh: number | null };
+}
+
 export interface Buildout {
   years: BuildoutYear[];
+  latestChanges: LatestChanges | null;
 }
 
 export interface SegmentRow {
