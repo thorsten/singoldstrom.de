@@ -46,6 +46,8 @@ when@test:
             public: true
         App\EvShare\KbaEvShareClient:
             public: true
+        App\Weather\WeatherClient:
+            public: true
         App\EvShare\EvShareUpdater:
             public: true
         App\Monitoring\AdminNotifier:

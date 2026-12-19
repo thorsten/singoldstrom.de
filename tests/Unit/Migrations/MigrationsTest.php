@@ -23,6 +23,7 @@ final class MigrationsTest extends TestCase
         yield 'municipal units' => ['ALTER TABLE pv_unit ADD municipal'];
         yield 'ev share' => ['CREATE TABLE ev_share'];
         yield 'daily generation' => ['CREATE TABLE daily_generation'];
+        yield 'weather hour' => ['CREATE TABLE weather_hour'];
     }
 
     #[DataProvider('statements')]

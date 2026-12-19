@@ -8,6 +8,8 @@ use App\Estimation\OpenMeteoClient;
 use App\Estimation\SatelliteIrradianceClient;
 use App\Grid\EnergyChartsClient;
 use App\Import\MastrImporter;
+use App\Weather\WeatherClient;
+use Closure;
 use DateTimeImmutable;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
@@ -48,6 +50,57 @@ abstract class EstimationTestCase extends WebTestCase
         static::getContainer()->set(OpenMeteoClient::class, new OpenMeteoClient($client, 48.1789, 10.7578));
         self::mockSatellite($satellite);
         self::mockEnergyCharts($energyCharts);
+        // The irradiance cron also fetches the heat pump weather
+        self::mockWeather();
+    }
+
+    /**
+     * Synthetic hourly temperatures: forecast constant $forecastC from NOW − 2 days to NOW + 2 days (whole UTC days),
+     * archive constant $archiveC for the requested start_date..end_date.
+     *
+     * @return Closure(string, string): JsonMockResponse
+     */
+    protected static function weatherFactory(float $forecastC = 2.0, float $archiveC = 0.0): Closure
+    {
+        return static function (string $_method, string $url) use ($forecastC, $archiveC): JsonMockResponse {
+            $query = [];
+            parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
+            $archive = str_starts_with($url, WeatherClient::ARCHIVE);
+            $day = new DateTimeImmutable(self::NOW)->setTime(0, 0);
+            $start = $archive ? self::queryDay($query, 'start_date') : $day->modify('-2 days');
+            $end = $archive ? self::queryDay($query, 'end_date')->modify('+1 day') : $day->modify('+3 days');
+            $times = [];
+            $values = [];
+            for ($hour = $start; $hour < $end; $hour = $hour->modify('+1 hour')) {
+                $times[] = $hour->format('Y-m-d\\TH:i');
+                $values[] = $archive ? $archiveC : $forecastC;
+            }
+
+            return new JsonMockResponse(['hourly' => ['time' => $times, 'temperature_2m' => $values]]);
+        };
+    }
+
+    protected static function weatherResponses(float $forecastC = 2.0, float $archiveC = 0.0): MockHttpClient
+    {
+        return new MockHttpClient(self::weatherFactory($forecastC, $archiveC));
+    }
+
+    protected static function mockWeather(?MockHttpClient $client = null): void
+    {
+        static::getContainer()->set(
+            WeatherClient::class,
+            new WeatherClient($client ?? self::weatherResponses(), 48.1789, 10.7578),
+        );
+    }
+
+    /**
+     * @param array<array-key, mixed> $query
+     */
+    private static function queryDay(array $query, string $key): DateTimeImmutable
+    {
+        $value = $query[$key] ?? null;
+
+        return new DateTimeImmutable((is_string($value) ? $value : '2025-01-01') . ' 00:00 UTC');
     }
 
     /**
