@@ -135,12 +135,22 @@ export interface ChargingStations {
   features: ChargingStationFeature[];
 }
 
+/** Stromampel von Energy-Charts; congestion = Netzengpass in der Region */
+export type TrafficLightValue = 'green' | 'yellow' | 'red' | 'congestion';
+
+export interface TrafficLightQuarter {
+  start: string;
+  light: TrafficLightValue;
+}
+
 export interface BestTimeHour {
   start: string;
   score: number | null;
   renewableShare: number | null;
   priceEurMwh: number | null;
   pvKw: number;
+  /** schlechtester Wert der Viertelstunden, null ohne Daten (und immer für morgen) */
+  trafficLight: TrafficLightValue | null;
 }
 
 export interface BestTimeDay {
@@ -150,6 +160,8 @@ export interface BestTimeDay {
   withoutGridForecast: boolean;
   /** from/to: Uhrzeit für die Anzeige („24:00“ möglich); start/end: Zeitpunkte zum Zuordnen der Stunden */
   window: { from: string; to: string; start: string; end: string } | null;
+  /** Viertelstunden der Stromampel, nur für heute */
+  trafficLight: TrafficLightQuarter[];
   hours: BestTimeHour[];
 }
 

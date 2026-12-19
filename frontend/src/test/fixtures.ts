@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, Generation, Market, MarketDay, Meta, Segments, Summary } from '../api/types';
+import type { BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, Generation, Market, MarketDay, Meta, Segments, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
 
 const quarter = (day: string, index: number): string => {
   const minutes = index * 15;
@@ -150,23 +150,38 @@ export const chargingStations: ChargingStations = {
   ],
 };
 
-const bestTimeHours = (day: string, windowFrom: number | null, missing: number[] = []): BestTimeHour[] =>
+const pad = (value: number): string => String(value).padStart(2, '0');
+
+/** Ampel der Fixture: 11–14 Uhr grün, 17 Uhr rot, 18:00 Netzengpass (Rest der Stunde rot), sonst gelb */
+const fixtureLight = (hour: number): TrafficLightValue =>
+  hour >= 11 && hour < 14 ? 'green' : hour === 17 ? 'red' : hour === 18 ? 'congestion' : 'yellow';
+
+const trafficLightQuarters = (day: string, missing: number[]): TrafficLightQuarter[] =>
+  Array.from({ length: 96 }, (_, index) => ({ hour: Math.floor(index / 4), minute: (index % 4) * 15 }))
+    .filter(({ hour }) => !missing.includes(hour))
+    .map(({ hour, minute }) => ({
+      start: `${day}T${pad(hour)}:${pad(minute)}:00+01:00`,
+      light: hour === 18 && minute > 0 ? 'red' : fixtureLight(hour),
+    }));
+
+const bestTimeHours = (day: string, windowFrom: number | null, missing: number[] = [], withLights = false): BestTimeHour[] =>
   Array.from({ length: 24 }, (_, hour) => {
     const good = windowFrom !== null && hour >= windowFrom && hour < windowFrom + 3;
     const empty = missing.includes(hour);
     return {
-      start: `${day}T${String(hour).padStart(2, '0')}:00:00+01:00`,
+      start: `${day}T${pad(hour)}:00:00+01:00`,
       score: empty ? null : good ? 0.82 : 0.3,
       renewableShare: empty ? null : good ? 80 : 40,
       priceEurMwh: empty ? null : good ? 60 : 120,
       pvKw: good ? 250 : 0,
+      trafficLight: withLights && !empty ? fixtureLight(hour) : null,
     };
   });
 
 export const bestTimes: BestTimes = {
   days: [
-    { date: '2026-12-17', pending: false, withoutGridForecast: false, window: { from: '11:00', to: '14:00', start: '2026-12-17T11:00:00+01:00', end: '2026-12-17T14:00:00+01:00' }, hours: bestTimeHours('2026-12-17', 11, [2]) },
-    { date: '2026-12-18', pending: true, withoutGridForecast: false, window: null, hours: [] },
+    { date: '2026-12-17', pending: false, withoutGridForecast: false, window: { from: '11:00', to: '14:00', start: '2026-12-17T11:00:00+01:00', end: '2026-12-17T14:00:00+01:00' }, trafficLight: trafficLightQuarters('2026-12-17', [2]), hours: bestTimeHours('2026-12-17', 11, [2], true) },
+    { date: '2026-12-18', pending: true, withoutGridForecast: false, window: null, trafficLight: [], hours: [] },
   ],
   updatedAt: '2026-12-17T12:00:00+01:00',
   attribution: 'Börsenstrompreise: Bundesnetzagentur | SMARD.de (CC BY 4.0) via Energy-Charts. Erneuerbaren-Anteil: Energy-Charts / Fraunhofer ISE (CC BY 4.0)',

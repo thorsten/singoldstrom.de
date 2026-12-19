@@ -35,6 +35,10 @@
   --sg-score-3: #86b4b1;
   --sg-score-4: #569895;
   --sg-score-5: #007976;
+  /* Stromampel (Energy-Charts): mindestens 3:1 gegen surface und track */
+  --sg-signal-green: #5e8a1a;
+  --sg-signal-yellow: #b07d00;
+  --sg-signal-red: #c93a32;
   --sg-delta: #007976;
   --sg-normal: #0a69ce;
   --sg-normal-soft: #dceafb;
@@ -73,6 +77,9 @@
   --sg-score-3: #2a6c7e;
   --sg-score-4: #348d94;
   --sg-score-5: #3fb3ae;
+  --sg-signal-green: #abc950;
+  --sg-signal-yellow: #f2c14e;
+  --sg-signal-red: #f0716a;
   --sg-delta: #5cc7c2;
   --sg-normal: #4c9bef;
   --sg-normal-soft: #1b3263;
@@ -109,6 +116,9 @@
   --color-score-3: var(--sg-score-3);
   --color-score-4: var(--sg-score-4);
   --color-score-5: var(--sg-score-5);
+  --color-signal-green: var(--sg-signal-green);
+  --color-signal-yellow: var(--sg-signal-yellow);
+  --color-signal-red: var(--sg-signal-red);
   --color-delta: var(--sg-delta);
   --color-normal: var(--sg-normal);
   --color-normal-soft: var(--sg-normal-soft);
