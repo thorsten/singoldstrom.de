@@ -88,8 +88,14 @@ Kartenschatten hell: `0 1px 2px rgba(18,26,51,.06), 0 8px 24px rgba(18,26,51,.07
 4b. **Beste Zeit für Strom**: Karte mit „Heute“ und „Morgen“, je das empfohlene Fenster als Text und ein Stundenband (Stufen `score-1` bis `score-5`, darunter ein Balken in `text` unter den Fensterstunden, vergangene Stunden abgeschwächt, Stunden ohne Daten schraffiert in `track`), Stundenwerte als Tabelle zum Aufklappen; für heute zusätzlich die Stromampel: Status-Zeile „Stromampel jetzt: …“ in der Textzeile, darunter ein Band aus Viertelstunden in `signal`-Farben und eine Spalte „Ampel“ in der Tabelle
 4c. **Sonnenstrom am Strommarkt**: Karte mit „Marktwert heute bisher“ und „Negative Preise heute“ als große Zahlen, darunter Balken pro Tag im laufenden Monat (`bar`, heute `sun`, unvollständige Tage schraffiert in `bar`), ab zwei Monaten Daten Umschalter „Monat | Jahr“; Erklärtext zu negativen Preisen zum Aufklappen, Hinweis „Schätzung, nicht die Vergütung der Betreiber“
 5. **PV-Zubau pro Jahr** (Balken `bar`, laufendes Jahr `sun`) neben **Ortsteilen** (Fortschrittsbalken `teal`)
-6. **Ladesäulen**: Filter-Pills (Alle / Normal / Schnell), Karte links, Liste rechts
+6. **Ladesäulen** (Kurzfassung): Anzahl Standorte, Ladepunkte und Schnellladepunkte, Button „Karte und Liste ansehen“ nach `/ladesaeulen`; `id="ladesaeulen"` bleibt für alte Links
 7. **Footer** (`hero`): Quellenangaben, Datenstand, Hinweis „privates Projekt“, Über / Impressum / Datenschutz
+
+## Seitenaufbau (Ladesäulen, `/ladesaeulen`)
+1. **Kopfzone** (`hero`): „Ladesäulen in Schwabmünchen“ und ein Satz zu Umkreis und Quelle
+2. **KPI-Reihe** (überlappt die Kopfzone wie auf der Startseite): Standorte, Ladepunkte, Schnellladepunkte mit Anteil
+3. **Karte und Liste**: Filter-Pills (Alle / Normal / Schnell), Karte links, Liste rechts (Desktop 36rem hoch), mobil untereinander
+4. **Hinweis „Grün laden“** (`hint`) mit Link auf „Beste Zeit für Strom“ (`/#beste-zeit`)
 
 Responsiv: Alle Zeilen sind `flex-wrap` bzw. `grid auto-fit`. Unter etwa 900 px stapelt sich alles einspaltig,
 die Karte steht vor der Liste, die Navigation bricht um.
