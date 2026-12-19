@@ -12,13 +12,15 @@ use App\Repository\EvShareRepository;
 use App\Repository\ImportRunRepository;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use InvalidArgumentException;
 use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use RuntimeException;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Fetches the electric car share of the configured municipalities and upserts it. A failed fetch keeps all rows.
+ * Fetches the electric car share of the configured municipalities and upserts it. A failed fetch keeps all rows;
+ * an answer without rows for the city itself (first municipality) counts as failed, so stale data gets noticed.
  * Warns (in the run message) about municipalities without rows or with another name than configured.
  */
 final readonly class EvShareUpdater
@@ -45,6 +47,10 @@ final readonly class EvShareUpdater
 
         try {
             $fetched = $this->client->fetch(array_column($this->municipalities, 'ags'));
+            $primary = $this->municipalities[0]['ags'] ?? '';
+            if (!in_array($primary, array_column($fetched, 'ags'), true)) {
+                throw new RuntimeException(sprintf('no rows for %s', $primary));
+            }
             $existing = $this->rows->findIndexed();
             foreach ($fetched as $row) {
                 $key = $row['ags'] . '|' . $row['period'];
@@ -59,7 +65,7 @@ final readonly class EvShareUpdater
             $this->entityManager->flush();
             $warnings = $this->warnings($fetched);
             $run->succeed(count($fetched), $this->clock->now(), [] === $warnings ? null : implode('; ', $warnings));
-        } catch (RuntimeException $exception) {
+        } catch (RuntimeException|InvalidArgumentException $exception) {
             $run->fail($exception->getMessage(), $this->clock->now());
         }
 

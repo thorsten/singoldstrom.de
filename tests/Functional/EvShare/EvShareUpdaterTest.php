@@ -8,7 +8,11 @@ use App\Entity\EvShare;
 use App\Enum\ImportStatus;
 use App\EvShare\EvShareUpdater;
 use App\EvShare\KbaEvShareClient;
+use App\Repository\EvShareRepository;
+use App\Repository\ImportRunRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
+use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
@@ -109,5 +113,69 @@ final class EvShareUpdaterTest extends KernelTestCase
             '09772200 is "Schwabmünchen, Stadt", expected "Schwabmünchen"',
             (string) $run->message,
         );
+    }
+
+    public function testAnswerWithoutUsableRowsFailsAndKeepsRows(): void
+    {
+        static::bootKernel();
+        self::mockKba([
+            self::fixtureResponse(),
+            new JsonMockResponse([
+                'features' => [
+                    ['attributes' => [
+                        'AGS' => '09772200',
+                        'Gemeinde' => 'Schwabmünchen',
+                        'Berichtszeitpunkt' => '2026.10',
+                        'Pkw_Elektro_Anteil' => null,
+                        'ZS_Pkw_Elektro_Anteil' => '.',
+                    ]],
+                ],
+            ]),
+        ]);
+        self::updater()->update();
+        $run = self::updater()->update();
+
+        static::assertSame(ImportStatus::Failed, $run->status);
+        static::assertStringContainsString('no rows for 09772200', (string) $run->message);
+        static::assertCount(3, self::rows());
+    }
+
+    public function testInvalidConfiguredAgsFailsTheRun(): void
+    {
+        static::bootKernel();
+        static::getContainer()->set(EvShareUpdater::class, new EvShareUpdater(
+            self::kbaClient(),
+            self::service(EvShareRepository::class),
+            self::service(ImportRunRepository::class),
+            self::service(EntityManagerInterface::class),
+            self::service(EventDispatcherInterface::class),
+            self::service(ClockInterface::class),
+            [['ags' => '9772200', 'name' => 'Schwabmünchen']],
+        ));
+
+        $run = self::updater()->update();
+
+        static::assertSame(ImportStatus::Failed, $run->status);
+        static::assertStringContainsString('Invalid AGS', (string) $run->message);
+    }
+
+    private static function kbaClient(): KbaEvShareClient
+    {
+        return new KbaEvShareClient(new MockHttpClient(), 'https://example.test/query');
+    }
+
+    /**
+     * @template T of object
+     *
+     * @param class-string<T> $class
+     *
+     * @return T
+     */
+    private static function service(string $class): object
+    {
+        $service = static::getContainer()->get($class);
+        static::assertInstanceOf($class, $service);
+
+        return $service;
     }
 }
