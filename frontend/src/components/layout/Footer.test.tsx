@@ -48,4 +48,9 @@ describe('Footer', () => {
     render(<Footer />);
     expect(screen.getByRole('link', { name: 'Status' })).toHaveAttribute('href', '/status');
   });
+
+  it('links the data downloads', () => {
+    render(<Footer />);
+    expect(screen.getByRole('link', { name: 'Daten' })).toHaveAttribute('href', '/daten');
+  });
 });

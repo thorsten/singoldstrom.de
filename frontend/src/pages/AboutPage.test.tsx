@@ -29,6 +29,7 @@ describe('AboutPage', () => {
     expect(screen.getByRole('heading', { name: 'Eigenversorgung' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Anlagen der Stadt' })).toBeInTheDocument();
     expect(screen.getByText(/400 g CO₂ je kWh/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Daten' })).toHaveAttribute('href', '/daten');
     expect(screen.getByRole('heading', { name: 'Gedankenspiel' })).toBeInTheDocument();
     expect(screen.getByTestId('scenario-assumptions')).toHaveTextContent('Wirkungsgrad eines vollen Lade- und Entladezyklus: 90 %');
     expect(screen.getByTestId('scenario-assumptions')).toHaveTextContent('950 kWh je kWp');

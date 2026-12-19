@@ -3,6 +3,7 @@ import { DataStatus } from './components/layout/DataStatus';
 import { PageShell } from './components/layout/PageShell';
 import { AboutPage } from './pages/AboutPage';
 import { ChargingPage } from './pages/ChargingPage';
+import { DataPage } from './pages/DataPage';
 import { HomePage } from './pages/HomePage';
 import { ImprintPage } from './pages/ImprintPage';
 import { MyUnitPage } from './pages/MyUnitPage';
@@ -19,6 +20,7 @@ const ROUTES: Record<string, { title: string; render: () => ReactElement }> = {
   '/szenario': { title: 'Gedankenspiel: mehr Sonne, mehr Speicher – Singoldstrom', render: () => <ScenarioPage /> },
   '/rekorde': { title: 'Rekorde – Singoldstrom', render: () => <RecordsPage /> },
   '/ueber': { title: 'Über & Methodik – Singoldstrom', render: () => <AboutPage /> },
+  '/daten': { title: 'Daten – Singoldstrom', render: () => <DataPage /> },
   '/status': { title: 'Status – Singoldstrom', render: () => <StatusPage /> },
   '/impressum': { title: 'Impressum – Singoldstrom', render: () => <ImprintPage /> },
   '/datenschutz': { title: 'Datenschutz – Singoldstrom', render: () => <PrivacyPage /> },

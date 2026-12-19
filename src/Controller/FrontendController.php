@@ -47,6 +47,10 @@ final class FrontendController extends AbstractController
             'title' => 'Status – Singoldstrom',
             'description' => 'Aktualität der Datenquellen von Singoldstrom.',
         ],
+        'data' => [
+            'title' => 'Daten – Singoldstrom',
+            'description' => 'Zusammengefasste Daten von Singoldstrom als CSV, mit Quellen und Lizenzen.',
+        ],
         'privacy' => [
             'title' => 'Datenschutz – Singoldstrom',
             'description' => 'Datenschutzerklärung von Singoldstrom: keine Cookies, kein Tracking.',
@@ -60,6 +64,7 @@ final class FrontendController extends AbstractController
     #[Route('/datenschutz', name: 'privacy', methods: ['GET'])]
     #[Route('/meine-anlage', name: 'my-unit', methods: ['GET'])]
     #[Route('/szenario', name: 'scenario', methods: ['GET'])]
+    #[Route('/daten', name: 'data', methods: ['GET'])]
     #[Route('/status', name: 'status', methods: ['GET'])]
     #[Route('/rekorde', name: 'records', methods: ['GET'])]
     public function page(Request $request): Response

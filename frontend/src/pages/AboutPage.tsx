@@ -238,6 +238,10 @@ export function AboutPage() {
           })}
         </ul>
       ) : null}
+      <p>
+        Die zusammengefassten Daten gibt es als CSV unter <a href="/daten">Daten</a>; eigene Schätzungen stehen unter CC BY 4.0.
+        Wie aktuell die Quellen sind, zeigt der <a href="/status">Status</a>.
+      </p>
 
       <h2>Über mich</h2>
       <div className="flex flex-col items-start gap-5 sm:flex-row">
