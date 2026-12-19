@@ -1,6 +1,5 @@
 import { lazy, Suspense } from 'react';
-import type { BestTimes, Buildout, ChargingStations, Generation, Market, Segments, Summary } from '../api/types';
-import { ChargingTeaser } from '../components/charging/ChargingTeaser';
+import type { BestTimes, Buildout, Generation, Market, Segments, Summary } from '../api/types';
 import { BestTimesCard } from '../components/dashboard/BestTimesCard';
 import { GreenHint } from '../components/dashboard/GreenHint';
 import { KpiRow, summaryKpis } from '../components/dashboard/KpiRow';
@@ -23,7 +22,6 @@ export function HomePage() {
   const generation = useApi<Generation>('/api/generation', POLL_MS);
   const buildout = useApi<Buildout>('/api/buildout');
   const segments = useApi<Segments>('/api/segments');
-  const stations = useApi<ChargingStations>('/api/charging-stations');
   const bestTimes = useApi<BestTimes>('/api/best-times', POLL_MS);
   const market = useApi<Market>('/api/market', POLL_MS);
 
@@ -83,9 +81,6 @@ export function HomePage() {
         )}
       </div>
 
-      <div className="container-page mt-8">
-        {stations.status === 'ok' ? <ChargingTeaser stations={stations.data} /> : <Placeholder state={stations.status} label="Ladesäulen" />}
-      </div>
     </>
   );
 }

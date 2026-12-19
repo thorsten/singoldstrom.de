@@ -1,9 +1,8 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { mockApi } from '../test/fixtures';
 import { HomePage } from './HomePage';
 
-vi.mock('../components/charging/StationMap', () => ({ default: () => <div data-testid="map" /> }));
 
 describe('HomePage', () => {
   it('renders the dashboard from the API', async () => {
@@ -17,10 +16,8 @@ describe('HomePage', () => {
     expect(await screen.findByRole('heading', { name: 'Ausbau' })).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Sonnenstrom am Strommarkt' })).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Wer erzeugt den Strom?' })).toBeInTheDocument();
-    expect(await screen.findByRole('heading', { name: 'Ladesäulen' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Karte und Liste ansehen' })).toHaveAttribute('href', '/ladesaeulen');
-    // The map lives on its own page now: Leaflet is not loaded on the dashboard
-    expect(screen.queryByTestId('map')).not.toBeInTheDocument();
+    // Charging stations live on their own page; the dashboard only links there
+    expect(screen.queryByRole('heading', { name: 'Ladesäulen' })).not.toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Jetzt grün laden' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Zu den Ladesäulen' })).toHaveAttribute('href', '/ladesaeulen');
   });
@@ -44,7 +41,7 @@ describe('HomePage', () => {
   });
 
   it('shows loading and error states', async () => {
-    mockApi({}, ['/api/summary', '/api/generation', '/api/buildout', '/api/segments', '/api/charging-stations']);
+    mockApi({}, ['/api/summary', '/api/generation', '/api/buildout', '/api/segments']);
     render(<HomePage />);
 
     expect(screen.getAllByRole('status').length).toBeGreaterThan(0);
@@ -54,7 +51,6 @@ describe('HomePage', () => {
     expect(await screen.findByText('Tagesverlauf konnte nicht geladen werden.')).toBeInTheDocument();
     expect(await screen.findByText('Nutzungsbereiche konnte nicht geladen werden.')).toBeInTheDocument();
     expect(await screen.findByText('Ausbau konnte nicht geladen werden.')).toBeInTheDocument();
-    expect(await screen.findByText('Ladesäulen konnte nicht geladen werden.')).toBeInTheDocument();
   });
 
   it('shows the best times card', async () => {
