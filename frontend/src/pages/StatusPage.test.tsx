@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { App } from '../App';
-import { mockApi } from '../test/fixtures';
+import { mockApi, status } from '../test/fixtures';
 
 describe('StatusPage', () => {
   it('lists every source with a text level, not only a colour', async () => {
@@ -16,6 +16,29 @@ describe('StatusPage', () => {
     expect(within(items[1]!).getByText(/letzter Lauf fehlgeschlagen/)).toBeInTheDocument();
     expect(within(items[2]!).getByText('Gestört')).toBeInTheDocument();
     expect(within(items[3]!).getByText('Noch keine Daten')).toBeInTheDocument();
+  });
+
+  it('names the data status instead of "never successful" when data exists without a run', async () => {
+    mockApi({
+      '/api/status': {
+        ...status,
+        sources: [
+          {
+            key: 'referenceYear',
+            label: 'Referenzjahr für den Jahresrückblick (Open-Meteo-Archiv)',
+            level: 'green',
+            lastSuccessAt: null,
+            lastRunAt: null,
+            lastRunOk: null,
+            dataUntil: '2025-12-31T23:59:59+01:00',
+          },
+        ],
+      },
+    });
+    render(<App path="/status" />);
+    const item = within(await screen.findByRole('list', { name: 'Datenquellen' })).getByRole('listitem');
+    expect(item).toHaveTextContent('Daten bis 31.12.2025');
+    expect(item).not.toHaveTextContent('Noch nie erfolgreich');
   });
 
   it('shows an error state', async () => {

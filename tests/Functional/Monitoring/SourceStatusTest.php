@@ -8,6 +8,7 @@ use App\Entity\ImportRun;
 use App\Enum\ImportType;
 use App\Monitoring\DataHealth;
 use App\Monitoring\SourceStatus;
+use App\Review\ReferenceYearFiles;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -60,7 +61,7 @@ final class SourceStatusTest extends WebTestCase
                 'weather' => 'unknown',
                 'prices' => 'unknown',
                 'evShare' => 'unknown',
-                'referenceYear' => 'unknown',
+                'referenceYear' => 'green',
             ],
             self::levels(),
         );
@@ -84,7 +85,7 @@ final class SourceStatusTest extends WebTestCase
                 'weather' => 'yellow',
                 'prices' => 'unknown',
                 'evShare' => 'red',
-                'referenceYear' => 'unknown',
+                'referenceYear' => 'green',
             ],
             self::levels(),
         );
@@ -143,5 +144,49 @@ final class SourceStatusTest extends WebTestCase
 
         static::assertSame(['mastr'], $red);
         static::assertCount(1, $health->problems());
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function referenceYear(): array
+    {
+        $status = static::getContainer()->get(SourceStatus::class);
+        static::assertInstanceOf(SourceStatus::class, $status);
+        foreach ($status->sources() as $source) {
+            if ('referenceYear' === $source['key']) {
+                return $source;
+            }
+        }
+        static::fail('referenceYear missing');
+    }
+
+    public function testReferenceYearFollowsTheAvailableFilesNotOnlyTheRuns(): void
+    {
+        // Fixture files: 2025 and 2024
+        foreach ([
+            '2026-12-17 11:00 UTC' => 'green', // last year's file is there (checked in)
+            '2027-01-05 11:00 UTC' => 'green', // before the 8th the server has not built 2026 yet
+            '2027-01-10 11:00 UTC' => 'yellow', // after the 8th 2026 is still missing
+            '2027-02-02 11:00 UTC' => 'red', // still missing after January
+        ] as $now => $level) {
+            static::mockTime($now);
+            static::bootKernel();
+            $source = self::referenceYear();
+            static::assertSame($level, $source['level'], $now);
+            static::assertSame('2025-12-31T23:59:59+01:00', $source['dataUntil'], $now);
+            static::ensureKernelShutdown();
+        }
+    }
+
+    public function testReferenceYearWithoutAnyFileIsUnknown(): void
+    {
+        static::mockTime(self::NOW);
+        static::bootKernel();
+        static::getContainer()->set(ReferenceYearFiles::class, new ReferenceYearFiles('/nonexistent', '/nonexistent'));
+
+        $source = self::referenceYear();
+        static::assertSame('unknown', $source['level']);
+        static::assertNull($source['dataUntil']);
     }
 }

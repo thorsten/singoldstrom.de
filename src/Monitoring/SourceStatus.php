@@ -10,6 +10,7 @@ use App\Enum\ImportStatus;
 use App\Enum\ImportType;
 use App\Repository\GridSignalRepository;
 use App\Repository\ImportRunRepository;
+use App\Review\ReferenceYearFiles;
 use DateTimeImmutable;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
@@ -33,6 +34,9 @@ final readonly class SourceStatus
         private int $weatherWarnMinutes,
         #[Autowire('%app.status.weather_error_minutes%')]
         private int $weatherErrorMinutes,
+        private ReferenceYearFiles $referenceYears,
+        #[Autowire('%app.review.build_from_day%')]
+        private int $buildFromDay,
         #[Autowire('%app.ev_share.max_age_days%')]
         private int $evShareMaxAgeDays,
         #[Autowire('%app.best_times.stale_hour%')]
@@ -88,14 +92,7 @@ final readonly class SourceStatus
                 $this->evShareMaxAgeDays * $day,
                 true,
             ),
-            $this->import(
-                'referenceYear',
-                'Referenzjahr für den Jahresrückblick (Open-Meteo-Archiv)',
-                ImportType::ReferenceYear,
-                null,
-                400 * $day,
-                true,
-            ),
+            $this->referenceYear(),
         ];
     }
 
@@ -161,6 +158,36 @@ final readonly class SourceStatus
             'lastRunAt' => null === $fetchedAt ? null : $this->time->format($fetchedAt),
             'lastRunOk' => null,
             'dataUntil' => null === $until ? null : $this->time->format($until),
+        ];
+    }
+
+    /**
+     * Judged by the available reference files, not only by the runs: a checked-in file counts as well. Last year's
+     * file is due from the build day in January (ReferenceYearUpdater); yellow in January after that, red later.
+     *
+     * @return array{key: string, label: string, level: string, lastSuccessAt: ?string, lastRunAt: ?string, lastRunOk: ?bool, dataUntil: ?string}
+     */
+    private function referenceYear(): array
+    {
+        $today = $this->time->today();
+        $year = (int) $today->format('Y');
+        $january = 1 === (int) $today->format('n');
+        $expected = $january && (int) $today->format('j') < $this->buildFromDay ? $year - 2 : $year - 1;
+        $latest = $this->referenceYears->years()[0] ?? null;
+        $run = $this->import('referenceYear', '', ImportType::ReferenceYear, null, PHP_INT_MAX, false);
+
+        return [
+            ...$run,
+            'label' => 'Referenzjahr für den Jahresrückblick (Open-Meteo-Archiv)',
+            'level' => match (true) {
+                null === $latest => 'unknown',
+                $latest >= $expected => 'green',
+                $january => 'yellow',
+                default => 'red',
+            },
+            'dataUntil' => null === $latest
+                ? null
+                : $this->time->format(new DateTimeImmutable(sprintf('%d-12-31 23:59:59', $latest), $this->time->zone)),
         ];
     }
 

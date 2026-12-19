@@ -48,6 +48,8 @@ when@test:
             public: true
         App\Weather\WeatherClient:
             public: true
+        App\Review\ReferenceYearFiles:
+            public: true
         App\EvShare\EvShareUpdater:
             public: true
         App\Monitoring\AdminNotifier:
