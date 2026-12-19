@@ -12,18 +12,18 @@ final class Version20261219200000 extends AbstractMigration
 {
     public function getDescription(): string
     {
-        return 'Units added and removed per import run';
+        return 'Stromampel per quarter hour in grid_signal';
     }
 
     public function up(Schema $schema): void
     {
         $this->abortIf(!$this->connection->getDatabasePlatform() instanceof AbstractMySQLPlatform, 'Migrations are written for MariaDB.');
 
-        $this->addSql('ALTER TABLE import_run ADD changes JSON DEFAULT NULL');
+        $this->addSql('ALTER TABLE grid_signal ADD traffic_light SMALLINT DEFAULT NULL');
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE import_run DROP changes');
+        $this->addSql('ALTER TABLE grid_signal DROP traffic_light');
     }
 }
