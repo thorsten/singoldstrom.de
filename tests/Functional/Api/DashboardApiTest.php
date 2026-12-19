@@ -8,6 +8,7 @@ use App\Consumption\ConsumptionEstimator;
 use App\Consumption\DayTypeResolver;
 use App\Consumption\LoadProfiles;
 use App\Estimation\IrradianceUpdater;
+use App\Import\MastrImporter;
 use App\Tests\Functional\EstimationTestCase;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
@@ -173,6 +174,43 @@ final class DashboardApiTest extends EstimationTestCase
         static::assertSame(785.3, $byYear[2024]['cumulativeKwp']);
         static::assertSame(24.6, $byYear[2026]['cumulativeStorageKwh']);
         static::assertSame(9.6, $byYear[2019]['addedStorageKwh']);
+
+        // Only one import so far: nothing to compare with
+        static::assertNull($this->get('/api/buildout')['latestChanges']);
+    }
+
+    public function testBuildoutLatestChanges(): void
+    {
+        $this->world(false);
+        $payload = json_decode(
+            (string) file_get_contents(__DIR__ . '/../../Fixtures/mastr/mastr-schwabmuenchen.json'),
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        );
+        static::assertIsArray($payload);
+        static::assertIsArray($payload['pvUnits']);
+        foreach (['SEE900000000011', 'SEE900000000012', 'SEE900000000013'] as $number) {
+            $payload['pvUnits'][] = [
+                'mastrNumber' => $number,
+                'grossKwp' => 0.8,
+                'status' => 'operating',
+                'location' => 'balcony',
+            ];
+        }
+        $importer = static::getContainer()->get(MastrImporter::class);
+        static::assertInstanceOf(MastrImporter::class, $importer);
+        $importer->import($payload);
+
+        $changes = $this->get('/api/buildout')['latestChanges'];
+        static::assertIsArray($changes);
+        static::assertSame(3, $changes['minGroup']);
+        static::assertSame(['added' => 3, 'addedKwp' => 2.4, 'removed' => 0, 'removedKwp' => null], $changes['pv']);
+        static::assertSame(['added' => 3, 'addedKwp' => 2.4], $changes['balcony']);
+        static::assertSame(
+            ['added' => 0, 'addedKwh' => null, 'removed' => 0, 'removedKwh' => null],
+            $changes['storage'],
+        );
+        static::assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}$/', $changes['comparedTo']);
     }
 
     public function testBuildoutWithoutData(): void
@@ -180,7 +218,7 @@ final class DashboardApiTest extends EstimationTestCase
         $client = static::createClient();
         $client->request('GET', '/api/buildout');
         static::assertResponseIsSuccessful();
-        static::assertSame('{"years":[]}', $client->getResponse()->getContent());
+        static::assertSame('{"years":[],"latestChanges":null}', $client->getResponse()->getContent());
     }
 
     public function testSegments(): void

@@ -17,6 +17,8 @@ parameters:
     app.mastr.max_deviation: 0.2
     # Koordinaten nur für größere Anlagen übernehmen (kleine Anlagen gehören meist Privatpersonen)
     app.mastr.min_kwp_for_coordinates: 30.0
+    # „Neu seit dem letzten Import“: Gruppen mit weniger Anlagen zeigen keine Leistung (keine Einzelanlagen erkennbar)
+    app.mastr.ticker_min_group: 3
 
     # Ertragsschätzung
     app.estimation.performance_ratio: 0.80

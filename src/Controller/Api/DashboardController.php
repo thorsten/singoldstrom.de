@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller\Api;
 
 use App\Api\BuildoutProvider;
+use App\Api\ChangesProvider;
 use App\Api\ChargingProvider;
 use App\Api\GenerationProvider;
 use App\Api\LocalTime;
@@ -33,6 +34,7 @@ final readonly class DashboardController
         private LocalTime $time,
         private BestTimesProvider $bestTimes,
         private MarketProvider $market,
+        private ChangesProvider $changes,
     ) {}
 
     /**
@@ -70,7 +72,7 @@ final readonly class DashboardController
     #[Cache(maxage: 3600, public: true)]
     public function buildout(): JsonResponse
     {
-        return self::json(['years' => $this->buildout->years()]);
+        return self::json(['years' => $this->buildout->years(), 'latestChanges' => $this->changes->latest()]);
     }
 
     #[Route('/api/segments', name: 'api_segments', methods: ['GET'])]
