@@ -99,14 +99,15 @@ Zeit, wie beim vorhandenen „jetzt“-Marker.
 
 Nur in der Spalte „Heute“ von `BestTimesCard`, nur wenn `trafficLight` nicht leer ist:
 
-1. **Status-Zeile** über dem Stundenband, Punkt in Ampelfarbe plus Text (nie nur Farbe):
+1. **Status-Zeile** in der Textzeile der Spalte (zweite Subgrid-Zeile, damit die Bänder beider Tage auf gleicher Höhe
+   bleiben), Punkt in Ampelfarbe plus Text (nie nur Farbe):
    - `green`: „Stromampel jetzt: Grün – viel Ökostrom im Netz“
    - `yellow`: „Stromampel jetzt: Gelb – durchschnittlich“
    - `red`: „Stromampel jetzt: Rot – wenig Ökostrom, Verbrauch möglichst verschieben“
    - `congestion`: „Stromampel jetzt: Rot – Netzengpass in der Region“
    - Kein Wert für die aktuelle Viertelstunde: Zeile entfällt.
-2. **Ampelband** unter dem Stundenband: 96 Viertelstunden, gleiche Achse 0–24 und gleicher „jetzt“-Marker,
-   vergangene Zeit abgeschwächt wie beim Stundenband. Fehlende Viertelstunden schraffiert (`score-none`).
+2. **Ampelband** unter dem Stundenband und über der Achsenbeschriftung: vier Felder je Stunde (96, am Tag der
+   Zeitumstellung 92 oder 100), gleiche Achse 0–24, vergangene Viertelstunden abgeschwächt wie beim Stundenband. Fehlende Viertelstunden schraffiert (`score-none`).
    `congestion` in der Farbe von Rot. Beschriftung „Stromampel (Fraunhofer ISE)“. Das Band ist `aria-hidden`; die
    Text-Alternative ist die Tabelle.
 3. **Stundentabelle**: neue Spalte „Ampel“ mit dem Stundenwert als Wort („grün“, „gelb“, „rot“, „Netzengpass“,
@@ -116,9 +117,9 @@ Farben (neue Tokens, in `app.css` und `docs/DESIGN.md`), mindestens 3:1 gegen `s
 
 | Token | Hell | Dunkel |
 |-------|------|--------|
-| `light-green` | `#5E8A1A` | `#ABC950` |
-| `light-yellow` | `#B07D00` | `#F2C14E` |
-| `light-red` | `#C93A32` | `#F0716A` |
+| `signal-green` | `#5E8A1A` | `#ABC950` |
+| `signal-yellow` | `#B07D00` | `#F2C14E` |
+| `signal-red` | `#C93A32` | `#F0716A` |
 
 `/ueber`: kurzer Absatz, was die Ampel bedeutet, dass sie von Energy-Charts / Fraunhofer ISE stammt, regional für
 86830 abgefragt wird und es sie nur für den laufenden Tag gibt.
