@@ -29,6 +29,9 @@ describe('AboutPage', () => {
     expect(screen.getByRole('heading', { name: 'Eigenversorgung' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Anlagen der Stadt' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Gedankenspiel' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'E-Auto-Anteil' })).toBeInTheDocument();
+    expect(screen.getByText(/Plug-in-Hybride/)).toBeInTheDocument();
+    expect(screen.getByText(/Pkw mit Elektroantrieb/, { selector: 'a' }).parentElement).toHaveTextContent('Stand 01.12.2026');
     expect(screen.getByRole('link', { name: 'Gedankenspiel ausprobieren' })).toHaveAttribute('href', '/szenario');
     expect(screen.getByText(/nie natürliche Personen/)).toBeInTheDocument();
     expect(screen.getByTestId('equivalents')).toHaveTextContent('100 km mit dem E-Auto: 18,0 kWh – ADAC Ecotest');

@@ -16,6 +16,14 @@ describe('Footer', () => {
     expect(screen.queryByTestId('data-status')).not.toBeInTheDocument();
   });
 
+  it('credits the KBA for the electric car share', () => {
+    render(<Footer />);
+    const kba = screen.getByText(/Kraftfahrt-Bundesamt/).closest('li');
+    expect(kba).toHaveTextContent('Pkw mit Elektroantrieb (Gemeinden)');
+    expect(kba).toHaveTextContent('eigene Darstellung');
+    expect(screen.getByRole('link', { name: 'Datenlizenz by-2-0' })).toHaveAttribute('href', 'https://www.govdata.de/dl-de/by-2-0');
+  });
+
   it('names the sources of prices and renewable share', () => {
     render(<Footer />);
     expect(screen.getByRole('link', { name: 'Energy-Charts' })).toHaveAttribute('href', 'https://www.energy-charts.info');

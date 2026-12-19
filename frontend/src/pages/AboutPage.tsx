@@ -144,6 +144,15 @@ export function AboutPage() {
         eine Obergrenze. Das ist ein Gedankenspiel, keine Prognose.
       </p>
 
+      <h2>E-Auto-Anteil</h2>
+      <p>
+        Den Anteil der Pkw mit Elektroantrieb veröffentlicht das Kraftfahrt-Bundesamt vierteljährlich je Gemeinde; wir laden ihn
+        einmal im Monat. Drei Einschränkungen: Auf Gemeindeebene gibt es nur den Anteil, keine absoluten Zahlen, deshalb rechnen wir
+        nicht „E-Autos pro Ladepunkt“. „Elektro“ umfasst reine E-Autos, Plug-in-Hybride und Brennstoffzelle; einen reinen Anteil
+        batterieelektrischer Autos gibt es nicht. Gezählt wird am Zulassungsort, Firmenflotten können kleine Gemeinden verzerren.
+        Werte, die das KBA nicht veröffentlicht, zeigen wir nicht.
+      </p>
+
       <h2>Umrechnungen</h2>
       <p>
         Unter der Live-Zahl rechnen wir den heutigen Ertrag in Alltagsgrößen um. Das ist eine Spielerei mit runden Werten, keine
@@ -176,12 +185,14 @@ export function AboutPage() {
         <ul>
           {meta.data.sources.map((source) => {
             // Forecast and satellite irradiance are fetched by the same cron run
-            const importKey: 'mastr' | 'charging' | 'irradiance' | null =
+            const importKey: 'mastr' | 'charging' | 'irradiance' | 'evShare' | null =
               source.key === 'open-meteo' || source.key === 'satellite'
                 ? 'irradiance'
                 : source.key === 'mastr' || source.key === 'charging'
                   ? source.key
-                  : null;
+                  : source.key === 'kba'
+                    ? 'evShare'
+                    : null;
             const run = importKey === null ? null : meta.data.imports[importKey];
             return (
               <li key={source.key}>

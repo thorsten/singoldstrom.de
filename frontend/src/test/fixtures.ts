@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Scenario, Segments, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
+import type { BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Scenario, Segments, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
 
 const quarter = (day: string, index: number): string => {
   const minutes = index * 15;
@@ -87,6 +87,7 @@ export const meta: Meta = {
     { key: 'phone_charge', kwh: 0.015, source: 'Annahme' },
   ],
   sources: [
+    { key: 'kba', name: 'Pkw mit Elektroantrieb (Gemeinden)', publisher: 'Kraftfahrt-Bundesamt', url: 'https://www.kba.de', license: 'DL-DE-BY-2.0' },
     { key: 'mastr', name: 'Marktstammdatenregister', publisher: 'Bundesnetzagentur', url: 'https://www.marktstammdatenregister.de', license: 'DL-DE-BY-2.0' },
     { key: 'charging', name: 'Ladesäulenregister', publisher: 'Bundesnetzagentur', url: 'https://www.bundesnetzagentur.de', license: 'CC BY 4.0' },
     { key: 'open-meteo', name: 'Open-Meteo', publisher: 'Open-Meteo.com', url: 'https://open-meteo.com', license: 'CC BY 4.0' },
@@ -116,6 +117,7 @@ export const meta: Meta = {
     mastr: { lastSuccessAt: '2026-12-14T03:10:00+01:00', lastRunAt: '2026-12-14T03:10:00+01:00', lastStatus: 'success' },
     charging: { lastSuccessAt: null, lastRunAt: null, lastStatus: null },
     irradiance: { lastSuccessAt: '2026-12-17T12:00:00+01:00', lastRunAt: '2026-12-17T12:00:00+01:00', lastStatus: 'success' },
+    evShare: { lastSuccessAt: '2026-12-01T03:00:00+01:00', lastRunAt: '2026-12-01T03:00:00+01:00', lastStatus: 'success' },
   },
   assumptions: {
     performanceRatio: 0.8,
@@ -238,7 +240,25 @@ export const scenario: Scenario = {
   assumptions: { roundTripEfficiency: 0.9, strategy: 'greedy', gridCharging: false },
 };
 
+export const evShare: EvShare = {
+  series: [
+    {
+      ags: '09772200',
+      name: 'Schwabmünchen',
+      points: [
+        { period: '2023-01', share: 3.7 },
+        { period: '2026-10', share: 8.2 },
+      ],
+    },
+    { ags: '09772125', name: 'Bobingen', points: [{ period: '2026-10', share: 7.4 }] },
+    { ags: '09772147', name: 'Königsbrunn', points: [] },
+  ],
+  fetchedAt: '2026-12-01',
+  primaryAgs: '09772200',
+};
+
 export const API: Record<string, unknown> = {
+  '/api/ev-share': evShare,
   '/api/scenario': scenario,
   '/api/municipal': municipal,
   '/api/market': market,

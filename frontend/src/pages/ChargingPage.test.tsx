@@ -19,6 +19,8 @@ describe('ChargingPage', () => {
     expect(await screen.findByTestId('map')).toBeInTheDocument();
     expect(screen.getByRole('list', { name: 'Liste der Ladestandorte' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Beste Zeit für Strom' })).toHaveAttribute('href', '/#beste-zeit');
+    expect(await screen.findByText('8,2 % der Pkw in Schwabmünchen fahren elektrisch, Anfang 2023 waren es 3,7 %.')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Ladepunkte im Zeitverlauf' })).toBeInTheDocument();
   });
 
   it('shows loading and error states', async () => {

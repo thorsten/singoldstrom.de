@@ -50,6 +50,13 @@ export function Footer({ dataStatus }: FooterProps) {
               </a>
             </li>
             <li>
+              E-Autos: Kraftfahrt-Bundesamt, Pkw mit Elektroantrieb (Gemeinden),{' '}
+              <a className="underline hover:text-white" href="https://www.govdata.de/dl-de/by-2-0">
+                Datenlizenz by-2-0
+              </a>
+              , eigene Darstellung
+            </li>
+            <li>
               Karte: © <a className="underline hover:text-white" href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende, ODbL
             </li>
           </ul>

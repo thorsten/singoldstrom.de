@@ -1,4 +1,5 @@
-import type { ChargingStations } from '../api/types';
+import { lazy, Suspense } from 'react';
+import type { Buildout, ChargingStations, EvShare } from '../api/types';
 import { ChargingSection } from '../components/charging/ChargingSection';
 import { chargingFigures } from '../components/charging/chargingFigures';
 import { KpiRow } from '../components/dashboard/KpiRow';
@@ -6,10 +7,18 @@ import { Placeholder } from '../components/dashboard/Placeholder';
 import { useApi } from '../hooks/useApi';
 import { formatNumber, formatPercent } from '../lib/format';
 
+// Recharts erst nachladen, damit Kennzahlen und Liste sofort stehen
+const EvShareCard = lazy(() => import('../components/charging/EvShareCard').then((module) => ({ default: module.EvShareCard })));
+const ChargePointsCard = lazy(() =>
+  import('../components/charging/ChargePointsCard').then((module) => ({ default: module.ChargePointsCard })),
+);
+
 /** Eigene Seite für die öffentlichen Ladesäulen im Umkreis (ohne Live-Belegung) */
 export function ChargingPage() {
   const stations = useApi<ChargingStations>('/api/charging-stations');
   const figures = stations.status === 'ok' ? chargingFigures(stations.data) : null;
+  const evShare = useApi<EvShare>('/api/ev-share');
+  const buildout = useApi<Buildout>('/api/buildout');
 
   return (
     <>
@@ -39,6 +48,21 @@ export function ChargingPage() {
       <div className={`container-page ${figures ? 'mt-8' : '-mt-10'}`}>
         {stations.status === 'ok' ? <ChargingSection stations={stations.data} /> : <Placeholder state={stations.status} label="Ladesäulen" />}
       </div>
+
+      {evShare.status === 'ok' || buildout.status === 'ok' ? (
+        <div className="container-page mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2">
+          {evShare.status === 'ok' ? (
+            <Suspense fallback={<Placeholder state="loading" label="E-Autos" />}>
+              <EvShareCard data={evShare.data} />
+            </Suspense>
+          ) : null}
+          {buildout.status === 'ok' ? (
+            <Suspense fallback={<Placeholder state="loading" label="Ladepunkte im Zeitverlauf" />}>
+              <ChargePointsCard years={buildout.data.years} />
+            </Suspense>
+          ) : null}
+        </div>
+      ) : null}
 
       <div className="container-page mt-8">
         <p className="rounded-card bg-hint px-6 py-4 text-hint-text">

@@ -116,7 +116,7 @@ export interface Equivalent {
 export interface Meta {
   sources: { key: string; name: string; publisher: string; url: string; license: string }[];
   equivalents: Equivalent[];
-  imports: { mastr: ImportStatus; charging: ImportStatus; irradiance: ImportStatus };
+  imports: { mastr: ImportStatus; charging: ImportStatus; irradiance: ImportStatus; evShare: ImportStatus };
   assumptions: {
     performanceRatio: number;
     fallbackAzimuth: number;
@@ -157,6 +157,26 @@ export interface Scenario {
   consumptionKw: number[];
   current: { pvKwp: number; pvUnits: number; storageKwh: number; storageUnits: number };
   assumptions: { roundTripEfficiency: number; strategy: string; gridCharging: boolean };
+}
+
+export interface EvSharePoint {
+  /** Berichtszeitpunkt des KBA als YYYY-MM */
+  period: string;
+  /** Anteil in Prozent */
+  share: number;
+}
+
+export interface EvShareSeries {
+  ags: string;
+  name: string;
+  points: EvSharePoint[];
+}
+
+export interface EvShare {
+  /** erste Reihe = Schwabmünchen, danach die Nachbargemeinden */
+  series: EvShareSeries[];
+  fetchedAt: string | null;
+  primaryAgs: string | null;
 }
 
 export type ChargingType = 'normal' | 'fast';
