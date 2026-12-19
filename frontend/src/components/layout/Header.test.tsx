@@ -9,7 +9,7 @@ describe('Header', () => {
 
     const nav = screen.getByRole('navigation', { name: 'Hauptnavigation' });
     const links = within(nav).getAllByRole('link');
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/', '/ladesaeulen', '/szenario', '/ueber']);
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/', '/ladesaeulen', '/szenario', '/rekorde', '/ueber']);
     expect(within(nav).getByRole('link', { name: 'Gedankenspiel' })).toHaveAttribute('aria-current', 'page');
     expect(within(nav).getByRole('link', { name: 'Dashboard' })).not.toHaveAttribute('aria-current');
   });
@@ -27,7 +27,7 @@ describe('Header', () => {
     expect(button).toHaveAccessibleName('Menü schließen');
     const menu = screen.getByRole('navigation', { name: 'Menü' });
     expect(button).toHaveAttribute('aria-controls', menu.id);
-    expect(within(menu).getAllByRole('link').map((link) => link.textContent)).toEqual(['Dashboard', 'Ladesäulen', 'Gedankenspiel', 'Über']);
+    expect(within(menu).getAllByRole('link').map((link) => link.textContent)).toEqual(['Dashboard', 'Ladesäulen', 'Gedankenspiel', 'Rekorde', 'Über']);
     expect(within(menu).getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page');
 
     await user.click(button);

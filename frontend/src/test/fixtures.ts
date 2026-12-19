@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Scenario, Segments, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
+import type { BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
 
 const quarter = (day: string, index: number): string => {
   const minutes = index * 15;
@@ -258,7 +258,25 @@ export const evShare: EvShare = {
   primaryAgs: '09772200',
 };
 
+export const records: Records = {
+  bestDay: { day: '2026-06-21', energyKwh: 148200, corrected: true },
+  peak: { day: '2026-06-14', kw: 18400, at: '2026-06-14T13:15:00+02:00' },
+  longestGreen: { day: '2026-05-30', minutes: 375, from: '2026-05-30T10:15:00+02:00', to: '2026-05-30T16:30:00+02:00' },
+  months: [
+    { month: '2026-05', bestDay: '2026-05-30', energyKwh: 139000 },
+    { month: '2026-06', bestDay: '2026-06-21', energyKwh: 148200 },
+  ],
+  years: [{ year: 2026, energyKwh: 24100000, bestDay: '2026-06-21' }],
+  milestones: [
+    { mwh: 50, firstDay: '2026-03-02' },
+    { mwh: 150, firstDay: null },
+  ],
+  today: { day: '2026-12-17', provisional: true, records: [] },
+  co2: null,
+};
+
 export const API: Record<string, unknown> = {
+  '/api/records': records,
   '/api/ev-share': evShare,
   '/api/scenario': scenario,
   '/api/municipal': municipal,

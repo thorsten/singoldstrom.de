@@ -1,9 +1,10 @@
 import { lazy, Suspense } from 'react';
-import type { BestTimes, Buildout, Generation, Market, Meta, Municipal, Segments, Summary } from '../api/types';
+import type { BestTimes, Buildout, Generation, Market, Meta, Municipal, Records, Segments, Summary } from '../api/types';
 import { BestTimesCard } from '../components/dashboard/BestTimesCard';
 import { GreenHint } from '../components/dashboard/GreenHint';
 import { KpiRow, summaryKpis } from '../components/dashboard/KpiRow';
 import { LiveTile } from '../components/dashboard/LiveTile';
+import { RecordHint } from '../components/dashboard/RecordHint';
 import { MunicipalSection } from '../components/dashboard/MunicipalSection';
 import { Placeholder } from '../components/dashboard/Placeholder';
 import { SegmentTable } from '../components/dashboard/SegmentTable';
@@ -27,6 +28,7 @@ export function HomePage() {
   const market = useApi<Market>('/api/market', POLL_MS);
   const meta = useApi<Meta>('/api/meta');
   const municipal = useApi<Municipal>('/api/municipal');
+  const records = useApi<Records>('/api/records');
 
   return (
     <>
@@ -51,6 +53,7 @@ export function HomePage() {
 
       {summary.status === 'ok' ? <KpiRow kpis={summaryKpis(summary.data)} /> : null}
       {summary.status === 'ok' && summary.data.live.greenCharging ? <GreenHint /> : null}
+      {records.status === 'ok' ? <RecordHint records={records.data} /> : null}
 
       <div id="beste-zeit" className="container-page mt-8 scroll-mt-6">
         {bestTimes.status === 'ok' ? (

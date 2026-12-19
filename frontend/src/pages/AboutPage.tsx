@@ -179,6 +179,16 @@ export function AboutPage() {
         </ul>
       ) : null}
 
+      <h2 id="rekorde">Rekorde</h2>
+      <p>
+        Die Rekorde stammen aus Tageswerten, die aus den geschätzten Viertelstundenwerten berechnet werden. Wird ein Tag mit
+        Satellitendaten nachkorrigiert, rechnen wir ihn neu und bewerten die Rekorde neu. Bei Gleichstand zählt der frühere Tag.
+        Der heutige Tag zählt vorläufig mit.
+      </p>
+      <p>
+        Eine „grüne Phase“ ist die längste zusammenhängende Zeit eines Tages, in der die geschätzte Solarleistung mindestens so
+        hoch ist wie der geschätzte Strombedarf der Stadt (siehe Eigenversorgung).
+      </p>
       <h2>Grenzen</h2>
       <p>
         Schnee, Verschattung, Abregelung und Ausfälle einzelner Anlagen kennt die Schätzung nicht. Die Einstrahlung gilt für die

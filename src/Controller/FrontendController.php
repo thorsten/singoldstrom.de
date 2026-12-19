@@ -39,6 +39,10 @@ final class FrontendController extends AbstractController
             'title' => 'Meine Anlage fehlt? – Singoldstrom',
             'description' => 'So tragen Sie eine PV-Anlage oder ein Balkonkraftwerk ins Marktstammdatenregister ein.',
         ],
+        'records' => [
+            'title' => 'Rekorde – Singoldstrom',
+            'description' => 'Sonnenstrom-Rekorde in Schwabmünchen: ertragsreichster Tag, höchste Leistung, längste grüne Phase.',
+        ],
         'privacy' => [
             'title' => 'Datenschutz – Singoldstrom',
             'description' => 'Datenschutzerklärung von Singoldstrom: keine Cookies, kein Tracking.',
@@ -52,6 +56,7 @@ final class FrontendController extends AbstractController
     #[Route('/datenschutz', name: 'privacy', methods: ['GET'])]
     #[Route('/meine-anlage', name: 'my-unit', methods: ['GET'])]
     #[Route('/szenario', name: 'scenario', methods: ['GET'])]
+    #[Route('/rekorde', name: 'records', methods: ['GET'])]
     public function page(Request $request): Response
     {
         $name = (string) $request->attributes->get('_route');

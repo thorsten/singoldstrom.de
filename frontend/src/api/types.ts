@@ -266,3 +266,21 @@ export interface Market {
   updatedAt: string | null;
   attribution: string;
 }
+
+export interface RecordDay {
+  day: string;
+  energyKwh: number;
+  corrected: boolean;
+}
+
+export interface Records {
+  bestDay: RecordDay | null;
+  peak: { day: string; kw: number; at: string } | null;
+  longestGreen: { day: string; minutes: number; from: string; to: string } | null;
+  months: { month: string; bestDay: string; energyKwh: number }[];
+  years: { year: number; energyKwh: number; bestDay: string }[];
+  milestones: { mwh: number; firstDay: string | null }[];
+  today: { day: string; provisional: true; records: ('bestDay' | 'peak' | 'longestGreen')[] };
+  /** null, solange kein CO₂-Faktor konfiguriert ist */
+  co2: { yearTonnes: number } | null;
+}

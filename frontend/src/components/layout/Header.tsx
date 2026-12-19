@@ -11,6 +11,7 @@ const NAV: NavItem[] = [
   { href: '/', label: 'Dashboard' },
   { href: '/ladesaeulen', label: 'Ladesäulen' },
   { href: '/szenario', label: 'Gedankenspiel' },
+  { href: '/rekorde', label: 'Rekorde' },
   { href: '/ueber', label: 'Über' },
 ];
 

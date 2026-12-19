@@ -8,6 +8,7 @@ import { ImprintPage } from './pages/ImprintPage';
 import { MyUnitPage } from './pages/MyUnitPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { PrivacyPage } from './pages/PrivacyPage';
+import { RecordsPage } from './pages/RecordsPage';
 import { ScenarioPage } from './pages/ScenarioPage';
 
 const ROUTES: Record<string, { title: string; render: () => ReactElement }> = {
@@ -15,6 +16,7 @@ const ROUTES: Record<string, { title: string; render: () => ReactElement }> = {
   '/ladesaeulen': { title: 'Ladesäulen – Singoldstrom', render: () => <ChargingPage /> },
   '/meine-anlage': { title: 'Meine Anlage fehlt? – Singoldstrom', render: () => <MyUnitPage /> },
   '/szenario': { title: 'Gedankenspiel: mehr Sonne, mehr Speicher – Singoldstrom', render: () => <ScenarioPage /> },
+  '/rekorde': { title: 'Rekorde – Singoldstrom', render: () => <RecordsPage /> },
   '/ueber': { title: 'Über & Methodik – Singoldstrom', render: () => <AboutPage /> },
   '/impressum': { title: 'Impressum – Singoldstrom', render: () => <ImprintPage /> },
   '/datenschutz': { title: 'Datenschutz – Singoldstrom', render: () => <PrivacyPage /> },
