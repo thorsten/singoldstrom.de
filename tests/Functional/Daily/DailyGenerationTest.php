@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Daily;
 
+use App\Daily\DailyFigures;
 use App\Daily\DailyGenerationBuilder;
 use App\Entity\DailyGeneration;
 use App\Entity\GenerationEstimate;
+use App\Enum\ImportStatus;
 use App\Estimation\IrradianceUpdater;
 use App\Repository\DailyGenerationRepository;
 use App\Tests\Functional\EstimationTestCase;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
 
@@ -68,10 +71,16 @@ final class DailyGenerationTest extends EstimationTestCase
         // 16.12. local = 15.12. 23:00 UTC to 16.12. 23:00 UTC; 4 quarter hours of 1,000 kW
         self::estimates('2026-12-16 10:00 UTC', '2026-12-16 11:00 UTC', 1000.0);
 
-        $day = self::builder()->rebuild(self::local('2026-12-16'));
+        $figures = self::builder()->rebuild(self::local('2026-12-16'));
+        static::assertInstanceOf(DailyFigures::class, $figures);
+        $day = self::repository()->findOneByDay(self::local('2026-12-16'));
         static::assertInstanceOf(DailyGeneration::class, $day);
         static::assertEqualsWithDelta(1000.0, $day->energyKwh, 0.001);
         static::assertSame(1000.0, $day->peakKw);
+        static::assertSame(
+            '2026-12-16 10:15', // equal values: the first quarter hour keeps the peak
+            $day->peakAt?->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i'),
+        );
 
         self::estimates('2026-12-16 11:00 UTC', '2026-12-16 12:00 UTC', 2000.0, 'satellite');
         self::builder()->rebuild(self::local('2026-12-16'));
@@ -118,7 +127,7 @@ final class DailyGenerationTest extends EstimationTestCase
 
         $day = self::builder()->rebuild(self::local('2026-03-29'));
 
-        static::assertInstanceOf(DailyGeneration::class, $day);
+        static::assertInstanceOf(DailyFigures::class, $day);
         static::assertEqualsWithDelta(92 * 1.0, $day->energyKwh, 0.001);
     }
 
@@ -189,5 +198,53 @@ final class DailyGenerationTest extends EstimationTestCase
             ['status' => 'success', 'days' => 1],
             json_decode((string) $client->getResponse()->getContent(), true),
         );
+    }
+
+    /**
+     * A backfill request and the cron can insert the same day at once. The loser must not close the entity manager:
+     * the cron still has to save its run afterwards.
+     */
+    public function testConcurrentInsertOfTheSameDayDoesNotBreakTheCron(): void
+    {
+        static::mockTime(self::NOW);
+        static::bootKernel();
+        self::importMastrFixture();
+        self::mockOpenMeteo();
+        // The other request inserted today's row after this one looked for it
+        self::em()
+            ->getConnection()
+            ->insert('daily_generation', [
+                'day' => '2026-12-17',
+                'energy_kwh' => 1.0,
+                'peak_kw' => 1.0,
+                'green_minutes' => 0,
+                'corrected' => 0,
+                'updated_at' => '2026-12-17 10:00:00',
+            ]);
+        $doctrine = static::getContainer()->get('doctrine');
+        static::assertInstanceOf(ManagerRegistry::class, $doctrine);
+        static::getContainer()->set(DailyGenerationRepository::class, new class($doctrine) extends
+            DailyGenerationRepository {
+            #[\Override]
+            public function findOneByDay(DateTimeImmutable $localDay): ?DailyGeneration
+            {
+                return null;
+            }
+        });
+        $updater = static::getContainer()->get(IrradianceUpdater::class);
+        static::assertInstanceOf(IrradianceUpdater::class, $updater);
+
+        $run = $updater->update();
+
+        static::assertTrue(self::em()->isOpen());
+        static::assertSame(ImportStatus::Success, $run->status);
+        static::assertNotNull($run->finishedAt);
+        // The repository is replaced above, so read the table directly: one row, rebuilt by the cron
+        $rows = self::em()
+            ->getConnection()
+            ->fetchAllAssociative("SELECT energy_kwh FROM daily_generation WHERE day = '2026-12-17'");
+        static::assertCount(1, $rows);
+        static::assertIsNumeric($rows[0]['energy_kwh']);
+        static::assertGreaterThan(1.0, (float) $rows[0]['energy_kwh']);
     }
 }

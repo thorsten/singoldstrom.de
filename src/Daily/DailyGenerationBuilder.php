@@ -6,37 +6,41 @@ namespace App\Daily;
 
 use App\Api\LocalTime;
 use App\Consumption\ConsumptionEstimator;
-use App\Entity\DailyGeneration;
 use App\Entity\GenerationEstimate;
 use App\Estimation\IrradianceUpdater;
-use App\Repository\DailyGenerationRepository;
 use App\Repository\GenerationEstimateRepository;
 use DateTimeImmutable;
+use DateTimeZone;
+use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception as DbalException;
-use Doctrine\ORM\EntityManagerInterface;
 use RuntimeException;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Rebuilds daily_generation from the quarter-hour estimates. Today only counts quarter hours that have begun,
  * future days get no row.
+ *
+ * Writes go through DBAL (delete and insert in one transaction), not the entity manager: a failed flush, e.g. when a
+ * backfill request and the cron insert the same day at once, would close the entity manager, and the cron run still
+ * needs it to save itself afterwards.
  */
 final readonly class DailyGenerationBuilder
 {
     public function __construct(
         private GenerationEstimateRepository $estimates,
-        private DailyGenerationRepository $days,
         private ConsumptionEstimator $consumption,
-        private EntityManagerInterface $entityManager,
+        private Connection $connection,
         private LocalTime $time,
         #[Autowire('%app.daily.recompute_days%')]
         private int $recomputeDays,
     ) {}
 
-    public function rebuild(DateTimeImmutable $localDay): ?DailyGeneration
+    /**
+     * @return DailyFigures|null the stored figures, null if the day has no estimates (any old row is removed)
+     */
+    public function rebuild(DateTimeImmutable $localDay): ?DailyFigures
     {
         $day = $localDay->setTimezone($this->time->zone)->setTime(0, 0);
-        $existing = $this->days->findOneByDay($day);
         [$from, $to] = $this->time->dayRange($day);
         // A quarter hour has begun once its end is at most 15 minutes after now
         $until = $this->time->now()->modify('+15 minutes');
@@ -50,21 +54,42 @@ final readonly class DailyGenerationBuilder
             }
         }
 
-        if ([] === $quarters) {
-            if (null !== $existing) {
-                $this->entityManager->remove($existing);
-                $this->entityManager->flush();
+        $figures = [] === $quarters ? null : DailyCalculator::calculate($quarters);
+        $date = $day->format('Y-m-d');
+        $updatedAt = self::utc($this->time->now()->getTimestamp());
+        $this->connection->transactional(static function (Connection $connection) use (
+            $figures,
+            $date,
+            $updatedAt,
+        ): void {
+            $connection->delete('daily_generation', ['day' => $date]);
+            if (null === $figures) {
+                return;
             }
+            $connection->insert('daily_generation', [
+                'day' => $date,
+                'energy_kwh' => $figures->energyKwh,
+                'peak_kw' => $figures->peakKw,
+                'peak_at' => self::utc($figures->peakAt),
+                'green_minutes' => $figures->greenMinutes,
+                'green_from' => self::utc($figures->greenFrom),
+                'green_to' => self::utc($figures->greenTo),
+                'corrected' => $figures->corrected ? 1 : 0,
+                'updated_at' => $updatedAt,
+            ]);
+        });
 
-            return null;
-        }
+        return $figures;
+    }
 
-        $row = $existing ?? new DailyGeneration(new DateTimeImmutable($day->format('Y-m-d')), $this->time->now());
-        $row->apply(DailyCalculator::calculate($quarters), $this->time->now());
-        $this->entityManager->persist($row);
-        $this->entityManager->flush();
-
-        return $row;
+    /** DATETIME columns hold UTC without zone, like the entity mapping */
+    private static function utc(?int $timestamp): ?string
+    {
+        return null === $timestamp
+            ? null
+            : new DateTimeImmutable('@' . $timestamp)
+                ->setTimezone(new DateTimeZone('UTC'))
+                ->format('Y-m-d H:i:s');
     }
 
     /**
