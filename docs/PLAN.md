@@ -317,7 +317,7 @@ Wie 5.1, mit `app:charging:extract` → `POST /api/internal/import/charging`.
 - [x] **Jahresrückblick:** `/rueckblick` mit Jahressumme, Monaten, Zubau, CO₂ und E-Auto-Anteil, aus den Referenzjahr-Dateien (umgesetzt am 19.12.2026, gleicher Entwurf; der Wochenrückblick aus den Ideen entfällt vorerst)
 - [x] **Balkonkraftwerke:** eigene Karte auf der Startseite mit Anzahl, Leistung und Zubau je Jahr (umgesetzt am 19.12.2026, gleicher Entwurf)
 - [ ] Schritte des Betreibers:
-  - Anfang Januar 2027 `app:scenario:build-reference --year=2026` ausführen und `config/scenario/reference-2026.json` einchecken
+  - Nichts mehr von Hand im Januar: Ab dem 8. Januar baut der Server die Referenzdatei des Vorjahres selbst (`var/review/`, im Cron der Einstrahlung, sichtbar auf `/status`). Wer möchte, kann weiterhin eine Datei mit `app:scenario:build-reference` einchecken; die hat Vorrang
   - Nach dem Deploy auf `/status` prüfen, dass „Temperatur (Open-Meteo)“ grün ist (der erste Lauf holt das Archiv ab 1.1.2025)
 
 ### Phase 10 – Ladesäulen live (AFIR / Mobilithek)

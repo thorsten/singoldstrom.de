@@ -8,6 +8,7 @@ use App\Entity\ImportRun;
 use App\Enum\ImportStatus;
 use App\Estimation\IrradianceUpdater;
 use App\EvShare\EvShareUpdater;
+use App\Review\ReferenceYearUpdater;
 use App\Weather\WeatherUpdater;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -16,7 +17,7 @@ use Throwable;
 
 /**
  * Called by all-inkl cronjobs (token as query parameter): irradiance every 15 minutes (the heat pump weather rides
- * along hourly), electric car share monthly.
+ * along hourly, in January also last year's reference file), electric car share monthly.
  */
 final readonly class CronController
 {
@@ -24,6 +25,7 @@ final readonly class CronController
         private IrradianceUpdater $updater,
         private EvShareUpdater $evShare,
         private WeatherUpdater $weather,
+        private ReferenceYearUpdater $referenceYear,
         private LoggerInterface $logger,
     ) {}
 
@@ -37,8 +39,12 @@ final readonly class CronController
         // The heat pump weather records its own ImportRun and must never change this response
         try {
             $this->weather->updateIfDue();
+            // In January: last year's reference file for the year review
+            $this->referenceYear->updateIfDue();
         } catch (Throwable $exception) {
-            $this->logger->error('Weather update failed: {message}', ['message' => $exception->getMessage()]);
+            $this->logger->error('Weather or reference year update failed: {message}', [
+                'message' => $exception->getMessage(),
+            ]);
         }
 
         return $response;

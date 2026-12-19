@@ -81,6 +81,9 @@ Referenzjahr-Dateien.
 - Für 2025 liegt die Datei vor. Die Datei für 2026 erzeugt der Betreiber Anfang Januar 2027 lokal und checkt sie ein,
   denn das Archiv hinkt etwa fünf Tage hinterher.
 - Verfügbare Jahre sind alle Dateien `reference-*.json` im Verzeichnis von `app.scenario.reference_file`.
+- Nachtrag 19.12.2026: Ab dem 8. Januar (`app.review.build_from_day`) baut der Server die Datei des Vorjahres selbst
+  (`ReferenceYearUpdater` im Irradiance-Cron, `ImportType::ReferenceYear`, nach einem Fehler höchstens stündlich neu) nach
+  `var/review/` (`app.review.generated_directory`, vom FTP-Deploy ausgenommen). Eingecheckte Dateien haben Vorrang.
 - Unvollständige Dateien gelten nicht: Ein Jahr zählt nur, wenn `pvPerKwp` so viele Werte hat wie das Jahr Stunden.
 
 **Erzeugung:** Für jede Stunde h gilt `pvPerKwp[h] × Flottenleistung(Tag von h)`.

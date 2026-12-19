@@ -60,6 +60,7 @@ final class SourceStatusTest extends WebTestCase
                 'weather' => 'unknown',
                 'prices' => 'unknown',
                 'evShare' => 'unknown',
+                'referenceYear' => 'unknown',
             ],
             self::levels(),
         );
@@ -83,6 +84,7 @@ final class SourceStatusTest extends WebTestCase
                 'weather' => 'yellow',
                 'prices' => 'unknown',
                 'evShare' => 'red',
+                'referenceYear' => 'unknown',
             ],
             self::levels(),
         );

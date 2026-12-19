@@ -88,6 +88,14 @@ final readonly class SourceStatus
                 $this->evShareMaxAgeDays * $day,
                 true,
             ),
+            $this->import(
+                'referenceYear',
+                'Referenzjahr für den Jahresrückblick (Open-Meteo-Archiv)',
+                ImportType::ReferenceYear,
+                null,
+                400 * $day,
+                true,
+            ),
         ];
     }
 
