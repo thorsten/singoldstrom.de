@@ -6,10 +6,12 @@ namespace App\Entity;
 
 use App\Enum\ImportStatus;
 use App\Enum\ImportType;
+use App\Import\UnitChanges;
 use App\Repository\ImportRunRepository;
 use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use InvalidArgumentException;
 
 #[ORM\Entity(repositoryClass: ImportRunRepository::class)]
 #[ORM\Table(name: 'import_run')]
@@ -39,18 +41,41 @@ class ImportRun
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     public private(set) ?string $message = null;
 
+    /** @var array<array-key, mixed>|null */
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    private ?array $changes = null;
+
     public function __construct(ImportType $type, DateTimeImmutable $startedAt)
     {
         $this->type = $type;
         $this->startedAt = $startedAt;
     }
 
-    public function succeed(int $rowCount, DateTimeImmutable $finishedAt, ?string $message = null): void
-    {
+    public function succeed(
+        int $rowCount,
+        DateTimeImmutable $finishedAt,
+        ?string $message = null,
+        ?UnitChanges $changes = null,
+    ): void {
         $this->status = ImportStatus::Success;
         $this->rowCount = $rowCount;
         $this->finishedAt = $finishedAt;
         $this->message = $message;
+        $this->changes = $changes?->toArray();
+    }
+
+    /** Additions and removals compared with the previous successful import; null if unknown */
+    public function changes(): ?UnitChanges
+    {
+        if (null === $this->changes) {
+            return null;
+        }
+
+        try {
+            return UnitChanges::fromArray($this->changes);
+        } catch (InvalidArgumentException) {
+            return null;
+        }
     }
 
     public function fail(string $message, DateTimeImmutable $finishedAt): void
