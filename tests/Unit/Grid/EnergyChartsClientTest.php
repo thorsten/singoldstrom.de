@@ -112,4 +112,45 @@ final class EnergyChartsClientTest extends TestCase
         );
         new EnergyChartsClient(new MockHttpClient(new JsonMockResponse(['foo' => 1])))->renewableShares();
     }
+
+    public function testParsesTheRealTrafficLightResponse(): void
+    {
+        $urls = [];
+        $client = new MockHttpClient(static function (string $_method, string $url) use (&$urls): MockResponse {
+            $urls[] = $url;
+
+            return new MockResponse((string) file_get_contents(self::FIXTURES . 'signal.json'));
+        });
+
+        $lights = new EnergyChartsClient($client)->trafficLights('86830');
+
+        static::assertCount(96, $lights);
+        static::assertSame([2], array_values(array_unique($lights)));
+        static::assertStringContainsString('/signal?', $urls[0]);
+        static::assertStringContainsString('country=de', $urls[0]);
+        static::assertStringContainsString('postal_code=86830', $urls[0]);
+    }
+
+    public function testDropsUnknownTrafficLightValues(): void
+    {
+        $client = new MockHttpClient(new JsonMockResponse([
+            EnergyChartsClient::TIME_KEY => [1_766_052_000, 1_766_052_900, 1_766_053_800, 1_766_054_700],
+            EnergyChartsClient::SIGNAL_KEY => [-1, 3, 1.5, 0],
+        ]));
+
+        static::assertSame(
+            [1_766_052_000 => -1, 1_766_054_700 => 0],
+            new EnergyChartsClient($client)->trafficLights('86830'),
+        );
+    }
+
+    public function testTrafficLightNeedsTheSignalField(): void
+    {
+        $client = new MockHttpClient(new JsonMockResponse([EnergyChartsClient::TIME_KEY => [1_766_052_000]]));
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIs('Energy-Charts response has no unix_seconds/signal');
+
+        new EnergyChartsClient($client)->trafficLights('86830');
+    }
 }

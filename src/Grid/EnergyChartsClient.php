@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace App\Grid;
 
+use App\Enum\TrafficLight;
 use DateTimeImmutable;
 use RuntimeException;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
- * Energy-Charts API (Fraunhofer ISE): day-ahead price DE-LU and the forecast renewable share of the load.
+ * Energy-Charts API (Fraunhofer ISE): day-ahead price DE-LU, the forecast renewable share of the load and the Stromampel.
  * Only API responses under CC BY 4.0 may be shown; other bidding zones are for private use only.
  */
 final readonly class EnergyChartsClient
@@ -17,10 +18,12 @@ final readonly class EnergyChartsClient
     public const string BASE_URL = 'https://api.energy-charts.info';
     public const string PRICE_PATH = '/price';
     public const string SHARE_PATH = '/ren_share_forecast';
+    public const string SIGNAL_PATH = '/signal';
     public const string LICENSE_KEY = 'license_info';
     public const string TIME_KEY = 'unix_seconds';
     public const string PRICE_KEY = 'price';
     public const string SHARE_KEY = 'ren_share';
+    public const string SIGNAL_KEY = 'signal';
     public const string REQUIRED_LICENSE = 'CC BY 4.0';
 
     public function __construct(
@@ -55,6 +58,26 @@ final readonly class EnergyChartsClient
     public function renewableShares(): array
     {
         return self::series($this->get(self::SHARE_PATH, ['country' => 'de']), self::SHARE_KEY);
+    }
+
+    /**
+     * Stromampel for the current day only; the response has no licence field (CC BY 4.0 per Energy-Charts docs).
+     *
+     * @return array<int, int> unix timestamp => -1 (regional congestion), 0 red, 1 yellow, 2 green
+     */
+    public function trafficLights(string $postalCode): array
+    {
+        $data = $this->get(self::SIGNAL_PATH, ['country' => 'de', 'postal_code' => $postalCode]);
+
+        $lights = [];
+        foreach (self::series($data, self::SIGNAL_KEY) as $time => $value) {
+            $signal = (int) $value;
+            if ((float) $signal === $value && null !== TrafficLight::fromSignal($signal)) {
+                $lights[$time] = $signal;
+            }
+        }
+
+        return $lights;
     }
 
     /**
