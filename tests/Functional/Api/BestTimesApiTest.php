@@ -14,7 +14,7 @@ final class BestTimesApiTest extends EstimationTestCase
 {
     /**
      * @return array{
-     *     days: list<array{date: string, pending: bool, withoutGridForecast: bool, window: ?array{from: string, to: string, start: string, end: string}, hours: list<array<string, mixed>>}>,
+     *     days: list<array{date: string, pending: bool, withoutGridForecast: bool, window: ?array{from: string, to: string, start: string, end: string}, trafficLight: list<array{start: string, light: string}>, hours: list<array<string, mixed>>}>,
      *     updatedAt: ?string,
      *     attribution: string,
      * }
@@ -24,7 +24,7 @@ final class BestTimesApiTest extends EstimationTestCase
         $client->request('GET', '/api/best-times');
         static::assertResponseIsSuccessful();
 
-        /** @var array{days: list<array{date: string, pending: bool, withoutGridForecast: bool, window: ?array{from: string, to: string, start: string, end: string}, hours: list<array<string, mixed>>}>, updatedAt: ?string, attribution: string} */
+        /** @var array{days: list<array{date: string, pending: bool, withoutGridForecast: bool, window: ?array{from: string, to: string, start: string, end: string}, trafficLight: list<array{start: string, light: string}>, hours: list<array<string, mixed>>}>, updatedAt: ?string, attribution: string} */
         return json_decode((string) $client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
     }
 
@@ -78,6 +78,7 @@ final class BestTimesApiTest extends EstimationTestCase
                 'pending' => true,
                 'withoutGridForecast' => false,
                 'window' => null,
+                'trafficLight' => [],
                 'hours' => [],
             ],
             $tomorrow,
@@ -151,5 +152,58 @@ final class BestTimesApiTest extends EstimationTestCase
             ],
             self::fetch($client)['days'][0]['window'],
         );
+    }
+
+    public function testTodayCarriesTheTrafficLightAndTomorrowNone(): void
+    {
+        static::mockTime('2026-12-17 08:00:00 UTC'); // 09:00 local
+        $client = static::createClient();
+        $client->disableReboot();
+        self::importMastrFixture();
+        self::mockOpenMeteo();
+        $client->request('GET', '/api/internal/cron/irradiance?token=test-cron-token');
+
+        [$today, $tomorrow] = self::fetch($client)['days'];
+
+        static::assertCount(96, $today['trafficLight']);
+        static::assertSame(['start' => '2026-12-17T00:00:00+01:00', 'light' => 'yellow'], $today['trafficLight'][0]);
+        // Synthetic data in UTC, local time is UTC+1
+        static::assertSame('green', $today['hours'][11]['trafficLight']);
+        static::assertSame('red', $today['hours'][17]['trafficLight']);
+        static::assertSame('congestion', $today['hours'][18]['trafficLight']);
+        static::assertSame('yellow', $today['hours'][0]['trafficLight']);
+
+        // 18.12. has prices and traffic lights in the database, but the light exists only for the current day
+        static::assertFalse($tomorrow['pending']);
+        static::assertSame([], $tomorrow['trafficLight']);
+        static::assertNull($tomorrow['hours'][11]['trafficLight']);
+    }
+
+    public function testHourWithoutQuartersHasNoTrafficLight(): void
+    {
+        static::mockTime('2026-12-17 08:00:00 UTC');
+        $client = static::createClient();
+        $client->disableReboot();
+        self::importMastrFixture();
+        self::mockOpenMeteo();
+        $client->request('GET', '/api/internal/cron/irradiance?token=test-cron-token');
+
+        // Drop 03:00–04:00 local (02:00–03:00 UTC) and one quarter of 05:00 local
+        self::em()
+            ->createQuery(
+                'UPDATE '
+                . GridSignal::class
+                . ' s SET s.trafficLight = NULL WHERE (s.timestamp >= :from AND s.timestamp < :to) OR s.timestamp = :quarter',
+            )
+            ->setParameter('from', new DateTimeImmutable('2026-12-17 02:00:00'))
+            ->setParameter('to', new DateTimeImmutable('2026-12-17 03:00:00'))
+            ->setParameter('quarter', new DateTimeImmutable('2026-12-17 04:15:00'))
+            ->execute();
+
+        [$today] = self::fetch($client)['days'];
+
+        static::assertCount(91, $today['trafficLight']);
+        static::assertNull($today['hours'][3]['trafficLight']);
+        static::assertSame('yellow', $today['hours'][5]['trafficLight']);
     }
 }

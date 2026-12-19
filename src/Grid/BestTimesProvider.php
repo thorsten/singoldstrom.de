@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Grid;
 
 use App\Api\LocalTime;
+use App\Enum\TrafficLight;
 use App\Repository\GenerationEstimateRepository;
 use App\Repository\GridSignalRepository;
 use DateTimeImmutable;
@@ -33,14 +34,20 @@ final readonly class BestTimesProvider
     {
         $today = $this->time->today();
         $tomorrow = $today->modify('+1 day');
-        [$from] = $this->time->dayRange($today);
+        [$from, $todayEnd] = $this->time->dayRange($today);
         [, $to] = $this->time->dayRange($tomorrow);
 
         $prices = [];
         $shares = [];
+        $lights = [];
         foreach ($this->signals->findBetween($from, $to) as $signal) {
             $prices[$signal->timestamp->getTimestamp()] = $signal->priceEurMwh;
             $shares[$signal->timestamp->getTimestamp()] = $signal->renewableShare;
+            $light = null === $signal->trafficLight ? null : TrafficLight::fromSignal($signal->trafficLight);
+            // Energy-Charts has the traffic light only for the current day
+            if (null !== $light && $signal->timestamp < $todayEnd) {
+                $lights[$signal->timestamp->getTimestamp()] = $light;
+            }
         }
         $pv = [];
         foreach ($this->estimates->findBetween($from, $to) as $estimate) {
@@ -57,8 +64,8 @@ final readonly class BestTimesProvider
 
         return [
             'days' => [
-                $this->day($today, $todayHours, $pvPeak, $this->time->now(), false),
-                $this->day($tomorrow, $tomorrowHours, $pvPeak, null, true),
+                $this->day($today, $todayHours, $lights, $pvPeak, $this->time->now(), false),
+                $this->day($tomorrow, $tomorrowHours, [], $pvPeak, null, true),
             ],
             'updatedAt' => null === $latest ? null : $this->time->format($latest),
             'attribution' => self::ATTRIBUTION,
@@ -84,12 +91,14 @@ final readonly class BestTimesProvider
 
     /**
      * @param list<array{start: DateTimeImmutable, price: ?float, renewable: ?float, pvKw: float}> $hours
+     * @param array<int, TrafficLight> $lights unix timestamp => light, today only
      *
      * @return array<string, mixed>
      */
     private function day(
         DateTimeImmutable $day,
         array $hours,
+        array $lights,
         float $pvPeak,
         ?DateTimeImmutable $notBefore,
         bool $mayBePending,
@@ -101,6 +110,7 @@ final readonly class BestTimesProvider
                 'pending' => true,
                 'withoutGridForecast' => false,
                 'window' => null,
+                'trafficLight' => [],
                 'hours' => [],
             ];
         }
@@ -122,14 +132,35 @@ final readonly class BestTimesProvider
                     'start' => $this->time->format($window['from']),
                     'end' => $this->time->format($window['to']),
                 ],
+            'trafficLight' => array_map(fn(int $timestamp): array => [
+                'start' => $this->time->format(new DateTimeImmutable('@' . $timestamp)),
+                'light' => $lights[$timestamp]->value,
+            ], array_keys($lights)),
             'hours' => array_map(fn(array $hour): array => [
                 'start' => $this->time->format($hour['start']),
                 'score' => null === $hour['score'] ? null : round($hour['score'], 3),
                 'renewableShare' => null === $hour['renewable'] ? null : round($hour['renewable'], 1),
                 'priceEurMwh' => null === $hour['price'] ? null : round($hour['price'], 2),
                 'pvKw' => round($hour['pvKw'], 1),
+                'trafficLight' => self::hourLight($lights, $hour['start'])?->value,
             ], $result['hours']),
         ];
+    }
+
+    /**
+     * Worst light of the quarters in this hour, so that no hour looks better than it is.
+     *
+     * @param array<int, TrafficLight> $lights
+     */
+    private static function hourLight(array $lights, DateTimeImmutable $start): ?TrafficLight
+    {
+        $from = $start->getTimestamp();
+
+        return TrafficLight::worst(array_values(array_filter(
+            $lights,
+            static fn(int $timestamp): bool => $timestamp >= $from && $timestamp < ($from + 3600),
+            ARRAY_FILTER_USE_KEY,
+        )));
     }
 
     /** A window ending at the next midnight reads "24:00", not "00:00" */
