@@ -35,3 +35,19 @@ export function plantRadius(plant: PlantFeature): number {
   const value = plant.properties.kind === 'storage' ? (plant.properties.kwh ?? plant.properties.kw) : plant.properties.kw;
   return Math.min(26, Math.max(6, 4 + Math.sqrt(Math.max(0, value)) * 0.6));
 }
+
+type Located = { geometry: { coordinates: [number, number] } };
+
+/** Südwest- und Nordost-Ecke aller Punkte ([lat, lon]), damit Wasserkraft und Speicher am Stadtrand im Bild sind */
+export function plantBounds(plants: Located[], stations: Located[]): [[number, number], [number, number]] | null {
+  const points = [...plants, ...stations].map((item) => item.geometry.coordinates);
+  if (points.length === 0) {
+    return null;
+  }
+  const lats = points.map(([, lat]) => lat);
+  const lons = points.map(([lon]) => lon);
+  return [
+    [Math.min(...lats), Math.min(...lons)],
+    [Math.max(...lats), Math.max(...lons)],
+  ];
+}

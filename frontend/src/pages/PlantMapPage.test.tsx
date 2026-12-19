@@ -6,7 +6,11 @@ import { App } from '../App';
 import { mockApi, plants } from '../test/fixtures';
 
 vi.mock('react-leaflet', () => ({
-  MapContainer: ({ children }: { children: ReactNode }) => <div data-testid="map">{children}</div>,
+  MapContainer: ({ children, bounds }: { children: ReactNode; bounds?: unknown }) => (
+    <div data-testid="map" data-bounds={JSON.stringify(bounds ?? null)}>
+      {children}
+    </div>
+  ),
   TileLayer: ({ url }: { url: string }) => <div data-testid="tiles" data-url={url} />,
   CircleMarker: ({ children, radius, pathOptions }: { children: ReactNode; radius: number; pathOptions: { fillColor: string } }) => (
     <div data-testid="marker" data-radius={radius} data-color={pathOptions.fillColor}>
@@ -93,5 +97,18 @@ describe('PlantMapPage', () => {
     mockApi({}, ['/api/plants']);
     render(<App path="/karte" />);
     expect(await screen.findByRole('alert')).toHaveTextContent('Die Anlagenkarte konnte nicht geladen werden.');
+  });
+
+  it('fits the map to all plants and charging stations instead of a fixed zoom', async () => {
+    mockApi();
+    render(<App path="/karte" />);
+    const map = await screen.findByTestId('map');
+    const bounds = JSON.parse(map.getAttribute('data-bounds') ?? 'null') as [[number, number], [number, number]] | null;
+
+    expect(bounds).not.toBeNull();
+    // The hydropower plant (48.1801, 10.7522) lies inside
+    expect(bounds?.[0][0]).toBeLessThanOrEqual(48.1801);
+    expect(bounds?.[1][0]).toBeGreaterThanOrEqual(48.1801);
+    expect(bounds?.[0][1]).toBeLessThanOrEqual(10.7522);
   });
 });
