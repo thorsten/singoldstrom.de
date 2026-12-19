@@ -44,6 +44,7 @@ abstract class EstimationTestCase extends WebTestCase
         ?MockResponse $satellite = null,
         ?MockHttpClient $forecast = null,
         ?MockHttpClient $energyCharts = null,
+        ?MockHttpClient $weather = null,
     ): void {
         $fixture = (string) file_get_contents(__DIR__ . '/../Fixtures/open-meteo/gti.json');
         $client = $forecast ?? new MockHttpClient(static fn(): MockResponse => $response ?? new MockResponse($fixture));
@@ -51,7 +52,7 @@ abstract class EstimationTestCase extends WebTestCase
         self::mockSatellite($satellite);
         self::mockEnergyCharts($energyCharts);
         // The irradiance cron also fetches the heat pump weather
-        self::mockWeather();
+        self::mockWeather($weather);
     }
 
     /**

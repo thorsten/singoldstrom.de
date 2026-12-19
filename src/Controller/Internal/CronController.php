@@ -8,17 +8,23 @@ use App\Entity\ImportRun;
 use App\Enum\ImportStatus;
 use App\Estimation\IrradianceUpdater;
 use App\EvShare\EvShareUpdater;
+use App\Weather\WeatherUpdater;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
+use Throwable;
 
 /**
- * Called by all-inkl cronjobs (token as query parameter): irradiance every 15 minutes, electric car share monthly.
+ * Called by all-inkl cronjobs (token as query parameter): irradiance every 15 minutes (the heat pump weather rides
+ * along hourly), electric car share monthly.
  */
 final readonly class CronController
 {
     public function __construct(
         private IrradianceUpdater $updater,
         private EvShareUpdater $evShare,
+        private WeatherUpdater $weather,
+        private LoggerInterface $logger,
     ) {}
 
     #[Route('/api/internal/cron/irradiance', name: 'internal_cron_irradiance', methods: ['GET', 'POST'])]
@@ -27,7 +33,15 @@ final readonly class CronController
         // A rate-limited run waits about a minute; finish it even if the cron caller gives up earlier
         ignore_user_abort(true);
 
-        return self::response($this->updater->update());
+        $response = self::response($this->updater->update());
+        // The heat pump weather records its own ImportRun and must never change this response
+        try {
+            $this->weather->updateIfDue();
+        } catch (Throwable $exception) {
+            $this->logger->error('Weather update failed: {message}', ['message' => $exception->getMessage()]);
+        }
+
+        return $response;
     }
 
     #[Route('/api/internal/cron/ev-share', name: 'internal_cron_ev_share', methods: ['GET', 'POST'])]

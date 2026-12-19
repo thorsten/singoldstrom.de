@@ -122,6 +122,11 @@ parameters:
     # Statusseite: ab diesem Alter steht eine Quelle auf Gelb (Rot = Grenzen des Monitorings oben bzw. 14 Tage)
     app.status.cron_warn_minutes: 30
     app.status.import_warn_days: 8
+    # Statusseite, Wetter: Gelb bzw. Rot ab diesem Alter des letzten erfolgreichen Abrufs
+    app.status.weather_warn_minutes: 120
+    app.status.weather_error_minutes: 360
+    # Wärmepumpen-Wetter: Temperatur höchstens so oft abrufen (läuft im 15-Minuten-Cron der Einstrahlung mit)
+    app.weather.interval_minutes: 60
 
     # Eigenversorgungsquote: Jahresstromverbrauch der Stadt (MWh, Datenstand 2022) aus dem Energienutzungsplan,
     # verteilt über die BDEW-Standardlastprofile 2025 (Haushalte H25 mit Dynamisierung, Gewerbe und Kommune G25)

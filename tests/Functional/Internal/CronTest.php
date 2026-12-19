@@ -336,4 +336,23 @@ final class CronTest extends EstimationTestCase
         $client->request('GET', '/api/internal/cron/ev-share?token=test-cron-token');
         static::assertResponseStatusCodeSame(502);
     }
+
+    public function testWeatherFailureDoesNotChangeTheIrradianceResponse(): void
+    {
+        static::mockTime(self::NOW);
+        $client = static::createClient();
+        $client->disableReboot();
+        self::importMastrFixture();
+        self::mockOpenMeteo(weather: new MockHttpClient(new MockResponse('', ['http_code' => 503])));
+
+        $client->request('GET', '/api/internal/cron/irradiance?token=test-cron-token');
+
+        static::assertResponseIsSuccessful();
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
+        static::assertIsArray($data);
+        static::assertSame('success', $data['status']);
+        $weather = self::em()->getRepository(ImportRun::class)->findOneBy(['type' => ImportType::Weather]);
+        static::assertInstanceOf(ImportRun::class, $weather);
+        static::assertSame(ImportStatus::Failed, $weather->status);
+    }
 }

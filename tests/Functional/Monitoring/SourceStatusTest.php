@@ -57,6 +57,7 @@ final class SourceStatusTest extends WebTestCase
                 'mastr' => 'unknown',
                 'charging' => 'unknown',
                 'irradiance' => 'unknown',
+                'weather' => 'unknown',
                 'prices' => 'unknown',
                 'evShare' => 'unknown',
             ],
@@ -72,12 +73,14 @@ final class SourceStatusTest extends WebTestCase
         self::saveRun(ImportType::Charging, '2026-12-07 03:00 UTC'); // 10 days → yellow
         self::saveRun(ImportType::Irradiance, '2026-12-17 10:20 UTC'); // 40 min → yellow
         self::saveRun(ImportType::EvShare, '2026-06-01 04:00 UTC'); // > 120 days → red
+        self::saveRun(ImportType::Weather, '2026-12-17 08:30 UTC'); // 2.5 h → yellow
 
         static::assertSame(
             [
                 'mastr' => 'green',
                 'charging' => 'yellow',
                 'irradiance' => 'yellow',
+                'weather' => 'yellow',
                 'prices' => 'unknown',
                 'evShare' => 'red',
             ],

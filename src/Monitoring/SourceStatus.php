@@ -29,6 +29,10 @@ final readonly class SourceStatus
         private int $cronWarnMinutes,
         #[Autowire('%app.status.import_warn_days%')]
         private int $importWarnDays,
+        #[Autowire('%app.status.weather_warn_minutes%')]
+        private int $weatherWarnMinutes,
+        #[Autowire('%app.status.weather_error_minutes%')]
+        private int $weatherErrorMinutes,
         #[Autowire('%app.ev_share.max_age_days%')]
         private int $evShareMaxAgeDays,
         #[Autowire('%app.best_times.stale_hour%')]
@@ -65,6 +69,14 @@ final readonly class SourceStatus
                 ImportType::Irradiance,
                 $this->cronWarnMinutes * 60,
                 $this->maxCronAgeMinutes * 60,
+                false,
+            ),
+            $this->import(
+                'weather',
+                'Temperatur (Open-Meteo)',
+                ImportType::Weather,
+                $this->weatherWarnMinutes * 60,
+                $this->weatherErrorMinutes * 60,
                 false,
             ),
             $this->prices(),

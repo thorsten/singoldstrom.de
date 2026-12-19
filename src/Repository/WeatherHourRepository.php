@@ -63,12 +63,12 @@ class WeatherHourRepository extends ServiceEntityRepository
                     continue;
                 }
                 $row = ['temperature_c' => $celsius, 'source' => $source, 'updated_at' => $updated];
+                ++$written;
                 if (null === $current) {
                     $connection->insert('weather_hour', ['hour' => $hour, ...$row]);
-                } else {
-                    $connection->update('weather_hour', $row, ['hour' => $hour]);
+                    continue;
                 }
-                ++$written;
+                $connection->update('weather_hour', $row, ['hour' => $hour]);
             }
 
             return $written;

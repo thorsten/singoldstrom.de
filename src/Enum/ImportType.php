@@ -10,4 +10,5 @@ enum ImportType: string
     case Charging = 'charging';
     case Irradiance = 'irradiance';
     case EvShare = 'ev-share';
+    case Weather = 'weather';
 }
