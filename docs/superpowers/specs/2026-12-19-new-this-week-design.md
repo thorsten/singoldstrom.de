@@ -57,7 +57,7 @@ Ergebnis ist `App\Import\UnitChanges` (final readonly):
 final readonly class UnitChanges
 {
     public function __construct(
-        public DateTimeImmutable $comparedTo, // Start des vorigen erfolgreichen Imports
+        public DateTimeImmutable $comparedTo, // Start des vorigen erfolgreichen Imports (UTC)
         public int $pvAdded,
         public float $pvAddedKwp,
         public int $balconyAdded,
@@ -78,7 +78,8 @@ final readonly class UnitChanges
 }
 ```
 
-`comparedTo` wird im JSON als `Y-m-d` gespeichert. `fromArray` wirft bei fehlenden oder falsch typisierten Feldern
+`comparedTo` wird im JSON als ISO-Zeitstempel (`DATE_ATOM`) gespeichert; erst die API macht daraus ein lokales Datum.
+ `fromArray` wirft bei fehlenden oder falsch typisierten Feldern
 eine Exception; der Leser behandelt das wie `null`.
 
 ## Import
@@ -131,7 +132,7 @@ Migration: eine Spalte `changes JSON DEFAULT NULL` an `import_run`. Bestehende L
 - Die Schwelle wird schon im Backend angewendet: Liegt die Anzahl einer Gruppe über 0 und unter `minGroup`, ist
   der zugehörige kWp- bzw. kWh-Wert `null`. Bei Anzahl 0 ist er `null`. Die Leistung kleiner Gruppen verlässt den
   Server damit nicht.
-- Leistungen auf eine Nachkommastelle gerundet.
+- Leistungen auf eine Nachkommastelle gerundet. `importedAt` und `comparedTo` als lokales Datum (`app.timezone`).
 - Neue Klasse `App\Api\ChangesProvider` liefert das Array; der `DashboardController` hängt es an.
 
 Config in `config/packages/singoldstrom.yaml`: `app.mastr.ticker_min_group: 3`.
@@ -139,16 +140,16 @@ Config in `config/packages/singoldstrom.yaml`: `app.mastr.ticker_min_group: 3`.
 ## Frontend
 
 - Typen in `frontend/src/api/types.ts`: `Buildout.latestChanges: LatestChanges | null`.
-- Komponente `frontend/src/components/dashboard/NewThisWeek.tsx`, als Satz direkt über dem `BuildoutChart` in der
-  Karte „Ausbau“. Ein reiner Textbaustein, wird nicht lazy geladen.
+- Komponente `frontend/src/components/dashboard/NewThisWeek.tsx`, ein reiner Textbaustein. `BuildoutChart` bekommt die
+  optionale Prop `latestChanges` und zeigt den Satz in der Karte „Ausbau“ direkt unter der Überschrift.
 - Die Satzlogik liegt als reine Funktion `newThisWeekText(changes): string | null` in
   `frontend/src/components/dashboard/newThisWeekText.ts`, damit sie ohne Rendering testbar ist.
 
-Satzformen (deutsche Zahlenformate über `lib/format`, Singular und Plural korrekt):
+Satzformen (Zahlen über `formatNumber`, `formatPeak` und `formatEnergy` aus `lib/format`, Singular und Plural korrekt):
 
 | Fall | Satz |
 |------|------|
-| Normalfall | „Seit dem 10.12.2026: 12 neue Anlagen mit zusammen 84,2 kWp, davon 5 Balkonkraftwerke. Dazu 7 neue Speicher mit 63 kWh. 2 Anlagen außer Betrieb.“ |
+| Normalfall | „Seit dem 10.12.2026: 12 neue Anlagen mit zusammen 84 kWp, davon 5 Balkonkraftwerke. Dazu 7 neue Speicher mit 63 kWh. 2 Anlagen außer Betrieb.“ |
 | Einzahl | „1 neue Anlage“, „1 Balkonkraftwerk“, „1 neuer Speicher“, „1 Anlage außer Betrieb“ |
 | Leistung `null` | Teil „mit zusammen …“ bzw. „mit … kWh“ entfällt: „2 neue Anlagen.“ |
 | Keine PV-Zugänge, aber anderes | Satz beginnt mit dem nächsten vorhandenen Teil: „Seit dem 10.12.2026: 3 neue Speicher mit 21 kWh.“ |
@@ -161,7 +162,7 @@ kurz bleibt; `balcony.addedKwp` steht für spätere Nutzung in der API, wird abe
 
 ## `/ueber`
 
-Kurzer Absatz im Abschnitt zum Marktstammdatenregister:
+Kurzer Absatz im Abschnitt „Grenzen“:
 
 > „Neu seit dem letzten Import“ vergleicht zwei wöchentliche Abzüge des Marktstammdatenregisters. Neu ist eine
 > Anlage, sobald sie dort als in Betrieb geführt wird, auch wenn sie schon länger läuft: Viele Anlagen werden
