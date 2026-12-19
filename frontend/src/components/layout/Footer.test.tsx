@@ -53,4 +53,9 @@ describe('Footer', () => {
     render(<Footer />);
     expect(screen.getByRole('link', { name: 'Daten' })).toHaveAttribute('href', '/daten');
   });
+
+  it('links the easy language page', () => {
+    render(<Footer />);
+    expect(screen.getByRole('link', { name: 'Leichte Sprache' })).toHaveAttribute('href', '/leichte-sprache');
+  });
 });

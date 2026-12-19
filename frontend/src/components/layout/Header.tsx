@@ -54,6 +54,9 @@ export function Header({ path }: { path: string }) {
               ))}
             </ul>
           </nav>
+          <a href="/leichte-sprache" className="hidden min-h-11 items-center text-sm text-hero-muted underline hover:text-white sm:inline-flex">
+            Leichte Sprache
+          </a>
           <ThemeToggle />
           <button
             ref={buttonRef}
@@ -77,6 +80,13 @@ export function Header({ path }: { path: string }) {
                   <NavLink item={item} current={item.href === path} className="w-full rounded-2xl px-4" />
                 </li>
               ))}
+              <li>
+                <NavLink
+                  item={{ href: '/leichte-sprache', label: 'Leichte Sprache' }}
+                  current={path === '/leichte-sprache'}
+                  className="w-full rounded-2xl px-4"
+                />
+              </li>
             </ul>
           </nav>
         ) : null}

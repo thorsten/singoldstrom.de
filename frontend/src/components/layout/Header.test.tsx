@@ -27,7 +27,7 @@ describe('Header', () => {
     expect(button).toHaveAccessibleName('Menü schließen');
     const menu = screen.getByRole('navigation', { name: 'Menü' });
     expect(button).toHaveAttribute('aria-controls', menu.id);
-    expect(within(menu).getAllByRole('link').map((link) => link.textContent)).toEqual(['Dashboard', 'Ladesäulen', 'Gedankenspiel', 'Rekorde', 'Über']);
+    expect(within(menu).getAllByRole('link').map((link) => link.textContent)).toEqual(['Dashboard', 'Ladesäulen', 'Gedankenspiel', 'Rekorde', 'Über', 'Leichte Sprache']);
     expect(within(menu).getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page');
 
     await user.click(button);
@@ -43,5 +43,15 @@ describe('Header', () => {
 
     expect(screen.queryByRole('navigation', { name: 'Menü' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Menü öffnen' })).toHaveFocus();
+  });
+
+  it('links the easy language page in the header and in the mobile menu', async () => {
+    const user = userEvent.setup();
+    render(<Header path="/" />);
+    expect(screen.getByRole('link', { name: 'Leichte Sprache' })).toHaveAttribute('href', '/leichte-sprache');
+
+    await user.click(screen.getByRole('button', { name: 'Menü öffnen' }));
+    const menu = screen.getByRole('navigation', { name: 'Menü' });
+    expect(within(menu).getByRole('link', { name: 'Leichte Sprache' })).toHaveAttribute('href', '/leichte-sprache');
   });
 });
