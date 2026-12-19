@@ -55,7 +55,7 @@ final class MastrImportTest extends WebTestCase
         static::assertResponseHeaderSame('X-Robots-Tag', 'noindex, nofollow');
         $data = json_decode((string) $client->getResponse()->getContent(), true);
         static::assertSame('success', $data['status']);
-        static::assertSame(10, $data['rowCount']);
+        static::assertSame(12, $data['rowCount']);
 
         $em = self::em();
         static::assertSame(7, $em->getRepository(PvUnit::class)->count());

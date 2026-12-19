@@ -81,6 +81,14 @@ class PvUnit
     #[ORM\Column(length: 120, nullable: true)]
     public private(set) ?string $municipalName = null;
 
+    /** Operator is an organisation without personal reference (docs/DECISIONS.md); unknown counts as natural person */
+    #[ORM\Column(options: ['default' => false])]
+    public private(set) bool $operatorOrganisation = false;
+
+    /** Company name of the operator, only for organisations; never the name of a natural person */
+    #[ORM\Column(length: 200, nullable: true)]
+    public private(set) ?string $operatorName = null;
+
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     public private(set) DateTimeImmutable $importedAt;
 
@@ -117,6 +125,8 @@ class PvUnit
         $this->longitude = $record->longitude;
         $this->municipal = null !== $record->municipal;
         $this->municipalName = $record->municipal?->name;
+        $this->operatorOrganisation = $record->operator->organisation;
+        $this->operatorName = $record->operator->name;
         $this->importedAt = $importedAt;
     }
 }

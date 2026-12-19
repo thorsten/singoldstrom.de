@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace App\Import;
 
+use App\Entity\HydroUnit;
 use App\Entity\ImportRun;
 use App\Entity\PvUnit;
 use App\Entity\StorageUnit;
 use App\Enum\ImportStatus;
 use App\Enum\ImportType;
+use App\Mastr\HydroUnitRecord;
 use App\Mastr\InvalidRecordException;
 use App\Mastr\PvUnitRecord;
 use App\Mastr\StorageUnitRecord;
+use App\Repository\HydroUnitRepository;
 use App\Repository\ImportRunRepository;
 use App\Repository\PvUnitRepository;
 use App\Repository\StorageUnitRepository;
@@ -21,7 +24,8 @@ use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Upserts the filtered MaStR data by MaStR number. Units missing from the payload are removed.
+ * Upserts the filtered MaStR data by MaStR number. Units missing from the payload are removed; hydropower units only
+ * when the payload has the "hydroUnits" key at all (older extracts lack it).
  * Aborts when the operating capacity deviates too much from the last import.
  */
 final readonly class MastrImporter
@@ -30,6 +34,7 @@ final readonly class MastrImporter
         private EntityManagerInterface $entityManager,
         private PvUnitRepository $pvUnits,
         private StorageUnitRepository $storageUnits,
+        private HydroUnitRepository $hydroUnits,
         private ImportRunRepository $importRuns,
         private EventDispatcherInterface $dispatcher,
         private EntitySynchronizer $synchronizer,
@@ -49,6 +54,7 @@ final readonly class MastrImporter
 
         try {
             [$pvRecords, $storageRecords] = $this->parse($payload);
+            $hydroRecords = $this->parseHydro($payload);
             $newKwp = array_sum(array_map(static fn(PvUnitRecord $record): float => $record->status->counts()
                 ? $record->grossKwp
                 : 0.0, $pvRecords));
@@ -58,15 +64,17 @@ final readonly class MastrImporter
             }
 
             $changes = $this->store($pvRecords, $storageRecords, $previous);
+            $this->storeHydro($hydroRecords);
 
             $run->succeed(
-                count($pvRecords) + count($storageRecords),
+                count($pvRecords) + count($storageRecords) + count($hydroRecords ?? []),
                 $this->clock->now(),
                 sprintf(
-                    '%d PV units (%.1f kWp operating), %d storage units',
+                    '%d PV units (%.1f kWp operating), %d storage units, %s hydropower units',
                     count($pvRecords),
                     $newKwp,
                     count($storageRecords),
+                    null === $hydroRecords ? 'no' : (string) count($hydroRecords),
                 ),
                 $changes,
             );
@@ -107,6 +115,51 @@ final readonly class MastrImporter
         }
 
         return [$pv, $storage];
+    }
+
+    /**
+     * @param array<array-key, mixed> $payload
+     *
+     * @return list<HydroUnitRecord>|null null if the payload does not carry hydropower units at all
+     */
+    private function parseHydro(array $payload): ?array
+    {
+        if (!array_key_exists('hydroUnits', $payload)) {
+            return null;
+        }
+        $rows = $payload['hydroUnits'];
+        if (!is_array($rows)) {
+            throw new ImportRejectedException('"hydroUnits" must be a list.');
+        }
+
+        try {
+            return array_values(array_map(static fn(mixed $row): HydroUnitRecord => HydroUnitRecord::fromArray(
+                is_array($row) ? $row : [],
+            ), $rows));
+        } catch (InvalidRecordException $exception) {
+            throw new ImportRejectedException('Invalid record: ' . $exception->getMessage(), previous: $exception);
+        }
+    }
+
+    /**
+     * @param list<HydroUnitRecord>|null $records
+     */
+    private function storeHydro(?array $records): void
+    {
+        if (null === $records) {
+            return;
+        }
+        $now = $this->clock->now();
+        $this->entityManager->wrapInTransaction(function () use ($records, $now): void {
+            $this->synchronizer->sync(
+                $this->hydroUnits->findAllIndexedByNumber(),
+                array_column(array_map(static fn(HydroUnitRecord $r): array => [$r->mastrNumber, $r], $records), 1, 0),
+                static fn(HydroUnitRecord $record): HydroUnit => HydroUnit::fromRecord($record, $now),
+                static function (HydroUnit $unit, HydroUnitRecord $record) use ($now): void {
+                    $unit->apply($record, $now);
+                },
+            );
+        });
     }
 
     private function checkPlausibility(?ImportRun $lastSuccess, float $newKwp): void

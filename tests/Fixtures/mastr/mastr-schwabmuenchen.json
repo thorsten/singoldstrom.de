@@ -14,7 +14,8 @@
    "solarOther": 0,
    "storageScanned": 3,
    "storageMatched": 3,
-   "storageWithoutCapacity": 1
+   "storageWithoutCapacity": 1,
+   "hydroMatched": 2
   }
  },
  "pvUnits": [
@@ -36,7 +37,9 @@
    "latitude": null,
    "longitude": null,
    "municipal": false,
-   "municipalName": null
+   "municipalName": null,
+   "operatorOrganisation": false,
+   "operatorName": null
   },
   {
    "mastrNumber": "SEE900000000002",
@@ -56,7 +59,9 @@
    "latitude": null,
    "longitude": null,
    "municipal": false,
-   "municipalName": null
+   "municipalName": null,
+   "operatorOrganisation": false,
+   "operatorName": null
   },
   {
    "mastrNumber": "SEE900000000003",
@@ -76,7 +81,9 @@
    "latitude": 48.162,
    "longitude": 10.721,
    "municipal": true,
-   "municipalName": "PV Grundschule"
+   "municipalName": "PV Grundschule",
+   "operatorOrganisation": true,
+   "operatorName": "Stadt Musterstadt"
   },
   {
    "mastrNumber": "SEE900000000004",
@@ -96,7 +103,9 @@
    "latitude": null,
    "longitude": null,
    "municipal": false,
-   "municipalName": null
+   "municipalName": null,
+   "operatorOrganisation": false,
+   "operatorName": null
   },
   {
    "mastrNumber": "SEE900000000005",
@@ -116,7 +125,9 @@
    "latitude": null,
    "longitude": null,
    "municipal": false,
-   "municipalName": null
+   "municipalName": null,
+   "operatorOrganisation": false,
+   "operatorName": null
   },
   {
    "mastrNumber": "SEE900000000006",
@@ -136,7 +147,9 @@
    "latitude": null,
    "longitude": null,
    "municipal": false,
-   "municipalName": null
+   "municipalName": null,
+   "operatorOrganisation": false,
+   "operatorName": null
   },
   {
    "mastrNumber": "SEE900000000009",
@@ -156,7 +169,9 @@
    "latitude": null,
    "longitude": null,
    "municipal": false,
-   "municipalName": null
+   "municipalName": null,
+   "operatorOrganisation": false,
+   "operatorName": null
   }
  ],
  "storageUnits": [
@@ -170,7 +185,11 @@
    "postalCode": "86830",
    "city": "Schwabmünchen",
    "district": "Schwabmünchen",
-   "linkedPvUnitNumber": "SEE900000000001"
+   "linkedPvUnitNumber": "SEE900000000001",
+   "latitude": null,
+   "longitude": null,
+   "operatorOrganisation": false,
+   "operatorName": null
   },
   {
    "mastrNumber": "SEE900000000102",
@@ -182,7 +201,11 @@
    "postalCode": "86830",
    "city": "Schwabmünchen-Mittelstetten",
    "district": "Mittelstetten",
-   "linkedPvUnitNumber": null
+   "linkedPvUnitNumber": null,
+   "latitude": null,
+   "longitude": null,
+   "operatorOrganisation": false,
+   "operatorName": null
   },
   {
    "mastrNumber": "SEE900000000103",
@@ -194,7 +217,41 @@
    "postalCode": "86830",
    "city": "Schwabmünchen",
    "district": "Schwabmünchen",
-   "linkedPvUnitNumber": null
+   "linkedPvUnitNumber": null,
+   "latitude": null,
+   "longitude": null,
+   "operatorOrganisation": false,
+   "operatorName": null
+  }
+ ],
+ "hydroUnits": [
+  {
+   "mastrNumber": "SEE900000000201",
+   "grossKw": 160.0,
+   "netKw": 150.0,
+   "commissionedAt": "1952-06-01",
+   "decommissionedAt": null,
+   "status": "operating",
+   "postalCode": "86830",
+   "city": "Schwabmünchen",
+   "latitude": 48.1801,
+   "longitude": 10.7522,
+   "operatorOrganisation": true,
+   "operatorName": "Stadt Musterstadt"
+  },
+  {
+   "mastrNumber": "SEE900000000202",
+   "grossKw": 12.0,
+   "netKw": 11.0,
+   "commissionedAt": "1990-01-01",
+   "decommissionedAt": null,
+   "status": "operating",
+   "postalCode": "86830",
+   "city": "Schwabmünchen",
+   "latitude": null,
+   "longitude": null,
+   "operatorOrganisation": false,
+   "operatorName": null
   }
  ]
 }

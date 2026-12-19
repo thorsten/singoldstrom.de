@@ -50,6 +50,21 @@ class StorageUnit
     #[ORM\Column(length: 20, nullable: true)]
     public private(set) ?string $linkedPvUnitNumber = null;
 
+    /** Only from 30 kW on, like in the register */
+    #[ORM\Column(nullable: true)]
+    public private(set) ?float $latitude = null;
+
+    #[ORM\Column(nullable: true)]
+    public private(set) ?float $longitude = null;
+
+    /** Operator is an organisation without personal reference (docs/DECISIONS.md); unknown counts as natural person */
+    #[ORM\Column(options: ['default' => false])]
+    public private(set) bool $operatorOrganisation = false;
+
+    /** Company name of the operator, only for organisations; never the name of a natural person */
+    #[ORM\Column(length: 200, nullable: true)]
+    public private(set) ?string $operatorName = null;
+
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     public private(set) DateTimeImmutable $importedAt;
 
@@ -78,6 +93,10 @@ class StorageUnit
         $this->city = $record->city;
         $this->district = $record->district;
         $this->linkedPvUnitNumber = $record->linkedPvUnitNumber;
+        $this->latitude = $record->latitude;
+        $this->longitude = $record->longitude;
+        $this->operatorOrganisation = $record->operator->organisation;
+        $this->operatorName = $record->operator->name;
         $this->importedAt = $importedAt;
     }
 }

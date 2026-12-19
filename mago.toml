@@ -20,7 +20,7 @@ ambiguous-function-call = { enabled = false }
 literal-named-argument = { enabled = false }
 halstead = { effort-threshold = 7000, volume-threshold = 2500 }
 # Entities und Import-DTOs bilden die MaStR-Felder 1:1 ab
-too-many-properties = { threshold = 20 }
+too-many-properties = { threshold = 22 }
 excessive-parameter-list = { threshold = 19 }
 cyclomatic-complexity = { threshold = 25 }
 # Tests mit vielen Data-Providern
