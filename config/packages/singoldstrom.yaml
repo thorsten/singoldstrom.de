@@ -87,10 +87,12 @@ parameters:
 
     # Vermiedenes CO₂: durchschnittlicher Emissionsfaktor des deutschen Strommixes (Umweltbundesamt). Wert und Jahr
     # aus der aktuellen UBA-Veröffentlichung eintragen, nicht schätzen; solange null, blendet die Seite alles CO₂-Bezogene aus
-    app.co2.factor_g_per_kwh: ~
-    app.co2.year: ~
-    app.co2.source: 'Umweltbundesamt, Entwicklung der spezifischen Treibhausgas-Emissionen des deutschen Strommix'
-    app.co2.url: ~
+    # Direkter CO₂-Emissionsfaktor des Stromverbrauchs, ohne Vorketten und ohne Stromhandelssaldo; 2025 ist eine Hochrechnung
+    # Jährlich mit der neuen UBA-Ausgabe aktualisieren: Das UBA korrigiert Vorjahreswerte nachträglich (2024: erst 363, jetzt 353 g/kWh)
+    app.co2.factor_g_per_kwh: 344.0
+    app.co2.year: 2025
+    app.co2.source: 'Umweltbundesamt, Climate Change 16/2026: Entwicklung der spezifischen Treibhausgas-Emissionen des deutschen Strommix in den Jahren 1990 – 2025 (Hochrechnung)'
+    app.co2.url: 'https://www.umweltbundesamt.de/system/files/medien/11850/publikationen/2026-03/16_2026_CC.pdf'
 
     # Ladesäulen im Umkreis um die Stadtmitte
     app.charging.radius_km: 5.0
@@ -139,4 +141,5 @@ when@test:
         app.scenario.reference_file: '%kernel.project_dir%/tests/Fixtures/scenario/missing.json'
         app.co2.factor_g_per_kwh: 400.0
         app.co2.year: 2024
+        app.co2.source: 'Umweltbundesamt, Entwicklung der spezifischen Treibhausgas-Emissionen des deutschen Strommix'
         app.co2.url: 'https://www.umweltbundesamt.de/publikationen'
