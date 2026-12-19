@@ -43,4 +43,9 @@ describe('Footer', () => {
     render(<Footer extraSources={<li>CO₂-Faktor: Umweltbundesamt</li>} />);
     expect(screen.getByText('CO₂-Faktor: Umweltbundesamt')).toBeInTheDocument();
   });
+
+  it('links the status page', () => {
+    render(<Footer />);
+    expect(screen.getByRole('link', { name: 'Status' })).toHaveAttribute('href', '/status');
+  });
 });

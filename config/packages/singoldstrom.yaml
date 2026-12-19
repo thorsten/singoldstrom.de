@@ -115,6 +115,9 @@ parameters:
 
     # Monitoring: Cron gilt nach dieser Zeit als ausgefallen
     app.monitoring.max_cron_age_minutes: 60
+    # Statusseite: ab diesem Alter steht eine Quelle auf Gelb (Rot = Grenzen des Monitorings oben bzw. 14 Tage)
+    app.status.cron_warn_minutes: 30
+    app.status.import_warn_days: 8
 
     # Eigenversorgungsquote: Jahresstromverbrauch der Stadt (MWh, Datenstand 2022) aus dem Energienutzungsplan,
     # verteilt über die BDEW-Standardlastprofile 2025 (Haushalte H25 mit Dynamisierung, Gewerbe und Kommune G25)

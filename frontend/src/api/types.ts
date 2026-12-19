@@ -293,3 +293,20 @@ export interface Records {
   /** null, solange kein CO₂-Faktor konfiguriert ist */
   co2: { yearTonnes: number } | null;
 }
+
+export type StatusLevel = 'green' | 'yellow' | 'red' | 'unknown';
+
+export interface SourceState {
+  key: string;
+  label: string;
+  level: StatusLevel;
+  lastSuccessAt: string | null;
+  lastRunAt: string | null;
+  lastRunOk: boolean | null;
+  dataUntil: string | null;
+}
+
+export interface StatusResponse {
+  sources: SourceState[];
+  checkedAt: string;
+}

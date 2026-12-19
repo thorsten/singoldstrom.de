@@ -14,6 +14,9 @@ export function StaleBanner({ problems }: { problems: string[] }) {
               <li key={problem}>{problem}</li>
             ))}
           </ul>
+          <a href="/status" className="text-hero-muted underline hover:text-white">
+            Status der Datenquellen
+          </a>
         </div>
       </div>
     </div>

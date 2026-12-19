@@ -10,6 +10,7 @@ import { NotFoundPage } from './pages/NotFoundPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { RecordsPage } from './pages/RecordsPage';
 import { ScenarioPage } from './pages/ScenarioPage';
+import { StatusPage } from './pages/StatusPage';
 
 const ROUTES: Record<string, { title: string; render: () => ReactElement }> = {
   '/': { title: 'Singoldstrom – Sonnenstrom in Schwabmünchen', render: () => <HomePage /> },
@@ -18,6 +19,7 @@ const ROUTES: Record<string, { title: string; render: () => ReactElement }> = {
   '/szenario': { title: 'Gedankenspiel: mehr Sonne, mehr Speicher – Singoldstrom', render: () => <ScenarioPage /> },
   '/rekorde': { title: 'Rekorde – Singoldstrom', render: () => <RecordsPage /> },
   '/ueber': { title: 'Über & Methodik – Singoldstrom', render: () => <AboutPage /> },
+  '/status': { title: 'Status – Singoldstrom', render: () => <StatusPage /> },
   '/impressum': { title: 'Impressum – Singoldstrom', render: () => <ImprintPage /> },
   '/datenschutz': { title: 'Datenschutz – Singoldstrom', render: () => <PrivacyPage /> },
 };

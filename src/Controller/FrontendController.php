@@ -43,6 +43,10 @@ final class FrontendController extends AbstractController
             'title' => 'Rekorde – Singoldstrom',
             'description' => 'Sonnenstrom-Rekorde in Schwabmünchen: ertragsreichster Tag, höchste Leistung, längste grüne Phase.',
         ],
+        'status' => [
+            'title' => 'Status – Singoldstrom',
+            'description' => 'Aktualität der Datenquellen von Singoldstrom.',
+        ],
         'privacy' => [
             'title' => 'Datenschutz – Singoldstrom',
             'description' => 'Datenschutzerklärung von Singoldstrom: keine Cookies, kein Tracking.',
@@ -56,6 +60,7 @@ final class FrontendController extends AbstractController
     #[Route('/datenschutz', name: 'privacy', methods: ['GET'])]
     #[Route('/meine-anlage', name: 'my-unit', methods: ['GET'])]
     #[Route('/szenario', name: 'scenario', methods: ['GET'])]
+    #[Route('/status', name: 'status', methods: ['GET'])]
     #[Route('/rekorde', name: 'records', methods: ['GET'])]
     public function page(Request $request): Response
     {

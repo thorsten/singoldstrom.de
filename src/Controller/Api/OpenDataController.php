@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Controller\Api;
 
+use App\Api\LocalTime;
 use App\Api\RecordsProvider;
+use App\Monitoring\SourceStatus;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Attribute\Cache;
 use Symfony\Component\Routing\Attribute\Route;
@@ -16,6 +18,8 @@ final readonly class OpenDataController
 {
     public function __construct(
         private RecordsProvider $records,
+        private SourceStatus $status,
+        private LocalTime $time,
     ) {}
 
     private static function json(mixed $data): JsonResponse
@@ -31,5 +35,15 @@ final readonly class OpenDataController
     public function records(): JsonResponse
     {
         return self::json($this->records->records());
+    }
+
+    #[Route('/api/status', name: 'api_status', methods: ['GET'])]
+    #[Cache(maxage: 60, public: true)]
+    public function status(): JsonResponse
+    {
+        return self::json([
+            'sources' => $this->status->sources(),
+            'checkedAt' => $this->time->format($this->time->now()),
+        ]);
     }
 }

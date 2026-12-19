@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
+import type { BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, StatusResponse, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
 
 const quarter = (day: string, index: number): string => {
   const minutes = index * 15;
@@ -276,7 +276,18 @@ export const records: Records = {
   co2: null,
 };
 
+export const status: StatusResponse = {
+  checkedAt: '2026-12-17T12:00:00+01:00',
+  sources: [
+    { key: 'mastr', label: 'Anlagen (Marktstammdatenregister)', level: 'green', lastSuccessAt: '2026-12-14T03:00:00+01:00', lastRunAt: '2026-12-14T03:00:00+01:00', lastRunOk: true, dataUntil: null },
+    { key: 'irradiance', label: 'Einstrahlung (Open-Meteo)', level: 'yellow', lastSuccessAt: '2026-12-17T11:20:00+01:00', lastRunAt: '2026-12-17T11:45:00+01:00', lastRunOk: false, dataUntil: null },
+    { key: 'evShare', label: 'E-Auto-Anteil (Kraftfahrt-Bundesamt)', level: 'red', lastSuccessAt: null, lastRunAt: '2026-12-05T04:37:00+01:00', lastRunOk: false, dataUntil: null },
+    { key: 'prices', label: 'Strompreise und Erneuerbaren-Anteil (Energy-Charts)', level: 'unknown', lastSuccessAt: null, lastRunAt: null, lastRunOk: null, dataUntil: null },
+  ],
+};
+
 export const API: Record<string, unknown> = {
+  '/api/status': status,
   '/api/records': records,
   '/api/ev-share': evShare,
   '/api/scenario': scenario,

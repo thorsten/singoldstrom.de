@@ -19,7 +19,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  */
 final readonly class DataHealth
 {
-    private const int MAX_IMPORT_AGE_DAYS = 14;
+    public const int MAX_IMPORT_AGE_DAYS = 14;
 
     public function __construct(
         private ImportRunRepository $importRuns,

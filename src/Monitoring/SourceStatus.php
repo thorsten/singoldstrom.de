@@ -1,0 +1,151 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Monitoring;
+
+use App\Api\LocalTime;
+use App\Entity\ImportRun;
+use App\Enum\ImportStatus;
+use App\Enum\ImportType;
+use App\Repository\GridSignalRepository;
+use App\Repository\ImportRunRepository;
+use DateTimeImmutable;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+
+/**
+ * Public status per data source for /status. Red uses the same limits as DataHealth (banner "Daten veraltet"),
+ * yellow warns earlier. Never exposes ImportRun::$message: it may hold exception texts, paths or URLs.
+ */
+final readonly class SourceStatus
+{
+    public function __construct(
+        private ImportRunRepository $importRuns,
+        private GridSignalRepository $gridSignals,
+        private LocalTime $time,
+        #[Autowire('%app.monitoring.max_cron_age_minutes%')]
+        private int $maxCronAgeMinutes,
+        #[Autowire('%app.status.cron_warn_minutes%')]
+        private int $cronWarnMinutes,
+        #[Autowire('%app.status.import_warn_days%')]
+        private int $importWarnDays,
+        #[Autowire('%app.ev_share.max_age_days%')]
+        private int $evShareMaxAgeDays,
+        #[Autowire('%app.best_times.stale_hour%')]
+        private int $priceStaleHour,
+    ) {}
+
+    /**
+     * @return list<array{key: string, label: string, level: string, lastSuccessAt: ?string, lastRunAt: ?string, lastRunOk: ?bool, dataUntil: ?string}>
+     */
+    public function sources(): array
+    {
+        $day = 86_400;
+
+        return [
+            $this->import(
+                'mastr',
+                'Anlagen (Marktstammdatenregister)',
+                ImportType::Mastr,
+                $this->importWarnDays * $day,
+                DataHealth::MAX_IMPORT_AGE_DAYS * $day,
+                true,
+            ),
+            $this->import(
+                'charging',
+                'Ladesäulen (Ladesäulenregister)',
+                ImportType::Charging,
+                $this->importWarnDays * $day,
+                DataHealth::MAX_IMPORT_AGE_DAYS * $day,
+                true,
+            ),
+            $this->import(
+                'irradiance',
+                'Einstrahlung (Open-Meteo)',
+                ImportType::Irradiance,
+                $this->cronWarnMinutes * 60,
+                $this->maxCronAgeMinutes * 60,
+                false,
+            ),
+            $this->prices(),
+            $this->import(
+                'evShare',
+                'E-Auto-Anteil (Kraftfahrt-Bundesamt)',
+                ImportType::EvShare,
+                null,
+                $this->evShareMaxAgeDays * $day,
+                true,
+            ),
+        ];
+    }
+
+    /**
+     * @param bool $failureIsRed imports: a failed last run is an outage; the 15-minute cron: only a warning while the
+     *                           last success is recent
+     *
+     * @return array{key: string, label: string, level: string, lastSuccessAt: ?string, lastRunAt: ?string, lastRunOk: ?bool, dataUntil: ?string}
+     */
+    private function import(
+        string $key,
+        string $label,
+        ImportType $type,
+        ?int $warnAfter,
+        int $redAfter,
+        bool $failureIsRed,
+    ): array {
+        $latest = $this->importRuns->findLatest($type);
+        $success = $this->importRuns->findLatestSuccessful($type);
+        $successAt = self::at($success);
+        $lastRunOk = null === $latest ? null : ImportStatus::Failed !== $latest->status;
+        $age = null === $successAt ? null : $this->time->now()->getTimestamp() - $successAt->getTimestamp();
+
+        $level = match (true) {
+            null === $latest => 'unknown',
+            false === $lastRunOk && $failureIsRed, null === $age, $age > $redAfter => 'red',
+            false === $lastRunOk, null !== $warnAfter && $age > $warnAfter => 'yellow',
+            default => 'green',
+        };
+
+        return [
+            'key' => $key,
+            'label' => $label,
+            'level' => $level,
+            'lastSuccessAt' => null === $successAt ? null : $this->time->format($successAt),
+            'lastRunAt' => null === $latest ? null : $this->time->format(self::at($latest) ?? $latest->startedAt),
+            'lastRunOk' => $lastRunOk,
+            'dataUntil' => null,
+        ];
+    }
+
+    /**
+     * @return array{key: string, label: string, level: string, lastSuccessAt: ?string, lastRunAt: ?string, lastRunOk: ?bool, dataUntil: ?string}
+     */
+    private function prices(): array
+    {
+        $fetchedAt = $this->gridSignals->findLatestFetchedAt();
+        $until = $this->gridSignals->findLatestPriceTimestamp();
+        [$tomorrowFrom, $tomorrowTo] = $this->time->dayRange($this->time->today()->modify('+1 day'));
+        $missingTomorrow =
+            (int) $this->time->now()->format('G') >= $this->priceStaleHour
+            && !$this->gridSignals->hasPriceBetween($tomorrowFrom, $tomorrowTo);
+
+        return [
+            'key' => 'prices',
+            'label' => 'Strompreise und Erneuerbaren-Anteil (Energy-Charts)',
+            'level' => match (true) {
+                null === $fetchedAt => 'unknown',
+                $missingTomorrow => 'red',
+                default => 'green',
+            },
+            'lastSuccessAt' => null === $fetchedAt ? null : $this->time->format($fetchedAt),
+            'lastRunAt' => null === $fetchedAt ? null : $this->time->format($fetchedAt),
+            'lastRunOk' => null,
+            'dataUntil' => null === $until ? null : $this->time->format($until),
+        ];
+    }
+
+    private static function at(?ImportRun $run): ?DateTimeImmutable
+    {
+        return $run?->finishedAt ?? $run?->startedAt;
+    }
+}

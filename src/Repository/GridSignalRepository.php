@@ -63,6 +63,20 @@ class GridSignalRepository extends ServiceEntityRepository
         return $latest?->fetchedAt;
     }
 
+    public function findLatestPriceTimestamp(): ?DateTimeImmutable
+    {
+        /** @var GridSignal|null $latest */
+        $latest = $this
+            ->createQueryBuilder('s')
+            ->where('s.priceEurMwh IS NOT NULL')
+            ->orderBy('s.timestamp', 'DESC')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        return $latest?->timestamp;
+    }
+
     public function hasPriceBetween(DateTimeImmutable $from, DateTimeImmutable $to): bool
     {
         $count = $this
