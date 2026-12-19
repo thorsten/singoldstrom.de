@@ -127,6 +127,13 @@ parameters:
     app.status.weather_error_minutes: 360
     # Wärmepumpen-Wetter: Temperatur höchstens so oft abrufen (läuft im 15-Minuten-Cron der Einstrahlung mit)
     app.weather.interval_minutes: 60
+    # Wärmepumpen-Wetter (Richtwert): COP nach Carnot mit Gütegrad, gedeckelt; Gradtagzahl G20/15 (VDI 4710/3807)
+    app.heat_pump.carnot_efficiency: 0.45
+    app.heat_pump.flow_temp_floor: 35.0
+    app.heat_pump.flow_temp_radiator: 55.0
+    app.heat_pump.max_cop: 7.0
+    app.heat_pump.indoor_temp: 20.0
+    app.heat_pump.heating_limit: 15.0
 
     # Eigenversorgungsquote: Jahresstromverbrauch der Stadt (MWh, Datenstand 2022) aus dem Energienutzungsplan,
     # verteilt über die BDEW-Standardlastprofile 2025 (Haushalte H25 mit Dynamisierung, Gewerbe und Kommune G25)
