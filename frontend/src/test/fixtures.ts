@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, StatusResponse, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
+import type { Balcony, BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, StatusResponse, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
 
 const quarter = (day: string, index: number): string => {
   const minutes = index * 15;
@@ -286,7 +286,22 @@ export const status: StatusResponse = {
   ],
 };
 
+export const balcony: Balcony = {
+  units: 412,
+  kwp: 318.4,
+  shareOfUnits: 0.2015,
+  addedThisYear: 97,
+  minGroup: 3,
+  byYear: [
+    { year: 2023, added: 61, addedKwp: 44.2 },
+    { year: 2024, added: 180, addedKwp: 140.1 },
+    { year: 2025, added: 2, addedKwp: null },
+    { year: 2026, added: 97, addedKwp: 80.3 },
+  ],
+};
+
 export const API: Record<string, unknown> = {
+  '/api/balcony': balcony,
   '/api/status': status,
   '/api/records': records,
   '/api/ev-share': evShare,

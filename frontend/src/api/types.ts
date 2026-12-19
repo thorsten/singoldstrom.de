@@ -310,3 +310,14 @@ export interface StatusResponse {
   sources: SourceState[];
   checkedAt: string;
 }
+
+export interface Balcony {
+  units: number;
+  kwp: number;
+  /** Anteil an allen PV-Anlagen in Betrieb, nach Anzahl (0–1) */
+  shareOfUnits: number;
+  addedThisYear: number;
+  minGroup: number;
+  /** addedKwp ist null bei weniger als minGroup Geräten im Jahr */
+  byYear: { year: number; added: number; addedKwp: number | null }[];
+}

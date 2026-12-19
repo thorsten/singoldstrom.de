@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import type { BestTimes, Buildout, Generation, Market, Meta, Municipal, Records, Segments, Summary } from '../api/types';
+import type { Balcony, BestTimes, Buildout, Generation, Market, Meta, Municipal, Records, Segments, Summary } from '../api/types';
 import { BestTimesCard } from '../components/dashboard/BestTimesCard';
 import { GreenHint } from '../components/dashboard/GreenHint';
 import { KpiRow, summaryKpis } from '../components/dashboard/KpiRow';
@@ -14,6 +14,7 @@ import { useApi } from '../hooks/useApi';
 // Recharts ist groß: Charts erst nachladen, damit Live-Zahl und KPIs sofort stehen
 const DayChart = lazy(() => import('../components/dashboard/DayChart').then((module) => ({ default: module.DayChart })));
 const BuildoutChart = lazy(() => import('../components/dashboard/BuildoutChart').then((module) => ({ default: module.BuildoutChart })));
+const BalconyCard = lazy(() => import('../components/dashboard/BalconyCard').then((module) => ({ default: module.BalconyCard })));
 const MarketCard = lazy(() => import('../components/dashboard/MarketCard').then((module) => ({ default: module.MarketCard })));
 
 /** Live-Daten alle 5 Minuten neu laden */
@@ -29,6 +30,7 @@ export function HomePage() {
   const meta = useApi<Meta>('/api/meta');
   const municipal = useApi<Municipal>('/api/municipal');
   const records = useApi<Records>('/api/records');
+  const balcony = useApi<Balcony>('/api/balcony');
 
   return (
     <>
@@ -82,11 +84,18 @@ export function HomePage() {
         ) : (
           <Placeholder state={buildout.status === 'error' ? 'error' : 'loading'} label="Ausbau" />
         )}
-        {segments.status === 'ok' ? (
-          <SegmentTable segments={segments.data} />
-        ) : (
-          <Placeholder state={segments.status} label="Nutzungsbereiche" />
-        )}
+        <div className="space-y-8">
+          {segments.status === 'ok' ? (
+            <SegmentTable segments={segments.data} />
+          ) : (
+            <Placeholder state={segments.status} label="Nutzungsbereiche" />
+          )}
+          {balcony.status === 'ok' ? (
+            <Suspense fallback={<Placeholder state="loading" label="Balkonkraftwerke" />}>
+              <BalconyCard data={balcony.data} />
+            </Suspense>
+          ) : null}
+        </div>
       </div>
 
       {municipal.status === 'ok' && municipal.data.units.length > 0 ? (
