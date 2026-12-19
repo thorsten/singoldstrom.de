@@ -1,4 +1,4 @@
-import type { HeatPump, Meta } from '../api/types';
+import type { Balcony, HeatPump, Meta } from '../api/types';
 import { useApi } from '../hooks/useApi';
 import { formatDateTime, formatNumber, formatPercent } from '../lib/format';
 import { ProsePage } from './ProsePage';
@@ -18,6 +18,7 @@ function azimuthLabel(azimuth: number): string {
 export function AboutPage() {
   const meta = useApi<Meta>('/api/meta');
   const heatPump = useApi<HeatPump>('/api/heat-pump');
+  const balcony = useApi<Balcony>('/api/balcony');
 
   return (
     <ProsePage title="Über & Methodik">
@@ -207,8 +208,8 @@ export function AboutPage() {
       <h2 id="rueckblick">Jahresrückblick</h2>
       <p>
         Der Jahresrückblick rechnet nicht mit den Live-Schätzungen, sondern mit stündlichen Einstrahlungsdaten aus dem Wetterarchiv von
-        Open-Meteo. Für jede Stunde nehmen wir den Ertrag pro kWp der heutigen Ausrichtungen und multiplizieren ihn mit der Leistung, die
-        an diesem Tag laut Marktstammdatenregister in Betrieb war. Eine Satellitenkorrektur gibt es dabei nicht. Deshalb weichen die
+        Open-Meteo. Für jede Stunde nehmen wir den Ertrag pro kWp, berechnet mit der Ausrichtung der Anlagen zu dem Zeitpunkt, an dem die
+        Datei erstellt wurde, und multiplizieren ihn mit der Leistung, die an diesem Tag laut Marktstammdatenregister in Betrieb war. Eine Satellitenkorrektur gibt es dabei nicht. Deshalb weichen die
         Summen etwas von den Tageswerten und Rekorden ab.
       </p>
       <h2 id="waermepumpen">Wärmepumpen-Wetter</h2>
@@ -229,15 +230,23 @@ export function AboutPage() {
         darunter. Die Temperatur stammt von Open-Meteo.
       </p>
       <p>
-        Gradtage zeigen, wie viel geheizt werden muss. Wir nutzen die Gradtagzahl G20/15 nach VDI 4710: An Tagen mit einem Tagesmittel
-        unter 15 °C zählt die Differenz zu 20 °C Raumtemperatur. Verglichen wird der Monat bis gestern mit denselben Tagen im Vorjahr.
+        Gradtage zeigen, wie viel geheizt werden muss. Wir nutzen die Gradtagzahl G20/15 nach VDI 4710
+        {heatPump.status === 'ok' ? (
+          <>
+            : An Tagen mit einem Tagesmittel unter {formatNumber(heatPump.data.assumptions.heatingLimit)} °C zählt die Differenz zu{' '}
+            {formatNumber(heatPump.data.assumptions.indoorTemp)} °C Raumtemperatur
+          </>
+        ) : null}
+        . Verglichen wird der Monat bis gestern mit denselben Tagen im Vorjahr, soweit sie in beiden Jahren vollständig vorliegen.
       </p>
 
       <h2>Balkonkraftwerke</h2>
       <p>
         Balkonkraftwerke (Steckersolargeräte) müssen im Marktstammdatenregister angemeldet werden. Viele sind es nicht, deshalb liegt
-        die tatsächliche Zahl höher als die gezählte. Die Leistung eines Jahres zeigen wir erst ab drei Geräten, damit sich keine
-        einzelnen Geräte herauslesen lassen.
+        die tatsächliche Zahl höher als die gezählte.
+        {balcony.status === 'ok'
+          ? ` Die Leistung eines Jahres zeigen wir erst ab ${formatNumber(balcony.data.minGroup)} Geräten, damit sich keine einzelnen Geräte herauslesen lassen.`
+          : ''}
       </p>
       <h2>Grenzen</h2>
       <p>

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { mockApi } from '../test/fixtures';
+import { balcony, heatPump, mockApi } from '../test/fixtures';
 import { AboutPage } from './AboutPage';
 
 describe('AboutPage', () => {
@@ -61,5 +61,16 @@ describe('AboutPage', () => {
     mockApi({}, ['/api/meta']);
     render(<AboutPage />);
     expect(await screen.findByText('Annahmen konnten nicht geladen werden.')).toBeInTheDocument();
+  });
+
+  it('takes heat pump and balcony figures from the API', async () => {
+    mockApi({
+      '/api/heat-pump': { ...heatPump, assumptions: { ...heatPump.assumptions, heatingLimit: 14, indoorTemp: 21 } },
+      '/api/balcony': { ...balcony, minGroup: 5 },
+    });
+    render(<AboutPage />);
+    expect(await screen.findByText(/unter 14 °C zählt die Differenz zu 21 °C Raumtemperatur/)).toBeInTheDocument();
+    expect(await screen.findByText(/erst ab 5 Geräten/)).toBeInTheDocument();
+    expect(screen.getByText(/Ausrichtung der Anlagen zu dem Zeitpunkt, an dem die Datei erstellt wurde/)).toBeInTheDocument();
   });
 });
