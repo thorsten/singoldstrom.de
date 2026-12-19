@@ -33,7 +33,7 @@ export function Footer({ dataStatus }: FooterProps) {
               Nachkorrektur mit Satellitendaten von <a className="underline hover:text-white" href="https://lsa-saf.eumetsat.int">EUMETSAT LSA SAF</a>
             </li>
             <li>
-              Börsenstrompreise: Bundesnetzagentur | SMARD.de, CC BY 4.0; Erneuerbaren-Anteil: Fraunhofer ISE, CC BY 4.0; beides über{' '}
+              Börsenstrompreise: Bundesnetzagentur | SMARD.de, CC BY 4.0; Erneuerbaren-Anteil und Stromampel: Fraunhofer ISE, CC BY 4.0; beides über{' '}
               <a className="underline hover:text-white" href="https://www.energy-charts.info">Energy-Charts</a>
             </li>
             <li>

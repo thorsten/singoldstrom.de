@@ -16,6 +16,8 @@ describe('AboutPage', () => {
     expect(list).toHaveTextContent('Erneuerbaren-Anteil im Netz 50 %, Börsenpreis 30 %, Solarprognose 20 %');
     expect(list).toHaveTextContent('die besten 3 zusammenhängenden Stunden');
     expect(list).toHaveTextContent('Ohne Netzprognose (für morgen meist noch nicht verfügbar) zählen nur Börsenpreis und Solarprognose');
+    expect(list).toHaveTextContent('Die Stromampel stammt von Energy-Charts (Fraunhofer ISE)');
+    expect(list).toHaveTextContent('gibt es nur für den laufenden Tag');
     expect(list).toHaveTextContent('Hat weniger als 95 % der Erzeugung eines Tages einen Preis, gilt der Tag als unvollständig');
     expect(screen.getByRole('link', { name: 'Open-Meteo' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Satellitendaten EUMETSAT LSA SAF' })).toBeInTheDocument();

@@ -265,10 +265,10 @@ Wie 5.1, mit `app:charging:extract` → `POST /api/internal/import/charging`.
   - **Rate-Limits:** etwa 2 Anfragen pro Minute (`price` 2/min, `signal` 20/min), bei HTTP 429 den `Retry-After`-Header beachten. Ein Abruf pro Tag mit Cache in der DB reicht, niemals aus dem Frontend direkt abfragen.
   - **Footer und `/ueber`:** „Börsenstrompreise: Bundesnetzagentur | SMARD.de (CC BY 4.0) via Energy-Charts. Erneuerbaren-Anteil: Energy-Charts / Fraunhofer ISE (CC BY 4.0)“
   - Fallback für die Preise: direkt von SMARD.de, das als Ursprungsquelle ebenfalls die Lizenz CC BY 4.0 hat
-- [ ] **Strom und Markt:** lokale PV-Schätzung mit den Energy-Charts-Daten verbinden (Abruf per Cron, Cache in der DB, `license`-Feld jeder Antwort prüfen und mitspeichern)
+- [x] **Strom und Markt:** lokale PV-Schätzung mit den Energy-Charts-Daten verbinden (Abruf per Cron, Cache in der DB, `license`-Feld jeder Antwort prüfen und mitspeichern)
   - **Marktwert des Sonnenstroms:** geschätzte Erzeugung je Viertelstunde × Day-Ahead-Preis (DE-LU) → „Der Sonnenstrom aus Schwabmünchen war heute rund X € wert“; dazu Monats- und Jahreskurve. Klar als Schätzung kennzeichnen (umgesetzt am 19.12.2026, Entwurf: `docs/superpowers/specs/2026-12-19-market-value-design.md`)
   - **Negative Strompreise:** Stunden mit negativem Preis pro Tag und die in dieser Zeit geschätzt eingespeiste Energie („Heute 4 Stunden negative Preise, Schwabmünchen hat dabei 6,2 MWh eingespeist“). Kurzer Erklärtext zu Mittagsspitze, Speichern und flexiblen Verbrauchern (umgesetzt am 19.12.2026, Wortwahl „erzeugt“ statt „eingespeist“, da der Eigenverbrauch unbekannt ist)
-  - **Stromampel für morgen:** grün/gelb/rot pro Stunde aus `/v2/signal`, verknüpft mit „Beste Zeit für Strom“; als Komponente wiederverwendbar (Widget, Home-Assistant-Sensor)
+  - **Stromampel:** grün/gelb/rot je Viertelstunde aus `/signal` (Postleitzahl 86830, mit regionalem Netzengpass), in „Beste Zeit für Strom“ für heute. Für morgen liefert die API keine Ampel (geprüft am 18. und 19.12.2026), Entscheidung des Betreibers: nur heute; kein eigener Endpoint (umgesetzt am 19.12.2026, Entwurf: `docs/superpowers/specs/2026-12-19-traffic-light-design.md`)
   - Neue Endpoints z. B. `GET /api/market?date=` und `GET /api/signal`; Quellenangaben im Footer ergänzen
 
 ### Phase 7 – Mitmachen, Spielen, Kontext

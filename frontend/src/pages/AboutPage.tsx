@@ -72,6 +72,12 @@ export function AboutPage() {
             Tarifberatung; der Börsenpreis enthält keine Steuern, Umlagen und Netzentgelte.
           </li>
           <li>
+            Die Stromampel stammt von Energy-Charts (Fraunhofer ISE) und wird für die Postleitzahl 86830 abgefragt: Grün
+            heißt viel Ökostrom im Netz, Gelb durchschnittlich, Rot wenig. „Netzengpass“ bedeutet, dass das Stromnetz in der
+            Region gerade an seine Grenzen kommt. Die Ampel gibt es nur für den laufenden Tag; in der Tabelle steht je
+            Stunde der ungünstigste Wert ihrer vier Viertelstunden.
+          </li>
+          <li>
             Der Marktwert des Sonnenstroms ist die geschätzte Erzeugung jeder Viertelstunde mal dem Day-Ahead-Börsenpreis
             (Gebotszone Deutschland/Luxemburg). Negative Preise mindern den Wert. Hat weniger als{' '}
             {formatPercent(meta.data.assumptions.market.minPricedShare)} der Erzeugung eines Tages einen Preis, gilt der Tag
