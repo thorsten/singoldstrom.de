@@ -317,4 +317,49 @@ final class DashboardApiTest extends EstimationTestCase
         static::assertSame('reference-2025', $data['specificYieldSource']);
         static::assertSame(749_870.0, $data['units'][0]['estimatedAnnualKwh']); // 749.5 × 1000.5
     }
+
+    public function testScenarioIsUnavailableWithoutReferenceYear(): void
+    {
+        $this->world(withEstimates: false);
+        $this->client->request('GET', '/api/scenario');
+
+        static::assertResponseStatusCodeSame(503);
+        static::assertStringContainsString('private', (string) $this->client->getResponse()->headers->get('Cache-Control'));
+        static::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
+        static::assertStringContainsString(
+            'app:scenario:build-reference',
+            (string) $this->client->getResponse()->getContent(),
+        );
+    }
+
+    public function testScenarioDeliversSeriesCurrentFleetAndAssumptions(): void
+    {
+        $this->world(withEstimates: false);
+        $file = (string) tempnam(sys_get_temp_dir(), 'ref');
+        file_put_contents($file, json_encode([
+            'year' => 2025,
+            'pvPerKwp' => [0.0, 0.5, 0.1],
+            'consumptionKw' => [10.0, 12.0, 11.0],
+        ]));
+        static::getContainer()->set(ReferenceYear::class, new ReferenceYear($file));
+
+        try {
+            $data = $this->get('/api/scenario');
+        } finally {
+            unlink($file);
+        }
+
+        static::assertSame(2025, $data['year']);
+        static::assertSame([0.0, 0.5, 0.1], $data['pvPerKwp']);
+        static::assertSame([10.0, 12.0, 11.0], $data['consumptionKw']);
+        // Operating units of the fixture: 9.86 + 14.4 + 749.5 + 0.8 + 6.2 kWp
+        static::assertSame(
+            ['pvKwp' => 780.8, 'pvUnits' => 5, 'storageKwh' => 24.6, 'storageUnits' => 3],
+            $data['current'],
+        );
+        static::assertSame(
+            ['roundTripEfficiency' => 0.9, 'strategy' => 'greedy', 'gridCharging' => false],
+            $data['assumptions'],
+        );
+    }
 }

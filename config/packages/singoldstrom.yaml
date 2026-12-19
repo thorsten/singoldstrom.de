@@ -67,6 +67,8 @@ parameters:
     app.municipal.fallback_specific_yield: 950
     # Referenzjahr für Szenario-Regler und Jahresertrag (eingecheckt, ohne externe Calls zur Laufzeit)
     app.scenario.reference_file: '%kernel.project_dir%/config/scenario/reference-2025.json'
+    # Szenario-Regler: Wirkungsgrad eines vollen Lade-/Entladezyklus der gedachten Stadtbatterie
+    app.scenario.round_trip_efficiency: 0.9
 
     # Umrechnungen unter der Live-Zahl: Energie je Einheit (kWh) mit Quelle; Texte im Frontend (lib/equivalents.ts)
     app.equivalents:

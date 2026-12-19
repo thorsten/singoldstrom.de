@@ -12,6 +12,7 @@ use App\Api\GenerationProvider;
 use App\Api\LocalTime;
 use App\Api\MetaProvider;
 use App\Api\MunicipalProvider;
+use App\Api\ScenarioProvider;
 use App\Api\SegmentProvider;
 use App\Api\SummaryProvider;
 use App\Grid\BestTimesProvider;
@@ -39,6 +40,7 @@ final readonly class DashboardController
         private ChangesProvider $changes,
         private EquivalentsMeta $equivalents,
         private MunicipalProvider $municipal,
+        private ScenarioProvider $scenario,
     ) {}
 
     /**
@@ -122,5 +124,27 @@ final readonly class DashboardController
     public function municipal(): JsonResponse
     {
         return self::json($this->municipal->municipal());
+    }
+
+    /**
+     * Without a reference year there is nothing to simulate; the 503 must not be cached publicly.
+     */
+    #[Route('/api/scenario', name: 'api_scenario', methods: ['GET'])]
+    public function scenario(): JsonResponse
+    {
+        $data = $this->scenario->scenario();
+        if (null === $data) {
+            $response = self::json(['error' => 'Reference year missing. Run app:scenario:build-reference.'], 503);
+            $response->setPrivate();
+            $response->headers->addCacheControlDirective('no-store');
+
+            return $response;
+        }
+
+        $response = self::json($data);
+        $response->setPublic();
+        $response->setMaxAge(86_400);
+
+        return $response;
     }
 }
