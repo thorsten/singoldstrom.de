@@ -164,7 +164,9 @@ und aus dem Banner „Daten veraltet“.
   - `SUMMARY`: „Gute Zeit für Strom (Singoldstrom)“
   - `DESCRIPTION`: Durchschnittspreis bzw. Anteil Erneuerbare des Fensters, soweit vorhanden, und Link zur Seite
   - `DTSTART`/`DTEND` in UTC (`…Z`), `DTSTAMP`
-  - `UID`: `<JJJJMMTT>-<HHMM>@singoldstrom.de`, stabil, damit Kalender aktualisieren statt doppeln
+  - `UID`: `<JJJJMMTT>-best-time@singoldstrom.de`, ein Ereignis je Tag. Das heutige Fenster verschiebt sich im Lauf
+    des Tages; mit der Startzeit in der UID entstünden doppelte Termine
+  - Tage ohne Netzdaten (weder Preis noch Erneuerbaren-Anteil) bekommen kein Ereignis
   - `TRANSP:TRANSPARENT` (blockiert keine Termine)
 - Kalenderkopf: `PRODID`, `X-WR-CALNAME:Singoldstrom – grüne Stunden`, `REFRESH-INTERVAL;VALUE=DURATION:PT1H`,
   `X-PUBLISHED-TTL:PT1H`.

@@ -1,5 +1,6 @@
 import type { BestTimeDay, BestTimeHour, BestTimes, TrafficLightQuarter, TrafficLightValue } from '../../api/types';
 import { clockTime, formatNumber } from '../../lib/format';
+import { CalendarSubscribe } from './CalendarSubscribe';
 
 const HOUR_MS = 60 * 60 * 1000;
 const LEVELS = 5;
@@ -224,6 +225,7 @@ export function BestTimesCard({ bestTimes, now = new Date() }: { bestTimes: Best
         {today ? <DayColumn title="Heute" day={today} now={now} isToday /> : null}
         {tomorrow ? <DayColumn title="Morgen" day={tomorrow} now={now} isToday={false} /> : null}
       </div>
+      <CalendarSubscribe origin={window.location.origin} />
     </section>
   );
 }

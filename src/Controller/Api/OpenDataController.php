@@ -6,8 +6,11 @@ namespace App\Controller\Api;
 
 use App\Api\LocalTime;
 use App\Api\RecordsProvider;
+use App\Calendar\BestTimesCalendar;
 use App\Monitoring\SourceStatus;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\Cache;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -20,6 +23,7 @@ final readonly class OpenDataController
         private RecordsProvider $records,
         private SourceStatus $status,
         private LocalTime $time,
+        private BestTimesCalendar $calendar,
     ) {}
 
     private static function json(mixed $data): JsonResponse
@@ -44,6 +48,16 @@ final readonly class OpenDataController
         return self::json([
             'sources' => $this->status->sources(),
             'checkedAt' => $this->time->format($this->time->now()),
+        ]);
+    }
+
+    #[Route('/api/best-times.ics', name: 'api_best_times_ics', methods: ['GET'])]
+    #[Cache(maxage: 1800, public: true)]
+    public function bestTimesCalendar(Request $request): Response
+    {
+        return new Response($this->calendar->ics($request->getSchemeAndHttpHost()), 200, [
+            'Content-Type' => 'text/calendar; charset=utf-8',
+            'Content-Disposition' => 'inline; filename="singoldstrom-gruene-stunden.ics"',
         ]);
     }
 }

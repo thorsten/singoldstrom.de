@@ -170,4 +170,9 @@ describe('BestTimesCard', () => {
     expect(currentLight(quarters, new Date('2026-12-17T10:15:00+01:00'))).toBeNull();
     expect(currentLight(quarters, new Date('2026-12-17T09:59:59+01:00'))).toBeNull();
   });
+
+  it('offers the calendar subscription', () => {
+    render(<BestTimesCard bestTimes={bestTimes} />);
+    expect(screen.getByText('Im Kalender abonnieren')).toBeInTheDocument();
+  });
 });
