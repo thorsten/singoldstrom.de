@@ -197,6 +197,17 @@ final class DashboardApiTest extends ApiTestCase
         static::assertSame('{"years":[],"latestChanges":null}', $client->getResponse()->getContent());
     }
 
+    public function testBalcony(): void
+    {
+        $this->world(withEstimates: false);
+
+        $data = $this->get('/api/balcony');
+
+        static::assertResponseHeaderSame('Cache-Control', 'max-age=3600, public');
+        static::assertSame(1, $data['units']);
+        static::assertSame(['year' => 2024, 'added' => 1, 'addedKwp' => null], $data['byYear'][0]);
+    }
+
     public function testSegments(): void
     {
         $this->world(false);

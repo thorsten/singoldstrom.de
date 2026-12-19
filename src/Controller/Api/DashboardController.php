@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller\Api;
 
+use App\Api\BalconyProvider;
 use App\Api\BuildoutProvider;
 use App\Api\ChangesProvider;
 use App\Api\ChargingProvider;
@@ -47,6 +48,7 @@ final readonly class DashboardController
         private EvShareProvider $evShare,
         private ScenarioAssumptions $scenarioAssumptions,
         private Co2Factor $co2,
+        private BalconyProvider $balcony,
     ) {}
 
     /**
@@ -92,6 +94,13 @@ final readonly class DashboardController
     public function segments(): JsonResponse
     {
         return self::json($this->segments->segments());
+    }
+
+    #[Route('/api/balcony', name: 'api_balcony', methods: ['GET'])]
+    #[Cache(maxage: 3600, public: true)]
+    public function balcony(): JsonResponse
+    {
+        return self::json($this->balcony->balcony());
     }
 
     #[Route('/api/charging-stations', name: 'api_charging_stations', methods: ['GET'])]

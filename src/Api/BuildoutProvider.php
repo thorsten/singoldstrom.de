@@ -74,13 +74,14 @@ final readonly class BuildoutProvider
         ?DateTimeImmutable $commissioned,
         ?DateTimeImmutable $decommissioned,
     ): ?array {
-        if (UnitStatus::Planned === $status || null === $commissioned) {
+        $lifetime = UnitLifetime::of($status, $commissioned, $decommissioned);
+        if (null === $lifetime) {
             return null;
         }
 
         return [
-            'from' => (int) $commissioned->format('Y'),
-            'to' => null === $decommissioned ? null : (int) $decommissioned->format('Y'),
+            'from' => (int) $lifetime->from->format('Y'),
+            'to' => null === $lifetime->to ? null : (int) $lifetime->to->format('Y'),
         ];
     }
 
