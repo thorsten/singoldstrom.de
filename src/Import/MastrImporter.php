@@ -33,6 +33,7 @@ final readonly class MastrImporter
         private ImportRunRepository $importRuns,
         private EventDispatcherInterface $dispatcher,
         private EntitySynchronizer $synchronizer,
+        private UnitChangeCounter $counter,
         private ClockInterface $clock,
         #[Autowire('%app.mastr.max_deviation%')]
         private float $maxDeviation,
@@ -51,11 +52,12 @@ final readonly class MastrImporter
             $newKwp = array_sum(array_map(static fn(PvUnitRecord $record): float => $record->status->counts()
                 ? $record->grossKwp
                 : 0.0, $pvRecords));
+            $previous = $this->importRuns->findLatestSuccessful(ImportType::Mastr);
             if (!$skipPlausibilityCheck) {
-                $this->checkPlausibility($newKwp);
+                $this->checkPlausibility($previous, $newKwp);
             }
 
-            $this->store($pvRecords, $storageRecords);
+            $changes = $this->store($pvRecords, $storageRecords, $previous);
 
             $run->succeed(
                 count($pvRecords) + count($storageRecords),
@@ -66,6 +68,7 @@ final readonly class MastrImporter
                     $newKwp,
                     count($storageRecords),
                 ),
+                $changes,
             );
         } catch (ImportRejectedException $exception) {
             $run->fail($exception->getMessage(), $this->clock->now());
@@ -106,9 +109,8 @@ final readonly class MastrImporter
         return [$pv, $storage];
     }
 
-    private function checkPlausibility(float $newKwp): void
+    private function checkPlausibility(?ImportRun $lastSuccess, float $newKwp): void
     {
-        $lastSuccess = $this->importRuns->findLatestSuccessful(ImportType::Mastr);
         $currentKwp = $this->pvUnits->sumOperatingKwp();
         if (null === $lastSuccess || $currentKwp <= 0.0) {
             return;
@@ -130,30 +132,52 @@ final readonly class MastrImporter
      * @param list<PvUnitRecord> $pvRecords
      * @param list<StorageUnitRecord> $storageRecords
      */
-    private function store(array $pvRecords, array $storageRecords): void
+    private function store(array $pvRecords, array $storageRecords, ?ImportRun $previous): ?UnitChanges
     {
         $now = $this->clock->now();
-        $this->entityManager->wrapInTransaction(function () use ($pvRecords, $storageRecords, $now): void {
+
+        return $this->entityManager->wrapInTransaction(function () use (
+            $pvRecords,
+            $storageRecords,
+            $previous,
+            $now,
+        ): ?UnitChanges {
+            $pvBefore = $this->pvUnits->findAllIndexedByNumber();
+            $pvAfter = array_column(
+                array_map(static fn(PvUnitRecord $r): array => [$r->mastrNumber, $r], $pvRecords),
+                1,
+                0,
+            );
+            $storageBefore = $this->storageUnits->findAllIndexedByNumber();
+            $storageAfter = array_column(
+                array_map(static fn(StorageUnitRecord $r): array => [$r->mastrNumber, $r], $storageRecords),
+                1,
+                0,
+            );
+
+            // Count before syncing: the synchronizer changes the stored units
+            $changes = null === $previous
+                ? null
+                : $this->counter->count($previous->startedAt, $pvBefore, $pvAfter, $storageBefore, $storageAfter);
+
             $this->synchronizer->sync(
-                $this->pvUnits->findAllIndexedByNumber(),
-                array_column(array_map(static fn(PvUnitRecord $r): array => [$r->mastrNumber, $r], $pvRecords), 1, 0),
+                $pvBefore,
+                $pvAfter,
                 static fn(PvUnitRecord $record): PvUnit => PvUnit::fromRecord($record, $now),
                 static function (PvUnit $unit, PvUnitRecord $record) use ($now): void {
                     $unit->apply($record, $now);
                 },
             );
             $this->synchronizer->sync(
-                $this->storageUnits->findAllIndexedByNumber(),
-                array_column(
-                    array_map(static fn(StorageUnitRecord $r): array => [$r->mastrNumber, $r], $storageRecords),
-                    1,
-                    0,
-                ),
+                $storageBefore,
+                $storageAfter,
                 static fn(StorageUnitRecord $record): StorageUnit => StorageUnit::fromRecord($record, $now),
                 static function (StorageUnit $unit, StorageUnitRecord $record) use ($now): void {
                     $unit->apply($record, $now);
                 },
             );
+
+            return $changes;
         });
     }
 

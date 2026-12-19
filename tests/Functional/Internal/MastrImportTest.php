@@ -132,4 +132,115 @@ final class MastrImportTest extends WebTestCase
 
         static::assertResponseStatusCodeSame(401);
     }
+
+    /**
+     * @return list<ImportRun>
+     */
+    private static function runs(): array
+    {
+        $em = self::em();
+        $em->clear();
+
+        return $em->getRepository(ImportRun::class)->findBy([], ['id' => 'ASC']);
+    }
+
+    /**
+     * Second snapshot: …05 planned → operating (20.0), new balcony …10 (0.6), …06 disappears (6.2),
+     * storage …101 decommissioned (9.6), new storage …104 (5.0)
+     *
+     * @return array<string, mixed>
+     */
+    private static function changedPayload(): array
+    {
+        $payload = self::payload();
+        static::assertIsArray($payload['pvUnits']);
+        static::assertIsArray($payload['storageUnits']);
+        $pv = [];
+        foreach ($payload['pvUnits'] as $unit) {
+            static::assertIsArray($unit);
+            if ('SEE900000000006' === $unit['mastrNumber']) {
+                continue;
+            }
+            if ('SEE900000000005' === $unit['mastrNumber']) {
+                $unit['status'] = 'operating';
+            }
+            $pv[] = $unit;
+        }
+        $pv[] = [
+            'mastrNumber' => 'SEE900000000010',
+            'grossKwp' => 0.6,
+            'status' => 'operating',
+            'location' => 'balcony',
+        ];
+        $storage = [];
+        foreach ($payload['storageUnits'] as $unit) {
+            static::assertIsArray($unit);
+            if ('SEE900000000101' === $unit['mastrNumber']) {
+                $unit['status'] = 'decommissioned';
+            }
+            $storage[] = $unit;
+        }
+        $storage[] = ['mastrNumber' => 'SEE900000000104', 'usableKwh' => 5.0, 'status' => 'operating'];
+        $payload['pvUnits'] = $pv;
+        $payload['storageUnits'] = $storage;
+
+        return $payload;
+    }
+
+    public function testFirstImportHasNoChanges(): void
+    {
+        $client = static::createClient();
+        self::post($client, self::payload());
+
+        static::assertNull(self::runs()[0]->changes());
+    }
+
+    public function testSecondImportCountsChanges(): void
+    {
+        $client = static::createClient();
+        self::post($client, self::payload());
+        self::post($client, self::changedPayload());
+        static::assertResponseIsSuccessful();
+
+        [$first, $second] = self::runs();
+        $changes = $second->changes();
+        static::assertNotNull($changes);
+        static::assertSame($first->startedAt->getTimestamp(), $changes->comparedTo->getTimestamp());
+        static::assertSame(2, $changes->pvAdded);
+        static::assertEqualsWithDelta(20.6, $changes->pvAddedKwp, 0.0001);
+        static::assertSame(1, $changes->balconyAdded);
+        static::assertEqualsWithDelta(0.6, $changes->balconyAddedKwp, 0.0001);
+        static::assertSame(1, $changes->pvRemoved);
+        static::assertEqualsWithDelta(6.2, $changes->pvRemovedKwp, 0.0001);
+        static::assertSame(1, $changes->storageAdded);
+        static::assertEqualsWithDelta(5.0, $changes->storageAddedKwh, 0.0001);
+        static::assertSame(1, $changes->storageRemoved);
+        static::assertEqualsWithDelta(9.6, $changes->storageRemovedKwh, 0.0001);
+    }
+
+    public function testFailedRunHasNoChangesAndIsSkippedAsBaseline(): void
+    {
+        $client = static::createClient();
+        self::post($client, self::payload());
+
+        // Drop the 749.5 kWp unit → plausibility check fails
+        $rejected = self::payload();
+        static::assertIsArray($rejected['pvUnits']);
+        $rejected['pvUnits'] = array_values(array_filter(
+            $rejected['pvUnits'],
+            static fn(array $unit): bool => 'SEE900000000003' !== $unit['mastrNumber'],
+        ));
+        self::post($client, $rejected);
+        static::assertResponseStatusCodeSame(422);
+
+        self::post($client, self::changedPayload());
+        static::assertResponseIsSuccessful();
+
+        [$first, $failed, $third] = self::runs();
+        static::assertNull($failed->changes());
+        $changes = $third->changes();
+        static::assertNotNull($changes);
+        static::assertSame($first->startedAt->getTimestamp(), $changes->comparedTo->getTimestamp());
+        static::assertSame(2, $changes->pvAdded);
+    }
 }
