@@ -298,7 +298,7 @@ Wie 5.1, mit `app:charging:extract` → `POST /api/internal/import/charging`.
 - [x] **Öffentliche Statusseite:** `/status` mit letztem Lauf, Ergebnis und Alter der Daten je Import bzw. Cron (MaStR, Ladesäulen, Einstrahlung, Preise, KBA). Ampel pro Quelle; Schwellwerte in der Config. Keine internen Details wie Tokens, Pfade oder Stacktraces (umgesetzt am 19.12.2026, Entwurf: `docs/superpowers/specs/2026-12-19-phase-8-design.md`)
 - [ ] Schritte des Betreibers zu Phase 8:
   - CO₂-Faktor und Jahr aus der aktuellen UBA-Veröffentlichung in `app.co2.*` eintragen (Lizenz bzw. Zitierweise prüfen); bis dahin bleibt alles CO₂-Bezogene ausgeblendet (erledigt am 19.12.2026: 344 g/kWh, 2025, Hochrechnung aus UBA Climate Change 16/2026)
-  - Nach dem Deploy `daily_generation` einmalig füllen: `POST /api/internal/daily/rebuild?from=JJJJ-MM-TT&to=JJJJ-MM-TT` mit dem Import-Token als Bearer, je Aufruf höchstens 62 Tage, ab der ältesten Schätzung
+  - Nach dem Deploy `daily_generation` einmalig füllen: `POST /api/internal/daily/rebuild?from=JJJJ-MM-TT&to=JJJJ-MM-TT` mit dem Import-Token als Bearer, je Aufruf höchstens 62 Tage, ab der ältesten Schätzung (erledigt am 19.12.2026)
   - Leichte Sprache von einer Prüfgruppe gegenlesen lassen
   - Desktop-Navigation mit fünf Einträgen und den Seitenkopf mit „Leichte Sprache“ bei 320 px prüfen
 
