@@ -43,6 +43,10 @@ final class FrontendController extends AbstractController
             'title' => 'Rekorde – Singoldstrom',
             'description' => 'Sonnenstrom-Rekorde in Schwabmünchen: ertragsreichster Tag, höchste Leistung, längste grüne Phase.',
         ],
+        'plants' => [
+            'title' => 'Anlagenkarte – Singoldstrom',
+            'description' => 'Große Solaranlagen, Wasserkraft, Batteriespeicher und Ladesäulen in Schwabmünchen auf einer Karte.',
+        ],
         'review' => [
             'title' => 'Jahresrückblick – Singoldstrom',
             'description' => 'Ein Jahr Sonnenstrom in Schwabmünchen: Erzeugung je Monat, Zubau, CO₂ und E-Auto-Anteil.',
@@ -63,6 +67,7 @@ final class FrontendController extends AbstractController
 
     #[Route('/', name: 'home', methods: ['GET'])]
     #[Route('/ladesaeulen', name: 'charging', methods: ['GET'])]
+    #[Route('/karte', name: 'plants', methods: ['GET'])]
     #[Route('/ueber', name: 'about', methods: ['GET'])]
     #[Route('/impressum', name: 'imprint', methods: ['GET'])]
     #[Route('/datenschutz', name: 'privacy', methods: ['GET'])]

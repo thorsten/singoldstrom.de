@@ -248,6 +248,14 @@ export function AboutPage() {
           ? ` Die Leistung eines Jahres zeigen wir erst ab ${formatNumber(balcony.data.minGroup)} Geräten, damit sich keine einzelnen Geräte herauslesen lassen.`
           : ''}
       </p>
+      <h2 id="anlagenkarte">Anlagenkarte</h2>
+      <p>
+        Auf der <a href="/karte">Anlagenkarte</a> erscheinen einzeln nur Anlagen in Betrieb, für die das Marktstammdatenregister
+        Koordinaten veröffentlicht (über 30 kW) und die einem Unternehmen, der Stadt oder einer anderen Organisation ohne Personenbezug
+        gehören. PV-Freiflächen, Wasserkraftanlagen und Batteriespeicher mit Koordinaten zeigen wir unabhängig vom Betreiber, den Namen
+        aber nur bei Organisationen. Betreiber, deren Firmenname Namen von Personen enthält, nehmen wir ganz aus. Alle übrigen Anlagen
+        zählen nur in der Zusammenfassung für das ganze Stadtgebiet; Ortsteile kennt das Register nicht.
+      </p>
       <h2>Grenzen</h2>
       <p>
         Schnee, Verschattung, Abregelung und Ausfälle einzelner Anlagen kennt die Schätzung nicht. Die Einstrahlung gilt für die

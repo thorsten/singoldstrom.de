@@ -17,6 +17,7 @@ final class FrontendControllerTest extends WebTestCase
         yield 'home' => ['/', 'Singoldstrom – Sonnenstrom in Schwabmünchen'];
         yield 'about' => ['/ueber', 'Über & Methodik – Singoldstrom'];
         yield 'charging' => ['/ladesaeulen', 'Ladesäulen – Singoldstrom'];
+        yield 'plants' => ['/karte', 'Anlagenkarte – Singoldstrom'];
         yield 'imprint' => ['/impressum', 'Impressum – Singoldstrom'];
         yield 'privacy' => ['/datenschutz', 'Datenschutz – Singoldstrom'];
         yield 'scenario' => ['/szenario', 'Gedankenspiel: mehr Sonne, mehr Speicher – Singoldstrom'];

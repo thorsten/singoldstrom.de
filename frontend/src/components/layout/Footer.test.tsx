@@ -68,4 +68,9 @@ describe('Footer', () => {
     render(<Footer />);
     expect(screen.getByText(/Einstrahlung und Temperatur/)).toBeInTheDocument();
   });
+
+  it('links the plant map', () => {
+    render(<Footer />);
+    expect(screen.getByRole('link', { name: 'Anlagenkarte' })).toHaveAttribute('href', '/karte');
+  });
 });

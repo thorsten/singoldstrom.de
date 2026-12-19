@@ -71,6 +71,7 @@ export function Footer({ dataStatus, extraSources }: FooterProps) {
             <li><a className="inline-flex min-h-11 items-center underline hover:text-white" href="/meine-anlage">Meine Anlage fehlt?</a></li>
             <li><a className="inline-flex min-h-11 items-center underline hover:text-white" href="/ueber">Über &amp; Methodik</a></li>
             <li><a className="inline-flex min-h-11 items-center underline hover:text-white" href="/status">Status</a></li>
+            <li><a className="inline-flex min-h-11 items-center underline hover:text-white" href="/karte">Anlagenkarte</a></li>
             <li><a className="inline-flex min-h-11 items-center underline hover:text-white" href="/daten">Daten</a></li>
             <li><a className="inline-flex min-h-11 items-center underline hover:text-white" href="/rueckblick">Jahresrückblick</a></li>
             <li><a className="inline-flex min-h-11 items-center underline hover:text-white" href="/impressum">Impressum</a></li>

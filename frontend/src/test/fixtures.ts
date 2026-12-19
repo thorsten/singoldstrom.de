@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { Balcony, HeatPump, Review, ReviewYears, BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, StatusResponse, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
+import type { Balcony, PlantFeature, Plants, HeatPump, Review, ReviewYears, BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, StatusResponse, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
 
 const quarter = (day: string, index: number): string => {
   const minutes = index * 15;
@@ -324,7 +324,26 @@ export const heatPump: HeatPump = {
   assumptions: { carnotEfficiency: 0.45, flowTempFloor: 35, flowTempRadiator: 55, maxCop: 7, indoorTemp: 20, heatingLimit: 15 },
 };
 
+const plant = (id: string, coordinates: [number, number], properties: Omit<PlantFeature['properties'], 'unitUrl'>): PlantFeature => ({
+  type: 'Feature',
+  id,
+  geometry: { type: 'Point', coordinates },
+  properties: { ...properties, unitUrl: `https://www.marktstammdatenregister.de/MaStR/Einheit/Einheiten/ErweiterteOeffentlicheEinheitenuebersicht?filter=MaStR-Nr.~eq~%27${id}%27` },
+});
+
+export const plants: Plants = {
+  type: 'FeatureCollection',
+  features: [
+    plant('SEE900000000303', [10.7612, 48.1731], { kind: 'pv-ground', kw: 400, kwh: null, commissioned: '2022-05', name: null, municipal: false }),
+    plant('SEE900000000301', [10.7601, 48.1711], { kind: 'pv-roof', kw: 120, kwh: null, commissioned: '2021-03', name: 'Stadt Schwabmünchen', municipal: true }),
+    plant('SEE900000000201', [10.7522, 48.1801], { kind: 'hydro', kw: 160, kwh: null, commissioned: '1952-06', name: 'Fiktive Wasserkraft GmbH', municipal: false }),
+    plant('SEE900000000105', [10.76, 48.1755], { kind: 'storage', kw: 250, kwh: 500, commissioned: '2025-05', name: null, municipal: false }),
+  ],
+  aggregate: { pv: { units: 1980, kw: 18240.5 }, storage: { units: 902, kw: 7100, kwh: 9800.4 }, hydro: { units: 3, kw: 62 } },
+};
+
 export const API: Record<string, unknown> = {
+  '/api/plants': plants,
   '/api/heat-pump': heatPump,
   '/api/review': reviewYears,
   '/api/review/2025': review,

@@ -379,3 +379,35 @@ export interface HeatPump {
     heatingLimit: number;
   };
 }
+
+/** Arten auf der Anlagenkarte (Werte wie in der API) */
+export type PlantKind = 'pv-roof' | 'pv-ground' | 'hydro' | 'storage';
+
+export interface PlantFeature {
+  type: 'Feature';
+  id: string;
+  geometry: { type: 'Point'; coordinates: [number, number] };
+  properties: {
+    kind: PlantKind;
+    kw: number;
+    /** nur bei Speichern */
+    kwh: number | null;
+    /** „JJJJ-MM“ */
+    commissioned: string | null;
+    /** nur bei Organisationen, nie bei natürlichen Personen */
+    name: string | null;
+    municipal: boolean;
+    unitUrl: string;
+  };
+}
+
+export interface Plants {
+  type: 'FeatureCollection';
+  features: PlantFeature[];
+  /** alles in Betrieb, was nicht einzeln gezeigt wird, für das ganze Stadtgebiet */
+  aggregate: {
+    pv: { units: number; kw: number };
+    storage: { units: number; kw: number; kwh: number };
+    hydro: { units: number; kw: number };
+  };
+}

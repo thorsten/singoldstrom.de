@@ -1,0 +1,97 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { ReactNode } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import { App } from '../App';
+import { mockApi, plants } from '../test/fixtures';
+
+vi.mock('react-leaflet', () => ({
+  MapContainer: ({ children }: { children: ReactNode }) => <div data-testid="map">{children}</div>,
+  TileLayer: ({ url }: { url: string }) => <div data-testid="tiles" data-url={url} />,
+  CircleMarker: ({ children, radius, pathOptions }: { children: ReactNode; radius: number; pathOptions: { fillColor: string } }) => (
+    <div data-testid="marker" data-radius={radius} data-color={pathOptions.fillColor}>
+      {children}
+    </div>
+  ),
+  Popup: ({ children }: { children: ReactNode }) => <div data-testid="popup">{children}</div>,
+}));
+
+const list = (): HTMLElement => screen.getByRole('list', { name: 'Einzeln gezeigte Anlagen' });
+
+describe('PlantMapPage', () => {
+  it('shows all layers, the plants and the charging stations on the own tiles', async () => {
+    mockApi();
+    render(<App path="/karte" />);
+
+    expect(document.title).toBe('Anlagenkarte – Singoldstrom');
+    expect(screen.getByRole('heading', { level: 1, name: 'Anlagenkarte' })).toBeInTheDocument();
+    expect(await screen.findByTestId('tiles')).toHaveAttribute('data-url', '/tiles/{z}/{x}/{y}.png');
+    // 4 plants + 3 charging stations
+    expect(screen.getAllByTestId('marker')).toHaveLength(7);
+    const layers = screen.getByRole('group', { name: 'Ebenen' });
+    for (const label of ['PV-Dach (Gewerbe und Stadt)', 'PV-Freifläche', 'Wasserkraft', 'Batteriespeicher', 'Ladesäulen']) {
+      expect(within(layers).getByRole('checkbox', { name: new RegExp(label.replace(/[()]/g, '.')) })).toBeChecked();
+    }
+    expect(within(list()).getAllByRole('listitem')).toHaveLength(4);
+  });
+
+  it('shows type, capacity, start, operator only for organisations and the register link', async () => {
+    mockApi();
+    render(<App path="/karte" />);
+    const items = within(await screen.findByRole('list', { name: 'Einzeln gezeigte Anlagen' })).getAllByRole('listitem');
+
+    // Largest first by the API order: ground-mounted 400 kW
+    expect(items[0]).toHaveTextContent('PV-Freifläche');
+    expect(items[0]).toHaveTextContent('400 kW');
+    expect(items[0]).toHaveTextContent('Betreiber: privat');
+    expect(items[0]).toHaveTextContent('In Betrieb seit Mai 2022');
+    expect(items[1]).toHaveTextContent('Stadt Schwabmünchen');
+    expect(items[1]).toHaveTextContent('Anlage der Stadt');
+    const storage = items[3] as HTMLElement;
+    expect(storage).toHaveTextContent('Batteriespeicher');
+    expect(storage).toHaveTextContent('500 kWh nutzbar');
+    expect(storage).toHaveTextContent('250 kW');
+    expect(within(storage).getByRole('link', { name: /Marktstammdatenregister/ })).toHaveAttribute('href', plants.features[3]?.properties.unitUrl);
+  });
+
+  it('switches layers on and off', async () => {
+    mockApi();
+    render(<App path="/karte" />);
+    await screen.findByTestId('map');
+
+    await userEvent.click(screen.getByRole('checkbox', { name: /Ladesäulen/ }));
+    expect(screen.getAllByTestId('marker')).toHaveLength(4);
+    await userEvent.click(screen.getByRole('checkbox', { name: /Wasserkraft/ }));
+    expect(screen.getAllByTestId('marker')).toHaveLength(3);
+    expect(within(list()).getAllByRole('listitem')).toHaveLength(3);
+    expect(screen.getByRole('checkbox', { name: /Wasserkraft/ })).not.toBeChecked();
+  });
+
+  it('sizes circles by capacity and colours them per layer', async () => {
+    mockApi();
+    render(<App path="/karte" />);
+    const markers = await screen.findAllByTestId('marker');
+    const radius = (index: number): number => Number(markers[index]?.getAttribute('data-radius'));
+
+    // 400 kW is larger than 120 kW
+    expect(radius(0)).toBeGreaterThan(radius(1));
+    expect(new Set(markers.slice(0, 4).map((marker) => marker.getAttribute('data-color'))).size).toBe(4);
+  });
+
+  it('explains the aggregate and the privacy rule and names the source', async () => {
+    mockApi();
+    render(<App path="/karte" />);
+
+    expect(await screen.findByText(/Zusammengefasst für das ganze Stadtgebiet/)).toHaveTextContent(
+      '1.980 weitere Solaranlagen mit 18,2 MWp, 902 Batteriespeicher mit 9,8 MWh und 3 Wasserkraftanlagen mit 62 kW',
+    );
+    expect(screen.getByText('Kleinere und private Anlagen werden aus Datenschutzgründen nur zusammengefasst für das ganze Stadtgebiet gezeigt.')).toBeInTheDocument();
+    expect(screen.getByText(/Marktstammdatenregister, Bundesnetzagentur/)).toBeInTheDocument();
+  });
+
+  it('shows an error when the plants cannot be loaded', async () => {
+    mockApi({}, ['/api/plants']);
+    render(<App path="/karte" />);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Die Anlagenkarte konnte nicht geladen werden.');
+  });
+});
