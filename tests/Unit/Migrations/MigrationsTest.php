@@ -21,6 +21,7 @@ final class MigrationsTest extends TestCase
         yield 'traffic light' => ['ALTER TABLE grid_signal ADD traffic_light'];
         yield 'unit changes' => ['ALTER TABLE import_run ADD changes JSON DEFAULT NULL'];
         yield 'municipal units' => ['ALTER TABLE pv_unit ADD municipal'];
+        yield 'ev share' => ['CREATE TABLE ev_share'];
     }
 
     #[DataProvider('statements')]

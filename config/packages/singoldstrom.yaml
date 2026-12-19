@@ -82,6 +82,17 @@ parameters:
     # Seite mit dem Link auf die aktuelle CSV des Ladesäulenregisters (Link wird ausgelesen, nicht fest verdrahtet)
     app.charging.download_page: 'https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/start.html'
 
+    # E-Auto-Anteil (KBA, Pkw mit Elektroantrieb je Gemeinde). Erste Gemeinde = Schwabmünchen; die AGS der Nachbarn beim
+    # ersten Abruf über das Feld „Gemeinde“ prüfen (app:ev-share:fetch warnt bei Abweichungen)
+    app.ev_share.municipalities:
+        - { ags: '09772200', name: 'Schwabmünchen' }
+        - { ags: '09772125', name: 'Bobingen' }
+        - { ags: '09772147', name: 'Königsbrunn' }
+        - { ags: '09761000', name: 'Augsburg' }
+    app.ev_share.endpoint: 'https://services-eu1.arcgis.com/U09msXRZoxesNntH/arcgis/rest/services/FZ%%20Pkw%%20mit%%20Elektroantrieb%%20Gemeinde/FeatureServer/0/query'
+    # Datenstatus: veraltet, wenn der letzte erfolgreiche Abruf älter ist (Tage); das KBA veröffentlicht vierteljährlich
+    app.ev_share.max_age_days: 120
+
     # Kartenkacheln über den eigenen Server (Datenschutz), Cache in var/tiles
     app.map.tile_url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
     app.map.user_agent: 'Singoldstrom/1.0 (+https://singoldstrom.de)'

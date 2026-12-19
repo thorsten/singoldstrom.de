@@ -9,4 +9,5 @@ enum ImportType: string
     case Mastr = 'mastr';
     case Charging = 'charging';
     case Irradiance = 'irradiance';
+    case EvShare = 'ev-share';
 }

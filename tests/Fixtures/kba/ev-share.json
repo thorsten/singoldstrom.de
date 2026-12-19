@@ -1,0 +1,6 @@
+{"features": [
+  {"attributes": {"AGS": "09772200", "Gemeinde": "Schwabmünchen", "Berichtszeitpunkt": "2023.01", "Pkw_Elektro_Anteil": 3.7, "ZS_Pkw_Elektro_Anteil": null}},
+  {"attributes": {"AGS": "09772200", "Gemeinde": "Schwabmünchen", "Berichtszeitpunkt": "2026.10", "Pkw_Elektro_Anteil": 8.2, "ZS_Pkw_Elektro_Anteil": null}},
+  {"attributes": {"AGS": "09772125", "Gemeinde": "Bobingen", "Berichtszeitpunkt": "2026.10", "Pkw_Elektro_Anteil": null, "ZS_Pkw_Elektro_Anteil": "."}},
+  {"attributes": {"AGS": "09772125", "Gemeinde": "Bobingen", "Berichtszeitpunkt": "2026.07", "Pkw_Elektro_Anteil": 7.1, "ZS_Pkw_Elektro_Anteil": ""}}
+]}

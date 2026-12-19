@@ -44,6 +44,10 @@ when@test:
             public: true
         App\Scenario\ReferenceYearBuilder:
             public: true
+        App\EvShare\KbaEvShareClient:
+            public: true
+        App\EvShare\EvShareUpdater:
+            public: true
         App\Monitoring\AdminNotifier:
             public: true
         App\Monitoring\DataHealth:
