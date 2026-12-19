@@ -10,6 +10,7 @@ describe('AboutPage', () => {
 
     expect(screen.getByRole('status')).toHaveTextContent('Annahmen werden geladen');
     const list = await screen.findByTestId('assumptions');
+    expect(screen.getByText(/vergleicht zwei wöchentliche Abzüge des Marktstammdatenregisters/)).toBeInTheDocument();
     expect(list).toHaveTextContent('Performance Ratio: 0,80');
     expect(list).toHaveTextContent('Süd und 30° Neigung');
     expect(list).toHaveTextContent('Faktor 1,2');

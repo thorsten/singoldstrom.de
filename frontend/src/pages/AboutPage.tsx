@@ -121,6 +121,12 @@ export function AboutPage() {
         Schnee, Verschattung, Abregelung und Ausfälle einzelner Anlagen kennt die Schätzung nicht. Die Einstrahlung gilt für die
         Stadtmitte. Kleine Anlagen zeigen wir nie einzeln, sondern nur zusammengefasst.
       </p>
+      <p>
+        „Neu seit dem letzten Import“ vergleicht zwei wöchentliche Abzüge des Marktstammdatenregisters. Neu ist eine Anlage, sobald
+        sie dort als in Betrieb geführt wird, auch wenn sie schon länger läuft: Viele Anlagen werden erst Wochen oder Monate nach
+        der Inbetriebnahme eingetragen. Gruppen mit weniger als drei Anlagen nennen wir ohne Leistung, damit keine einzelne Anlage
+        erkennbar ist.
+      </p>
 
       <h2>Quellen und Datenstand</h2>
       {meta.status === 'ok' ? (
