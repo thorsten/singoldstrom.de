@@ -16,7 +16,8 @@ final readonly class Operator
         public bool $organisation = false,
         ?string $name = null,
     ) {
-        $name = null === $name ? '' : mb_substr(trim($name), 0, 200);
+        // The register sometimes writes the full-width ampersand (U+FF06)
+        $name = null === $name ? '' : mb_substr(trim(str_replace('＆', '&', $name)), 0, 200);
         $this->name = $organisation && '' !== $name ? $name : null;
     }
 

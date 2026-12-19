@@ -89,6 +89,8 @@ final class RecordTest extends TestCase
         // Older JSON without the fields: natural person
         static::assertFalse(PvUnitRecord::fromArray(['mastrNumber' => 'SEE3'])->operator->organisation);
         static::assertSame('Werk', $person->withOperator(new Operator(true, 'Werk'))->operator->name);
+        // The register writes the full-width ampersand
+        static::assertSame('Bau GmbH & Co. KG', new Operator(true, 'Bau GmbH ＆ Co. KG')->name);
     }
 
     public function testStorageAndHydroRecordsCarryCoordinatesAndOperator(): void
