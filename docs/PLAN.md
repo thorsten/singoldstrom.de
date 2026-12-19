@@ -285,9 +285,9 @@ Wie 5.1, mit `app:charging:extract` → `POST /api/internal/import/charging`.
   - Import: vierteljährlich per Cron (Stand im Portal: 01.10.2026), Ergebnis in der DB cachen; Vergleichsgemeinden per AGS in der Config. AGS der Nachbarn beim Einrichten über das Feld `Gemeinde` nachschlagen
   - Lizenz: Datenlizenz Deutschland – Namensnennung 2.0. Quellenvermerk: „Datenquelle: Kraftfahrt-Bundesamt, Pkw mit Elektroantrieb (Gemeinden), Abrufdatum; Datenlizenz by-2-0; eigene Darstellung“, „Datenlizenz by-2-0“ verlinkt auf https://www.govdata.de/dl-de/by-2-0
   - Kein „E-Autos pro Ladepunkt“, solange keine belastbare absolute Pkw-Zahl für die Gemeinde vorliegt
-- [ ] Offene Schritte des Betreibers zu Phase 7:
+- [x] Schritte des Betreibers zu Phase 7:
   - Erledigt am 19.12.2026: Betreiber ermittelt (nur Stadt Schwabmünchen, `ABR979556554483`, 4 Anlagen), Referenzjahr 2025 eingecheckt, E-Auto-Anteil abgerufen und alle vier AGS geprüft (Königsbrunn `09772163`)
-  - Bei all-inkl einen monatlichen Cronjob auf `/api/internal/cron/ev-share?token=…` anlegen
+  - all-inkl-Cronjob für `/api/internal/cron/ev-share` angelegt (19.12.2026, monatlich am 5. um 4:37 Uhr)
 
 ### Phase 8 – Rahmen, Alltag, Offenheit
 - [ ] **Ausschöpfung des Dachpotenzials:** Fortschrittsbalken „Schwabmünchen nutzt X % seines PV-Dachpotenzials“ (installierte Dach-PV aus dem MaStR geteilt durch das technische Dachpotenzial)
