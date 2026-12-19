@@ -15,7 +15,7 @@ use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use RuntimeException;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpClientException;
+use Throwable;
 
 /**
  * Runs inside the 15-minute irradiance cron, at most every interval: hourly temperatures (forecast) and, if hours
@@ -57,7 +57,8 @@ final readonly class WeatherUpdater
                 $this->clock->now(),
                 sprintf('%d forecast hours, %d archive hours', $forecast, $archive),
             );
-        } catch (HttpClientException|RuntimeException $exception) {
+        } catch (Throwable $exception) {
+            // Database errors too: the run must never stay "running"
             $run->fail($exception->getMessage(), $this->clock->now());
         }
         $this->importRuns->save($run);
@@ -76,10 +77,12 @@ final readonly class WeatherUpdater
             return 0;
         }
 
-        return $this->rows->upsert(
-            $this->client->archive($start, $now->modify(sprintf('-%d days', self::ARCHIVE_LAG_DAYS))),
-            WeatherHourRepository::ARCHIVE,
-            $now,
-        );
+        $hours = $this->client->archive($start, $now->modify(sprintf('-%d days', self::ARCHIVE_LAG_DAYS)));
+        // Otherwise an empty answer would trigger the whole download again every hour, unnoticed
+        if ([] === $hours) {
+            throw new RuntimeException('Open-Meteo archive returned no hours');
+        }
+
+        return $this->rows->upsert($hours, WeatherHourRepository::ARCHIVE, $now);
     }
 }

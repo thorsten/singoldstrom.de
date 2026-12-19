@@ -7,6 +7,7 @@ namespace App\Tests\Functional\Weather;
 use App\Enum\ImportStatus;
 use App\Repository\WeatherHourRepository;
 use App\Tests\Functional\EstimationTestCase;
+use App\Weather\WeatherClient;
 use App\Weather\WeatherUpdater;
 use ArrayObject;
 use DateTimeImmutable;
@@ -99,5 +100,23 @@ final class WeatherUpdaterTest extends EstimationTestCase
         static::assertSame(ImportStatus::Failed, $run->status);
         // No successful run within the interval: the next cron tries again
         static::assertNotNull(self::updater()->updateIfDue());
+    }
+
+    public function testEmptyArchiveAnswerFailsTheRun(): void
+    {
+        static::mockTime(self::NOW);
+        static::bootKernel();
+        $factory = self::weatherFactory();
+        self::mockWeather(new MockHttpClient(static fn(string $method, string $url): JsonMockResponse => (
+            str_starts_with($url, WeatherClient::ARCHIVE)
+                ? new JsonMockResponse(['hourly' => ['time' => [], 'temperature_2m' => []]])
+                : $factory($method, $url)
+        )));
+
+        $run = self::updater()->updateIfDue();
+
+        static::assertNotNull($run);
+        static::assertSame(ImportStatus::Failed, $run->status);
+        static::assertStringContainsString('archive', (string) $run->message);
     }
 }
