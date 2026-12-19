@@ -40,6 +40,10 @@ when@test:
             public: true
         App\Scenario\ReferenceYear:
             public: true
+        App\Scenario\ArchiveIrradianceClient:
+            public: true
+        App\Scenario\ReferenceYearBuilder:
+            public: true
         App\Monitoring\AdminNotifier:
             public: true
         App\Monitoring\DataHealth:
