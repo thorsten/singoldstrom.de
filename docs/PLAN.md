@@ -300,4 +300,4 @@ Wie 5.1, mit `app:charging:extract` → `POST /api/internal/import/charging`.
 - [x] Import-Übertragung: HTTP-POST oder FTP-Ablage → HTTP-POST (siehe `docs/DECISIONS.md`)
 - [x] Kartenkacheln: OSM direkt mit Hinweis oder eigener Kachel-Proxy → eigener Proxy (siehe `docs/DECISIONS.md`)
 - [x] Einwohnerzahlen je Ortsteil für „kWp pro Kopf“: Quelle? → entfällt, das MaStR kennt keine Ortsteile; Nutzungsbereiche statt Ortsteilen (siehe `docs/DECISIONS.md`)
-- [ ] Lizenzen MaStR und Ladesäulenregister final prüfen und den Footer-Text festlegen
+- [x] Lizenzen MaStR und Ladesäulenregister final prüfen und den Footer-Text festlegen → dl-de/by-2-0 bzw. CC BY 4.0, mit Link auf den Lizenztext und „Daten verändert“ (geprüft am 19.12.2026)
