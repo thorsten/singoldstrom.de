@@ -8,6 +8,7 @@ use App\Api\BuildoutProvider;
 use App\Api\ChangesProvider;
 use App\Api\ChargingProvider;
 use App\Api\EquivalentsMeta;
+use App\Api\EvShareProvider;
 use App\Api\GenerationProvider;
 use App\Api\LocalTime;
 use App\Api\MetaProvider;
@@ -41,6 +42,7 @@ final readonly class DashboardController
         private EquivalentsMeta $equivalents,
         private MunicipalProvider $municipal,
         private ScenarioProvider $scenario,
+        private EvShareProvider $evShare,
     ) {}
 
     /**
@@ -146,5 +148,12 @@ final readonly class DashboardController
         $response->setMaxAge(86_400);
 
         return $response;
+    }
+
+    #[Route('/api/ev-share', name: 'api_ev_share', methods: ['GET'])]
+    #[Cache(maxage: 3600, public: true)]
+    public function evShare(): JsonResponse
+    {
+        return self::json($this->evShare->evShare());
     }
 }

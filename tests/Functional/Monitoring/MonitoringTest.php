@@ -101,6 +101,26 @@ final class MonitoringTest extends EstimationTestCase
         );
     }
 
+    public function testElectricCarShareMayBeAQuarterOld(): void
+    {
+        static::mockTime(self::NOW);
+        static::bootKernel();
+        self::save(ImportType::Irradiance, '2026-12-17 10:45 UTC', true);
+        self::save(ImportType::EvShare, '2026-09-01 03:00 UTC', true);
+
+        static::assertSame([], self::problems());
+    }
+
+    public function testStaleElectricCarShare(): void
+    {
+        static::mockTime(self::NOW);
+        static::bootKernel();
+        self::save(ImportType::Irradiance, '2026-12-17 10:45 UTC', true);
+        self::save(ImportType::EvShare, '2026-08-01 03:00 UTC', true);
+
+        static::assertSame(['Die E-Auto-Daten sind älter als 120 Tage.'], self::problems());
+    }
+
     public function testSummaryShowsStaleDataAndMailsAdminOnce(): void
     {
         static::mockTime(self::NOW);

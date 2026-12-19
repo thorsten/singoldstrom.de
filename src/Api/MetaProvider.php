@@ -102,12 +102,20 @@ final readonly class MetaProvider
                     'url' => 'https://www.energy-charts.info',
                     'license' => 'CC BY 4.0',
                 ],
+                [
+                    'key' => 'kba',
+                    'name' => 'Pkw mit Elektroantrieb (Gemeinden)',
+                    'publisher' => 'Kraftfahrt-Bundesamt',
+                    'url' => 'https://www.kba.de',
+                    'license' => 'Datenlizenz Deutschland – Namensnennung – Version 2.0',
+                ],
                 ...$this->consumption->sources(),
             ],
             'imports' => [
                 'mastr' => $this->run(ImportType::Mastr),
                 'charging' => $this->run(ImportType::Charging),
                 'irradiance' => $this->run(ImportType::Irradiance),
+                'evShare' => $this->run(ImportType::EvShare),
             ],
             'assumptions' => [
                 'performanceRatio' => $this->performanceRatio,

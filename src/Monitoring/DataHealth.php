@@ -28,6 +28,8 @@ final readonly class DataHealth
         private int $maxCronAgeMinutes,
         private GridSignalRepository $gridSignals,
         private LocalTime $time,
+        #[Autowire('%app.ev_share.max_age_days%')]
+        private int $evShareMaxAgeDays,
         #[Autowire('%app.best_times.stale_hour%')]
         private int $priceStaleHour,
     ) {}
@@ -59,14 +61,20 @@ final readonly class DataHealth
             ...$problems,
             ...$this->importProblems(ImportType::Mastr, 'Anlagendaten', $now),
             ...$this->importProblems(ImportType::Charging, 'Ladesäulendaten', $now),
+            // The KBA publishes quarterly
+            ...$this->importProblems(ImportType::EvShare, 'E-Auto-Daten', $now, $this->evShareMaxAgeDays),
         ];
     }
 
     /**
      * @return list<string>
      */
-    private function importProblems(ImportType $type, string $label, int $now): array
-    {
+    private function importProblems(
+        ImportType $type,
+        string $label,
+        int $now,
+        int $maxAgeDays = self::MAX_IMPORT_AGE_DAYS,
+    ): array {
         $latest = $this->importRuns->findLatest($type);
         if (null === $latest) {
             return [];
@@ -77,8 +85,8 @@ final readonly class DataHealth
 
         $success = $this->importRuns->findLatestSuccessful($type);
         $at = $success?->finishedAt ?? $success?->startedAt;
-        if (null !== $at && ($now - $at->getTimestamp()) > (self::MAX_IMPORT_AGE_DAYS * 86_400)) {
-            return ['Die ' . $label . ' sind älter als ' . self::MAX_IMPORT_AGE_DAYS . ' Tage.'];
+        if (null !== $at && ($now - $at->getTimestamp()) > ($maxAgeDays * 86_400)) {
+            return ['Die ' . $label . ' sind älter als ' . $maxAgeDays . ' Tage.'];
         }
 
         return [];

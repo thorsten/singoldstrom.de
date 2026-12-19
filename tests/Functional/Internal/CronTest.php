@@ -11,6 +11,7 @@ use App\Entity\OrientationBucket;
 use App\Enum\ImportStatus;
 use App\Enum\ImportType;
 use App\Tests\Functional\EstimationTestCase;
+use App\Tests\Functional\EvShare\EvShareUpdaterTest;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Clock\Clock;
@@ -309,5 +310,30 @@ final class CronTest extends EstimationTestCase
         static::assertInstanceOf(ImportRun::class, $run);
 
         return $run;
+    }
+
+    public function testEvShareCronNeedsTheCronTokenAndStoresRows(): void
+    {
+        $client = static::createClient();
+        $client->disableReboot();
+        $client->request('GET', '/api/internal/cron/ev-share?token=wrong');
+        static::assertResponseStatusCodeSame(401);
+
+        EvShareUpdaterTest::mockKba();
+        $client->request('GET', '/api/internal/cron/ev-share?token=test-cron-token');
+        static::assertResponseIsSuccessful();
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
+        static::assertSame('success', $data['status']);
+        static::assertSame(3, $data['rowCount']);
+    }
+
+    public function testEvShareCronReportsFailures(): void
+    {
+        $client = static::createClient();
+        $client->disableReboot();
+        EvShareUpdaterTest::mockKba([new JsonMockResponse(['error' => ['message' => 'down']])]);
+
+        $client->request('GET', '/api/internal/cron/ev-share?token=test-cron-token');
+        static::assertResponseStatusCodeSame(502);
     }
 }

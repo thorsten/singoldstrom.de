@@ -7,10 +7,15 @@ namespace App\Tests\Functional\Api;
 use App\Consumption\ConsumptionEstimator;
 use App\Consumption\DayTypeResolver;
 use App\Consumption\LoadProfiles;
+use App\Entity\EvShare;
+use App\Entity\ImportRun;
+use App\Enum\ImportType;
 use App\Estimation\IrradianceUpdater;
 use App\Import\MastrImporter;
 use App\Scenario\ReferenceYear;
 use App\Tests\Functional\EstimationTestCase;
+use DateTimeImmutable;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
 final class DashboardApiTest extends EstimationTestCase
@@ -252,7 +257,9 @@ final class DashboardApiTest extends EstimationTestCase
         static::assertSame('success', $data['imports']['mastr']['lastStatus']);
         static::assertSame('success', $data['imports']['irradiance']['lastStatus']);
         static::assertNull($data['imports']['charging']['lastRunAt']);
-        static::assertCount(7, $data['sources']);
+        static::assertCount(8, $data['sources']);
+        static::assertContains('kba', array_column($data['sources'], 'key'));
+        static::assertNull($data['imports']['evShare']['lastRunAt']);
         static::assertContains('energy-charts', array_column($data['sources'], 'key'));
         static::assertSame(
             ['weightRenewable' => 0.5, 'weightPrice' => 0.3, 'weightPv' => 0.2, 'windowHours' => 3],
@@ -324,8 +331,14 @@ final class DashboardApiTest extends EstimationTestCase
         $this->client->request('GET', '/api/scenario');
 
         static::assertResponseStatusCodeSame(503);
-        static::assertStringContainsString('private', (string) $this->client->getResponse()->headers->get('Cache-Control'));
-        static::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
+        static::assertStringContainsString(
+            'private',
+            (string) $this->client->getResponse()->headers->get('Cache-Control'),
+        );
+        static::assertStringContainsString(
+            'no-store',
+            (string) $this->client->getResponse()->headers->get('Cache-Control'),
+        );
         static::assertStringContainsString(
             'app:scenario:build-reference',
             (string) $this->client->getResponse()->getContent(),
@@ -361,5 +374,38 @@ final class DashboardApiTest extends EstimationTestCase
             ['roundTripEfficiency' => 0.9, 'strategy' => 'greedy', 'gridCharging' => false],
             $data['assumptions'],
         );
+    }
+
+    public function testEvShareListsEveryConfiguredMunicipalityInOrder(): void
+    {
+        $this->world(withEstimates: false);
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        static::assertInstanceOf(EntityManagerInterface::class, $em);
+        $fetchedAt = new DateTimeImmutable('2026-12-01 03:00 UTC');
+        foreach ([
+            ['09772200', '2026-10-01', 8.2],
+            ['09772200', '2023-01-01', 3.7],
+            ['09772125', '2026-07-01', 7.1],
+        ] as [$ags, $period, $share]) {
+            $row = new EvShare($ags, new DateTimeImmutable($period), $fetchedAt);
+            $row->update('x', $share, $fetchedAt);
+            $em->persist($row);
+        }
+        $run = new ImportRun(ImportType::EvShare, $fetchedAt);
+        $run->succeed(3, $fetchedAt);
+        $em->persist($run);
+        $em->flush();
+
+        $data = $this->get('/api/ev-share');
+
+        static::assertSame('09772200', $data['primaryAgs']);
+        static::assertSame('2026-12-01', $data['fetchedAt']);
+        static::assertSame(['09772200', '09772125', '09772147', '09761000'], array_column($data['series'], 'ags'));
+        static::assertSame('Schwabmünchen', $data['series'][0]['name']);
+        static::assertSame(
+            [['period' => '2023-01', 'share' => 3.7], ['period' => '2026-10', 'share' => 8.2]],
+            $data['series'][0]['points'],
+        );
+        static::assertSame([], $data['series'][2]['points']);
     }
 }
