@@ -14,11 +14,19 @@ export function Footer({ dataStatus }: FooterProps) {
           <ul className="space-y-1.5">
             <li>
               Anlagen und Speicher: <a className="underline hover:text-white" href="https://www.marktstammdatenregister.de">Marktstammdatenregister</a>,
-              Bundesnetzagentur, Datenlizenz Deutschland – Namensnennung – Version 2.0
+              Bundesnetzagentur,{' '}
+              <a className="underline hover:text-white" href="https://www.govdata.de/dl-de/by-2-0">
+                dl-de/by-2-0
+              </a>
+              , Daten verändert (auf Schwabmünchen gefiltert und zusammengefasst)
             </li>
             <li>
               Ladepunkte: <a className="underline hover:text-white" href="https://www.bundesnetzagentur.de/ladesaeulenregister">Ladesäulenregister</a>,
-              Bundesnetzagentur, CC BY 4.0
+              Bundesnetzagentur,{' '}
+              <a className="underline hover:text-white" href="https://creativecommons.org/licenses/by/4.0/deed.de">
+                CC BY 4.0
+              </a>
+              , Daten verändert (auf den Umkreis gefiltert)
             </li>
             <li>
               Einstrahlung: <a className="underline hover:text-white" href="https://open-meteo.com">Open-Meteo.com</a>, CC BY 4.0;
