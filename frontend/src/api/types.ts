@@ -132,6 +132,22 @@ export interface Meta {
   };
 }
 
+export interface MunicipalUnit {
+  /** null: Name im Register fehlt oder sagt nichts, Anzeige als „Anlage n“ */
+  name: string | null;
+  kwp: number;
+  commissionedYear: number | null;
+  estimatedAnnualKwh: number;
+}
+
+export interface Municipal {
+  units: MunicipalUnit[];
+  totals: { count: number; kwp: number; estimatedAnnualKwh: number };
+  specificYieldKwhPerKwp: number;
+  /** „config“ oder „reference-<Jahr>“ */
+  specificYieldSource: string;
+}
+
 export type ChargingType = 'normal' | 'fast';
 
 export interface ChargingStationFeature {

@@ -123,6 +123,18 @@ export function AboutPage() {
         </ul>
       ) : null}
 
+      <h2>Anlagen der Stadt</h2>
+      <p>
+        Der Abschnitt „Was macht die Stadt selbst?“ zeigt Solaranlagen, deren Betreiber im Marktstammdatenregister die Stadt
+        Schwabmünchen oder einer ihrer Eigenbetriebe ist. Welche Betreiber dazugehören, legen wir anhand ihrer Registernummer
+        fest. Es sind immer Organisationen, nie natürliche Personen; nur bei diesen Anlagen zeigen wir den Namen aus dem Register.
+      </p>
+      <p>
+        Der Jahresertrag ist geschätzt: installierte Leistung × durchschnittlicher Ertrag je kWp aller Anlagen der Stadt im
+        Referenzjahr (bzw. ein pauschaler Wert, solange das Referenzjahr fehlt). Ausrichtung und Verschattung der einzelnen Anlage
+        bleiben unberücksichtigt.
+      </p>
+
       <h2>Umrechnungen</h2>
       <p>
         Unter der Live-Zahl rechnen wir den heutigen Ertrag in Alltagsgrößen um. Das ist eine Spielerei mit runden Werten, keine

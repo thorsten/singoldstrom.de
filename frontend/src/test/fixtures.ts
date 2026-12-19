@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { BestTimeHour, BestTimes, Buildout, ChargingStationFeature, LatestChanges, ChargingStations, Generation, Market, MarketDay, Meta, Segments, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
+import type { BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Segments, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
 
 const quarter = (day: string, index: number): string => {
   const minutes = index * 15;
@@ -221,7 +221,15 @@ export const market: Market = {
   attribution: 'Börsenstrompreise: Bundesnetzagentur | SMARD.de (CC BY 4.0) via Energy-Charts',
 };
 
+export const municipal: Municipal = {
+  units: [{ name: 'PV Grundschule', kwp: 49.5, commissionedYear: 2012, estimatedAnnualKwh: 47_030 }],
+  totals: { count: 1, kwp: 49.5, estimatedAnnualKwh: 47_030 },
+  specificYieldKwhPerKwp: 950,
+  specificYieldSource: 'config',
+};
+
 export const API: Record<string, unknown> = {
+  '/api/municipal': municipal,
   '/api/market': market,
   '/api/best-times': bestTimes,
   '/api/charging-stations': chargingStations,

@@ -18,6 +18,7 @@ describe('HomePage', () => {
     expect(screen.getByTestId('new-this-week')).toHaveTextContent('davon 5 Balkonkraftwerke');
     expect(await screen.findByRole('heading', { name: 'Sonnenstrom am Strommarkt' })).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Wer erzeugt den Strom?' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Was macht die Stadt selbst?' })).toBeInTheDocument();
     // Charging stations live on their own page; the dashboard only links there
     expect(screen.queryByRole('heading', { name: 'Ladesäulen' })).not.toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Jetzt grün laden' })).toBeInTheDocument();

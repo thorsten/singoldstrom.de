@@ -1,9 +1,10 @@
 import { lazy, Suspense } from 'react';
-import type { BestTimes, Buildout, Generation, Market, Meta, Segments, Summary } from '../api/types';
+import type { BestTimes, Buildout, Generation, Market, Meta, Municipal, Segments, Summary } from '../api/types';
 import { BestTimesCard } from '../components/dashboard/BestTimesCard';
 import { GreenHint } from '../components/dashboard/GreenHint';
 import { KpiRow, summaryKpis } from '../components/dashboard/KpiRow';
 import { LiveTile } from '../components/dashboard/LiveTile';
+import { MunicipalSection } from '../components/dashboard/MunicipalSection';
 import { Placeholder } from '../components/dashboard/Placeholder';
 import { SegmentTable } from '../components/dashboard/SegmentTable';
 import { StaleBanner } from '../components/dashboard/StaleBanner';
@@ -25,6 +26,7 @@ export function HomePage() {
   const bestTimes = useApi<BestTimes>('/api/best-times', POLL_MS);
   const market = useApi<Market>('/api/market', POLL_MS);
   const meta = useApi<Meta>('/api/meta');
+  const municipal = useApi<Municipal>('/api/municipal');
 
   return (
     <>
@@ -83,6 +85,11 @@ export function HomePage() {
         )}
       </div>
 
+      {municipal.status === 'ok' && municipal.data.units.length > 0 ? (
+        <div className="container-page mt-8">
+          <MunicipalSection data={municipal.data} />
+        </div>
+      ) : null}
     </>
   );
 }
