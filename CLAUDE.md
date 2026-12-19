@@ -18,9 +18,15 @@ Referenz-Entwurf: https://claude.ai/artifact/TqMYX26Dc2648xqXcpntz9
   - Scopes: `api`, `import`, `mastr`, `charging`, `estimation`, `frontend`, `ui`, `docker`, `deploy`, `deps`
   - Breaking Changes mit `!` und `BREAKING CHANGE:` im Body
   - Keine `Co-Authored-By`-Zeile und kein „Generated with Claude Code“ in Commits oder PR-Beschreibungen.
-  - Ein Commit pro logischer Änderung. Der Hook in `.githooks/commit-msg` prüft das Format (`make hooks`), die CI prüft es zusätzlich per commitlint.
+  - Ein Commit pro logischer Änderung. Der Hook `.githooks/commit-msg` prüft mit commitlint und `commitlint.config.mjs`, also mit denselben Regeln wie die CI. Nur die Scopes oben sind erlaubt, sonst keinen Scope angeben.
 - Testabdeckung mindestens 80 %, sowohl Backend (PHPUnit 13) als auch Frontend (Vitest). Die CI bricht darunter ab.
-- Vor jedem Commit `mago lint`, `mago format` und `mago analyze`; im Frontend `tsc --noEmit`, kein `any`.
+- Lokal läuft alles, was die CI prüft, bevor es dort landet. Die Git-Hooks (`make hooks`) erzwingen das für Menschen und Agenten:
+  - `commit-msg`: commitlint
+  - `pre-commit`: `make precommit` (Mago lint, format, analyze, `tsc --noEmit`)
+  - `pre-push`: commitlint über die neuen Commits und `make check` (zusätzlich Migrationen gegen MariaDB mit `doctrine:schema:validate`, PHPUnit und Vitest mit Coverage ≥ 80 %, Vite-Build)
+- Agenten führen diese Checks selbst aus: `make precommit` vor jedem Commit, `make check` und commitlint vor jedem Merge, Push oder „fertig“. Kommt ein neuer Check in `.github/workflows/ci.yml` dazu, gehört er auch in `make check`.
+- Kann ein Check in der Umgebung nicht laufen (z. B. MariaDB oder Docker in einer Sandbox), ihn mit dem nächstbesten Ersatz ausführen und im Bericht ausdrücklich nennen, was nicht geprüft wurde. `--no-verify` nur in diesem Fall und nie stillschweigend.
+- Im Frontend kein `any`.
 - Gebaut wird ausschließlich in GitHub Actions (Composer ohne Dev-Pakete, Vite-Build). Deployment per FTP auf all-inkl aus der Action, nie manuell vom Rechner.
 - Externe HTTP-Calls (Open-Meteo, Downloads) in Tests immer mocken.
 - MaStR-Daten: Kleine Anlagen nie einzeln auf der Karte zeigen, nur aggregiert. Keine personenbezogenen Daten speichern.
