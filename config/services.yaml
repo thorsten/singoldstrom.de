@@ -38,6 +38,8 @@ when@test:
             public: true
         App\Map\TileProxy:
             public: true
+        App\Scenario\ReferenceYear:
+            public: true
         App\Monitoring\AdminNotifier:
             public: true
         App\Monitoring\DataHealth:

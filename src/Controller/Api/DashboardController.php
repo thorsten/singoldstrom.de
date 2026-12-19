@@ -11,6 +11,7 @@ use App\Api\EquivalentsMeta;
 use App\Api\GenerationProvider;
 use App\Api\LocalTime;
 use App\Api\MetaProvider;
+use App\Api\MunicipalProvider;
 use App\Api\SegmentProvider;
 use App\Api\SummaryProvider;
 use App\Grid\BestTimesProvider;
@@ -37,6 +38,7 @@ final readonly class DashboardController
         private MarketProvider $market,
         private ChangesProvider $changes,
         private EquivalentsMeta $equivalents,
+        private MunicipalProvider $municipal,
     ) {}
 
     /**
@@ -113,5 +115,12 @@ final readonly class DashboardController
     public function market(): JsonResponse
     {
         return self::json($this->market->market());
+    }
+
+    #[Route('/api/municipal', name: 'api_municipal', methods: ['GET'])]
+    #[Cache(maxage: 3600, public: true)]
+    public function municipal(): JsonResponse
+    {
+        return self::json($this->municipal->municipal());
     }
 }

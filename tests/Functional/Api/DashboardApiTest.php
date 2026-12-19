@@ -9,6 +9,7 @@ use App\Consumption\DayTypeResolver;
 use App\Consumption\LoadProfiles;
 use App\Estimation\IrradianceUpdater;
 use App\Import\MastrImporter;
+use App\Scenario\ReferenceYear;
 use App\Tests\Functional\EstimationTestCase;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
@@ -274,5 +275,46 @@ final class DashboardApiTest extends EstimationTestCase
         static::assertSame('household_day', $data['equivalents'][0]['key']);
         static::assertSame(18.0, $data['equivalents'][1]['kwh']);
         static::assertNotSame('', $data['equivalents'][2]['source']);
+    }
+
+    public function testMunicipalUnitsWithTheFallbackYield(): void
+    {
+        $this->world(withEstimates: false);
+        $data = $this->get('/api/municipal');
+
+        static::assertSame(
+            [[
+                'name' => 'PV Grundschule',
+                'kwp' => 749.5,
+                'commissionedYear' => 2021,
+                'estimatedAnnualKwh' => 712_030.0,
+            ]],
+            $data['units'],
+        );
+        static::assertSame(['count' => 1, 'kwp' => 749.5, 'estimatedAnnualKwh' => 712_030.0], $data['totals']);
+        static::assertSame(950.0, $data['specificYieldKwhPerKwp']);
+        static::assertSame('config', $data['specificYieldSource']);
+    }
+
+    public function testMunicipalUnitsUseTheReferenceYear(): void
+    {
+        $this->world(withEstimates: false);
+        $file = (string) tempnam(sys_get_temp_dir(), 'ref');
+        file_put_contents($file, json_encode([
+            'year' => 2025,
+            'pvPerKwp' => [600.0, 400.5],
+            'consumptionKw' => [1.0, 1.0],
+        ]));
+        static::getContainer()->set(ReferenceYear::class, new ReferenceYear($file));
+
+        try {
+            $data = $this->get('/api/municipal');
+        } finally {
+            unlink($file);
+        }
+
+        static::assertSame(1001.0, $data['specificYieldKwhPerKwp']);
+        static::assertSame('reference-2025', $data['specificYieldSource']);
+        static::assertSame(749_870.0, $data['units'][0]['estimatedAnnualKwh']); // 749.5 × 1000.5
     }
 }
