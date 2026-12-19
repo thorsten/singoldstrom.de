@@ -154,6 +154,9 @@ export function MarketCard({ market }: { market: Market }) {
               }}
               labelFormatter={(_label, payload) => (payload[0]?.payload as Row | undefined)?.tableLabel ?? ''}
               contentStyle={{ background: colors.surface, borderColor: colors.line, borderRadius: 14, color: colors.text }}
+              // Balken färben sich per Cell, ohne itemStyle nimmt Recharts für die Zeile Schwarz (im Dunkelmodus unlesbar)
+              itemStyle={{ color: colors.text }}
+              separator=": "
             />
             <Bar dataKey="valueEur" radius={[4, 4, 0, 0]} isAnimationActive={false} name="Marktwert">
               {rows.map((row) => (

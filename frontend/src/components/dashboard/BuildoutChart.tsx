@@ -76,6 +76,9 @@ export function BuildoutChart({ years, currentYear, fromYear = 2005 }: { years: 
               formatter={(value) => [`${formatNumber(Number(value))} ${current?.unit ?? ''}`, current?.series ?? '']}
               labelFormatter={(year) => `Jahr ${String(year)}`}
               contentStyle={{ background: colors.surface, borderColor: colors.line, borderRadius: 14, color: colors.text }}
+              // Balken färben sich per Cell, ohne itemStyle nimmt Recharts für die Zeile Schwarz (im Dunkelmodus unlesbar)
+              itemStyle={{ color: colors.text }}
+              separator=": "
             />
             <Bar dataKey={valueOf} radius={[4, 4, 0, 0]} isAnimationActive={false} name={current?.series ?? ''}>
               {visible.map((year) => (
