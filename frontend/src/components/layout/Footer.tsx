@@ -56,8 +56,9 @@ export function Footer({ dataStatus }: FooterProps) {
           {dataStatus ? <p data-testid="data-status">{dataStatus}</p> : null}
           <p className="pt-2">Ein privates Projekt aus Schwabmünchen – kein offizielles Angebot der Stadt Schwabmünchen.</p>
         </div>
-        <nav aria-label="Rechtliches" className="md:justify-self-end">
+        <nav aria-label="Weitere Seiten" className="md:justify-self-end">
           <ul className="flex flex-wrap gap-x-5 gap-y-2 md:flex-col">
+            <li><a className="inline-flex min-h-11 items-center underline hover:text-white" href="/meine-anlage">Meine Anlage fehlt?</a></li>
             <li><a className="inline-flex min-h-11 items-center underline hover:text-white" href="/ueber">Über &amp; Methodik</a></li>
             <li><a className="inline-flex min-h-11 items-center underline hover:text-white" href="/impressum">Impressum</a></li>
             <li><a className="inline-flex min-h-11 items-center underline hover:text-white" href="/datenschutz">Datenschutz</a></li>

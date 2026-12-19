@@ -19,6 +19,7 @@ final class FrontendControllerTest extends WebTestCase
         yield 'charging' => ['/ladesaeulen', 'Ladesäulen – Singoldstrom'];
         yield 'imprint' => ['/impressum', 'Impressum – Singoldstrom'];
         yield 'privacy' => ['/datenschutz', 'Datenschutz – Singoldstrom'];
+        yield 'my-unit' => ['/meine-anlage', 'Meine Anlage fehlt? – Singoldstrom'];
     }
 
     #[DataProvider('pages')]

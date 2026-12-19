@@ -10,7 +10,10 @@ export function NewThisWeek({ changes }: { changes: LatestChanges | null }) {
 
   return (
     <p className="mb-4 text-sm text-muted" data-testid="new-this-week">
-      {text}
+      {text}{' '}
+      <a href="/meine-anlage" className="underline">
+        Meine Anlage fehlt?
+      </a>
     </p>
   );
 }
