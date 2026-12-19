@@ -43,7 +43,7 @@ function monthRow(month: MarketMonth, current: string): Row {
 
 function Figures({ today }: { today: MarketDay | null }) {
   return (
-    <div className="mt-6 grid gap-6 min-[900px]:grid-cols-2">
+    <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 min-[900px]:grid-cols-2">
       <div>
         <h3 className="text-sm font-semibold text-muted">Marktwert heute bisher</h3>
         <p data-testid="market-value" className="mt-1 font-display text-3xl font-semibold tabular-nums">
@@ -115,14 +115,14 @@ export function MarketCard({ market }: { market: Market }) {
           Sonnenstrom am Strommarkt
         </h2>
         {showYear ? (
-          <div role="group" aria-label="Zeitraum" className="flex gap-1 rounded-full bg-track p-1">
+          <div role="group" aria-label="Zeitraum" className="flex w-full gap-1 rounded-full bg-track p-1 sm:w-auto">
             {(['month', 'year'] as const).map((item) => (
               <button
                 key={item}
                 type="button"
                 aria-pressed={active === item}
                 onClick={() => setMode(item)}
-                className={`min-h-11 rounded-full px-4 text-sm font-semibold ${active === item ? 'bg-btn text-btn-text' : 'text-muted hover:text-text'}`}
+                className={`min-h-11 flex-auto rounded-full px-3 py-1 text-sm leading-tight font-semibold sm:flex-none sm:px-4 ${active === item ? 'bg-btn text-btn-text' : 'text-muted hover:text-text'}`}
               >
                 {item === 'month' ? 'Monat' : 'Jahr'}
               </button>

@@ -8,7 +8,7 @@ import { ChartTable } from './ChartTable';
 type Mode = 'added' | 'cumulative' | 'charging';
 
 const MODES: { key: Mode; label: string; series: string; unit: string }[] = [
-  { key: 'added', label: 'Zubau pro Jahr', series: 'PV-Zubau', unit: 'kWp' },
+  { key: 'added', label: 'Pro Jahr', series: 'PV-Zubau', unit: 'kWp' },
   { key: 'cumulative', label: 'Gesamt', series: 'PV gesamt', unit: 'kWp' },
   { key: 'charging', label: 'Ladeleistung', series: 'Ladeleistung gesamt', unit: 'kW' },
 ];
@@ -44,14 +44,14 @@ export function BuildoutChart({ years, currentYear, fromYear = 2005 }: { years: 
         <h2 id="buildout-heading" className="text-h2 font-semibold">
           Ausbau
         </h2>
-        <div role="group" aria-label="Darstellung" className="flex gap-1 rounded-full bg-track p-1">
+        <div role="group" aria-label="Darstellung" className="flex w-full gap-1 rounded-full bg-track p-1 sm:w-auto">
           {MODES.map((item) => (
             <button
               key={item.key}
               type="button"
               aria-pressed={mode === item.key}
               onClick={() => setMode(item.key)}
-              className={`min-h-11 rounded-full px-4 text-sm font-semibold ${mode === item.key ? 'bg-btn text-btn-text' : 'text-muted hover:text-text'}`}
+              className={`min-h-11 flex-auto rounded-full px-3 py-1 text-sm leading-tight font-semibold sm:flex-none sm:px-4 ${mode === item.key ? 'bg-btn text-btn-text' : 'text-muted hover:text-text'}`}
             >
               {item.label}
             </button>

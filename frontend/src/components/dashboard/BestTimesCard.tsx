@@ -74,27 +74,29 @@ function HourStrip({ day, label, now }: { day: BestTimeDay; label: string; now: 
 
 function HourTable({ day, caption }: { day: BestTimeDay; caption: string }) {
   return (
-    <table className="mt-2 w-full border-collapse text-sm">
-      <caption className="sr-only">{caption}</caption>
-      <thead>
-        <tr className="text-left text-muted">
-          <th scope="col" className="py-1 pr-2 font-semibold">Uhrzeit</th>
-          <th scope="col" className="py-1 pr-2 text-right font-semibold">Erneuerbare</th>
-          <th scope="col" className="py-1 pr-2 text-right font-semibold">Börsenpreis</th>
-          <th scope="col" className="py-1 text-right font-semibold">Solar Schwabmünchen</th>
-        </tr>
-      </thead>
-      <tbody>
-        {day.hours.map((hour) => (
-          <tr key={hour.start} className="border-t border-line">
-            <th scope="row" className="py-1 pr-2 text-left font-normal tabular-nums">{clockTime(hour.start)}</th>
-            <td className="py-1 pr-2 text-right tabular-nums">{percent(hour.renewableShare)}</td>
-            <td className="py-1 pr-2 text-right tabular-nums">{centsPerKwh(hour.priceEurMwh)}</td>
-            <td className="py-1 text-right tabular-nums">{kw(hour.pvKw)}</td>
+    <div className="mt-2 overflow-x-auto">
+      <table className="w-full border-collapse text-sm">
+        <caption className="sr-only">{caption}</caption>
+        <thead>
+          <tr className="text-left text-muted">
+            <th scope="col" className="py-1 pr-2 font-semibold">Uhrzeit</th>
+            <th scope="col" className="py-1 pr-2 text-right font-semibold">Erneuerbare</th>
+            <th scope="col" className="py-1 pr-2 text-right font-semibold">Börsenpreis</th>
+            <th scope="col" className="py-1 text-right font-semibold">Solar Schwabmünchen</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {day.hours.map((hour) => (
+            <tr key={hour.start} className="border-t border-line">
+              <th scope="row" className="py-1 pr-2 text-left font-normal tabular-nums">{clockTime(hour.start)}</th>
+              <td className="py-1 pr-2 text-right tabular-nums">{percent(hour.renewableShare)}</td>
+              <td className="py-1 pr-2 text-right tabular-nums">{centsPerKwh(hour.priceEurMwh)}</td>
+              <td className="py-1 text-right tabular-nums">{kw(hour.pvKw)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -151,7 +153,7 @@ export function BestTimesCard({ bestTimes, now = new Date() }: { bestTimes: Best
       <p className="mt-1 text-sm text-muted">
         Wann das Stromnetz besonders grün und der Börsenstrom günstig ist, ergänzt um die Solarprognose für Schwabmünchen.
       </p>
-      <div className="mt-6 grid gap-8 min-[900px]:grid-cols-2">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-8 min-[900px]:grid-cols-2">
         {today ? <DayColumn title="Heute" day={today} now={now} isToday /> : null}
         {tomorrow ? <DayColumn title="Morgen" day={tomorrow} now={now} isToday={false} /> : null}
       </div>

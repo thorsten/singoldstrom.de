@@ -57,7 +57,7 @@ export function SegmentTable({ segments }: { segments: Segments }) {
                 key={column.key}
                 scope="col"
                 aria-sort={sort.key === column.key ? (sort.descending ? 'descending' : 'ascending') : 'none'}
-                className={`pb-2 font-semibold text-muted ${column.numeric ? 'text-right' : 'text-left'}`}
+                className={`pb-2 font-semibold text-muted ${column.numeric ? 'text-right' : 'text-left'} ${column.key === 'units' ? 'pl-3' : ''}`}
               >
                 <button type="button" onClick={() => toggle(column.key)} className="inline-flex min-h-11 items-center gap-1 hover:text-text">
                   {column.label}
@@ -80,7 +80,7 @@ export function SegmentTable({ segments }: { segments: Segments }) {
                 {formatPeak(row.kwp)}
                 <span className="block text-xs text-muted">{formatPercent(row.share)}</span>
               </td>
-              <td className="py-3 text-right tabular-nums">{formatNumber(row.units)}</td>
+              <td className="py-3 pl-3 text-right tabular-nums">{formatNumber(row.units)}</td>
             </tr>
           ))}
         </tbody>

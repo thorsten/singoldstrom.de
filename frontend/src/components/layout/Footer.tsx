@@ -8,7 +8,7 @@ export interface FooterProps {
 export function Footer({ dataStatus }: FooterProps) {
   return (
     <footer className="mt-16 bg-hero text-hero-muted">
-      <div className="container-page grid gap-8 py-10 text-sm md:grid-cols-[2fr_1fr]">
+      <div className="container-page grid grid-cols-[minmax(0,1fr)] gap-8 py-10 text-sm md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="space-y-3">
           <h2 className="font-display text-base font-semibold text-white">Quellen</h2>
           <ul className="space-y-1.5">

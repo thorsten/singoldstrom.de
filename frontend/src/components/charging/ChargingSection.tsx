@@ -30,14 +30,14 @@ export function ChargingSection({ stations }: { stations: ChargingStations }) {
             {formatNumber(visible.length)} Standorte mit {formatNumber(points)} Ladepunkten im Umkreis von 5 km
           </p>
         </div>
-        <div role="group" aria-label="Ladeart filtern" className="flex gap-1 rounded-full bg-track p-1">
+        <div role="group" aria-label="Ladeart filtern" className="flex w-full gap-1 rounded-full bg-track p-1 sm:w-auto">
           {FILTERS.map((item) => (
             <button
               key={item.key}
               type="button"
               aria-pressed={filter === item.key}
               onClick={() => setFilter(item.key)}
-              className={`min-h-11 rounded-full px-4 text-sm font-semibold ${filter === item.key ? 'bg-btn text-btn-text' : 'text-muted hover:text-text'}`}
+              className={`min-h-11 flex-auto rounded-full px-3 py-1 text-sm leading-tight font-semibold sm:flex-none sm:px-4 ${filter === item.key ? 'bg-btn text-btn-text' : 'text-muted hover:text-text'}`}
             >
               {item.label}
             </button>
@@ -45,7 +45,7 @@ export function ChargingSection({ stations }: { stations: ChargingStations }) {
         </div>
       </div>
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="h-80 lg:h-[28rem]">
           <Suspense fallback={<div className="h-full rounded-tile bg-track" role="status">Karte wird geladen …</div>}>
             <StationMap stations={visible} selected={selected} onSelect={setSelected} />

@@ -31,7 +31,7 @@ export function HomePage() {
     <>
       <div className="bg-hero pb-20 pt-6">
         {summary.status === 'ok' && summary.data.dataStatus.stale ? <StaleBanner problems={summary.data.dataStatus.problems} /> : null}
-        <div className="container-page grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-center">
+        <div className="container-page grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-center">
           <LiveTile
             live={summary.status === 'ok' ? summary.data.live : null}
             consumption={summary.status === 'ok' ? summary.data.consumption : null}
@@ -68,7 +68,7 @@ export function HomePage() {
         )}
       </div>
 
-      <div className="container-page mt-8 grid gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="container-page mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         {buildout.status === 'ok' && summary.status === 'ok' ? (
           <Suspense fallback={<Placeholder state="loading" label="Ausbau" />}>
             <BuildoutChart years={buildout.data.years} currentYear={summary.data.year} />
