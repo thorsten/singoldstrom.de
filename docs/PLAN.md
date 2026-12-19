@@ -332,7 +332,7 @@ Grundlage: Art. 20 AFIR (VO (EU) 2023/1804). Betreiber öffentlich zugänglicher
 - [ ] Nutzungsbedingungen der Mobilithek und der einzelnen Datenangebote vor der Veröffentlichung prüfen (Lizenz je Angebot) und Quellenvermerk im Footer ergänzen
 
 ### Phase 11 – Anlagenkarte
-- [ ] **Karte der großen Anlagen und Speicher** (eigene Seite `/karte` oder Ebene auf der bestehenden Karte)
+- [x] **Karte der großen Anlagen und Speicher** (eigene Seite `/karte` oder Ebene auf der bestehenden Karte) – umgesetzt am 19.12.2026 als eigene Seite `/karte` mit `GET /api/plants`; Datenlage und Entscheidungen in `docs/DECISIONS.md` (Aggregat für das ganze Stadtgebiet statt je Ortsteil, weil das MaStR keine Ortsteile kennt; nur Einheiten in Betrieb; nur Personenart „Organisation“ ohne Personenbezug; Ausschlussliste `app.plants.excluded_operator_names` für Firmennamen mit Personennamen)
   - Datengrundlage: MaStR-Export; Koordinaten (`Breitengrad`/`Laengengrad`) beim Import mitnehmen. Laut MaStRV sind Straße, Hausnummer und Geokoordinaten nur bei Einheiten ≤ 30 kW vertraulich (Anlage MaStRV, V*1), Betreiberdaten natürlicher Personen werden nie veröffentlicht (§ 15 MaStRV)
   - **Eigene, strengere Anzeigeregel (verbindlich):** einzeln gezeigt werden nur
     - Anlagen von Betreibern, die keine natürlichen Personen sind (Unternehmen, Stadt und Eigenbetriebe, Genossenschaften, Vereine),
@@ -343,6 +343,11 @@ Grundlage: Art. 20 AFIR (VO (EU) 2023/1804). Betreiber öffentlich zugänglicher
   - Hinweis unter der Karte: „Kleinere und private Anlagen werden aus Datenschutzgründen nur zusammengefasst je Ortsteil gezeigt.“
   - Verknüpfung: „Was macht die Stadt selbst?“ (Phase 7) und Wasserkraft (Phase 9) nutzen dieselbe Ebene bzw. denselben Datenbestand
   - Kartenkacheln wie bei den Ladesäulen datenschutzkonform einbinden; Quellenvermerk MaStR im Footer der Karte
+- [ ] Schritte des Betreibers zu Phase 11:
+  - Nach dem Deploy einmal den MaStR-Import laufen lassen (GitHub Action), damit Betreibertyp, Koordinaten der Speicher und die Wasserkraft-Einheiten in der Datenbank stehen
+  - Den Link „Im Marktstammdatenregister ansehen“ einmal im Browser prüfen (`app.plants.mastr_unit_url`; die Sandbox erreicht das MaStR nicht)
+  - Nach jedem neuen MaStR-Export lokal `app:plants:list` gegen die importierten Daten ansehen und neue Firmennamen mit Personennamen in `app.plants.excluded_operator_names` eintragen
+  - Die vier städtischen Einheiten haben keine Koordinaten (≤ 30 kW) und erscheinen deshalb nicht auf der Karte
 
 ## 9. Ideen für später
 
