@@ -5,6 +5,9 @@ FROM node:25-alpine
 # beim ersten Anlegen des Volumes, damit npm als normaler Benutzer schreiben darf.
 # Die Host-UID (z. B. 501 auf macOS) hat im Image keinen Benutzer und damit kein Home:
 # ohne eigenes HOME legt npm seinen Cache unter /.npm an und scheitert an den Rechten.
+# git: commitlint prüft im pre-push-Hook ganze Commit-Bereiche (--from/--to)
+RUN apk add --no-cache git
+
 ARG UID=1000
 ARG GID=1000
 ENV HOME=/home/app

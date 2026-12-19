@@ -13,7 +13,7 @@ export UID := $(shell id -u)
 export GID := $(shell id -g)
 
 .PHONY: help up down build restart logs sh db-reset install test coverage lint fix fmt-check analyze \
-        npm-install npm-test npm-coverage typecheck check cron hooks fixtures \
+        npm-install npm-test npm-coverage typecheck check precommit migrations-check npm-build commitlint cron hooks fixtures \
         mastr-extract mastr-import charging-extract charging-import
 
 help: ## Diese Hilfe anzeigen
@@ -95,10 +95,23 @@ npm-coverage: ## Vitest mit Coverage (Gate 80 %)
 typecheck: ## TypeScript prüfen
 	$(NODE) npx tsc --noEmit
 
-check: lint fmt-check analyze coverage typecheck npm-coverage ## Alles prüfen, was auch die CI prüft (inkl. Coverage-Gates)
+migrations-check: ## Migrationen frisch auf die Test-DB (MariaDB) anwenden und gegen das Mapping prüfen, wie die CI
+	$(PHP) bin/console doctrine:schema:drop --full-database --force --env=test
+	$(PHP) bin/console doctrine:migrations:migrate -n --allow-no-migration --env=test
+	$(PHP) bin/console doctrine:schema:validate --env=test
+
+npm-build: ## Vite-Build wie die CI, in ein temporäres Verzeichnis (public/build des Dev-Servers bleibt unberührt)
+	$(NODE) npx vite build --outDir /tmp/singoldstrom-build-check --emptyOutDir && rm -rf /tmp/singoldstrom-build-check
+
+commitlint: ## Commit-Nachrichten wie die CI prüfen: MSG=<Datei relativ zum Repo> oder FROM=<sha> TO=<sha>
+	$(NODE) npx --no-install commitlint --config ../commitlint.config.mjs $(if $(MSG),--edit $(MSG),--from $(FROM) --to $(TO))
+
+precommit: lint fmt-check analyze typecheck ## Schnelle Checks vor jedem Commit (Git-Hook pre-commit)
+
+check: lint fmt-check analyze migrations-check coverage typecheck npm-coverage npm-build ## Alles prüfen, was auch die CI prüft (Git-Hook pre-push; commitlint prüft der Hook zusätzlich)
 
 cron: ## Cron-Simulation (alle 15 Minuten) mitstarten
 	$(DC) --profile cron up -d cron
 
-hooks: ## Git-Hooks aktivieren (Conventional-Commits-Check)
+hooks: ## Git-Hooks aktivieren: commit-msg (commitlint), pre-commit (schnelle Checks), pre-push (make check)
 	git config core.hooksPath .githooks

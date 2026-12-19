@@ -1,23 +1,26 @@
 #!/usr/bin/env bash
-# Prüft Commit-Nachrichten auf Conventional Commits (https://www.conventionalcommits.org)
+# Prüft die Commit-Nachricht mit commitlint und commitlint.config.mjs, also mit denselben Regeln wie die CI.
 # Aktivieren mit: make hooks   (setzt git config core.hooksPath .githooks)
+# Ohne Docker: LOCAL=1 git commit …
+set -euo pipefail
 
-msg_file="$1"
-first_line=$(head -n1 "$msg_file")
+root=$(git rev-parse --show-toplevel)
+cd "$root"
 
-# Merge- und Revert-Commits von Git selbst durchlassen
-if [[ "$first_line" =~ ^(Merge|Revert|fixup!|squash!) ]]; then
+# Merge-, fixup- und squash-Commits von Git selbst durchlassen
+first_line=$(head -n1 "$1")
+if [[ "$first_line" =~ ^(Merge|fixup!|squash!) ]]; then
   exit 0
 fi
 
-pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\((api|import|mastr|charging|estimation|frontend|ui|docker|deploy|deps)\))?!?: .{1,100}$'
+# commitlint läuft in frontend/ (bzw. im node-Container unter /app/frontend) und braucht einen Pfad
+# relativ zum Repo. Die Nachricht deshalb nach var/ kopieren; bei Worktrees liegt $1 sonst außerhalb.
+mkdir -p var
+cp "$1" var/commit-msg-check
+trap 'rm -f var/commit-msg-check' EXIT
 
-if ! [[ "$first_line" =~ $pattern ]]; then
-  echo "✖ Commit-Nachricht entspricht nicht Conventional Commits:"
-  echo "    $first_line"
+if ! make --no-print-directory commitlint MSG=var/commit-msg-check; then
   echo
-  echo "  Format: <type>(<scope>): <beschreibung>"
-  echo "  Typen:  feat fix docs style refactor perf test build ci chore revert"
   echo "  Scopes: api, import, mastr, charging, estimation, frontend, ui, docker, deploy, deps (oder keiner)"
   echo "  Beispiel: feat(mastr): add streaming XML extractor"
   exit 1
