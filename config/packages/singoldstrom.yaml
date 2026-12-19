@@ -75,6 +75,8 @@ parameters:
     app.municipal.fallback_specific_yield: 950
     # Referenzjahr für Szenario-Regler und Jahresertrag (eingecheckt, ohne externe Calls zur Laufzeit)
     app.scenario.reference_file: '%kernel.project_dir%/config/scenario/reference-2025.json'
+    # Jahresrückblick: Verzeichnis der Referenzjahr-Dateien reference-JJJJ.json (app:scenario:build-reference)
+    app.review.directory: '%kernel.project_dir%/config/scenario'
     # Szenario-Regler: Wirkungsgrad eines vollen Lade-/Entladezyklus der gedachten Stadtbatterie
     app.scenario.round_trip_efficiency: 0.9
 
@@ -139,6 +141,7 @@ when@test:
     parameters:
         app.mastr.municipal_operators: ['ABR900000000777', 'ABR900000000888']
         app.scenario.reference_file: '%kernel.project_dir%/tests/Fixtures/scenario/missing.json'
+        app.review.directory: '%kernel.project_dir%/tests/Fixtures/review'
         app.co2.factor_g_per_kwh: 400.0
         app.co2.year: 2024
         app.co2.source: 'Umweltbundesamt, Entwicklung der spezifischen Treibhausgas-Emissionen des deutschen Strommix'
