@@ -146,6 +146,17 @@ export function Footer({ dataStatus, extraSources }: FooterProps) {
               </a>
               , eigene Darstellung
             </li>
+            <li>
+              <Label>Pegeldaten:</Label> Bayerisches Landesamt für Umwelt über den{' '}
+              <a className={LINK} href="https://www.hnd.bayern.de">
+                Hochwassernachrichtendienst Bayern
+              </a>
+              ,{' '}
+              <a className={LINK} href="https://creativecommons.org/licenses/by/4.0/deed.de">
+                CC BY 4.0
+              </a>
+              , Abfluss der Pegel Türkheim und Langerringen
+            </li>
             {extraSources}
             <li>
               <Label>Karte:</Label> ©{' '}

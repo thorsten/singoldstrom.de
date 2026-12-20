@@ -16,6 +16,11 @@ describe('Footer', () => {
     expect(screen.queryByTestId('data-status')).not.toBeInTheDocument();
   });
 
+  it('credits the gauge data of the Bavarian flood information service', () => {
+    render(<Footer />);
+    expect(screen.getByRole('link', { name: 'Hochwassernachrichtendienst Bayern' })).toHaveAttribute('href', 'https://www.hnd.bayern.de');
+  });
+
   it('credits the KBA for the electric car share', () => {
     render(<Footer />);
     const kba = screen.getByText(/Kraftfahrt-Bundesamt/).closest('li');

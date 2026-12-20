@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { balcony, heatPump, mockApi } from '../test/fixtures';
 import { MethodologyPage } from './MethodologyPage';
@@ -51,6 +51,19 @@ describe('MethodologyPage', () => {
     expect(consumption).toHaveTextContent('Datenstand 2022');
     expect(consumption).toHaveTextContent('50 %');
     expect(consumption).toHaveTextContent('44 %');
+  });
+
+  it('explains the hydropower estimate with its assumptions', async () => {
+    mockApi();
+    render(<MethodologyPage />);
+
+    expect(await screen.findByRole('heading', { name: 'Wasserkraft' })).toHaveAttribute('id', 'wasserkraft');
+    const list = await screen.findByTestId('hydro-assumptions');
+    expect(within(list).getByText(/4\.132 Volllaststunden/)).toBeInTheDocument();
+    expect(within(list).getByText(/Türkheim \(Wertach\): Ausbauabfluss 12,0 m³\/s/)).toBeInTheDocument();
+    expect(within(list).getByText(/Langerringen \(Singold\): Ausbauabfluss 1,1 m³\/s/)).toBeInTheDocument();
+    expect(await screen.findByText(/weniger Anlagen und weniger Leistung \(6 Anlagen, 2\.760 kW\)/)).toBeInTheDocument();
+    expect(screen.getByText(/durch Kraftwerksbetrieb beeinflusst/)).toBeInTheDocument();
   });
 
   it('labels other fallback azimuths and handles errors', async () => {

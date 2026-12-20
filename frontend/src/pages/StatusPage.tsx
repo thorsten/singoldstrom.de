@@ -26,6 +26,7 @@ export function StatusPage() {
                   {source.label}: <span>{LEVEL[source.level].text}</span>
                 </p>
                 <p className="text-sm">{statusLine(source)}</p>
+                {source.note ? <p className="text-sm">{source.note}</p> : null}
               </div>
             </li>
           ))}

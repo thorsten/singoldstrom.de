@@ -1,4 +1,4 @@
-import type { Balcony, HeatPump, Meta } from '../api/types';
+import type { Balcony, HeatPump, Hydro, Meta } from '../api/types';
 import { useApi } from '../hooks/useApi';
 import { formatDateTime, formatNumber, formatPercent } from '../lib/format';
 import { ProsePage } from './ProsePage';
@@ -18,6 +18,7 @@ export function MethodologyPage() {
   const meta = useApi<Meta>('/api/meta');
   const heatPump = useApi<HeatPump>('/api/heat-pump');
   const balcony = useApi<Balcony>('/api/balcony');
+  const hydro = useApi<Hydro>('/api/hydro');
 
   return (
     <ProsePage title="Methodik">
@@ -274,13 +275,52 @@ export function MethodologyPage() {
           ? ` Die Leistung eines Jahres zeigen wir erst ab ${formatNumber(balcony.data.minGroup)} Geräten, damit sich keine einzelnen Geräte herauslesen lassen.`
           : ''}
       </p>
+      <h2 id="wasserkraft">Wasserkraft</h2>
+      <p>
+        Für die Wasserkraftanlagen im Stadtgebiet gibt es keine öffentlichen Messwerte. Wir schätzen ihre Leistung aus dem Abfluss der
+        Flüsse: Je Anlage gilt Leistung = Nennleistung × min(1, Abfluss ÷ Ausbauabfluss). Führt der Fluss mindestens den
+        Ausbauabfluss, läuft die Anlage mit voller Leistung, darunter entsprechend weniger. Den Abfluss messen die Pegel Türkheim
+        (Wertach) und Langerringen (Singold) des Bayerischen Landesamts für Umwelt alle 15 Minuten; wir rufen sie einmal je Stunde ab.
+      </p>
+      {meta.status === 'ok' ? (
+        <ul data-testid="hydro-assumptions">
+          <li>
+            Kalibrierung: Der Ausbauabfluss je Pegel ist so gewählt, dass im Mittel der letzten{' '}
+            {formatNumber(meta.data.assumptions.hydro.calibrationYears)} vollen Jahre{' '}
+            {formatNumber(meta.data.assumptions.hydro.fullLoadHours)} Volllaststunden herauskommen. Quelle:{' '}
+            {meta.data.assumptions.hydro.source}.
+          </li>
+          {meta.data.assumptions.hydro.gauges.map((gauge) => (
+            <li key={gauge.key}>
+              {gauge.name} ({gauge.river}):{' '}
+              {gauge.designFlowM3s === null ? 'noch nicht kalibriert' : `Ausbauabfluss ${formatNumber(gauge.designFlowM3s, 1)} m³/s`}
+            </li>
+          ))}
+          <li>
+            Pegelwerte, die älter als {formatNumber(meta.data.assumptions.hydro.maxAgeMinutes)} Minuten sind, gelten nicht mehr als
+            „jetzt“. Fehlt ein Pegel, zeigen wir keine Zahl statt einer zu kleinen Summe.
+          </li>
+        </ul>
+      ) : null}
+      <p>
+        Das Marktstammdatenregister führt für Schwabmünchen weniger Anlagen und weniger Leistung
+        {hydro.status === 'ok' ? ` (${formatNumber(hydro.data.units)} Anlagen, ${formatNumber(hydro.data.capacityKw)} kW)` : ''} als der
+        Energienutzungsplan (8 Anlagen, 5.170 kW, 21.361 MWh im Jahr). Wir rechnen mit den Anlagen aus dem Register und übernehmen aus
+        dem Energienutzungsplan nur das Verhältnis von Erzeugung zu Leistung.
+      </p>
+      <p>
+        Grenzen: Der Pegel Türkheim liegt rund 20 Kilometer flussaufwärts und ist durch Kraftwerksbetrieb beeinflusst. Kalibriert
+        wird mit Tagesmitteln, gerechnet mit 15-Minuten-Werten; bei schwankendem Abfluss weicht die Jahressumme deshalb leicht ab.
+        Restwasser, Revisionen und Hochwasserabschaltungen bildet das Modell nicht einzeln ab. Wir zeigen nur die Summe aller
+        Anlagen. Die Wasserkraft zählt bisher nicht in die Eigenversorgungsquote.
+      </p>
       <h2 id="strommix">Strommix der Stadt</h2>
       <p>
         Die Karte „Strommix der Stadt“ auf der Startseite zeigt alle Erzeugungsanlagen in Betrieb, die das Marktstammdatenregister
         für Schwabmünchen führt: Sonne, Wasserkraft, Wind und Blockheizkraftwerke (Erdgas, Biogas, Klärgas und andere Gase). Die
         Balken zeigen die installierte Leistung, nicht die Erzeugung: Ein Blockheizkraftwerk läuft, wenn Wärme gebraucht wird, eine
         Solaranlage, wenn die Sonne scheint. Wie viel die anderen Anlagen gerade liefern, wissen wir nicht. Nur für die Sonne
-        steht daneben unsere Schätzung der aktuellen Leistung.
+        und, geschätzt aus Abflusspegeln, die Wasserkraft steht daneben unsere Schätzung der aktuellen Leistung.
       </p>
       <p>
         Gibt es von einer Art weniger als drei Anlagen, nennen wir nur die Anzahl und keine Leistung, damit sich nichts auf eine
