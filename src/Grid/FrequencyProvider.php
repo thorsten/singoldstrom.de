@@ -63,11 +63,15 @@ final readonly class FrequencyProvider
         }
 
         if ($now->getTimestamp() >= $state['retryAt']) {
+            // Reserve the fetch before it starts: visitors who arrive while it runs get the last value (or none)
+            // instead of each calling Energy-Charts themselves
+            $state['retryAt'] = $now->getTimestamp() + $this->cacheSeconds;
+            $this->cache->save($item->set($state));
             try {
                 $state = $this->fetch($now);
             } catch (HttpClientException|RuntimeException $exception) {
                 $wait = $exception instanceof RateLimitedException ? $exception->retryAfterSeconds : null;
-                $state['retryAt'] = $now->getTimestamp() + ($wait ?? $this->cacheSeconds);
+                $state['retryAt'] = $now->getTimestamp() + max($wait ?? 0, $this->cacheSeconds);
             }
             $this->cache->save($item->set($state));
         }

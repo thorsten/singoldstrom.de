@@ -20,12 +20,17 @@ final readonly class EnergyChartsRequest
 
     /**
      * @param array<string, string> $query
+     * @param int $timeoutSeconds idle timeout; the whole request may take twice as long
      *
      * @return array<array-key, mixed>
      */
-    public function get(string $path, array $query): array
+    public function get(string $path, array $query, int $timeoutSeconds = 15): array
     {
-        $response = $this->httpClient->request('GET', self::BASE_URL . $path, ['query' => $query, 'timeout' => 15]);
+        $response = $this->httpClient->request('GET', self::BASE_URL . $path, [
+            'query' => $query,
+            'timeout' => $timeoutSeconds,
+            'max_duration' => 2 * $timeoutSeconds,
+        ]);
         $status = $response->getStatusCode();
         if (429 === $status) {
             $retryAfter = $response->getHeaders(false)['retry-after'][0] ?? 'unknown';

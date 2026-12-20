@@ -28,11 +28,21 @@ final class FrequencyProviderTest extends TestCase
 
     private MockClock $clock;
 
+    /** @var (callable(): void)|null runs while the request to Energy-Charts is under way */
+    private $duringRequest = null;
+
+    /** @var list<array<string, mixed>> */
+    private array $options = [];
+
     private function provider(): FrequencyProvider
     {
         $this->clock = new MockClock(self::NOW);
-        $client = new MockHttpClient(function (string $_method, string $url): MockResponse {
+        $client = new MockHttpClient(function (string $_method, string $url, array $options): MockResponse {
             $this->urls[] = $url;
+            $this->options[] = $options;
+            if (null !== $this->duringRequest) {
+                ($this->duringRequest)();
+            }
 
             return array_shift($this->answers) ?? new MockResponse((string) file_get_contents(self::FIXTURE));
         });
@@ -150,6 +160,65 @@ final class FrequencyProviderTest extends TestCase
         }
 
         static::assertCount(1, $this->urls);
+    }
+
+    public function testAVisitorArrivingDuringTheFetchDoesNotFetchAgain(): void
+    {
+        $provider = $this->provider();
+        $provider->frequency();
+        $this->clock->sleep(31);
+        $concurrent = null;
+        $this->duringRequest = function () use ($provider, &$concurrent): void {
+            $this->duringRequest = null;
+            $concurrent = $provider->frequency();
+        };
+
+        $provider->frequency();
+
+        static::assertCount(2, $this->urls);
+        // The second visitor gets the last value instead of waiting for Energy-Charts
+        static::assertIsArray($concurrent);
+        static::assertSame(50.023, $concurrent['hz']);
+    }
+
+    public function testAVisitorArrivingDuringTheFirstFetchGetsNoValueAndDoesNotFetch(): void
+    {
+        $provider = $this->provider();
+        $failed = false;
+        $this->duringRequest = function () use ($provider, &$failed): void {
+            $this->duringRequest = null;
+            try {
+                $provider->frequency();
+            } catch (FrequencyUnavailableException) {
+                $failed = true;
+            }
+        };
+
+        $provider->frequency();
+
+        static::assertCount(1, $this->urls);
+        static::assertTrue($failed);
+    }
+
+    public function testRetryAfterZeroStillWaitsForTheCacheTime(): void
+    {
+        $provider = $this->provider();
+        $this->answers = [null, new MockResponse('', ['http_code' => 429, 'response_headers' => ['Retry-After: 0']])];
+        $provider->frequency();
+        $this->clock->sleep(31);
+        $provider->frequency();
+        $this->clock->sleep(5);
+        $provider->frequency();
+
+        static::assertCount(2, $this->urls);
+    }
+
+    public function testTheRequestCannotBlockAWorkerForLong(): void
+    {
+        $this->provider()->frequency();
+
+        static::assertSame(5.0, $this->options[0]['timeout']);
+        static::assertSame(10.0, $this->options[0]['max_duration']);
     }
 
     public function testRespectsRetryAfter(): void
