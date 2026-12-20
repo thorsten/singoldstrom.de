@@ -316,9 +316,9 @@ Wie 5.1, mit `app:charging:extract` → `POST /api/internal/import/charging`.
   - ~~Saisonale Startseite~~: entfällt (Entscheidung des Betreibers am 19.12.2026), das Wärmepumpen-Wetter steht das ganze Jahr am Ende der Startseite
 - [x] **Jahresrückblick:** `/rueckblick` mit Jahressumme, Monaten, Zubau, CO₂ und E-Auto-Anteil, aus den Referenzjahr-Dateien (umgesetzt am 19.12.2026, gleicher Entwurf; der Wochenrückblick aus den Ideen entfällt vorerst)
 - [x] **Balkonkraftwerke:** eigene Karte auf der Startseite mit Anzahl, Leistung und Zubau je Jahr (umgesetzt am 19.12.2026, gleicher Entwurf)
-- [ ] Schritte des Betreibers:
+- [x] Schritte des Betreibers:
   - Nichts mehr von Hand im Januar: Ab dem 8. Januar baut der Server die Referenzdatei des Vorjahres selbst (`var/review/`, im Cron der Einstrahlung, sichtbar auf `/status`). Wer möchte, kann weiterhin eine Datei mit `app:scenario:build-reference` einchecken; die hat Vorrang
-  - Nach dem Deploy auf `/status` prüfen, dass „Temperatur (Open-Meteo)“ grün ist (der erste Lauf holt das Archiv ab 1.1.2025)
+  - Nach dem Deploy auf `/status` prüfen, dass „Temperatur (Open-Meteo)“ grün ist (der erste Lauf holt das Archiv ab 1.1.2025) (erledigt am 20.12.2026)
 
 ### Phase 10 – Ladesäulen live (AFIR / Mobilithek)
 Grundlage: Art. 20 AFIR (VO (EU) 2023/1804). Betreiber öffentlich zugänglicher Ladepunkte müssen seit 14.04.2025 statische und dynamische Daten kostenfrei und diskriminierungsfrei über den nationalen Zugangspunkt bereitstellen, in Deutschland die Mobilithek; seit 14.04.2026 im Format DATEX II (deutsches AFIR-Recharging-Profil). Dynamische Daten (Status frei/belegt/außer Betrieb, Ad-hoc-Preis) sind innerhalb einer Minute zu aktualisieren, statische innerhalb von 24 Stunden.
