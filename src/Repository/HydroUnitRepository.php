@@ -6,6 +6,7 @@ namespace App\Repository;
 
 use App\Entity\HydroUnit;
 use App\Enum\UnitStatus;
+use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -34,5 +35,17 @@ class HydroUnitRepository extends ServiceEntityRepository
     public function findOperating(): array
     {
         return $this->findBy(['status' => UnitStatus::Operating]);
+    }
+
+    /**
+     * Units that were in operation on the given day, including units decommissioned since.
+     *
+     * @return list<HydroUnit>
+     */
+    public function findOperatingOn(DateTimeImmutable $day): array
+    {
+        return array_values(array_filter($this->findAll(), static fn(HydroUnit $unit): bool => $unit->operatedOn(
+            $day,
+        )));
     }
 }

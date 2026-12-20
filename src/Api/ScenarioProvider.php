@@ -6,6 +6,7 @@ namespace App\Api;
 
 use App\Entity\PvUnit;
 use App\Entity\StorageUnit;
+use App\Hydro\HydroProvider;
 use App\Repository\PvUnitRepository;
 use App\Repository\StorageUnitRepository;
 use App\Scenario\ReferenceYear;
@@ -25,6 +26,7 @@ final readonly class ScenarioProvider
         private WindPowerCurve $wind,
         #[Autowire('%app.scenario.round_trip_efficiency%')]
         private float $roundTripEfficiency,
+        private HydroProvider $hydro,
     ) {}
 
     /**
@@ -39,6 +41,7 @@ final readonly class ScenarioProvider
 
         $pv = $this->pvUnits->findOperating();
         $storage = $this->storageUnits->findOperating();
+        $hydroKw = $this->hydro->meanKw();
 
         return [
             ...$reference,
@@ -50,6 +53,8 @@ final readonly class ScenarioProvider
                     1,
                 ),
                 'storageUnits' => count($storage),
+                // Hydropower has no hourly series: its expected annual yield as a constant band
+                'hydroKw' => $hydroKw,
             ],
             'assumptions' => [
                 'roundTripEfficiency' => $this->roundTripEfficiency,
@@ -57,6 +62,7 @@ final readonly class ScenarioProvider
                 'gridCharging' => false,
                 // The imagined wind turbine; null when the reference year has no wind series
                 'wind' => null === $reference['windPerKw'] ? null : $this->wind->assumptions(),
+                'hydro' => $hydroKw <= 0.0 ? null : [...$this->hydro->assumptions(), 'constant' => true],
             ],
         ];
     }

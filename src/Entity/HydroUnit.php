@@ -80,6 +80,26 @@ class HydroUnit
         return $unit;
     }
 
+    /**
+     * Whether the unit was in operation on the given day. Without a commissioning date it counts as long in
+     * operation; a unit that is out of operation without a date never counts, because nobody knows since when.
+     */
+    public function operatedOn(DateTimeImmutable $day): bool
+    {
+        if (UnitStatus::Planned === $this->status) {
+            return false;
+        }
+        $date = $day->format('Y-m-d');
+        if (null !== $this->commissionedAt && $this->commissionedAt->format('Y-m-d') > $date) {
+            return false;
+        }
+        if (null === $this->decommissionedAt) {
+            return UnitStatus::Operating === $this->status;
+        }
+
+        return $this->decommissionedAt->format('Y-m-d') > $date;
+    }
+
     public function apply(HydroUnitRecord $record, DateTimeImmutable $importedAt): void
     {
         $this->grossKw = $record->grossKw;

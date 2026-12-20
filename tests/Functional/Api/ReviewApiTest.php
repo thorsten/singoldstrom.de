@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Api;
 
+use App\Entity\HydroUnit;
+use Doctrine\ORM\EntityManagerInterface;
+
 final class ReviewApiTest extends ApiTestCase
 {
     public function testListsOnlyCompleteYears(): void
@@ -42,8 +45,29 @@ final class ReviewApiTest extends ApiTestCase
         static::assertSame(['added' => 0, 'addedKwp' => null], $data['buildout']['balcony']);
         static::assertSame(2024, $data['co2']['factorYear']);
         static::assertEqualsWithDelta($sum * 0.4, $data['co2']['tonnes'], 1.0);
+        // Both hydropower units of the fixture were operating on 31.12.2025: 161 kW × 4,132 h
+        static::assertSame(
+            ['units' => 2, 'capacityKw' => 161.0, 'annualMwh' => 665.0, 'fullLoadHours' => 4132],
+            $data['hydro'],
+        );
+        // From the published 665 MWh × 400 g/kWh (test config), so both figures on the page fit together
+        static::assertSame(266.0, $data['co2']['hydroTonnes']);
         static::assertNull($data['evShare']);
         static::assertSame('Open-Meteo Archiv, Schätzung ohne Satellitenkorrektur', $data['source']);
+    }
+
+    public function testReviewWithoutHydropower(): void
+    {
+        $this->world(withEstimates: false);
+        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        static::assertInstanceOf(EntityManagerInterface::class, $entityManager);
+        $entityManager->createQuery('DELETE FROM ' . HydroUnit::class)->execute();
+
+        $data = $this->get('/api/review/2025');
+
+        static::assertNull($data['hydro']);
+        static::assertNull($data['co2']['hydroTonnes']);
+        static::assertIsFloat($data['co2']['tonnes']);
     }
 
     public function testYearWithoutPreviousYear(): void

@@ -9,13 +9,15 @@ use App\Api\BuildoutProvider;
 use App\Api\Co2Factor;
 use App\Api\LocalTime;
 use App\Entity\EvShare;
+use App\Hydro\HydroProvider;
 use App\Repository\EvShareRepository;
 use DateTimeImmutable;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Year review: PV energy from the archive-based reference year × fleet capacity of each day, plus buildout, CO2 and
- * the electric car share of the year.
+ * the electric car share of the year. Hydropower comes as its own figure (expected annual yield of the units
+ * operating at the end of the year); it has no monthly values and stays out of the PV figures.
  *
  * @phpstan-type Month array{month: string, energyMwh: float}
  * @phpstan-type Review array{
@@ -26,7 +28,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  *     bestMonth: Month,
  *     worstMonth: Month,
  *     buildout: array{addedKwp: float, addedUnits: int, addedStorageKwh: float, addedChargePoints: int, balcony: array{added: int, addedKwp: ?float}},
- *     co2: array{tonnes: float, factorYear: int}|null,
+ *     hydro: array{units: int, capacityKw: float, annualMwh: float, fullLoadHours: int}|null,
+ *     co2: array{tonnes: float, hydroTonnes: ?float, factorYear: int}|null,
  *     evShare: array{from: array{period: string, sharePercent: float}, to: array{period: string, sharePercent: float}}|null,
  *     source: string
  * }
@@ -48,6 +51,7 @@ final readonly class ReviewProvider
         private LocalTime $time,
         #[Autowire('%app.ev_share.municipalities%')]
         private array $municipalities,
+        private HydroProvider $hydro,
     ) {}
 
     /**
@@ -78,6 +82,7 @@ final readonly class ReviewProvider
         usort($sorted, static fn(array $a, array $b): int => $b['energyMwh'] <=> $a['energyMwh']);
         $co2Meta = $this->co2->meta();
         $tonnes = $this->co2->tonnes($total);
+        $hydro = $this->hydro->onDay(new DateTimeImmutable(sprintf('%d-12-31', $year), $this->time->zone));
 
         return [
             'year' => $year,
@@ -89,10 +94,15 @@ final readonly class ReviewProvider
             'bestMonth' => $sorted[0],
             'worstMonth' => $sorted[count($sorted) - 1],
             'buildout' => $this->buildout($year),
+            'hydro' => $hydro,
             'co2' =>
                 null === $co2Meta || null === $tonnes
                     ? null
-                    : ['tonnes' => round($tonnes, 1), 'factorYear' => $co2Meta['year']],
+                    : [
+                        'tonnes' => round($tonnes, 1),
+                        'hydroTonnes' => null === $hydro ? null : $this->hydro->co2Tonnes($hydro['annualMwh']),
+                        'factorYear' => $co2Meta['year'],
+                    ],
             'evShare' => $this->evShare($year),
             'source' => self::SOURCE,
         ];

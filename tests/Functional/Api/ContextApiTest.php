@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Api;
 
 use App\Entity\EvShare;
+use App\Entity\HydroUnit;
 use App\Entity\ImportRun;
 use App\Enum\ImportType;
 use App\Scenario\ReferenceYear;
@@ -99,15 +100,52 @@ final class ContextApiTest extends ApiTestCase
         static::assertSame([10.0, 12.0, 11.0], $data['consumptionKw']);
         // Operating units of the fixture: 9.86 + 14.4 + 749.5 + 0.8 + 6.2 kWp
         static::assertSame(
-            ['pvKwp' => 780.8, 'pvUnits' => 5, 'storageKwh' => 24.6, 'storageUnits' => 3],
+            // Hydropower: 161 kW × 4,132 h ÷ 8,760 h as a constant band
+            ['pvKwp' => 780.8, 'pvUnits' => 5, 'storageKwh' => 24.6, 'storageUnits' => 3, 'hydroKw' => 75.9],
             $data['current'],
         );
         // A reference year built before wind was added: no wind series, no wind assumptions, no wind slider
         static::assertNull($data['windPerKw']);
         static::assertSame(
-            ['roundTripEfficiency' => 0.9, 'strategy' => 'greedy', 'gridCharging' => false, 'wind' => null],
+            [
+                'roundTripEfficiency' => 0.9,
+                'strategy' => 'greedy',
+                'gridCharging' => false,
+                'wind' => null,
+                'hydro' => [
+                    'fullLoadHours' => 4132,
+                    'source' => 'Energienutzungsplan (bifa, 27.03.2025), Tabelle 29: 21.361 MWh/a bei 5.170 kW',
+                    'constant' => true,
+                ],
+            ],
             $data['assumptions'],
         );
+    }
+
+    public function testScenarioWithoutHydropowerHasNoBand(): void
+    {
+        $this->world(withEstimates: false);
+        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        static::assertInstanceOf(EntityManagerInterface::class, $entityManager);
+        $entityManager->createQuery('DELETE FROM ' . HydroUnit::class)->execute();
+        $file = (string) tempnam(sys_get_temp_dir(), 'ref');
+        file_put_contents($file, json_encode([
+            'year' => 2025,
+            'pvPerKwp' => [0.0, 0.5, 0.1],
+            'consumptionKw' => [10.0, 12.0, 11.0],
+        ]));
+        static::getContainer()->set(ReferenceYear::class, new ReferenceYear($file));
+
+        try {
+            $data = $this->get('/api/scenario');
+        } finally {
+            unlink($file);
+        }
+
+        static::assertIsArray($data['current']);
+        static::assertIsArray($data['assumptions']);
+        static::assertSame(0.0, $data['current']['hydroKw']);
+        static::assertNull($data['assumptions']['hydro']);
     }
 
     public function testScenarioDeliversTheWindSeriesAndTheImaginedTurbine(): void

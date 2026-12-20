@@ -1555,7 +1555,7 @@
     "/api/hydro": {
       "get": {
         "summary": "Wasserkraft: installierte Leistung und erwarteter Jahresertrag aller Wasserkraftanlagen, nur als Summe",
-        "description": "Kein aktueller Wert: Abflussdaten der Pegel dürfen nicht automatisch abgerufen werden. annualMwh = capacityKw × assumptions.fullLoadHours.",
+        "description": "Kein aktueller Wert: Abflussdaten der Pegel dürfen nicht automatisch abgerufen werden. annualMwh = capacityKw × assumptions.fullLoadHours. co2Tonnes ist das vermiedene CO₂ des Jahresertrags (null ohne Emissionsfaktor).",
         "responses": {
           "200": {
             "description": "Erfolg",
@@ -1564,11 +1564,30 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "units": { "type": "integer" },
-                    "capacityKw": { "type": "number" },
-                    "annualMwh": { "type": "number" },
-                    "consumptionShare": { "type": ["number", "null"] },
-                    "assumptions": { "type": "object" }
+                    "units": {
+                      "type": "integer"
+                    },
+                    "capacityKw": {
+                      "type": "number"
+                    },
+                    "annualMwh": {
+                      "type": "number"
+                    },
+                    "consumptionShare": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "co2Tonnes": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "assumptions": {
+                      "type": "object"
+                    }
                   }
                 },
                 "example": {
@@ -1576,6 +1595,7 @@
                   "capacityKw": 2760.0,
                   "annualMwh": 11404.0,
                   "consumptionShare": 0.1491,
+                  "co2Tonnes": 3923.0,
                   "assumptions": {
                     "fullLoadHours": 4132,
                     "source": "Energienutzungsplan (bifa, 27.03.2025), Tabelle 29: 21.361 MWh/a bei 5.170 kW"
@@ -1730,7 +1750,7 @@
     "/api/scenario": {
       "get": {
         "summary": "Gedankenspiel: Eigenversorgung mit mehr Photovoltaik, Speicher und gedachten Windrädern",
-        "description": "Listen im Beispiel sind auf drei Einträge gekürzt. windPerKw (Ertrag je kW Windleistung und Stunde) und assumptions.wind sind null, wenn das Referenzjahr keinen Wind enthält. In Schwabmünchen steht kein Windrad; die Reihe folgt einer allgemeinen Kennlinie.",
+        "description": "Listen im Beispiel sind auf drei Einträge gekürzt. windPerKw (Ertrag je kW Windleistung und Stunde) und assumptions.wind sind null, wenn das Referenzjahr keinen Wind enthält. In Schwabmünchen steht kein Windrad; die Reihe folgt einer allgemeinen Kennlinie. current.hydroKw ist der erwartete Jahresertrag der Wasserkraft als gleichmäßiges Band (kW, 0 ohne Anlagen); assumptions.hydro nennt die Volllaststunden dahinter.",
         "responses": {
           "200": {
             "description": "Erfolg",
@@ -1783,7 +1803,8 @@
                     "pvKwp": 25100,
                     "pvUnits": 2045,
                     "storageKwh": 26000,
-                    "storageUnits": 898
+                    "storageUnits": 898,
+                    "hydroKw": 1301.9
                   },
                   "assumptions": {
                     "roundTripEfficiency": 0.9,
@@ -1794,6 +1815,11 @@
                       "hubHeightM": 160,
                       "maxTurbines": 5,
                       "lossFactor": 0.85
+                    },
+                    "hydro": {
+                      "fullLoadHours": 4132,
+                      "source": "Energienutzungsplan (bifa, 27.03.2025), Tabelle 29: 21.361 MWh/a bei 5.170 kW",
+                      "constant": true
                     }
                   }
                 }
@@ -1849,7 +1875,7 @@
     "/api/review/{year}": {
       "get": {
         "summary": "Jahresrückblick",
-        "description": "Listen im Beispiel sind auf drei Einträge gekürzt.",
+        "description": "Listen im Beispiel sind auf drei Einträge gekürzt. hydro ist der erwartete Jahresertrag der Wasserkraftanlagen, die am 31.12. des Jahres in Betrieb waren (null ohne Anlagen); energyMwh und months zählen nur Sonnenstrom. co2.hydroTonnes ist der Anteil der Wasserkraft.",
         "parameters": [
           {
             "name": "year",
@@ -1889,6 +1915,12 @@
                     },
                     "buildout": {
                       "type": "object"
+                    },
+                    "hydro": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
                     },
                     "co2": {
                       "type": "object"
@@ -1940,8 +1972,15 @@
                       "addedKwp": 95.2
                     }
                   },
+                  "hydro": {
+                    "units": 6,
+                    "capacityKw": 2760.0,
+                    "annualMwh": 11404.0,
+                    "fullLoadHours": 4132
+                  },
                   "co2": {
                     "tonnes": 9140.1,
+                    "hydroTonnes": 3923.0,
                     "factorYear": 2025
                   },
                   "evShare": {

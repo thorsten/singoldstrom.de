@@ -22,6 +22,8 @@ final class HydroApiTest extends ApiTestCase
         static::assertSame(665.0, $data['annualMwh']);
         // of 76,500 MWh annual consumption
         static::assertSame(0.0087, $data['consumptionShare']);
+        // 665.252 MWh × 400 g/kWh (test config)
+        static::assertSame(266.0, $data['co2Tonnes']);
         static::assertSame(
             [
                 'fullLoadHours' => 4132,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Hydro;
 
+use App\Api\Co2Factor;
 use App\Consumption\ConsumptionEstimator;
 use App\Consumption\DayTypeResolver;
 use App\Consumption\LoadProfiles;
@@ -30,11 +31,12 @@ final class HydroProviderTest extends TestCase
     /**
      * @param list<HydroUnit> $operating
      */
-    private function provider(array $operating, float $householdsMwh = 17_300.0): HydroProvider
+    private function provider(array $operating, float $householdsMwh = 17_300.0, ?float $co2 = 400.0): HydroProvider
     {
         $units = self::createStub(HydroUnitRepository::class);
         // findOperating() already leaves out decommissioned units
         $units->method('findOperating')->willReturn($operating);
+        $units->method('findOperatingOn')->willReturn($operating);
 
         return new HydroProvider(
             $units,
@@ -49,6 +51,7 @@ final class HydroProviderTest extends TestCase
                 0.5,
                 'Europe/Berlin',
             ),
+            new Co2Factor($co2, 2024, 'Quelle CO2', null),
         );
     }
 
@@ -82,5 +85,44 @@ final class HydroProviderTest extends TestCase
     public function testNoShareWithoutConsumption(): void
     {
         static::assertNull($this->provider([self::unit('SEE1', 100.0)], 0.0)->hydro()['consumptionShare']);
+    }
+
+    public function testFiguresMultiplyNetCapacityWithFullLoadHours(): void
+    {
+        $figures = $this->provider([])->figures([self::unit('SEE1', 2000.0), self::unit('SEE2', 760.0)]);
+
+        static::assertSame(['units' => 2, 'capacityKw' => 2760.0, 'annualMwh' => 11_404.0], $figures);
+    }
+
+    public function testMeanPowerIsTheAnnualYieldSpreadOverTheYear(): void
+    {
+        // 2,760 kW × 4,132 h ÷ 8,760 h = 1,301.9 kW
+        static::assertSame(1301.9, $this->provider([self::unit('SEE1', 2000.0), self::unit('SEE2', 760.0)])->meanKw());
+    }
+
+    public function testNoUnitsMeanNoBandAndNoYearFigures(): void
+    {
+        static::assertSame(0.0, $this->provider([])->meanKw());
+        static::assertNull($this->provider([])->onDay(new DateTimeImmutable('2025-12-31')));
+    }
+
+    public function testFiguresOfADayCarryTheFullLoadHours(): void
+    {
+        static::assertSame(
+            ['units' => 1, 'capacityKw' => 100.0, 'annualMwh' => 413.0, 'fullLoadHours' => 4132],
+            $this->provider([self::unit('SEE1', 100.0)])->onDay(new DateTimeImmutable('2025-12-31')),
+        );
+    }
+
+    public function testAvoidedCo2OfTheAnnualYield(): void
+    {
+        // 413.2 MWh × 400 g/kWh = 165.28 t
+        static::assertSame(165.0, $this->provider([self::unit('SEE1', 100.0)])->hydro()['co2Tonnes']);
+        static::assertSame(165.3, $this->provider([self::unit('SEE1', 100.0)])->co2Tonnes(413.2));
+    }
+
+    public function testNoCo2WithoutFactor(): void
+    {
+        static::assertNull($this->provider([self::unit('SEE1', 100.0)], co2: null)->hydro()['co2Tonnes']);
     }
 }
