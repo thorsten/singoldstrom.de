@@ -93,6 +93,29 @@ final class HndClientTest extends TestCase
         self::client('<html><body><p>Wartung</p></body></html>')->fetch('https://hnd.test/x');
     }
 
+    public function testWaterLevelTableThrows(): void
+    {
+        $html = str_replace('Abfluss m³/s', 'Wasserstand cm', self::table(self::row('20.12.2026 11:30', '123')));
+
+        try {
+            self::client($html)->fetch('https://hnd.test/x');
+            static::fail('A water level table must be rejected');
+        } catch (RuntimeException $e) {
+            static::assertSame('HND page has no discharge table', $e->getMessage());
+        }
+    }
+
+    public function testRequestHasIdleTimeoutAndTotalDurationCap(): void
+    {
+        $response = new MockResponse(self::table(self::row('20.12.2026 11:30', '5,0')));
+
+        new HndClient(new MockHttpClient($response), 'Europe/Berlin')->fetch('https://hnd.test/x');
+
+        $options = $response->getRequestOptions();
+        static::assertEquals(30, $options['timeout']);
+        static::assertEquals(45, $options['max_duration']);
+    }
+
     public function testTableWithoutAnyValidRowThrows(): void
     {
         $this->expectException(RuntimeException::class);

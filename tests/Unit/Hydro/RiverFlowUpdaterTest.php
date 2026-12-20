@@ -23,7 +23,7 @@ final class RiverFlowUpdaterTest extends TestCase
     {
         $rows = self::createStub(RiverFlowRepository::class);
         $rows->method('upsert')->willThrowException(new LogicException('database gone'));
-        $html = '<table  class="tblsort"><tbody><tr><td >17.12.2026 11:45</td><td >5,0</td></tr></tbody></table>';
+        $html = '<table  class="tblsort"><thead><tr><th>Datum</th><th>Abfluss m³/s</th></tr></thead><tbody><tr><td >17.12.2026 11:45</td><td >5,0</td></tr></tbody></table>';
         $dispatched = [];
         $dispatcher = self::createStub(EventDispatcherInterface::class);
         $dispatcher
