@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import type { Balcony, HeatPump, BestTimes, Buildout, Generation, Market, Meta, Municipal, Records, Segments, Summary } from '../api/types';
+import { CityMixCard } from '../components/dashboard/CityMixCard';
 import { BestTimesCard } from '../components/dashboard/BestTimesCard';
 import { GreenHint } from '../components/dashboard/GreenHint';
 import { HeatPumpCard } from '../components/dashboard/HeatPumpCard';
@@ -107,6 +108,7 @@ export function HomePage() {
           <MunicipalSection data={municipal.data} />
         </div>
       ) : null}
+      <CityMixCard />
       {/* Wärmepumpen-Wetter steht das ganze Jahr am Ende (Entscheidung des Betreibers) */}
       {heatPump.status === 'ok' ? (
         <div className="container-page mt-8">

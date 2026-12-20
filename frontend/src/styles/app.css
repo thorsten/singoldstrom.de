@@ -61,6 +61,10 @@
   --sg-mix-coal: #ee7fac;
   --sg-mix-gas: #6a4ce2;
   --sg-mix-other: #f47230;
+  /* Anlagenkarte: Biomasse, Blockheizkraftwerke, Wind (von den übrigen Ebenen möglichst weit entfernt) */
+  --sg-map-biomass: #d6337f;
+  --sg-map-thermal: #f47230;
+  --sg-map-wind: #6a4ce2;
   /* Preis-Heatmap: negative Preise, bewusst kein Ton der Skala --sg-score-* */
   --sg-price-negative: #6a4ce2;
 }
@@ -111,6 +115,9 @@
   --sg-mix-coal: #e24d8b;
   --sg-mix-gas: #9887ef;
   --sg-mix-other: #e76624;
+  --sg-map-biomass: #e24d8b;
+  --sg-map-thermal: #e76624;
+  --sg-map-wind: #9887ef;
   --sg-price-negative: #9887ef;
 }
 

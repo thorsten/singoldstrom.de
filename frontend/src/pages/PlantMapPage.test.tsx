@@ -30,13 +30,39 @@ describe('PlantMapPage', () => {
     expect(document.title).toBe('Anlagenkarte – Singoldstrom');
     expect(screen.getByRole('heading', { level: 1, name: 'Anlagenkarte' })).toBeInTheDocument();
     expect(await screen.findByTestId('tiles')).toHaveAttribute('data-url', '/tiles/{z}/{x}/{y}.png');
-    // 4 plants + 3 charging stations
-    expect(screen.getAllByTestId('marker')).toHaveLength(7);
+    // 6 plants + 3 charging stations
+    expect(screen.getAllByTestId('marker')).toHaveLength(9);
     const layers = screen.getByRole('group', { name: 'Ebenen' });
-    for (const label of ['PV-Dach (Gewerbe und Stadt)', 'PV-Freifläche', 'Wasserkraft', 'Batteriespeicher', 'Ladesäulen']) {
+    for (const label of [
+      'PV-Dach (Gewerbe und Stadt)',
+      'PV-Freifläche',
+      'Wasserkraft',
+      'Biogas und Biomasse',
+      'Blockheizkraftwerke',
+      'Windkraft',
+      'Batteriespeicher',
+      'Ladesäulen',
+    ]) {
       expect(within(layers).getByRole('checkbox', { name: new RegExp(label.replace(/[()]/g, '.')) })).toBeChecked();
     }
-    expect(within(list()).getAllByRole('listitem')).toHaveLength(4);
+    expect(within(list()).getAllByRole('listitem')).toHaveLength(6);
+  });
+
+  it('shows biomass and combined heat and power units of organisations', async () => {
+    mockApi();
+    render(<App path="/karte" />);
+    const items = within(await screen.findByRole('list', { name: 'Einzeln gezeigte Anlagen' })).getAllByRole('listitem');
+
+    expect(items[4]).toHaveTextContent('Blockheizkraftwerk');
+    expect(items[4]).toHaveTextContent('600 kW');
+    expect(items[4]).toHaveTextContent('Betreiber: Fiktiv Wärme GmbH');
+    expect(items[5]).toHaveTextContent('Biogas/Biomasse');
+    expect(items[5]).toHaveTextContent('50 kW');
+    expect(screen.getByRole('checkbox', { name: /Biogas und Biomasse \(1\)/ })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /Windkraft \(0\)/ })).toBeChecked();
+
+    await userEvent.click(screen.getByRole('checkbox', { name: /Blockheizkraftwerke/ }));
+    expect(within(list()).getAllByRole('listitem')).toHaveLength(5);
   });
 
   it('shows type, capacity, start, operator only for organisations and the register link', async () => {
@@ -65,10 +91,10 @@ describe('PlantMapPage', () => {
     await screen.findByTestId('map');
 
     await userEvent.click(screen.getByRole('checkbox', { name: /Ladesäulen/ }));
-    expect(screen.getAllByTestId('marker')).toHaveLength(4);
+    expect(screen.getAllByTestId('marker')).toHaveLength(6);
     await userEvent.click(screen.getByRole('checkbox', { name: /Wasserkraft/ }));
-    expect(screen.getAllByTestId('marker')).toHaveLength(3);
-    expect(within(list()).getAllByRole('listitem')).toHaveLength(3);
+    expect(screen.getAllByTestId('marker')).toHaveLength(5);
+    expect(within(list()).getAllByRole('listitem')).toHaveLength(5);
     expect(screen.getByRole('checkbox', { name: /Wasserkraft/ })).not.toBeChecked();
   });
 
@@ -80,7 +106,8 @@ describe('PlantMapPage', () => {
 
     // 400 kW is larger than 120 kW
     expect(radius(0)).toBeGreaterThan(radius(1));
-    expect(new Set(markers.slice(0, 4).map((marker) => marker.getAttribute('data-color'))).size).toBe(4);
+    // Six plants of six kinds: six colours
+    expect(new Set(markers.slice(0, 6).map((marker) => marker.getAttribute('data-color'))).size).toBe(6);
   });
 
   it('explains the aggregate and the privacy rule and names the source', async () => {
@@ -88,10 +115,26 @@ describe('PlantMapPage', () => {
     render(<App path="/karte" />);
 
     expect(await screen.findByText(/Zusammengefasst für das ganze Stadtgebiet/)).toHaveTextContent(
-      '1.980 weitere Solaranlagen mit 18,2 MWp, 902 Batteriespeicher mit 9,8 MWh und 3 Wasserkraftanlagen mit 62 kW',
+      '1.980 weitere Solaranlagen mit 18,2 MWp, 902 Batteriespeicher mit 9,8 MWh, 3 Wasserkraftanlagen mit 62 kW und 18 weitere Blockheizkraftwerke und Biomasseanlagen mit 4.330 kW',
     );
     expect(screen.getByText('Kleinere und private Anlagen werden aus Datenschutzgründen nur zusammengefasst für das ganze Stadtgebiet gezeigt.')).toBeInTheDocument();
     expect(screen.getByText(/Marktstammdatenregister, Bundesnetzagentur/)).toBeInTheDocument();
+  });
+
+  it('counts few other generation units without their capacity', async () => {
+    mockApi({ '/api/plants': { ...plants, aggregate: { ...plants.aggregate, generation: { units: 2, kw: null } } } });
+    render(<App path="/karte" />);
+
+    const text = await screen.findByText(/Zusammengefasst für das ganze Stadtgebiet/);
+    expect(text).toHaveTextContent('und 2 weitere Blockheizkraftwerke und Biomasseanlagen.');
+    expect(text).not.toHaveTextContent('Biomasseanlagen mit');
+  });
+
+  it('leaves the other generation units out when there are none', async () => {
+    mockApi({ '/api/plants': { ...plants, aggregate: { ...plants.aggregate, generation: { units: 0, kw: null } } } });
+    render(<App path="/karte" />);
+
+    expect(await screen.findByText(/Zusammengefasst für das ganze Stadtgebiet/)).toHaveTextContent('und 3 Wasserkraftanlagen mit 62 kW.');
   });
 
   it('shows an error when the plants cannot be loaded', async () => {

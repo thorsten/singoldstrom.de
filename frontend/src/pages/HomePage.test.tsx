@@ -81,4 +81,21 @@ describe('HomePage', () => {
       unmount();
     }
   });
+
+  it('shows the city mix directly before the heat pump weather', async () => {
+    mockApi();
+    render(<HomePage />);
+
+    const mix = await screen.findByRole('heading', { name: 'Strommix der Stadt' });
+    const heatPump = await screen.findByRole('heading', { name: 'Wärmepumpen-Wetter' });
+    expect(mix.compareDocumentPosition(heatPump) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('leaves the city mix out when it cannot be loaded', async () => {
+    mockApi({}, ['/api/mix']);
+    render(<HomePage />);
+
+    await screen.findByRole('heading', { name: 'Wärmepumpen-Wetter' });
+    expect(screen.queryByRole('heading', { name: 'Strommix der Stadt' })).toBeNull();
+  });
 });

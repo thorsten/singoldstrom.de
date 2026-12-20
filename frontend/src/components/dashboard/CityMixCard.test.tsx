@@ -1,0 +1,99 @@
+import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import type { CityMix } from '../../api/types';
+import { cityMix, mockApi } from '../../test/fixtures';
+import { CityMixCard } from './CityMixCard';
+
+const show = async (data: CityMix = cityMix): Promise<HTMLElement> => {
+  mockApi({ '/api/mix': data });
+  render(<CityMixCard />);
+  await screen.findByRole('heading', { name: 'Strommix der Stadt' });
+  return screen.getByRole('region', { name: 'Strommix der Stadt' });
+};
+
+describe('CityMixCard', () => {
+  it('shows the installed capacity by kind as one bar with shares', async () => {
+    const card = await show();
+
+    const bar = within(card).getByRole('img', { name: /Installierte Leistung nach Art/ });
+    expect(bar).toHaveAccessibleName('Installierte Leistung nach Art: Sonne 82 %, Blockheizkraftwerke 18 %');
+    expect(bar.querySelectorAll('[data-segment]')).toHaveLength(2);
+    expect(card).toHaveTextContent('2.100 Anlagen · 23,5 MW');
+    expect(card).toHaveTextContent('20 Anlagen · 5.050 kW');
+  });
+
+  it('counts a small group without its capacity', async () => {
+    const card = await show();
+
+    expect(card).toHaveTextContent('Wasserkraft: 2 Anlagen, zu wenige für eine Leistungsangabe.');
+    expect(card.querySelector('[data-segment="hydro"]')).toBeNull();
+  });
+
+  it('lists the fuels of the combined heat and power units by count only', async () => {
+    const card = await show();
+
+    expect(card).toHaveTextContent('Blockheizkraftwerke nach Brennstoff: 19 Erdgas, 1 Biomasse.');
+  });
+
+  it('puts the current solar estimate next to the installed capacity', async () => {
+    const card = await show();
+
+    expect(card).toHaveTextContent(
+      'Die Sonne liefert gerade rund 3.525 kW, das sind 15 % der installierten Solarleistung (geschätzt).',
+    );
+    expect(card).toHaveTextContent(
+      'Für Wasserkraft und Blockheizkraftwerke gibt es keine Live-Werte. Gezeigt ist die installierte Leistung, nicht die Erzeugung.',
+    );
+    expect(card).toHaveTextContent('Stand des Marktstammdatenregisters: 17.12.2026');
+  });
+
+  it('leaves the live sentence out without a current estimate', async () => {
+    const card = await show({ ...cityMix, solarNowKw: null, solarNowShareOfCapacity: null });
+
+    expect(card).not.toHaveTextContent('Die Sonne liefert gerade');
+  });
+
+  it('has a table with every group', async () => {
+    const card = await show();
+
+    const rows = within(within(card).getByRole('table')).getAllByRole('row');
+    expect(rows).toHaveLength(4);
+    expect(rows[1]).toHaveTextContent('Sonne2.10023,5 MW82 %');
+    expect(rows[2]).toHaveTextContent('Wasserkraft2––');
+  });
+
+  it('says one unit in the singular', async () => {
+    const card = await show({
+      ...cityMix,
+      groups: [...cityMix.groups, { key: 'wind', label: 'Wind', units: 1, kw: null, share: null }],
+    });
+
+    expect(card).toHaveTextContent('Wind: 1 Anlage, zu wenige für eine Leistungsangabe.');
+  });
+
+  it('renders nothing on error, without groups or while loading', async () => {
+    const failing = mockApi({}, ['/api/mix']);
+    const { container, unmount } = render(<CityMixCard />);
+    expect(container).toBeEmptyDOMElement();
+    await waitFor(() => expect(failing).toHaveBeenCalledTimes(1));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(container).toBeEmptyDOMElement();
+    unmount();
+
+    const empty = mockApi({ '/api/mix': { ...cityMix, groups: [], totalKw: 0, asOf: null } });
+    const second = render(<CityMixCard />);
+    await waitFor(() => expect(empty).toHaveBeenCalledTimes(1));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(second.container).toBeEmptyDOMElement();
+  });
+
+  it('leaves the register date out when no import is known', async () => {
+    const card = await show({ ...cityMix, asOf: null });
+
+    expect(card).not.toHaveTextContent('Stand des Marktstammdatenregisters');
+  });
+});

@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { GridFrequency, GridMix, GridPrices, Balcony, PlantFeature, Plants, HeatPump, Review, ReviewYears, BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, StatusResponse, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
+import type { CityMix, GridFrequency, GridMix, GridPrices, Balcony, PlantFeature, Plants, HeatPump, Review, ReviewYears, BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, StatusResponse, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
 
 const quarter = (day: string, index: number): string => {
   const minutes = index * 15;
@@ -338,8 +338,38 @@ export const plants: Plants = {
     plant('SEE900000000301', [10.7601, 48.1711], { kind: 'pv-roof', kw: 120, kwh: null, commissioned: '2021-03', name: 'Stadt Schwabmünchen', municipal: true }),
     plant('SEE900000000201', [10.7522, 48.1801], { kind: 'hydro', kw: 160, kwh: null, commissioned: '1952-06', name: 'Fiktive Wasserkraft GmbH', municipal: false }),
     plant('SEE900000000105', [10.76, 48.1755], { kind: 'storage', kw: 250, kwh: 500, commissioned: '2025-05', name: null, municipal: false }),
+    plant('SEE900000000502', [10.78, 48.182], { kind: 'thermal', kw: 600, kwh: null, commissioned: '2015-03', name: 'Fiktiv Wärme GmbH', municipal: false }),
+    plant('SEE900000000501', [10.781, 48.181], { kind: 'biomass', kw: 50, kwh: null, commissioned: '2008-11', name: 'Fiktiv Wärme GmbH', municipal: false }),
   ],
-  aggregate: { pv: { units: 1980, kw: 18240.5 }, storage: { units: 902, kw: 7100, kwh: 9800.4 }, hydro: { units: 3, kw: 62 } },
+  aggregate: {
+    pv: { units: 1980, kw: 18240.5 },
+    storage: { units: 902, kw: 7100, kwh: 9800.4 },
+    hydro: { units: 3, kw: 62 },
+    generation: { units: 18, kw: 4330 },
+  },
+};
+
+export const cityMix: CityMix = {
+  totalKw: 28550,
+  groups: [
+    { key: 'solar', label: 'Sonne', units: 2100, kw: 23500, share: 0.823 },
+    { key: 'hydro', label: 'Wasserkraft', units: 2, kw: null, share: null },
+    {
+      key: 'thermal',
+      label: 'Blockheizkraftwerke',
+      units: 20,
+      kw: 5050,
+      share: 0.177,
+      fuels: [
+        { key: 'natural_gas', label: 'Erdgas', units: 19 },
+        { key: 'biomass', label: 'Biomasse', units: 1 },
+      ],
+    },
+  ],
+  solarNowKw: 3525,
+  solarNowShareOfCapacity: 0.15,
+  minGroup: 3,
+  asOf: '2026-12-17T20:56:00+01:00',
 };
 
 const priceDay = (date: string, fill: number | null): GridPrices['days'][number] => ({
@@ -395,6 +425,7 @@ export const API: Record<string, unknown> = {
   '/api/grid/mix': gridMix,
   '/api/grid/frequency': gridFrequency,
   '/api/plants': plants,
+  '/api/mix': cityMix,
   '/api/heat-pump': heatPump,
   '/api/review': reviewYears,
   '/api/review/2025': review,

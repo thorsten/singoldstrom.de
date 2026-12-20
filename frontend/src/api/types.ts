@@ -381,7 +381,7 @@ export interface HeatPump {
 }
 
 /** Arten auf der Anlagenkarte (Werte wie in der API) */
-export type PlantKind = 'pv-roof' | 'pv-ground' | 'hydro' | 'storage';
+export type PlantKind = 'pv-roof' | 'pv-ground' | 'hydro' | 'storage' | 'biomass' | 'thermal' | 'wind';
 
 export interface PlantFeature {
   type: 'Feature';
@@ -408,7 +408,30 @@ export interface Plants {
     pv: { units: number; kw: number };
     storage: { units: number; kw: number; kwh: number };
     hydro: { units: number; kw: number };
+    /** Biomasse, Blockheizkraftwerke, Wind; Leistung null, wenn es zu wenige Anlagen sind */
+    generation: { units: number; kw: number | null };
   };
+}
+
+export interface CityMixGroup {
+  key: 'solar' | 'hydro' | 'wind' | 'thermal';
+  label: string;
+  units: number;
+  /** null, wenn die Gruppe weniger Anlagen als minGroup hat */
+  kw: number | null;
+  share: number | null;
+  /** nur bei thermal: Anlagen je Brennstoff, nie eine Leistung */
+  fuels?: { key: string; label: string; units: number }[];
+}
+
+/** GET /api/mix: installierte Leistung der Stadt nach Art der Erzeugung */
+export interface CityMix {
+  totalKw: number;
+  groups: CityMixGroup[];
+  solarNowKw: number | null;
+  solarNowShareOfCapacity: number | null;
+  minGroup: number;
+  asOf: string | null;
 }
 
 /** GET /api/grid/prices: Viertelstundenpreise der letzten 30 Tage, neuester Tag zuerst */
