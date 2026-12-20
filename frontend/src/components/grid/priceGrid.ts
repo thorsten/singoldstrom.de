@@ -1,0 +1,89 @@
+import type { GridPrices } from '../../api/types';
+
+export type PriceDay = GridPrices['days'][number];
+
+/** Die Preise gelten für die Gebotszone Deutschland/Luxemburg; die API rechnet in dieser Ortszeit */
+export const PRICE_TIME_ZONE = 'Europe/Berlin';
+
+// Eigene Tabelle statt Intl: Die Kurzform mit oder ohne Punkt hängt von der ICU-Version des Browsers ab
+const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+
+/** Senkrechte Hilfslinien bei diesen Stunden */
+export const GUIDE_HOURS = [6, 12, 18];
+export const AXIS_HOURS = [0, 6, 12, 18, 24];
+
+/** „17.12.“ aus „2026-12-17“ */
+export function shortDate(date: string): string {
+  return `${date.slice(8, 10)}.${date.slice(5, 7)}.`;
+}
+
+/** „Do“ für weekday 4 (1 = Montag … 7 = Sonntag) */
+export function weekdayShort(weekday: number): string {
+  return WEEKDAYS[weekday - 1] ?? '';
+}
+
+export function isWeekend(weekday: number): boolean {
+  return weekday === 6 || weekday === 7;
+}
+
+/** Beschriftung links neben der Zeile: „Morgen“, „Heute“ oder „Sa 12.12.“ */
+export function rowLabel(day: PriceDay): string {
+  if (day.kind === 'tomorrow') {
+    return 'Morgen';
+  }
+  if (day.kind === 'today') {
+    return 'Heute';
+  }
+  return `${weekdayShort(day.weekday)} ${shortDate(day.date)}`;
+}
+
+/** Ausgeschrieben für Tooltip und Tabelle: „Do., 17.12.“, heute und morgen mit dem Wort davor */
+export function dayName(day: PriceDay): string {
+  const name = `${weekdayShort(day.weekday)}., ${shortDate(day.date)}`;
+  if (day.kind === 'tomorrow') {
+    return `Morgen, ${name}`;
+  }
+  return day.kind === 'today' ? `Heute, ${name}` : name;
+}
+
+/**
+ * Kleiner Abstand zwischen den Wochen: Die Zeilen laufen vom neuesten Tag abwärts, eine neue (ältere) Woche beginnt
+ * also mit einem Sonntag. Über der ersten Zeile gibt es keinen Abstand.
+ */
+export function startsWeek(days: readonly PriceDay[], index: number): boolean {
+  return index > 0 && days[index]?.weekday === 7;
+}
+
+/** „13:15“ für die Viertelstunde 53 */
+export function slotTime(slot: number): string {
+  return `${String(Math.floor(slot / 4)).padStart(2, '0')}:${String((slot % 4) * 15).padStart(2, '0')}`;
+}
+
+/** Datum und laufende Viertelstunde in der Ortszeit der Preise */
+export function localNow(now: Date, timeZone: string = PRICE_TIME_ZONE): { date: string; slot: number } {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(now);
+  const part = (type: Intl.DateTimeFormatPartTypes): string => parts.find((entry) => entry.type === type)?.value ?? '00';
+
+  return {
+    date: `${part('year')}-${part('month')}-${part('day')}`,
+    slot: Number(part('hour')) * 4 + Math.floor(Number(part('minute')) / 15),
+  };
+}
+
+/** Viertelstunde des „jetzt“-Markers in dieser Zeile; null, wenn die Zeile nicht der heutige Tag ist */
+export function nowSlot(day: PriceDay, now: { date: string; slot: number }): number | null {
+  return day.kind === 'today' && day.date === now.date ? now.slot : null;
+}
+
+/** Position einer Spalte in Prozent der Rasterbreite (Mitte der Spalte) */
+export function columnCenter(column: number, columns: number): number {
+  return ((column + 0.5) / columns) * 100;
+}

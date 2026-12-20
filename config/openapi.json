@@ -1141,7 +1141,7 @@
     "/api/grid/prices": {
       "get": {
         "summary": "Börsenstrompreise der letzten 30 Tage in Viertelstunden",
-        "description": "Je Tag 96 Werte in ct/kWh in Ortszeit, neuester Tag zuerst; null, wo kein Preis vorliegt. Listen im Beispiel sind auf drei Einträge gekürzt.",
+        "description": "Je Tag 96 Werte in ct/kWh in Ortszeit, neuester Tag zuerst; null, wo kein Preis vorliegt. Sobald Day-Ahead-Preise für morgen vorliegen, steht morgen an erster Stelle (kind: tomorrow, sonst today oder past); weekday ist 1 (Montag) bis 7 (Sonntag). Listen im Beispiel sind auf drei Einträge gekürzt.",
         "responses": {
           "200": {
             "description": "Erfolg",
@@ -1194,6 +1194,8 @@
                   "days": [
                     {
                       "date": "2026-12-17",
+                      "kind": "today",
+                      "weekday": 4,
                       "average": 11.0,
                       "slots": [
                         12.0,
@@ -1203,6 +1205,8 @@
                     },
                     {
                       "date": "2026-12-16",
+                      "kind": "past",
+                      "weekday": 3,
                       "average": null,
                       "slots": [
                         null,
@@ -1212,6 +1216,8 @@
                     },
                     {
                       "date": "2026-12-15",
+                      "kind": "past",
+                      "weekday": 2,
                       "average": null,
                       "slots": [
                         null,

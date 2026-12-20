@@ -49,6 +49,7 @@ describe('GridPage', () => {
       '20–30 ct',
       'ab 30 ct',
       'kein Wert',
+      'jetzt',
     ]);
     // 17.12.: −4,2 ct um 13:15 Uhr, 31 ct um 18:00 Uhr, 10 ct sonst, 02:00 Uhr ohne Wert
     expect(prices.querySelector('[data-day="0"][data-slot="53"]')).toHaveAttribute('data-level', '0');
@@ -66,10 +67,10 @@ describe('GridPage', () => {
 
     fireEvent.pointerOver(cell as Element);
 
-    expect(within(prices).getByText('Do., 17.12., 13:15 Uhr: −4,2 ct/kWh')).toBeInTheDocument();
+    expect(within(prices).getByText('Heute, Do., 17.12., 13:15 Uhr: −4,2 ct/kWh')).toBeInTheDocument();
 
     fireEvent.pointerOver(prices.querySelector('[data-day="0"][data-slot="8"]') as Element);
-    expect(within(prices).getByText('Do., 17.12., 02:00 Uhr: kein Wert')).toBeInTheDocument();
+    expect(within(prices).getByText('Heute, Do., 17.12., 02:00 Uhr: kein Wert')).toBeInTheDocument();
   });
 
   it('keeps the other cards when the frequency fails', async () => {

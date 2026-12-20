@@ -466,7 +466,7 @@ export interface CityMix {
   asOf: string | null;
 }
 
-/** GET /api/grid/prices: Viertelstundenpreise der letzten 30 Tage, neuester Tag zuerst */
+/** GET /api/grid/prices: Viertelstundenpreise der letzten 30 Tage und, sobald bekannt, von morgen; neuester Tag zuerst */
 export interface GridPrices {
   unit: string;
   from: string;
@@ -478,6 +478,10 @@ export interface GridPrices {
   days: {
     /** „JJJJ-MM-TT“ */
     date: string;
+    /** „tomorrow“ steht nur dabei, wenn es für morgen schon Preise gibt, und dann an erster Stelle */
+    kind: 'tomorrow' | 'today' | 'past';
+    /** 1 = Montag … 7 = Sonntag */
+    weekday: number;
     average: number | null;
     /** 96 Viertelstunden in Ortszeit, Index 0 = 00:00 Uhr; null = kein Wert */
     slots: (number | null)[];

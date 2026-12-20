@@ -313,6 +313,135 @@
   color: var(--sg-muted);
 }
 
+/* Preis-Heatmap (/netz): eine Zeile je Tag, links die Beschriftung, daneben die Felder mit 1 px Abstand */
+.price-grid {
+  --price-label: 4.25rem;
+  position: relative;
+  display: grid;
+  row-gap: 1px;
+}
+
+.price-row {
+  display: grid;
+  grid-template-columns: var(--price-label) minmax(0, 1fr);
+  align-items: center;
+}
+
+/* Kleiner Abstand zwischen den Wochen (über jedem Sonntag) */
+.price-row[data-week-gap] {
+  margin-top: 6px;
+}
+
+/* Platz für die Marke „jetzt“ über der heutigen Zeile; trennt zugleich „Morgen“ vom Rest */
+.price-row[data-now] {
+  margin-top: 18px;
+}
+
+.price-row[data-kind='tomorrow'] + .price-row:not([data-now]) {
+  margin-top: 6px;
+}
+
+.price-label {
+  padding-right: 8px;
+  text-align: right;
+  font-size: 11px;
+  line-height: 18px;
+  white-space: nowrap;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.price-label[data-weekend],
+.price-row[data-kind='today'] .price-label,
+.price-row[data-kind='tomorrow'] .price-label {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.price-cells {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--price-columns), minmax(0, 1fr));
+  column-gap: 1px;
+  height: 18px;
+}
+
+/* Heutige Zeile: Rahmen in Textfarbe um die ganze Zeile, über den Hilfslinien, mit Luft zur nächsten Zeile */
+.price-row[data-kind='today'] {
+  margin-bottom: 4px;
+}
+
+.price-row[data-kind='today'] .price-cells::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  z-index: 2;
+  border: 1.5px solid var(--color-text);
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+/* Laufende Viertelstunde: Rahmen in Textfarbe, mit einem Ring in Flächenfarbe gegen jede Feldfarbe abgesetzt */
+.price-now {
+  position: relative;
+  z-index: 3;
+  box-shadow:
+    0 0 0 1px var(--color-surface),
+    0 0 0 3px var(--color-text);
+  border-radius: 1px;
+}
+
+.price-now-label {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  transform: translateX(-50%);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 12px;
+  color: var(--color-text);
+  pointer-events: none;
+}
+
+/* Senkrechte Hilfslinien bei 6, 12 und 18 Uhr: in Flächenfarbe, damit sie auf jeder Feldfarbe gleich fein wirken */
+.price-guides {
+  position: absolute;
+  inset: 0 0 0 var(--price-label);
+  pointer-events: none;
+}
+
+.price-guides > span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  margin-left: -2px;
+  background: var(--color-surface);
+}
+
+.price-axis {
+  position: relative;
+  height: 16px;
+  margin-top: 4px;
+  margin-left: 4.25rem;
+  font-size: 10px;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.price-axis > span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.price-axis > span:first-child {
+  transform: none;
+}
+
+.price-axis > span:last-child {
+  transform: translateX(-100%);
+}
+
 /* Stunden ohne Daten im Stundenband „Beste Zeit für Strom“ */
 .score-none {
   background: repeating-linear-gradient(45deg, var(--color-track) 0 3px, transparent 3px 6px);

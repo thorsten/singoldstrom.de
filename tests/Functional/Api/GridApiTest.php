@@ -70,6 +70,8 @@ final class GridApiTest extends ApiTestCase
         $today = $data['days'][0];
         static::assertIsArray($today);
         static::assertSame('2026-12-17', $today['date']);
+        static::assertSame('today', $today['kind']);
+        static::assertSame(4, $today['weekday']); // Thursday
         static::assertIsArray($today['slots']);
         static::assertCount(96, $today['slots']);
         static::assertSame(10.0, $today['slots'][0]);
@@ -78,6 +80,8 @@ final class GridApiTest extends ApiTestCase
         static::assertSame(2.9, $today['average']);
         $yesterday = $data['days'][1];
         static::assertIsArray($yesterday);
+        static::assertSame('past', $yesterday['kind']);
+        static::assertSame(3, $yesterday['weekday']);
         static::assertIsArray($yesterday['slots']);
         static::assertSame(31.0, $yesterday['slots'][52]);
         $empty = $data['days'][29];
@@ -85,6 +89,34 @@ final class GridApiTest extends ApiTestCase
         static::assertSame('2026-11-18', $empty['date']);
         static::assertNull($empty['average']);
         static::assertStringContainsString('SMARD.de', (string) $data['attribution']);
+    }
+
+    public function testTomorrowComesFirstOnceItHasPrices(): void
+    {
+        $this->world(withEstimates: false);
+        // NOW is 17.12.2026 12:00 local
+        self::price('2026-12-17 11:00 UTC', 100.0); // today 12:00 local
+        self::price('2026-12-17 23:00 UTC', 900.0); // 18.12. 00:00 local
+        self::price('2026-12-18 22:45 UTC', -50.0); // 18.12. 23:45 local
+        self::price('2026-12-18 23:00 UTC', 500.0); // 19.12., outside the window
+        self::em()->flush();
+
+        $data = $this->get('/api/grid/prices');
+
+        $days = self::rows($data['days']);
+        static::assertCount(31, $days);
+        static::assertSame('2026-12-18', $days[0]['date']);
+        static::assertSame('tomorrow', $days[0]['kind']);
+        static::assertSame(5, $days[0]['weekday']);
+        static::assertIsArray($days[0]['slots']);
+        static::assertSame(90.0, $days[0]['slots'][0]);
+        static::assertSame(-5.0, $days[0]['slots'][95]);
+        static::assertSame('today', $days[1]['kind']);
+        static::assertSame(['past'], array_values(array_unique(array_column(array_slice($days, 2), 'kind'))));
+        // The window and its extremes describe the days up to today
+        static::assertSame('2026-12-17', $data['to']);
+        static::assertSame(10.0, $data['min']);
+        static::assertSame(10.0, $data['max']);
     }
 
     public function testPriceHistoryWithoutAnyPrice(): void

@@ -12,11 +12,15 @@ use DateTimeZone;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Day-ahead prices of the last days as 96 local quarter-hour slots per day, for the price heatmap on /netz.
+ * Day-ahead prices of the last days and, once published, of tomorrow as 96 local quarter-hour slots per day, for the
+ * price heatmap on /netz.
  */
 final readonly class PriceHistoryProvider
 {
     public const int SLOTS_PER_DAY = 96;
+    public const string KIND_TOMORROW = 'tomorrow';
+    public const string KIND_TODAY = 'today';
+    public const string KIND_PAST = 'past';
 
     public function __construct(
         private GridSignalRepository $signals,
@@ -29,14 +33,18 @@ final readonly class PriceHistoryProvider
     ) {}
 
     /**
-     * @return array{unit: string, from: string, to: string, min: ?float, max: ?float, steps: list<float>, days: list<array{date: string, average: ?float, slots: list<?float>}>, attribution: string}
+     * The last days up to today, newest first. Tomorrow comes on top as soon as it has a day-ahead price; it does not
+     * count for min and max, which describe the days up to today.
+     *
+     * @return array{unit: string, from: string, to: string, min: ?float, max: ?float, steps: list<float>, days: list<array{date: string, kind: string, weekday: int, average: ?float, slots: list<?float>}>, attribution: string}
      */
     public function history(): array
     {
         $today = $this->time->today();
+        $tomorrow = $today->modify('+1 day');
         $first = $today->modify(sprintf('-%d days', $this->days - 1));
         [$from] = $this->time->dayRange($first);
-        [, $to] = $this->time->dayRange($today);
+        [, $to] = $this->time->dayRange($tomorrow);
 
         $byDate = [];
         foreach ($this->signals->findPricedBetween($from, $to) as $signal) {
@@ -52,13 +60,25 @@ final readonly class PriceHistoryProvider
 
         $days = [];
         $all = [];
-        for ($day = $today; $day >= $first; $day = $day->modify('-1 day')) {
+        for ($day = $tomorrow; $day >= $first; $day = $day->modify('-1 day')) {
             $date = $day->format('Y-m-d');
             $slots = self::slots($byDate[$date] ?? [], $this->time->zone);
             $values = array_values(array_filter($slots, static fn(?float $value): bool => null !== $value));
-            $all = [...$all, ...$values];
+            $isTomorrow = $day > $today;
+            if ($isTomorrow && [] === $values) {
+                continue;
+            }
+            if (!$isTomorrow) {
+                $all = [...$all, ...$values];
+            }
             $days[] = [
                 'date' => $date,
+                'kind' => match (true) {
+                    $isTomorrow => self::KIND_TOMORROW,
+                    $day == $today => self::KIND_TODAY,
+                    default => self::KIND_PAST,
+                },
+                'weekday' => (int) $day->format('N'),
                 'average' => [] === $values ? null : round(array_sum($values) / count($values), 1),
                 'slots' => $slots,
             ];
