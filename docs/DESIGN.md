@@ -90,6 +90,11 @@ Kartenschatten hell: `0 1px 2px rgba(18,26,51,.06), 0 8px 24px rgba(18,26,51,.07
 5. **PV-Zubau pro Jahr** (Balken `bar`, laufendes Jahr `sun`) neben **Ortsteilen** (Fortschrittsbalken `teal`)
 7. **Footer** (`hero`): Quellenangaben, Datenstand, Hinweis „privates Projekt“, Über / Impressum / Datenschutz
 
+## Textseiten
+- `/ueber` „Über das Projekt“: worum es geht, dann Daten (CSV, Status), Quellcode, Über mich (mit Foto)
+- `/methodik` „Methodik“: Rechenweg, Annahmen aus der Config, Grenzen, Quellen mit Datenstand. Andere Seiten verlinken
+  Abschnitte per Anker (`/methodik#rekorde`, `#rueckblick`, `#waermepumpen`, `#co2`, `#anlagenkarte`)
+
 ## Seitenaufbau (Ladesäulen, `/ladesaeulen`)
 1. **Kopfzone** (`hero`): „Ladesäulen in Schwabmünchen“ und ein Satz zu Umkreis und Quelle
 2. **KPI-Reihe** (überlappt die Kopfzone wie auf der Startseite): Standorte, Ladepunkte, Schnellladepunkte mit Anteil

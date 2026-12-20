@@ -7,7 +7,7 @@ namespace App\Api;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Assumptions of the scenario sliders and of the municipal yield estimate, shown on /ueber.
+ * Assumptions of the scenario sliders and of the municipal yield estimate, shown on /methodik.
  */
 final readonly class ScenarioAssumptions
 {

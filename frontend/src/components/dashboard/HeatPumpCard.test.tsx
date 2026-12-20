@@ -18,7 +18,7 @@ describe('HeatPumpCard', () => {
     expect(within(todayGroup).getByText(/−2,1 bis 5,0 °C|-2,1 bis 5,0 °C/)).toBeInTheDocument();
     expect(within(screen.getByRole('group', { name: 'Morgen' })).getByText('4,4')).toBeInTheDocument();
     expect(screen.getByText('Dezember bisher: 290 Gradtage, 8 % mehr als im Vorjahr')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Richtwert' })).toHaveAttribute('href', '/ueber#waermepumpen');
+    expect(screen.getByRole('link', { name: 'Richtwert' })).toHaveAttribute('href', '/methodik#waermepumpen');
   });
 
   it('says there is hardly any heat demand on warm days', () => {

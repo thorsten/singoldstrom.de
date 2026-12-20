@@ -11,7 +11,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 /**
  * Maps MaStR orientation and tilt classes to angles for the irradiance query.
  *
- * Assumptions (shown on /ueber):
+ * Assumptions (shown on /methodik):
  * - East-West counts as two halves facing −90° and +90°.
  * - Tracked systems count as south facing with the configured tilt and a yield factor.
  * - Tilt classes map to their mean (21–40° → 30°); missing values fall back to the configured defaults.

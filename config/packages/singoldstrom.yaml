@@ -1,4 +1,4 @@
-# Fachliche Konfiguration von Singoldstrom. Annahmen der Schätzung werden auf /ueber angezeigt.
+# Fachliche Konfiguration von Singoldstrom. Annahmen der Schätzung werden auf /methodik angezeigt.
 parameters:
     app.city.name: 'Schwabmünchen'
     # Lokale Zeit für „heute“/„gestern“; gespeichert wird alles in UTC
@@ -160,7 +160,7 @@ parameters:
     app.consumption.source_title: 'Interkommunaler Energienutzungsplan und kommunale Wärmeplanung LAG Begegnungsland Lech-Wertach / ILE Zwischen Lech und Wertach, bifa Umweltinstitut, 2025'
     app.consumption.source_url: 'https://schwabmuenchen.de/wp-content/uploads/2025/06/550629_bifa_iENP_KWP_LechWertach_Gem-einden_Gemeindeteil-Schwabmuenchen.pdf'
     app.consumption.data_year: 2022
-    # Einordnung auf /ueber: Anteil erneuerbarer Erzeugung (alle Quellen, nicht nur PV) am Verbrauch laut Bericht
+    # Einordnung auf /methodik: Anteil erneuerbarer Erzeugung (alle Quellen, nicht nur PV) am Verbrauch laut Bericht
     app.consumption.report_renewable_share: 0.44
     app.consumption.profile_file: '%kernel.project_dir%/config/load-profiles/bdew-2025.json'
 

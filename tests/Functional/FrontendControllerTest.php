@@ -15,7 +15,8 @@ final class FrontendControllerTest extends WebTestCase
     public static function pages(): iterable
     {
         yield 'home' => ['/', 'Singoldstrom – Sonnenstrom in Schwabmünchen'];
-        yield 'about' => ['/ueber', 'Über & Methodik – Singoldstrom'];
+        yield 'about' => ['/ueber', 'Über das Projekt – Singoldstrom'];
+        yield 'methodology' => ['/methodik', 'Methodik – Singoldstrom'];
         yield 'charging' => ['/ladesaeulen', 'Ladesäulen – Singoldstrom'];
         yield 'plants' => ['/karte', 'Anlagenkarte – Singoldstrom'];
         yield 'imprint' => ['/impressum', 'Impressum – Singoldstrom'];
@@ -55,7 +56,7 @@ final class FrontendControllerTest extends WebTestCase
         );
         static::assertSame('http://localhost/ueber', $crawler->filter('meta[property="og:url"]')->attr('content'));
         static::assertSame(
-            'Über & Methodik – Singoldstrom',
+            'Über das Projekt – Singoldstrom',
             $crawler->filter('meta[property="og:title"]')->attr('content'),
         );
         static::assertSame('summary_large_image', $crawler->filter('meta[name="twitter:card"]')->attr('content'));

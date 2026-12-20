@@ -32,5 +32,5 @@ Referenz-Entwurf: https://claude.ai/artifact/TqMYX26Dc2648xqXcpntz9
 - MaStR-Daten: Einzelne Anlagen auf Karten nur zeigen, wenn der Betreiber keine natürliche Person ist oder es sich um PV-Freifläche, Wasserkraft oder Batteriespeicher handelt (siehe Phase 11 in `docs/PLAN.md`); alles andere nur aggregiert je Ortsteil. Keine personenbezogenen Daten speichern.
 - Keine Cookies, kein Tracking, keine Drittanbieter-Skripte, keine extern geladenen Fonts. Kein Stadtlogo oder -wappen; Footer-Hinweis „kein offizielles Angebot der Stadt“.
 - Interne Endpoints (`/api/internal/*`) nur mit Token; Tokenvergleich mit `hash_equals`.
-- Annahmen der Ertragsschätzung (Performance Ratio, Fallback-Ausrichtung) liegen in der Config und werden auf `/ueber` angezeigt.
+- Annahmen der Ertragsschätzung (Performance Ratio, Fallback-Ausrichtung) liegen in der Config und werden auf `/methodik` angezeigt.
 - Quellenangaben (MaStR, Ladesäulenregister, Open-Meteo) immer im Footer.

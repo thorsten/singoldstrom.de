@@ -22,7 +22,7 @@ describe('ReviewPage', () => {
     expect(screen.getByText(/Jahresverbrauch von rund/)).toBeInTheDocument();
     expect(await screen.findByRole('table', { name: 'Sonnenstrom je Monat 2025' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Geschätzter Sonnenstrom je Monat 2025' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Schätzung aus Wetterarchivdaten/ })).toHaveAttribute('href', '/ueber#rueckblick');
+    expect(screen.getByRole('link', { name: /Schätzung aus Wetterarchivdaten/ })).toHaveAttribute('href', '/methodik#rueckblick');
     const nav = screen.getByRole('navigation', { name: 'Jahr wählen' });
     expect(within(nav).getByRole('link', { name: '2025' })).toHaveAttribute('aria-current', 'page');
     expect(within(nav).getByRole('link', { name: '2024' })).toHaveAttribute('href', '/rueckblick/2024');

@@ -1,0 +1,76 @@
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { balcony, heatPump, mockApi } from '../test/fixtures';
+import { MethodologyPage } from './MethodologyPage';
+
+describe('MethodologyPage', () => {
+  it('shows the assumptions from the API', async () => {
+    mockApi();
+    render(<MethodologyPage />);
+
+    expect(screen.getByRole('status')).toHaveTextContent('Annahmen werden geladen');
+    const list = await screen.findByTestId('assumptions');
+    expect(screen.getByText(/vergleicht zwei wöchentliche Abzüge des Marktstammdatenregisters/)).toBeInTheDocument();
+    expect(list).toHaveTextContent('Performance Ratio: 0,80');
+    expect(screen.getByRole('heading', { name: 'Jahresrückblick' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Anlagenkarte' })).toBeInTheDocument();
+    expect(screen.getByText(/Betreiber, deren Firmenname Namen von Personen enthält/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Wärmepumpen-Wetter' })).toBeInTheDocument();
+    expect(await screen.findByText(/Gütegrad von 0,45/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Balkonkraftwerke' })).toBeInTheDocument();
+    expect(list).toHaveTextContent('Süd und 30° Neigung');
+    expect(list).toHaveTextContent('Faktor 1,2');
+    expect(list).toHaveTextContent('Erneuerbaren-Anteil im Netz 50 %, Börsenpreis 30 %, Solarprognose 20 %');
+    expect(list).toHaveTextContent('die besten 3 zusammenhängenden Stunden');
+    expect(list).toHaveTextContent('Ohne Netzprognose (für morgen meist noch nicht verfügbar) zählen nur Börsenpreis und Solarprognose');
+    expect(list).toHaveTextContent('Die Stromampel stammt von Energy-Charts (Fraunhofer ISE)');
+    expect(list).toHaveTextContent('gibt es nur für den laufenden Tag');
+    expect(list).toHaveTextContent('Hat weniger als 95 % der Erzeugung eines Tages einen Preis, gilt der Tag als unvollständig');
+    expect(screen.getByRole('link', { name: 'Open-Meteo' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Satellitendaten EUMETSAT LSA SAF' })).toBeInTheDocument();
+    expect(screen.getByText(/Hochnebel/)).toBeInTheDocument();
+    expect(screen.getByText(/Marktstammdatenregister/, { selector: 'a' }).parentElement).toHaveTextContent('Stand 14.12.2026');
+    expect(screen.getByRole('heading', { name: 'Eigenversorgung' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Anlagen der Stadt' })).toBeInTheDocument();
+    expect(screen.getByText(/400 g CO₂ je kWh/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Daten' })).toHaveAttribute('href', '/daten');
+    expect(screen.getByRole('heading', { name: 'Gedankenspiel' })).toBeInTheDocument();
+    expect(screen.getByTestId('scenario-assumptions')).toHaveTextContent('Wirkungsgrad eines vollen Lade- und Entladezyklus: 90 %');
+    expect(screen.getByTestId('scenario-assumptions')).toHaveTextContent('950 kWh je kWp');
+    expect(screen.getByText(/aller Anlagen in Schwabmünchen/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'E-Auto-Anteil' })).toBeInTheDocument();
+    expect(screen.getByText(/Plug-in-Hybride/)).toBeInTheDocument();
+    expect(screen.getByText(/Pkw mit Elektroantrieb/, { selector: 'a' }).parentElement).toHaveTextContent('Stand 01.12.2026');
+    expect(screen.getByRole('link', { name: 'Gedankenspiel ausprobieren' })).toHaveAttribute('href', '/szenario');
+    expect(screen.getByText(/nie natürliche Personen/)).toBeInTheDocument();
+    expect(screen.getByTestId('equivalents')).toHaveTextContent('100 km mit dem E-Auto: 18,0 kWh – ADAC Ecotest');
+    const consumption = screen.getByTestId('consumption-assumptions');
+    expect(consumption).toHaveTextContent('76.500 MWh');
+    expect(consumption).toHaveTextContent('Datenstand 2022');
+    expect(consumption).toHaveTextContent('50 %');
+    expect(consumption).toHaveTextContent('44 %');
+  });
+
+  it('labels other fallback azimuths and handles errors', async () => {
+    const { meta } = await import('../test/fixtures');
+    mockApi({ '/api/meta': { ...meta, assumptions: { ...meta.assumptions, fallbackAzimuth: 45 } } });
+    const { unmount } = render(<MethodologyPage />);
+    expect(await screen.findByTestId('assumptions')).toHaveTextContent('45° (0° = Süd)');
+    unmount();
+
+    mockApi({}, ['/api/meta']);
+    render(<MethodologyPage />);
+    expect(await screen.findByText('Annahmen konnten nicht geladen werden.')).toBeInTheDocument();
+  });
+
+  it('takes heat pump and balcony figures from the API', async () => {
+    mockApi({
+      '/api/heat-pump': { ...heatPump, assumptions: { ...heatPump.assumptions, heatingLimit: 14, indoorTemp: 21 } },
+      '/api/balcony': { ...balcony, minGroup: 5 },
+    });
+    render(<MethodologyPage />);
+    expect(await screen.findByText(/unter 14 °C zählt die Differenz zu 21 °C Raumtemperatur/)).toBeInTheDocument();
+    expect(await screen.findByText(/erst ab 5 Geräten/)).toBeInTheDocument();
+    expect(screen.getByText(/Ausrichtung der Anlagen zu dem Zeitpunkt, an dem die Datei erstellt wurde/)).toBeInTheDocument();
+  });
+});

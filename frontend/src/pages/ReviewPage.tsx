@@ -21,7 +21,7 @@ export function ReviewPage({ year }: { year: number | null }) {
           <h1 className="font-display text-4xl font-semibold sm:text-5xl">Jahresrückblick{selected !== null ? ` ${selected}` : ''}</h1>
           <p className="mt-3 max-w-2xl text-hero-muted">
             Ein Jahr Sonnenstrom und Ausbau in Schwabmünchen.{' '}
-            <a className="underline hover:text-white" href="/ueber#rueckblick">
+            <a className="underline hover:text-white" href="/methodik#rueckblick">
               Schätzung aus Wetterarchivdaten
             </a>
             .

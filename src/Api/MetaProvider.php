@@ -12,7 +12,7 @@ use App\Repository\PvUnitRepository;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Sources, licences, data status and the assumptions of the estimate (shown on /ueber).
+ * Sources, licences, data status and the assumptions of the estimate (shown on /methodik).
  */
 final readonly class MetaProvider
 {

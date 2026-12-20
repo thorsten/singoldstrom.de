@@ -176,8 +176,8 @@ Wie 5.1, mit `app:charging:extract` → `POST /api/internal/import/charging`.
 
 ## 7. Frontend
 
-- **Seiten:** eine Startseite mit dem Dashboard, dazu `/ueber` (Methodik, Annahmen, Quellen),
-  `/impressum` und `/datenschutz`
+- **Seiten:** eine Startseite mit dem Dashboard, dazu `/ueber` (Projekt und Autor), `/methodik` (Rechenweg, Annahmen,
+  Quellen), `/impressum` und `/datenschutz`
 - **Komponenten:**
   - `LiveTile`: aktuelle kW, Tagesertrag, Vergleich mit gestern, „grün laden“-Badge
   - `DayChart`: Tageskurve heute bzw. gestern, Prognoseteil gestrichelt
@@ -232,7 +232,7 @@ Wie 5.1, mit `app:charging:extract` → `POST /api/internal/import/charging`.
 ### Phase 3 – Dashboard
 - [x] API-Endpoints `summary`, `generation`, `buildout` und `segments` (statt `districts`, siehe `docs/DECISIONS.md`), mit Funktionstests
 - [x] `LiveTile`, `DayChart`, `BuildoutChart` und `SegmentTable` (Nutzungsbereiche statt Ortsteile)
-- [x] Seite `/ueber` mit der Methodik
+- [x] Seite `/ueber` mit der Methodik (seit 20.12.2026 getrennt: `/ueber` für Projekt und Autor, `/methodik` für die Methodik)
 
 ### Phase 4 – Ladesäulen
 - [x] Entity `ChargingStation`, `app:charging:extract`, Import-Endpoint und Workflow

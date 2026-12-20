@@ -8,7 +8,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Rough efficiency of air-to-water heat pumps (Carnot COP × efficiency, capped) and heating degree days G20/15.
- * A guide value, not a measurement; the parameters are shown on /ueber.
+ * A guide value, not a measurement; the parameters are shown on /methodik.
  */
 final readonly class HeatPumpModel
 {

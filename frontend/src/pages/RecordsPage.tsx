@@ -63,7 +63,7 @@ function RecordsContent({ records }: { records: Records }) {
       </dl>
       <p className="text-sm text-muted">
         „Grün“ heißt: Die geschätzte Solarleistung deckt den geschätzten Strombedarf der ganzen Stadt.{' '}
-        <a href="/ueber#rekorde" className="underline">
+        <a href="/methodik#rekorde" className="underline">
           So rechnen wir
         </a>
       </p>

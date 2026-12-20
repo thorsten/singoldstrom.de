@@ -70,7 +70,7 @@ export function LiveTile({
       ) : null}
       <p className="mt-4 max-w-xl text-hero-muted">
         Geschätzt aus allen Solaranlagen der Stadt im Marktstammdatenregister und der aktuellen Sonneneinstrahlung.{' '}
-        <a href="/ueber" className="underline hover:text-white">
+        <a href="/methodik" className="underline hover:text-white">
           So rechnen wir
         </a>
       </p>

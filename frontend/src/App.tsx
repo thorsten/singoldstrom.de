@@ -6,6 +6,7 @@ import { ChargingPage } from './pages/ChargingPage';
 import { DataPage } from './pages/DataPage';
 import { HomePage } from './pages/HomePage';
 import { ImprintPage } from './pages/ImprintPage';
+import { MethodologyPage } from './pages/MethodologyPage';
 import { MyUnitPage } from './pages/MyUnitPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { PlantMapPage } from './pages/PlantMapPage';
@@ -22,7 +23,8 @@ const ROUTES: Record<string, { title: string; render: () => ReactElement }> = {
   '/meine-anlage': { title: 'Meine Anlage fehlt? – Singoldstrom', render: () => <MyUnitPage /> },
   '/szenario': { title: 'Gedankenspiel: mehr Sonne, mehr Speicher – Singoldstrom', render: () => <ScenarioPage /> },
   '/rekorde': { title: 'Rekorde – Singoldstrom', render: () => <RecordsPage /> },
-  '/ueber': { title: 'Über & Methodik – Singoldstrom', render: () => <AboutPage /> },
+  '/ueber': { title: 'Über das Projekt – Singoldstrom', render: () => <AboutPage /> },
+  '/methodik': { title: 'Methodik – Singoldstrom', render: () => <MethodologyPage /> },
   '/daten': { title: 'Daten – Singoldstrom', render: () => <DataPage /> },
   '/status': { title: 'Status – Singoldstrom', render: () => <StatusPage /> },
   '/impressum': { title: 'Impressum – Singoldstrom', render: () => <ImprintPage /> },

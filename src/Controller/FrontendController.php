@@ -24,7 +24,11 @@ final class FrontendController extends AbstractController
             'description' => 'Alle öffentlichen Ladesäulen im Umkreis von 5 km um Schwabmünchen: Karte, Liste, Ladeleistung und Steckertypen laut Ladesäulenregister der Bundesnetzagentur.',
         ],
         'about' => [
-            'title' => 'Über & Methodik – Singoldstrom',
+            'title' => 'Über das Projekt – Singoldstrom',
+            'description' => 'Wer hinter Singoldstrom steckt und warum es das Projekt gibt; dazu Quellcode und offene Daten.',
+        ],
+        'methodology' => [
+            'title' => 'Methodik – Singoldstrom',
             'description' => 'Wie Singoldstrom die PV-Erzeugung in Schwabmünchen schätzt: Datenquellen, Annahmen und Grenzen.',
         ],
         'imprint' => [
@@ -69,6 +73,7 @@ final class FrontendController extends AbstractController
     #[Route('/ladesaeulen', name: 'charging', methods: ['GET'])]
     #[Route('/karte', name: 'plants', methods: ['GET'])]
     #[Route('/ueber', name: 'about', methods: ['GET'])]
+    #[Route('/methodik', name: 'methodology', methods: ['GET'])]
     #[Route('/impressum', name: 'imprint', methods: ['GET'])]
     #[Route('/datenschutz', name: 'privacy', methods: ['GET'])]
     #[Route('/meine-anlage', name: 'my-unit', methods: ['GET'])]

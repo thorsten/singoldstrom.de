@@ -16,7 +16,7 @@ export function HeatPumpCard({ data }: { data: HeatPump }) {
         <h2 id="heat-pump-heading" className="text-h2 font-semibold">
           Wärmepumpen-Wetter
         </h2>
-        <a className="text-sm text-muted underline" href="/ueber#waermepumpen">
+        <a className="text-sm text-muted underline" href="/methodik#waermepumpen">
           Richtwert
         </a>
       </div>
