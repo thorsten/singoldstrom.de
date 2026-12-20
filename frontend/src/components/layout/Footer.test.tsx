@@ -90,6 +90,11 @@ describe('Footer', () => {
     expect(screen.getByRole('link', { name: 'Stromnetz' })).toHaveAttribute('href', '/netz');
   });
 
+  it('links the developer page in the project group', () => {
+    render(<Footer />);
+    expect(screen.getByRole('link', { name: 'API und Home Assistant' })).toHaveAttribute('href', '/entwickler');
+  });
+
   it('leaves the source code link to the about page', () => {
     render(<Footer />);
     expect(screen.queryByRole('link', { name: 'Quellcode auf GitHub' })).not.toBeInTheDocument();

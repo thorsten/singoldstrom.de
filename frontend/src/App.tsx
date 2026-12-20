@@ -4,6 +4,7 @@ import { PageShell } from './components/layout/PageShell';
 import { AboutPage } from './pages/AboutPage';
 import { ChargingPage } from './pages/ChargingPage';
 import { DataPage } from './pages/DataPage';
+import { DeveloperPage } from './pages/DeveloperPage';
 import { GridPage } from './pages/GridPage';
 import { HomePage } from './pages/HomePage';
 import { ImprintPage } from './pages/ImprintPage';
@@ -28,6 +29,7 @@ const ROUTES: Record<string, { title: string; render: () => ReactElement }> = {
   '/ueber': { title: 'Über das Projekt – Singoldstrom', render: () => <AboutPage /> },
   '/methodik': { title: 'Methodik – Singoldstrom', render: () => <MethodologyPage /> },
   '/daten': { title: 'Daten – Singoldstrom', render: () => <DataPage /> },
+  '/entwickler': { title: 'API und Home Assistant – Singoldstrom', render: () => <DeveloperPage /> },
   '/status': { title: 'Status – Singoldstrom', render: () => <StatusPage /> },
   '/impressum': { title: 'Impressum – Singoldstrom', render: () => <ImprintPage /> },
   '/datenschutz': { title: 'Datenschutz – Singoldstrom', render: () => <PrivacyPage /> },

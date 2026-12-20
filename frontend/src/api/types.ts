@@ -478,3 +478,25 @@ export interface GridFrequency {
   scale: { minHz: number; maxHz: number; normalMhz: number; fullReserveMhz: number };
   attribution: string;
 }
+
+/** GET /api/now: die wichtigsten aktuellen Werte, flach; fehlende Werte sind null */
+export interface Now {
+  timestamp: string;
+  pvKw: number | null;
+  todayKwh: number | null;
+  todayForecastKwh: number | null;
+  installedKwp: number | null;
+  /** Anteile von 0 bis 1 */
+  selfSufficiencyNow: number | null;
+  selfSufficiencyToday: number | null;
+  priceCtKwh: number | null;
+  trafficLight: 'green' | 'yellow' | 'red' | 'congestion' | null;
+  attribution: string;
+}
+
+/** GET /api/openapi.json, soweit die Entwicklerseite es braucht */
+export interface OpenApiDocument {
+  openapi: string;
+  info: { title: string };
+  paths: Record<string, { get?: { summary?: string; parameters?: { name: string; in: string }[] } }>;
+}

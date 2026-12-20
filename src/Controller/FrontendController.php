@@ -67,6 +67,10 @@ final class FrontendController extends AbstractController
             'title' => 'Stromnetz – Singoldstrom',
             'description' => 'Netzfrequenz, Strommix in Deutschland und Börsenstrompreise der letzten 30 Tage.',
         ],
+        'developer' => [
+            'title' => 'API und Home Assistant – Singoldstrom',
+            'description' => 'Offene API von Singoldstrom mit OpenAPI-Beschreibung und einer Vorlage für Home Assistant.',
+        ],
         'privacy' => [
             'title' => 'Datenschutz – Singoldstrom',
             'description' => 'Datenschutzerklärung von Singoldstrom: keine Cookies, kein Tracking.',
@@ -86,6 +90,7 @@ final class FrontendController extends AbstractController
     #[Route('/status', name: 'status', methods: ['GET'])]
     #[Route('/rekorde', name: 'records', methods: ['GET'])]
     #[Route('/netz', name: 'grid', methods: ['GET'])]
+    #[Route('/entwickler', name: 'developer', methods: ['GET'])]
     #[Route('/rueckblick', name: 'review', methods: ['GET'])]
     #[Route('/rueckblick/{year}', name: 'review-year', requirements: ['year' => '\d{4}'], methods: ['GET'])]
     public function page(Request $request): Response

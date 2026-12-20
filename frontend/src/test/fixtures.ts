@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { CityMix, GridFrequency, GridMix, GridPrices, Balcony, PlantFeature, Plants, HeatPump, Review, ReviewYears, BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, StatusResponse, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
+import type { CityMix, Now, OpenApiDocument, GridFrequency, GridMix, GridPrices, Balcony, PlantFeature, Plants, HeatPump, Review, ReviewYears, BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, StatusResponse, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
 
 const quarter = (day: string, index: number): string => {
   const minutes = index * 15;
@@ -349,6 +349,31 @@ export const plants: Plants = {
   },
 };
 
+export const now: Now = {
+  timestamp: '2026-12-17T12:00:00+01:00',
+  pvKw: 3412,
+  todayKwh: 4210,
+  todayForecastKwh: 9800,
+  installedKwp: 25100,
+  selfSufficiencyNow: 0.38,
+  selfSufficiencyToday: 0.21,
+  priceCtKwh: 9.4,
+  trafficLight: 'green',
+  attribution: 'Singoldstrom (Schätzung aus Marktstammdatenregister und Open-Meteo). Börsenstrompreise: Bundesnetzagentur | SMARD.de (CC BY 4.0) via Energy-Charts',
+};
+
+export const openApi: OpenApiDocument = {
+  openapi: '3.1.0',
+  info: { title: 'Singoldstrom API' },
+  paths: {
+    '/api/now': { get: { summary: 'Die wichtigsten aktuellen Werte in einer flachen Antwort' } },
+    '/api/generation': {
+      get: { summary: 'Geschätzte PV-Erzeugung eines Tages in Viertelstunden', parameters: [{ name: 'date', in: 'query' }] },
+    },
+    '/api/review/{year}': { get: { summary: 'Jahresrückblick', parameters: [{ name: 'year', in: 'path' }] } },
+  },
+};
+
 export const cityMix: CityMix = {
   totalKw: 28550,
   groups: [
@@ -426,6 +451,8 @@ export const API: Record<string, unknown> = {
   '/api/grid/frequency': gridFrequency,
   '/api/plants': plants,
   '/api/mix': cityMix,
+  '/api/now': now,
+  '/api/openapi.json': openApi,
   '/api/heat-pump': heatPump,
   '/api/review': reviewYears,
   '/api/review/2025': review,

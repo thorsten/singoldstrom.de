@@ -29,6 +29,7 @@ const LINK_GROUPS: { title: string; links: FooterLink[] }[] = [
       { href: '/ueber', label: 'Über das Projekt' },
       { href: '/methodik', label: 'Methodik' },
       { href: '/status', label: 'Status' },
+      { href: '/entwickler', label: 'API und Home Assistant' },
       { href: '/meine-anlage', label: 'Meine Anlage fehlt?' },
     ],
   },

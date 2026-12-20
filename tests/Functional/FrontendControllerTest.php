@@ -29,6 +29,7 @@ final class FrontendControllerTest extends WebTestCase
         yield 'review' => ['/rueckblick', 'Jahresrückblick – Singoldstrom'];
         yield 'review-year' => ['/rueckblick/2025', 'Jahresrückblick – Singoldstrom'];
         yield 'grid' => ['/netz', 'Stromnetz – Singoldstrom'];
+        yield 'developer' => ['/entwickler', 'API und Home Assistant – Singoldstrom'];
     }
 
     #[DataProvider('pages')]
