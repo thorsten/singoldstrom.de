@@ -1,6 +1,6 @@
-import type { Balcony, HeatPump, Hydro, Meta } from '../api/types';
+import type { Balcony, Comparison, HeatPump, Hydro, Meta } from '../api/types';
 import { useApi } from '../hooks/useApi';
-import { formatDateTime, formatNumber, formatPercent } from '../lib/format';
+import { formatDate, formatDateTime, formatNumber, formatPercent } from '../lib/format';
 import { ProsePage } from './ProsePage';
 
 const EQUIVALENT_LABELS: Record<string, string> = {
@@ -19,6 +19,7 @@ export function MethodologyPage() {
   const heatPump = useApi<HeatPump>('/api/heat-pump');
   const balcony = useApi<Balcony>('/api/balcony');
   const hydro = useApi<Hydro>('/api/hydro');
+  const comparison = useApi<Comparison>('/api/comparison');
 
   return (
     <ProsePage title="Methodik">
@@ -360,6 +361,19 @@ export function MethodologyPage() {
         gehören. Das gilt auch für Kraft-Wärme-Kopplung (erneuerbar wie fossil) und Windkraft; im Popup steht der Energieträger. PV-Freiflächen, Wasserkraftanlagen
         und Batteriespeicher mit Koordinaten zeigen wir unabhängig vom Betreiber, den Namen aber nur bei Organisationen. Betreiber, deren Firmenname Namen von Personen enthält, nehmen wir ganz aus. Alle übrigen Anlagen
         zählen nur in der Zusammenfassung für das ganze Stadtgebiet; Ortsteile kennt das Register nicht.
+      </p>
+      <h2 id="vergleich">Vergleich pro Kopf</h2>
+      <p data-testid="comparison-method">
+        Die Karte „Sonnenstrom pro Kopf“ auf der Startseite stellt Schwabmünchen neben die Nachbarstädte und den Landkreis. Der Wert
+        ist die installierte Solarleistung in Betrieb geteilt durch die Einwohnerzahl
+        {comparison.status === 'ok'
+          ? ` (Stand ${formatDate(comparison.data.populationDate)}, ${comparison.data.populationSource})`
+          : ''}
+        . Die Leistung zählen wir aus dem wöchentlichen Abzug des Marktstammdatenregisters. Von den anderen Gemeinden speichern wir
+        nur Summen, keine einzelnen Anlagen. Für diesen Vergleich ordnen wir alle Anlagen nur über den Gemeindeschlüssel zu, auch
+        die in Schwabmünchen; der Wert der Stadt kann deshalb leicht von der Summe auf der Startseite abweichen, die
+        Anlagen ohne Gemeindeschlüssel zusätzlich über die Postleitzahl zuordnet. Der Landkreis Augsburg enthält die drei Städte. Viel Fläche und große Freiflächenanlagen heben den Wert
+        je Einwohner; der Vergleich sagt nichts darüber, wie viele Dächer belegt sind.
       </p>
       <h2 id="stromnetz">Stromnetz</h2>
       <p>

@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
-import type { Balcony, HeatPump, Hydro, BestTimes, Buildout, Generation, GridForecast, Market, Meta, Municipal, Records, Segments, SolarShare, Summary } from '../api/types';
+import type { Balcony, Comparison, HeatPump, Hydro, BestTimes, Buildout, Generation, GridForecast, Market, Meta, Municipal, Records, Segments, SolarShare, Summary } from '../api/types';
+import { ComparisonCard } from '../components/dashboard/ComparisonCard';
 import { CityMixCard } from '../components/dashboard/CityMixCard';
 import { BestTimesCard } from '../components/dashboard/BestTimesCard';
 import { GreenHint } from '../components/dashboard/GreenHint';
@@ -39,6 +40,7 @@ export function HomePage() {
   const balcony = useApi<Balcony>('/api/balcony');
   const heatPump = useApi<HeatPump>('/api/heat-pump', POLL_MS);
   const hydro = useApi<Hydro>('/api/hydro');
+  const comparison = useApi<Comparison>('/api/comparison');
 
   return (
     <>
@@ -112,6 +114,12 @@ export function HomePage() {
           ) : null}
         </div>
       </div>
+
+      {comparison.status === 'ok' && comparison.data.areas.length > 1 ? (
+        <div className="container-page mt-8">
+          <ComparisonCard data={comparison.data} />
+        </div>
+      ) : null}
 
       {municipal.status === 'ok' && municipal.data.units.length > 0 ? (
         <div className="container-page mt-8">

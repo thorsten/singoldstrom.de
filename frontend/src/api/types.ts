@@ -611,6 +611,17 @@ export interface OpenApiDocument {
   paths: Record<string, { get?: { summary?: string; parameters?: { name: string; in: string }[] } }>;
 }
 
+/** GET /api/comparison: installierte PV-Leistung je Einwohner für die Stadt, die Nachbarstädte und den Landkreis */
+export interface Comparison {
+  /** In der Reihenfolge der Config; Gebiete ohne Summe fehlen */
+  areas: { name: string; own: boolean; kwp: number; units: number; population: number; kwpPerCapita: number }[];
+  /** Stichtag der Einwohnerzahlen (YYYY-MM-DD) */
+  populationDate: string;
+  populationSource: string;
+  /** Stand der Summen aus dem Marktstammdatenregister; null vor dem ersten Import mit Summen */
+  importedAt: string | null;
+}
+
 export interface HydroAssumptions {
   fullLoadHours: number;
   source: string;

@@ -75,6 +75,32 @@ describe('HomePage', () => {
     expect(screen.queryByRole('heading', { name: 'Wasserkraft' })).not.toBeInTheDocument();
   });
 
+  it('compares kWp per inhabitant below the buildout chart', async () => {
+    mockApi();
+    render(<HomePage />);
+
+    expect(await screen.findByRole('heading', { name: 'Sonnenstrom pro Kopf' })).toBeInTheDocument();
+    const buildout = await screen.findByRole('heading', { name: 'Ausbau' });
+    const card = screen.getByRole('heading', { name: 'Sonnenstrom pro Kopf' });
+    expect(buildout.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const municipal = await screen.findByRole('heading', { name: 'Was macht die Stadt selbst?' });
+    expect(card.compareDocumentPosition(municipal) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('leaves out the comparison without a successful answer or without areas', async () => {
+    const { comparison } = await import('../test/fixtures');
+    mockApi({ '/api/comparison': { ...comparison, areas: [] } });
+    const { unmount } = render(<HomePage />);
+    expect(await screen.findByRole('heading', { name: 'Balkonkraftwerke' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Sonnenstrom pro Kopf' })).not.toBeInTheDocument();
+    unmount();
+
+    mockApi({}, ['/api/comparison']);
+    render(<HomePage />);
+    expect(await screen.findByRole('heading', { name: 'Balkonkraftwerke' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Sonnenstrom pro Kopf' })).not.toBeInTheDocument();
+  });
+
   it('warns about stale data', async () => {
     const { summary } = await import('../test/fixtures');
     mockApi({ '/api/summary': { ...summary, dataStatus: { stale: true, problems: ['Der letzte Import der Anlagendaten ist fehlgeschlagen.'] } } });

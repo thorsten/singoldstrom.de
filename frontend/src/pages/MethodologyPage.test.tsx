@@ -73,6 +73,30 @@ describe('MethodologyPage', () => {
     expect(screen.queryByText(/Ausbauabfluss/)).not.toBeInTheDocument();
   });
 
+  it('explains the comparison per inhabitant', async () => {
+    mockApi();
+    render(<MethodologyPage />);
+
+    expect(await screen.findByRole('heading', { name: 'Vergleich pro Kopf' })).toHaveAttribute('id', 'vergleich');
+    const method = screen.getByTestId('comparison-method');
+    expect(method).toHaveTextContent(/Marktstammdatenregister/);
+    expect(method).toHaveTextContent(/installierte Solarleistung in Betrieb geteilt durch die Einwohnerzahl/);
+    await waitFor(() => expect(method).toHaveTextContent('Stand 31.12.2025, Bayerisches Landesamt für Statistik'));
+    expect(method).toHaveTextContent(/nur über den Gemeindeschlüssel/);
+    expect(method).toHaveTextContent(/kann.*leicht von der Summe auf der Startseite abweichen/);
+    expect(method).toHaveTextContent(/Der Landkreis Augsburg enthält die drei Städte/);
+    expect(method).toHaveTextContent(/nur Summen/);
+  });
+
+  it('explains the comparison without the dates while the answer is missing', async () => {
+    mockApi({}, ['/api/comparison']);
+    render(<MethodologyPage />);
+
+    const method = await screen.findByTestId('comparison-method');
+    expect(method).toHaveTextContent(/Einwohnerzahl/);
+    expect(method).not.toHaveTextContent('Stand');
+  });
+
   it('says "1 Anlage" for a single register unit', async () => {
     const { hydro } = await import('../test/fixtures');
     mockApi({ '/api/hydro': { ...hydro, units: 1 } });

@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { GridForecast, SolarShare, CityMix, Hydro, Now, OpenApiDocument, GridFrequency, GridMix, GridPrices, Balcony, PlantFeature, Plants, HeatPump, Review, ReviewYears, BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, StatusResponse, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
+import type { Comparison, GridForecast, SolarShare, CityMix, Hydro, Now, OpenApiDocument, GridFrequency, GridMix, GridPrices, Balcony, PlantFeature, Plants, HeatPump, Review, ReviewYears, BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, StatusResponse, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
 
 const quarter = (day: string, index: number): string => {
   const minutes = index * 15;
@@ -584,7 +584,21 @@ export const gridFrequency: GridFrequency = {
   attribution: 'Netzfrequenz: Energy-Charts / Fraunhofer ISE (CC BY 4.0)',
 };
 
+export const comparison: Comparison = {
+  // Reihenfolge der Config, nicht nach Wert sortiert
+  areas: [
+    { name: 'Schwabmünchen', own: true, kwp: 30_512.4, units: 1630, population: 15_512, kwpPerCapita: 1.97 },
+    { name: 'Bobingen', own: false, kwp: 28_210, units: 1712, population: 18_108, kwpPerCapita: 1.56 },
+    { name: 'Königsbrunn', own: false, kwp: 27_290.1, units: 2104, population: 27_847, kwpPerCapita: 0.98 },
+    { name: 'Landkreis Augsburg', own: false, kwp: 561_001.5, units: 30_412, population: 263_381, kwpPerCapita: 2.13 },
+  ],
+  populationDate: '2025-12-31',
+  populationSource: 'Bayerisches Landesamt für Statistik',
+  importedAt: '2026-12-17T04:12:00+01:00',
+};
+
 export const API: Record<string, unknown> = {
+  '/api/comparison': comparison,
   '/api/grid/prices': gridPrices,
   '/api/grid/mix': gridMix,
   '/api/grid/frequency': gridFrequency,
