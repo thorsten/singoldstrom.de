@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import type { Balcony, HeatPump, Hydro, BestTimes, Buildout, Generation, Market, Meta, Municipal, Records, Segments, Summary } from '../api/types';
+import type { Balcony, HeatPump, Hydro, BestTimes, Buildout, Generation, Market, Meta, Municipal, Records, Segments, SolarShare, Summary } from '../api/types';
 import { CityMixCard } from '../components/dashboard/CityMixCard';
 import { BestTimesCard } from '../components/dashboard/BestTimesCard';
 import { GreenHint } from '../components/dashboard/GreenHint';
@@ -26,6 +26,7 @@ export const POLL_MS = 5 * 60 * 1000;
 
 export function HomePage() {
   const summary = useApi<Summary>('/api/summary', POLL_MS);
+  const solarShare = useApi<SolarShare>('/api/solar-share', POLL_MS);
   const generation = useApi<Generation>('/api/generation', POLL_MS);
   const buildout = useApi<Buildout>('/api/buildout');
   const segments = useApi<Segments>('/api/segments');
@@ -48,6 +49,7 @@ export function HomePage() {
             consumption={summary.status === 'ok' ? summary.data.consumption : null}
             equivalents={meta.status === 'ok' ? meta.data.equivalents : undefined}
             co2={meta.status === 'ok' ? meta.data.co2 : null}
+            solarShare={solarShare.status === 'ok' ? solarShare.data : null}
             error={summary.status === 'error'}
           />
           {generation.status === 'ok' ? (

@@ -16,6 +16,17 @@ export interface Consumption {
   shareToday: number | null;
 }
 
+/**
+ * GET /api/solar-share: Anteil des Verbrauchs, den die Sonne deckt, für Stadt und Deutschland in derselben Viertelstunde.
+ * Anteile 0–1, über 1 möglich. Ohne aktuelle Daten sind timestamp, city und germany null.
+ */
+export interface SolarShare {
+  timestamp: string | null;
+  city: { share: number } | null;
+  germany: { share: number } | null;
+  source: string;
+}
+
 export interface ConsumptionAssumptions {
   householdsMwh: number;
   commercialMwh: number;

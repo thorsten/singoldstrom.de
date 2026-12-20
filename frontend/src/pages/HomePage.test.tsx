@@ -36,6 +36,18 @@ describe('HomePage', () => {
     expect(screen.queryByRole('region', { name: 'Jetzt grün laden' })).not.toBeInTheDocument();
   });
 
+  it('shows the solar share next to Germany and survives its failure', async () => {
+    mockApi();
+    const first = render(<HomePage />);
+    expect(await screen.findByTestId('solar-share')).toHaveTextContent('in Deutschland 24 %');
+    first.unmount();
+
+    mockApi({}, ['/api/solar-share']);
+    render(<HomePage />);
+    expect(await screen.findByTestId('live-kw')).toHaveTextContent('8.412');
+    expect(screen.queryByTestId('solar-share')).not.toBeInTheDocument();
+  });
+
   it('leaves out the hydropower card without a successful answer or without units', async () => {
     const { hydro } = await import('../test/fixtures');
     mockApi({ '/api/hydro': { ...hydro, units: 0 } });

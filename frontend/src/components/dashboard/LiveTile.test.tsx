@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { meta, summary } from '../../test/fixtures';
+import { meta, solarShare, summary } from '../../test/fixtures';
 import { LiveTile } from './LiveTile';
 
 describe('LiveTile', () => {
@@ -60,5 +60,42 @@ describe('LiveTile', () => {
     expect(screen.getByTestId('co2-today')).toHaveTextContent(/CO₂ vermieden/);
     rerender(<LiveTile live={summary.live} co2={null} />);
     expect(screen.queryByTestId('co2-today')).not.toBeInTheDocument();
+  });
+
+  it('compares the solar share of the city with Germany for the same quarter hour', () => {
+    render(<LiveTile live={summary.live} solarShare={solarShare} />);
+
+    expect(screen.getByTestId('solar-share')).toHaveTextContent(
+      'Sonne deckt 38 % des Verbrauchs in Schwabmünchen, in Deutschland 24 % (Stand 13:45 Uhr).',
+    );
+  });
+
+  it('shows a share above 100 % as it is', () => {
+    render(<LiveTile live={summary.live} solarShare={{ ...solarShare, city: { share: 1.37 } }} />);
+
+    expect(screen.getByTestId('solar-share')).toHaveTextContent('Sonne deckt 137 % des Verbrauchs in Schwabmünchen');
+  });
+
+  it('keeps the comparison when only one side is near zero', () => {
+    render(<LiveTile live={summary.live} solarShare={{ ...solarShare, city: { share: 0.3 }, germany: { share: 0.004 } }} />);
+
+    expect(screen.getByTestId('solar-share')).toHaveTextContent('in Deutschland 0,4 %');
+  });
+
+  it('hides the comparison at night, when both shares are below 1 %', () => {
+    render(<LiveTile live={summary.live} solarShare={{ ...solarShare, city: { share: 0 }, germany: { share: 0.004 } }} />);
+
+    expect(screen.queryByTestId('solar-share')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['no answer yet', null],
+    ['no data', { ...solarShare, timestamp: null, city: null, germany: null }],
+    ['no city value', { ...solarShare, city: null }],
+    ['no German value', { ...solarShare, germany: null }],
+  ])('hides the comparison with %s', (_name, value) => {
+    render(<LiveTile live={summary.live} solarShare={value} />);
+
+    expect(screen.queryByTestId('solar-share')).not.toBeInTheDocument();
   });
 });

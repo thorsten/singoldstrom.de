@@ -1,4 +1,4 @@
-import type { Co2Meta, Consumption, Equivalent, LiveData } from '../../api/types';
+import type { Co2Meta, Consumption, Equivalent, LiveData, SolarShare } from '../../api/types';
 import { formatCo2 } from '../../lib/co2';
 import { equivalentSentences } from '../../lib/equivalents';
 import { clockTime, formatEnergy, formatNumber, formatPercent } from '../../lib/format';
@@ -13,12 +13,14 @@ export function LiveTile({
   consumption = null,
   equivalents,
   co2 = null,
+  solarShare = null,
   error = false,
 }: {
   live: LiveData | null;
   consumption?: Consumption | null;
   equivalents?: Equivalent[] | undefined;
   co2?: Co2Meta | null;
+  solarShare?: SolarShare | null;
   error?: boolean;
 }) {
   const delta = live && live.yesterdayKwh > 0 ? (live.todayKwhForecast - live.yesterdayKwh) / live.yesterdayKwh : null;
@@ -48,6 +50,7 @@ export function LiveTile({
           Sonnenstrom.
         </p>
       ) : null}
+      <SolarShareLine share={solarShare} />
       {live && equivalents ? <EquivalentLine sentences={equivalentSentences(live.todayKwhSoFar, equivalents)} /> : null}
       {live && co2 && live.todayKwhSoFar > 0 ? (
         <p className="mt-2 text-hero-muted" data-testid="co2-today">
@@ -87,6 +90,26 @@ export function LiveTile({
         />
       </dl>
     </section>
+  );
+}
+
+/**
+ * Stadt und Deutschland zur selben Viertelstunde; der Strommix hinkt rund eine Stunde hinterher, deshalb mit eigener Uhrzeit.
+ * Nachts (beide unter 1 %) entfällt der Satz.
+ */
+function SolarShareLine({ share }: { share: SolarShare | null }) {
+  if (!share || share.timestamp === null || share.city === null || share.germany === null) {
+    return null;
+  }
+  if (share.city.share < 0.01 && share.germany.share < 0.01) {
+    return null;
+  }
+
+  return (
+    <p className="mt-2 text-hero-muted" data-testid="solar-share">
+      Sonne deckt <strong className="text-white">{formatPercent(share.city.share)}</strong> des Verbrauchs in Schwabmünchen, in
+      Deutschland <strong className="text-white">{formatPercent(share.germany.share)}</strong> (Stand {clockTime(share.timestamp)} Uhr).
+    </p>
   );
 }
 
