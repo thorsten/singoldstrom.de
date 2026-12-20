@@ -377,7 +377,7 @@ Entscheidungen und Datenlage in `docs/DECISIONS.md`.
 - [ ] Schritte des Betreibers zu Phase 12:
   - Nach dem Deploy den MaStR-Import einmal laufen lassen (GitHub Action), damit `generation_unit` gefüllt ist; vorher zeigt die Startseite keinen Strommix der Stadt
   - `/netz` öffnen und prüfen, wie alt der Frequenzwert ist („Stand“ gegen die Uhr)
-  - `/status` prüfen: „Strommix Deutschland (Energy-Charts)“ ist grün. Der Abruf nutzt `start`/`end` (letzte sechs Stunden); das ließ sich in der Sandbox nicht gegen die echte API prüfen. Wird der Eintrag rot: `curl -s 'https://api.energy-charts.info/public_power?country=de&start=2026-12-20T02:00Z&end=2026-12-20T08:00Z'` ansehen
+  - `/status` prüfen: „Strommix Deutschland (Energy-Charts)“ ist grün (erledigt am 20.12.2026, damit ist auch das Zeitfenster `start`/`end` bestätigt). Der Abruf nutzt `start`/`end` (letzte sechs Stunden); das ließ sich in der Sandbox nicht gegen die echte API prüfen. Wird der Eintrag rot: `curl -s 'https://api.energy-charts.info/public_power?country=de&start=2026-12-20T02:00Z&end=2026-12-20T08:00Z'` ansehen
   - Lizenzangaben von Energy-Charts für `/public_power` und `/frequency` prüfen (erwartet: CC BY 4.0)
   - Widget auf einer fremden Testseite einbetten und den Kiosk auf dem Zielbildschirm ansehen
   - `app:plants:list` nach dem Import ansehen: neue Firmennamen mit Personennamen in `app.plants.excluded_operator_names` eintragen

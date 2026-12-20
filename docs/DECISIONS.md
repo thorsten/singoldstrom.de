@@ -179,8 +179,8 @@ Entwurf: `docs/superpowers/specs/2026-12-20-grid-mix-widget-kiosk-api-design.md`
   - Vor dem Frequenz-Abruf wird der nächste Abruf reserviert; wer währenddessen kommt, bekommt den letzten Wert.
     Zeitlimit 5 Sekunden (höchstens 10 je Abruf). `Retry-After` unter der Cache-Dauer zählt als Cache-Dauer.
   - `/public_power` wird mit `start`/`end` für die letzten sechs Stunden abgefragt. Ohne Fenster liefert die API nur
-    den laufenden Tag, und der hat nach Mitternacht rund 100 Minuten lang keinen vollständigen Wert. **Nicht gegen
-    die echte API geprüft** (bei `/frequency` funktionieren `start`/`end` im selben Format).
+    den laufenden Tag, und der hat nach Mitternacht rund 100 Minuten lang keinen vollständigen Wert. Live bestätigt
+    am 20.12.2026: `/status` meldet „Aktuell“, Daten rund 100 Minuten alt.
   - Der Kiosk lädt um 04:00 Uhr nur neu, wenn der Server antwortet, sonst versucht er es alle fünf Minuten wieder.
 - **Kartenfarben:** Mit acht Ebenen lassen sich nicht mehr alle Farbpaare für alle Farbsehschwächen sauber trennen.
   Die Ebenen sind deshalb zusätzlich einzeln schaltbar und im Popup benannt.
