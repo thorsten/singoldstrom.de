@@ -7,13 +7,13 @@ const LEVELS = 5;
 const LEVEL_CLASS = ['score-none', 'bg-score-1', 'bg-score-2', 'bg-score-3', 'bg-score-4', 'bg-score-5'];
 const USES = 'E-Auto laden, Waschmaschine, Spülmaschine';
 const QUARTER_MS = 15 * 60 * 1000;
-const LIGHT_CLASS: Record<TrafficLightValue, string> = {
+export const LIGHT_CLASS: Record<TrafficLightValue, string> = {
   green: 'bg-signal-green',
   yellow: 'bg-signal-yellow',
   red: 'bg-signal-red',
   congestion: 'bg-signal-red',
 };
-const LIGHT_STATUS: Record<TrafficLightValue, string> = {
+export const LIGHT_STATUS: Record<TrafficLightValue, string> = {
   green: 'Grün – viel Ökostrom im Netz',
   yellow: 'Gelb – durchschnittlich',
   red: 'Rot – wenig Ökostrom, Verbrauch möglichst verschieben',

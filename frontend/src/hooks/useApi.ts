@@ -5,13 +5,18 @@ export type ApiState<T> = { status: 'loading' } | { status: 'error'; error: stri
 /**
  * Lädt JSON von der eigenen API. Mit pollMs wird regelmäßig neu geladen (Live-Kachel: 5 Minuten);
  * dabei bleiben die alten Daten sichtbar, bis neue da sind. Mit pauseWhenHidden ruht das Nachladen, solange
- * der Tab nicht sichtbar ist (Netzfrequenz: alle 30 Sekunden).
+ * der Tab nicht sichtbar ist (Netzfrequenz: alle 30 Sekunden). Mit enabled: false wird gar nicht geladen (Kiosk: nur,
+ * was eine gewählte Ansicht braucht); der Zustand bleibt dann „loading“.
  */
-export function useApi<T>(url: string, pollMs?: number, options?: { pauseWhenHidden?: boolean }): ApiState<T> {
+export function useApi<T>(url: string, pollMs?: number, options?: { pauseWhenHidden?: boolean; enabled?: boolean }): ApiState<T> {
   const pauseWhenHidden = options?.pauseWhenHidden === true;
+  const enabled = options?.enabled !== false;
   const [state, setState] = useState<ApiState<T>>({ status: 'loading' });
 
   useEffect(() => {
+    if (!enabled) {
+      return undefined;
+    }
     let active = true;
     const controller = new AbortController();
 
@@ -60,7 +65,7 @@ export function useApi<T>(url: string, pollMs?: number, options?: { pauseWhenHid
         window.clearInterval(timer);
       }
     };
-  }, [url, pollMs, pauseWhenHidden]);
+  }, [url, pollMs, pauseWhenHidden, enabled]);
 
   return state;
 }

@@ -303,3 +303,62 @@
 .score-none {
   background: repeating-linear-gradient(45deg, var(--color-track) 0 3px, transparent 3px 6px);
 }
+
+/* Kiosk: Schrift für die Lesbarkeit aus einigen Metern, wächst mit dem Bildschirm */
+.kiosk-display {
+  font-size: clamp(3rem, 18vmin, 16rem);
+  line-height: 1;
+}
+
+.kiosk-title {
+  font-size: clamp(1.5rem, 5vmin, 4.5rem);
+  line-height: 1.1;
+}
+
+.kiosk-value {
+  font-size: clamp(1.5rem, 6vmin, 5.5rem);
+  line-height: 1.1;
+}
+
+.kiosk-text {
+  font-size: clamp(1rem, 2.6vmin, 2.5rem);
+}
+
+/* Bestehende Diagramme (Balken, Tacho, Tageskurve) sind für Karten gebaut: auf großen Bildschirmen vergrößern */
+@media (min-width: 1280px) and (min-height: 700px) {
+  .kiosk-zoom {
+    zoom: 1.5;
+  }
+}
+
+@media (min-width: 1920px) and (min-height: 1000px) {
+  .kiosk-zoom {
+    zoom: 2;
+  }
+}
+
+@media (min-width: 3000px) and (min-height: 1600px) {
+  .kiosk-zoom {
+    zoom: 3;
+  }
+}
+
+.kiosk-fade {
+  animation: kiosk-fade 600ms ease-out;
+}
+
+@keyframes kiosk-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kiosk-fade {
+    animation: none;
+  }
+}

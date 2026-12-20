@@ -9,6 +9,7 @@ import { EmbedPage } from './pages/EmbedPage';
 import { GridPage } from './pages/GridPage';
 import { HomePage } from './pages/HomePage';
 import { ImprintPage } from './pages/ImprintPage';
+import { KioskPage } from './pages/KioskPage';
 import { MethodologyPage } from './pages/MethodologyPage';
 import { MyUnitPage } from './pages/MyUnitPage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -34,6 +35,7 @@ const ROUTES: Record<string, { title: string; render: () => ReactElement }> = {
   '/entwickler': { title: 'API und Home Assistant – Singoldstrom', render: () => <DeveloperPage /> },
   '/einbetten': { title: 'Einbetten und Kiosk – Singoldstrom', render: () => <EmbedPage /> },
   '/widget': { title: 'Sonnenstrom in Schwabmünchen – Singoldstrom', render: () => <WidgetPage /> },
+  '/kiosk': { title: 'Kiosk – Singoldstrom', render: () => <KioskPage /> },
   '/status': { title: 'Status – Singoldstrom', render: () => <StatusPage /> },
   '/impressum': { title: 'Impressum – Singoldstrom', render: () => <ImprintPage /> },
   '/datenschutz': { title: 'Datenschutz – Singoldstrom', render: () => <PrivacyPage /> },

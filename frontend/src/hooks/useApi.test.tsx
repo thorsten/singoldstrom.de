@@ -84,4 +84,20 @@ describe('useApi', () => {
     unmount();
     vi.useRealTimers();
   });
+
+  it('does not load at all when disabled', async () => {
+    const fetchMock = vi.fn(() => Promise.resolve(new Response('{"value":1}', { status: 200 })));
+    vi.stubGlobal('fetch', fetchMock);
+    const { result, rerender } = renderHook(({ enabled }) => useApi<{ value: number }>('/api/x', 1000, { enabled }), {
+      initialProps: { enabled: false },
+    });
+
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(result.current.status).toBe('loading');
+
+    rerender({ enabled: true });
+    await waitFor(() => expect(result.current.status).toBe('ok'));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
 });

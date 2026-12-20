@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { CopyButton } from '../components/common/CopyButton';
+import { KIOSK_SECONDS, SLIDE_KEYS } from '../lib/kioskParams';
 import { ProsePage } from './ProsePage';
 
 /** Derselbe Satz steht in der Datenschutzerklärung */
@@ -22,10 +23,13 @@ const SIZES = [
 const TITLE = 'Sonnenstrom in Schwabmünchen';
 
 const KIOSK_PARAMETERS = [
-  { name: 'sekunden', text: 'Dauer je Ansicht in Sekunden, von 5 bis 120. Standard: 15.' },
+  {
+    name: 'sekunden',
+    text: `Dauer je Ansicht in Sekunden, von ${KIOSK_SECONDS.min} bis ${KIOSK_SECONDS.max}. Standard: ${KIOSK_SECONDS.fallback}.`,
+  },
   {
     name: 'ansichten',
-    text: 'Auswahl und Reihenfolge der Ansichten, mit Komma getrennt: jetzt, kurve, ausbau, mix, netz, preise. Standard: alle.',
+    text: `Auswahl und Reihenfolge der Ansichten, mit Komma getrennt: ${SLIDE_KEYS.join(', ')}. Standard: alle.`,
   },
   { name: 'theme', text: 'Farbschema: hell, dunkel oder auto (folgt dem Gerät). Standard: auto.' },
 ];

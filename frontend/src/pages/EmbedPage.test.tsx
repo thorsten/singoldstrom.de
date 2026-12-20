@@ -74,7 +74,8 @@ describe('EmbedPage', () => {
     for (const parameter of ['sekunden', 'ansichten', 'theme']) {
       expect(within(table).getByRole('rowheader', { name: parameter })).toBeInTheDocument();
     }
-    expect(within(table).getByText(/jetzt, kurve, ausbau, mix, netz, preise/)).toBeInTheDocument();
+    expect(within(table).getByText(/jetzt, kurve, ausbau, mix, zeit, netz/)).toBeInTheDocument();
+    expect(within(table).getByText(/von 10 bis 120\. Standard: 20\./)).toBeInTheDocument();
   });
 });
 
