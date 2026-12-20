@@ -82,7 +82,8 @@ class HydroUnit
 
     /**
      * Whether the unit was in operation on the given day. Without a commissioning date it counts as long in
-     * operation; a unit that is out of operation without a date never counts, because nobody knows since when.
+     * operation. A unit that is out of operation for good without a date never counts, because nobody knows since
+     * when; a unit that only pauses today still counts, so a pause does not change the years already published.
      */
     public function operatedOn(DateTimeImmutable $day): bool
     {
@@ -94,7 +95,7 @@ class HydroUnit
             return false;
         }
         if (null === $this->decommissionedAt) {
-            return UnitStatus::Operating === $this->status;
+            return UnitStatus::Decommissioned !== $this->status;
         }
 
         return $this->decommissionedAt->format('Y-m-d') > $date;

@@ -26,9 +26,16 @@ final class HydroUnitTest extends TestCase
         yield 'decommissioned on the day' => [UnitStatus::Decommissioned, '1990-01-01', '2025-12-31', false];
         yield 'decommissioned before the day' => [UnitStatus::Decommissioned, '1990-01-01', '2020-01-01', false];
         yield 'decommissioned without date' => [UnitStatus::Decommissioned, '1990-01-01', null, false];
+        // Paused today says nothing against the past year; without this a pause would change published years
         yield 'temporarily decommissioned without date' => [
             UnitStatus::TemporarilyDecommissioned,
             '1990-01-01',
+            null,
+            true,
+        ];
+        yield 'temporarily decommissioned, commissioned after the day' => [
+            UnitStatus::TemporarilyDecommissioned,
+            '2026-03-01',
             null,
             false,
         ];
