@@ -185,3 +185,21 @@ Entwurf: `docs/superpowers/specs/2026-12-20-grid-mix-widget-kiosk-api-design.md`
 - **Kartenfarben:** Mit acht Ebenen lassen sich nicht mehr alle Farbpaare für alle Farbsehschwächen sauber trennen.
   Die Ebenen sind deshalb zusätzlich einzeln schaltbar und im Popup benannt.
 
+## Gedankenspiel mit Windkraft (20.12.2026)
+
+Entwurf: `docs/superpowers/specs/2026-12-20-scenario-wind-design.md`.
+
+- **Entscheidungen des Betreibers:** Regler in Windrädern (0 bis 5), feste Annahme einer Schwachwindanlage mit
+  5,5 MW und 160 m Nabenhöhe, Hinweis am Regler, dass in Schwabmünchen kein Windrad steht und das Gedankenspiel nichts
+  über Standorte oder Genehmigungen sagt.
+- **Annahmen des Modells, keine Herstellerdaten:** Windgeschwindigkeit in 100 m Höhe aus dem Open-Meteo-Archiv
+  (`wind_speed_100m`, mit einer echten Antwort geprüft), Umrechnung auf Nabenhöhe mit dem Potenzgesetz (Exponent 0,2),
+  Kennlinie mit 3 / 11 / 25 m/s und kubischem Anstieg, pauschaler Abschlag 15 %. Alles in der Config
+  (`app.scenario.wind.*`) und auf `/methodik`.
+- **Keine stille Kalibrierung:** Der Befehl `app:scenario:build-reference` gibt die Volllaststunden aus. Für die
+  Region wären grob 1.800 bis 2.600 zu erwarten (Größenordnung, keine geprüfte Quelle). Liegt der Wert daneben,
+  entscheidet der Betreiber über Exponent oder Abschlag.
+- **Wind bleibt optional:** Eine Referenzdatei ohne `windPerKw` ist gültig, dann fehlt der Regler. Schlägt der
+  Wind-Abruf beim Bau fehl, entsteht die Datei ohne Wind; der Jahresrückblick hängt nicht am Wind.
+- **Nur im Gedankenspiel:** kein Wind in Live-Kachel, Tageskurve, Strommix der Stadt oder Jahresrückblick.
+

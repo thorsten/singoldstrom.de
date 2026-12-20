@@ -1,6 +1,6 @@
 # Gedankenspiel mit Windkraft – Entwurf
 
-Stand: 20.12.2026. Status: Entwurf, wartet auf Freigabe des Betreibers.
+Stand: 20.12.2026. Status: vom Betreiber freigegeben und umgesetzt am 20.12.2026.
 
 ## Ziel
 
@@ -154,8 +154,17 @@ curl -s 'https://archive-api.open-meteo.com/v1/archive?latitude=48.1789&longitud
 ```
 
 Daran wird geprüft, dass der Parameter existiert und wie die Antwort aussieht. Daraus entsteht das Test-Fixture.
+Erledigt am 20.12.2026: 48 Stundenwerte in m/s, Fixture `tests/Fixtures/open-meteo/archive-wind.json`.
 
 Nach dem Bau:
 
 - `app:scenario:build-reference` für 2025 laufen lassen, Volllaststunden ansehen, Datei committen.
 - `/szenario` ansehen: Regler, Hinweis, Wintermonate.
+
+## Abweichungen bei der Umsetzung (20.12.2026)
+
+- Die Windreihe baut eine eigene Klasse `WindYearBuilder`; `ReferenceYearBuilder` ruft sie auf.
+- `ReferenceYearBuilder` liefert bei einem fehlgeschlagenen Wind-Abruf den Schlüssel `windError`. Der Befehl schreibt
+  ihn nicht in die Datei; der Server-Bau für den Jahresrückblick (`var/review`) behält ihn zur Diagnose.
+- Der Block `wind` in der Referenzdatei enthält zusätzlich `missingHours`.
+- `/api/meta` nennt unter `assumptions.scenario.wind` alle Parameter der Kennlinie.
