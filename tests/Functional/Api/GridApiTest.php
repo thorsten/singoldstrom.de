@@ -148,6 +148,8 @@ final class GridApiTest extends ApiTestCase
 
         $data = $this->get('/api/grid/mix');
 
+        // An empty answer must not stick for 15 minutes: data may arrive with the next cron run
+        static::assertResponseHeaderSame('Cache-Control', 'max-age=60, public');
         static::assertNull($data['timestamp']);
         static::assertNull($data['totalMw']);
         static::assertNull($data['renewableShare']);

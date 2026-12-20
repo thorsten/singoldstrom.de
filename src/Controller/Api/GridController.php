@@ -31,11 +31,18 @@ final readonly class GridController
         return self::json($this->prices->history());
     }
 
+    /**
+     * An answer without data is cached for a minute only, so the card fills soon after the next cron run.
+     */
     #[Route('/api/grid/mix', name: 'api_grid_mix', methods: ['GET'])]
-    #[Cache(maxage: 900, public: true)]
     public function mix(): JsonResponse
     {
-        return self::json($this->mix->mix());
+        $mix = $this->mix->mix();
+        $response = self::json($mix);
+        $response->setPublic();
+        $response->setMaxAge(null === $mix['timestamp'] ? 60 : 900);
+
+        return $response;
     }
 
     /**
