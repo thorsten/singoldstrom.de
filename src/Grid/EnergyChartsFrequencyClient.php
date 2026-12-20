@@ -38,12 +38,16 @@ final readonly class EnergyChartsFrequencyClient
     public function frequency(string $region, DateTimeImmutable $from, DateTimeImmutable $to): array
     {
         $utc = new DateTimeZone('UTC');
-        $data = new EnergyChartsRequest($this->httpClient)->get(self::FREQUENCY_PATH, [
-            'region' => $region,
-            'start' => $from->setTimezone($utc)->format('Y-m-d\TH:i\Z'),
-            // Minute precision: round the end up so the newest readings are inside
-            'end' => $to->setTimezone($utc)->modify('+59 seconds')->format('Y-m-d\TH:i\Z'),
-        ], self::TIMEOUT_SECONDS);
+        $data = new EnergyChartsRequest($this->httpClient)->get(
+            self::FREQUENCY_PATH,
+            [
+                'region' => $region,
+                'start' => $from->setTimezone($utc)->format('Y-m-d\TH:i\Z'),
+                // Minute precision: round the end up so the newest readings are inside
+                'end' => $to->setTimezone($utc)->modify('+59 seconds')->format('Y-m-d\TH:i\Z'),
+            ],
+            self::TIMEOUT_SECONDS,
+        );
         $times = $data[self::TIME_KEY] ?? null;
         $values = $data[self::FREQUENCY_KEY] ?? null;
         if (!is_array($times) || !is_array($values)) {

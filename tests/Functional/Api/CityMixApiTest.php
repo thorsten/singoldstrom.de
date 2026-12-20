@@ -179,7 +179,12 @@ final class CityMixApiTest extends ApiTestCase
         $mix = $this->get('/api/mix');
         $thermal = self::byKey($mix)['thermal'];
         $shown = 0.0;
-        foreach ($this->get('/api/plants')['features'] as $feature) {
+        $features = $this->get('/api/plants')['features'];
+        static::assertIsArray($features);
+        foreach ($features as $feature) {
+            static::assertIsArray($feature);
+            static::assertIsArray($feature['properties']);
+            static::assertIsFloat($feature['properties']['kw']);
             $shown += 'thermal' === $feature['properties']['kind'] ? $feature['properties']['kw'] : 0.0;
         }
 

@@ -31,7 +31,7 @@ final class FrequencyProviderTest extends TestCase
     /** @var (callable(): void)|null runs while the request to Energy-Charts is under way */
     private $duringRequest = null;
 
-    /** @var list<array<string, mixed>> */
+    /** @var list<array<array-key, mixed>> */
     private array $options = [];
 
     private function provider(): FrequencyProvider
