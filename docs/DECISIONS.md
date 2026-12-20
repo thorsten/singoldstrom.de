@@ -136,3 +136,40 @@ Geprüft am 19.12.2026 am Gesamtdatenexport vom 17.12.2026 (Gemeindeschlüssel `
   interne ID, die der Export nicht enthält. Ein Filter der öffentlichen Einheitenübersicht nach der MaStR-Nummer
   liefert eine leere Liste, auch von Hand im Browser (geprüft am 20.12.2026). Das Popup zeigt deshalb nur die
   MaStR-Nummer als Text, ohne Link (Entscheidung des Betreibers).
+
+## Stromnetz, Strommix der Stadt, offene API, Widget und Kiosk (Phase 12)
+
+Entwurf: `docs/superpowers/specs/2026-12-20-grid-mix-widget-kiosk-api-design.md`.
+
+- **Entscheidungen des Betreibers (20.12.2026):** Die Netzfrequenz ruft der Server ab und hält sie im Cache; der
+  Browser spricht nur mit singoldstrom.de. Für Home Assistant gibt es eine YAML-Vorlage, keine eigene Integration.
+  Frequenz, Strommix Deutschland und Preis-Heatmap stehen auf der neuen Seite `/netz`, der Strommix der Stadt auf
+  der Startseite.
+- **Widget als iframe:** `/widget` ist eine eigene, schlanke Seite ohne Navigation, Service Worker und Manifest. Ein
+  iframe braucht auf der einbettenden Seite kein Skript von uns und setzt keine Cookies. Der Kiosk (`/kiosk`) ist
+  genauso gebaut.
+- **Energy-Charts, gemessen am 20.12.2026:** `/frequency` liefert einen Wert je Sekunde und liegt rund 155 Sekunden
+  hinter der Echtzeit. `start` und `end` (Unix-Sekunden) funktionieren, geprüft mit einer echten Antwort (301 Werte
+  für fünf Minuten). `/public_power` liegt rund 100 Minuten zurück; gezeigt wird die jüngste Viertelstunde, in der
+  alle Energieträger einen Wert haben. Negative Erzeugung zählt als 0.
+- **Frequenz ohne HTTP-Cache:** Der Server fragt höchstens alle 30 Sekunden nach und nur, wenn jemand die Seite offen
+  hat. Nach einem Fehler oder `429` wartet er die Cache-Dauer bzw. `Retry-After` ab.
+- **Datenlage im MaStR (Export vom 17.12.2026, Gemeindeschlüssel 09772200):** 23 Verbrennungseinheiten, davon 19 in
+  Betrieb, überwiegend Erdgas; 1 Biomasse-Einheit (50 kW, Klärgas, Organisation, mit Koordinaten); keine
+  Windkraftanlage, keine Geothermie. Der Import liest `EinheitenBiomasse`, `EinheitenVerbrennung`, `EinheitenWind`
+  und `EinheitenGeothermieGrubengasDruckentspannung`.
+- **Schutzregel im Strommix der Stadt:** Gruppen sind Sonne, Wasserkraft, Wind und Blockheizkraftwerke. Hat eine
+  Gruppe weniger Anlagen als `app.mastr.ticker_min_group` (3), nennt `/api/mix` nur die Anzahl, Leistung und Anteil
+  sind `null`. Brennstoffe werden nur gezählt. Gezeigt wird installierte Leistung, nicht Erzeugung; nur für die
+  Sonne steht die aktuelle Schätzung daneben.
+- **Anlagenkarte:** Die neuen Arten Biogas/Biomasse, Blockheizkraftwerke und Windkraft erscheinen nur als Punkt, wenn
+  der Betreiber eine Organisation ohne Personenbezug ist und Koordinaten veröffentlicht sind (über 30 kW). Alles
+  andere steht im Aggregat `generation` von `/api/plants`, die Leistung dort erst ab der Mindestgruppe.
+- **Zwei Migrationen:** `Version20261220100000` (Strommix Deutschland) und `Version20261220200000`
+  (`generation_unit`). Beide sind in der Sandbox nur gegen SQLite gelaufen, nicht gegen MariaDB.
+- **Offene API:** `/api/now` fasst die wichtigsten Werte zusammen, `/api/openapi.json` beschreibt alle öffentlichen
+  Endpoints. Öffentliche `GET`-Antworten unter `/api` tragen `Access-Control-Allow-Origin: *`, die internen nicht.
+  Die Beispiele im OpenAPI-Dokument stammen aus den Testdaten, nicht aus dem Livebetrieb.
+- **Kartenfarben:** Mit acht Ebenen lassen sich nicht mehr alle Farbpaare für alle Farbsehschwächen sauber trennen.
+  Die Ebenen sind deshalb zusätzlich einzeln schaltbar und im Popup benannt.
+

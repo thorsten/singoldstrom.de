@@ -36,8 +36,8 @@ Eigene Festlegung: Das Widget ist ein iframe. So läuft auf fremden Seiten kein 
 - Keine neuen Composer- oder npm-Pakete. Diagramme mit Recharts oder eigenem SVG, Farben nach `docs/DESIGN.md`,
   hell und dunkel.
 - Externe HTTP-Calls (Energy-Charts) sind in Tests immer gemockt. Fixtures liegen in `tests/Fixtures/energy-charts/`.
-- Eine neue Migration `Version20261220100000` (zuletzt vergeben: `Version20261219800000`; vor dem Anlegen prüfen,
-  dass die Nummer frei ist).
+- Zwei neue Migrationen: `Version20261220100000` (Strommix Deutschland) und `Version20261220200000`
+  (`generation_unit`). Korrigiert bei der Umsetzung; geplant war eine.
 - Neue Quellen stehen im Footer und in `/api/meta`.
 - Testabdeckung bleibt über 80 % in Backend und Frontend.
 
@@ -47,7 +47,8 @@ Die Sandbox erreicht `api.energy-charts.info` nicht. Der Betreiber holt deshalb 
 
 **Geprüft am 20.12.2026** mit einer echten Antwort von `/public_power?country=de`:
 - Schlüssel `unix_seconds`, `production_types` (Liste aus `name` und `data`) und `deprecated`
-- Viertelstundenwerte in MW ab Mitternacht Ortszeit, der jüngste Wert lag rund 40 Minuten zurück
+- Viertelstundenwerte in MW ab Mitternacht Ortszeit, der jüngste vollständige Wert lag rund 100 Minuten zurück
+  (bei der Umsetzung nachgemessen; zuerst standen hier 40 Minuten)
 - 21 Reihen, darunter „Load“, „Residual load“, „Cross border electricity trading“, „Hydro pumped storage
   consumption“ und zwei Anteile in Prozent, die nicht zur Erzeugung zählen
 - Die Antwort hat kein Lizenzfeld. Die Lizenz (CC BY 4.0 laut Dokumentation von Energy-Charts) prüft der
@@ -401,3 +402,13 @@ Nach dem Deploy:
 - `/status` prüfen: „Strommix Deutschland (Energy-Charts)“ ist grün
 - die Lizenzangaben von Energy-Charts für `/public_power` und `/frequency` prüfen (erwartet: CC BY 4.0)
 - Widget auf einer fremden Testseite einbetten und den Kiosk auf dem Zielbildschirm ansehen
+
+## Abweichungen bei der Umsetzung (20.12.2026)
+
+- `generation_unit` trägt zusätzlich Postleitzahl, Ort, Koordinaten und Betreiber (Organisation, Name), weil der
+  Betreiber Biogas, Blockheizkraftwerke und Windkraft auch auf der Anlagenkarte sehen wollte. Es gilt die Anzeigeregel
+  der Karte: Punkte nur für Organisationen ohne Personenbezug, alles andere im Aggregat.
+- Die Anlagenkarte hat drei neue Ebenen: „Biogas und Biomasse“, „Blockheizkraftwerke“, „Windkraft“.
+- Anzeigereihenfolge im Strommix Deutschland: Sonne, Wasserkraft, Wind, Biomasse, Kohle, Gas, Sonstige.
+- Die Tageskurve im Kiosk wird über die Höhe vergrößert, nicht über CSS-`zoom`.
+- `start`/`end` von `/frequency` sind mit einer echten Antwort geprüft (301 Werte für fünf Minuten).

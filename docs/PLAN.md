@@ -166,11 +166,19 @@ Wie 5.1, mit `app:charging:extract` → `POST /api/internal/import/charging`.
 | `GET /api/districts`            | Aggregation je Ortsteil (aus Ortsangaben im MaStR abgeleitet, nicht fest kodiert) |
 | `GET /api/charging-stations`    | GeoJSON FeatureCollection                                      |
 | `GET /api/meta`                 | Quellen, Lizenzen, Zeitpunkt der letzten Importe, Annahmen (PR, Fallbacks) |
+| `GET /api/plants`               | GeoJSON der einzeln gezeigten Anlagen (PV, Wasserkraft, Speicher, Biogas/Biomasse, Blockheizkraftwerke, Wind) und Aggregat für den Rest |
+| `GET /api/mix`                  | Strommix der Stadt: installierte Leistung je Gruppe, Brennstoffe als Anzahl, Sonne mit aktueller Schätzung |
+| `GET /api/grid/frequency`       | Netzfrequenz (Energy-Charts, Freiburg), über den Server mit Cache |
+| `GET /api/grid/mix`             | Strommix Deutschland, jüngste vollständige Viertelstunde       |
+| `GET /api/grid/prices`          | Day-Ahead-Preise je Viertelstunde, letzte 30 Tage              |
+| `GET /api/now`                  | kompakte Zusammenfassung für Home Assistant und eigene Anwendungen |
+| `GET /api/openapi.json`         | OpenAPI-Beschreibung aller öffentlichen Endpoints              |
 
 - HTTP-Cache: `Cache-Control: public, max-age=300` für `summary` und `generation`, eine Stunde für den Rest
 - Antworten als typisierte DTOs. Die TypeScript-Typen im Frontend werden händisch gepflegt
   (oder später per OpenAPI generiert).
 - Interne Endpoints unter `/api/internal/*` mit eigener Firewall und Token, außerdem `noindex`.
+- Öffentliche `GET`-Antworten tragen `Access-Control-Allow-Origin: *` (seit Phase 12), die internen nicht.
 
 ---
 
@@ -178,6 +186,9 @@ Wie 5.1, mit `app:charging:extract` → `POST /api/internal/import/charging`.
 
 - **Seiten:** eine Startseite mit dem Dashboard, dazu `/ueber` (Projekt und Autor), `/methodik` (Rechenweg, Annahmen,
   Quellen), `/impressum` und `/datenschutz`
+- **Seit Phase 12:** `/netz` (Netzfrequenz, Strommix Deutschland, Preis-Heatmap), `/entwickler` (offene API,
+  Home-Assistant-Vorlage), `/einbetten` (Widget- und Kiosk-Baukasten) sowie `/widget` und `/kiosk` ohne Navigation,
+  Service Worker und Manifest
 - **Komponenten:**
   - `LiveTile`: aktuelle kW, Tagesertrag, Vergleich mit gestern, „grün laden“-Badge
   - `DayChart`: Tageskurve heute bzw. gestern, Prognoseteil gestrichelt
@@ -338,7 +349,7 @@ Grundlage: Art. 20 AFIR (VO (EU) 2023/1804). Betreiber öffentlich zugänglicher
     - Anlagen von Betreibern, die keine natürlichen Personen sind (Unternehmen, Stadt und Eigenbetriebe, Genossenschaften, Vereine),
     - alle PV-Freiflächenanlagen, Wasserkraftanlagen und Batteriespeicher mit öffentlichen Koordinaten.
     - Private Anlagen über 30 kW werden trotz öffentlicher Koordinaten **nicht** einzeln gezeigt, sondern nur aggregiert je Ortsteil. Die Regel steht in der Config und wird mit Tests abgesichert (u. a. Testfall: private 35-kW-Anlage erscheint nicht als Punkt)
-  - Ebenen zum Ein- und Ausschalten: PV-Dach (Gewerbe/Kommune), PV-Freifläche, Wasserkraft, Batteriespeicher, Ladesäulen; Farben nach `docs/DESIGN.md`, Kreisgröße nach Leistung (kW) bzw. Kapazität (kWh)
+  - Ebenen zum Ein- und Ausschalten: PV-Dach (Gewerbe/Kommune), PV-Freifläche, Wasserkraft, Batteriespeicher, Ladesäulen, seit Phase 12 auch Biogas und Biomasse, Blockheizkraftwerke und Windkraft (nur Organisationen); Farben nach `docs/DESIGN.md`, Kreisgröße nach Leistung (kW) bzw. Kapazität (kWh)
   - Popup: Typ, Leistung, Inbetriebnahme, bei Speichern nutzbare Kapazität und Leistung, Betreibername nur bei nicht natürlichen Personen, MaStR-Nummer (ohne Link, siehe `docs/DECISIONS.md`)
   - Hinweis unter der Karte: „Kleinere und private Anlagen werden aus Datenschutzgründen nur zusammengefasst je Ortsteil gezeigt.“
   - Verknüpfung: „Was macht die Stadt selbst?“ (Phase 7) und Wasserkraft (Phase 9) nutzen dieselbe Ebene bzw. denselben Datenbestand
@@ -349,6 +360,29 @@ Grundlage: Art. 20 AFIR (VO (EU) 2023/1804). Betreiber öffentlich zugänglicher
   - Nach jedem neuen MaStR-Export lokal `app:plants:list` gegen die importierten Daten ansehen und neue Firmennamen mit Personennamen in `app.plants.excluded_operator_names` eintragen
   - Die vier städtischen Einheiten haben keine Koordinaten (≤ 30 kW) und erscheinen deshalb nicht auf der Karte
 
+### Phase 12 – Stromnetz, offene API, Widget und Kiosk
+Umgesetzt am 20.12.2026. Entwurf: `docs/superpowers/specs/2026-12-20-grid-mix-widget-kiosk-api-design.md`,
+Entscheidungen und Datenlage in `docs/DECISIONS.md`.
+- [x] **Preis-Heatmap:** Viertelstundenpreise der letzten 30 Tage als Kalender auf `/netz` (`GET /api/grid/prices`)
+- [x] **Strommix Deutschland jetzt:** gestapelter Balken auf `/netz` (`GET /api/grid/mix`), jüngste vollständige Viertelstunde, Abruf über den Cronjob
+- [x] **Netzfrequenz live:** Tacho um 50,00 Hz auf `/netz` (`GET /api/grid/frequency`), Abruf über den Server mit Cache
+- [x] **Strommix der Stadt:** Biomasse-, Verbrennungs-, Wind- und Geothermie-Einheiten aus dem MaStR (`generation_unit`), Karte auf der Startseite (`GET /api/mix`), Sonne mit Live-Schätzung; Leistung je Gruppe erst ab drei Anlagen
+- [x] **Anlagenkarte erweitert:** Ebenen „Biogas und Biomasse“, „Blockheizkraftwerke“, „Windkraft“, einzeln nur für Organisationen
+- [x] **Offene API:** `GET /api/now`, `GET /api/openapi.json`, CORS für öffentliche `GET`-Antworten, Seite `/entwickler`
+- [x] **Home-Assistant-Sensor:** YAML-Vorlage auf `/entwickler` und in `docs/home-assistant.md`
+- [x] **Widget zum Einbetten:** `/widget` als iframe, Baukasten auf `/einbetten`, hell und dunkel per Parameter
+- [x] **Kiosk-Modus:** `/kiosk` mit automatischem Wechsel der Ansichten (Jetzt, Tageskurve, Ausbau, Strommix, beste Zeit, Stromnetz), Dauer und Auswahl per Parameter
+- [x] Link „Gedankenspiel: Was wäre mit mehr Sonne und Speicher?“ vom Dashboard entfernt
+- [x] Quellen im Footer und in `/api/meta` ergänzt, `/methodik` um „Stromnetz“ und „Strommix der Stadt“ erweitert
+- [ ] Schritte des Betreibers zu Phase 12:
+  - Nach dem Deploy den MaStR-Import einmal laufen lassen (GitHub Action), damit `generation_unit` gefüllt ist; vorher zeigt die Startseite keinen Strommix der Stadt
+  - `/netz` öffnen und prüfen, wie alt der Frequenzwert ist („Stand“ gegen die Uhr)
+  - `/status` prüfen: „Strommix Deutschland (Energy-Charts)“ ist grün
+  - Lizenzangaben von Energy-Charts für `/public_power` und `/frequency` prüfen (erwartet: CC BY 4.0)
+  - Widget auf einer fremden Testseite einbetten und den Kiosk auf dem Zielbildschirm ansehen
+  - `app:plants:list` nach dem Import ansehen: neue Firmennamen mit Personennamen in `app.plants.excluded_operator_names` eintragen
+  - Zur Einordnung: Im MaStR steht für Schwabmünchen keine Windkraftanlage; „Biogas“ ist eine Klärgas-Einheit (50 kW)
+
 ## 9. Ideen für später
 
 - **Ausschöpfung des Dachpotenzials:** Fortschrittsbalken „Schwabmünchen nutzt X % seines PV-Dachpotenzials“ (installierte Dach-PV aus dem MaStR geteilt durch das technische Dachpotenzial) Zurückgestellt am 19.12.2026: Der Wert liegt nicht vor und wird nicht geschätzt.
@@ -357,19 +391,13 @@ Grundlage: Art. 20 AFIR (VO (EU) 2023/1804). Betreiber öffentlich zugänglicher
   - Wert, Quelle und Datenstand in die Config und auf `/ueber`
 - Nachbargemeinden (Lechfeld-Region) mit Vergleich, dann mehrere Gemeinden über die Config
 - Eigene Messwerte: Freiwillige stellen ihre PV-Leistung anonym bereit (z. B. per Home-Assistant-Integration) und kalibrieren damit die Schätzung
-- Embeddable Widget für die Stadt-Website bzw. Vereinsseiten
-- **Strommix der Stadt:** alle Erzeugungsanlagen aus dem MaStR (Biogas, BHKW, Wasserkraft, Wind) als Übersicht, PV als Live-Anteil
 - **Großanlagen-Porträts:** Freiflächen- und Bürgerenergie-Anlagen mit öffentlichen Koordinaten auf der Karte (Leistung, Baujahr, Ertragsschätzung)
 - **Dach-Rechner:** Ausrichtung, Neigung und Fläche eingeben und eine Ertragsschätzung über die PVGIS-API (EU JRC) bekommen, dazu ein Link zum Solarkataster im Energie-Atlas Bayern. Keine Adressen speichern
-- **Offene API und Home-Assistant-Sensor:** öffentliche, dokumentierte API (OpenAPI) und eine kleine HA-Integration „PV Schwabmünchen jetzt“
 - **Vergleich und Ziele:** kWp pro Einwohner gegenüber Bobingen, Königsbrunn und dem Landkreis Augsburg; Fortschrittsbalken zu einem offiziellen Ausbauziel, falls es eines gibt
-- **Kiosk-Modus:** Vollbildansicht ohne Navigation mit automatischem Wechsel zwischen den Ansichten (Rathaus, Stadthalle, Schulen)
 - **Solaranteil lokal und bundesweit:** „Schwabmünchen deckt gerade 38 %, Deutschland 24 %“ (Energy-Charts `/v2/solar_share`)
-- **Strommix Deutschland jetzt:** kleines Diagramm (Solar, Wind, Kohle, Gas, Import) neben dem lokalen Wert
-- **Preis-Heatmap:** Viertelstundenpreise der letzten 30 Tage als Kalender-Heatmap
-- **Netzfrequenz live:** Tacho um 50,00 Hz mit Erklärung
 - **Last- und Erzeugungsprognose Deutschland** (`/v2/public_power_forecast`) als Hintergrund der Tageskurve
 - Stromimporte/-exporte und Ländervergleich: eher Randthemen, nur bei Bedarf
+- Umgesetzt in Phase 12 (20.12.2026) und hier gestrichen: Widget zum Einbetten, Strommix der Stadt, offene API und Home-Assistant-Sensor, Kiosk-Modus, Strommix Deutschland jetzt, Preis-Heatmap, Netzfrequenz live
 
 ---
 
