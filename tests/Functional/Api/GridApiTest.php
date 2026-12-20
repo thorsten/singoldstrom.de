@@ -78,6 +78,29 @@ final class GridApiTest extends ApiTestCase
         static::assertSame(-4.2, $today['slots'][48]);
         static::assertNull($today['slots'][1]);
         static::assertSame(2.9, $today['average']);
+        static::assertSame(-4.2, $today['min']);
+        static::assertSame(10.0, $today['max']);
+        static::assertIsArray($today['hours']);
+        static::assertCount(24, $today['hours']);
+        static::assertSame(10.0, $today['hours'][0]);
+        static::assertSame(-4.2, $today['hours'][12]);
+        static::assertNull($today['hours'][1]);
+        static::assertSame(
+            [
+                'average' => 12.3, // (10 − 4.2 + 31) ÷ 3
+                'cheapestHour' => ['date' => '2026-12-17', 'hour' => 12, 'price' => -4.2],
+                'dearestHour' => ['date' => '2026-12-16', 'hour' => 13, 'price' => 31.0],
+                'negativeHours' => 0.25,
+            ],
+            $data['summary'],
+        );
+        static::assertIsArray($data['typicalDay']);
+        static::assertIsArray($data['typicalDay']['slots']);
+        static::assertCount(96, $data['typicalDay']['slots']);
+        static::assertSame(10.0, $data['typicalDay']['slots'][0]);
+        static::assertSame(31.0, $data['typicalDay']['slots'][52]);
+        static::assertNull($data['typicalDay']['slots'][1]);
+        static::assertSame($today['slots'], $data['typicalDay']['today']);
         $yesterday = $data['days'][1];
         static::assertIsArray($yesterday);
         static::assertSame('past', $yesterday['kind']);
@@ -117,6 +140,11 @@ final class GridApiTest extends ApiTestCase
         static::assertSame('2026-12-17', $data['to']);
         static::assertSame(10.0, $data['min']);
         static::assertSame(10.0, $data['max']);
+        static::assertIsArray($data['summary']);
+        static::assertSame(10.0, $data['summary']['average']);
+        static::assertSame(0.0, $data['summary']['negativeHours']);
+        static::assertIsArray($data['typicalDay']);
+        static::assertSame($days[1]['slots'], $data['typicalDay']['today']);
     }
 
     public function testPriceHistoryWithoutAnyPrice(): void
@@ -129,6 +157,10 @@ final class GridApiTest extends ApiTestCase
         static::assertNull($data['max']);
         static::assertIsArray($data['days']);
         static::assertCount(30, $data['days']);
+        static::assertSame(
+            ['average' => null, 'cheapestHour' => null, 'dearestHour' => null, 'negativeHours' => 0.0],
+            $data['summary'],
+        );
     }
 
     private static function mix(string $time): void

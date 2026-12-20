@@ -1141,7 +1141,7 @@
     "/api/grid/prices": {
       "get": {
         "summary": "Börsenstrompreise der letzten 30 Tage in Viertelstunden",
-        "description": "Je Tag 96 Werte in ct/kWh in Ortszeit, neuester Tag zuerst; null, wo kein Preis vorliegt. Sobald Day-Ahead-Preise für morgen vorliegen, steht morgen an erster Stelle (kind: tomorrow, sonst today oder past); weekday ist 1 (Montag) bis 7 (Sonntag). Listen im Beispiel sind auf drei Einträge gekürzt.",
+        "description": "Je Tag 96 Werte in ct/kWh in Ortszeit, neuester Tag zuerst; null, wo kein Preis vorliegt. Sobald Day-Ahead-Preise für morgen vorliegen, steht morgen an erster Stelle (kind: tomorrow, sonst today oder past); weekday ist 1 (Montag) bis 7 (Sonntag); hours sind die 24 Stundenmittel. Listen im Beispiel sind auf drei Einträge gekürzt.",
         "responses": {
           "200": {
             "description": "Erfolg",
@@ -1169,6 +1169,14 @@
                       "type": "array",
                       "description": "Untere Grenzen der Farbstufen in ct/kWh, aufsteigend; darunter liegt die Stufe „unter 0“"
                     },
+                    "summary": {
+                      "type": "object",
+                      "description": "Kennzahlen über die Tage bis heute (ohne morgen): Durchschnitt, günstigste und teuerste Stunde (Stundenmittel, hour 13 = 13 bis 14 Uhr) und Stunden mit negativem Preis (jede Viertelstunde zählt 0,25)"
+                    },
+                    "typicalDay": {
+                      "type": "object",
+                      "description": "slots: Mittel je Viertelstunde über die Tage bis heute; today: die Werte von heute"
+                    },
                     "days": {
                       "type": "array"
                     },
@@ -1191,13 +1199,46 @@
                     20.0,
                     30.0
                   ],
+                  "summary": {
+                    "average": 11.0,
+                    "cheapestHour": {
+                      "date": "2026-12-17",
+                      "hour": 13,
+                      "price": 6.0
+                    },
+                    "dearestHour": {
+                      "date": "2026-12-17",
+                      "hour": 0,
+                      "price": 12.0
+                    },
+                    "negativeHours": 0.0
+                  },
+                  "typicalDay": {
+                    "slots": [
+                      12.0,
+                      12.0,
+                      12.0
+                    ],
+                    "today": [
+                      12.0,
+                      12.0,
+                      12.0
+                    ]
+                  },
                   "days": [
                     {
                       "date": "2026-12-17",
                       "kind": "today",
                       "weekday": 4,
                       "average": 11.0,
+                      "min": 6.0,
+                      "max": 12.0,
                       "slots": [
+                        12.0,
+                        12.0,
+                        12.0
+                      ],
+                      "hours": [
                         12.0,
                         12.0,
                         12.0
@@ -1208,7 +1249,14 @@
                       "kind": "past",
                       "weekday": 3,
                       "average": null,
+                      "min": null,
+                      "max": null,
                       "slots": [
+                        null,
+                        null,
+                        null
+                      ],
+                      "hours": [
                         null,
                         null,
                         null
@@ -1219,7 +1267,14 @@
                       "kind": "past",
                       "weekday": 2,
                       "average": null,
+                      "min": null,
+                      "max": null,
                       "slots": [
+                        null,
+                        null,
+                        null
+                      ],
+                      "hours": [
                         null,
                         null,
                         null

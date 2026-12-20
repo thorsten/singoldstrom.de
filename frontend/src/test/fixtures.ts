@@ -474,13 +474,32 @@ export const cityMix: CityMix = {
   asOf: '2026-12-17T20:56:00+01:00',
 };
 
-const priceDay = (date: string, weekday: number, fill: number | null, kind: GridPrices['days'][number]['kind'] = 'past'): GridPrices['days'][number] => ({
-  date,
-  kind,
-  weekday,
-  average: fill,
-  slots: Array.from({ length: 96 }, () => fill),
-});
+type PriceDayFixture = GridPrices['days'][number];
+
+/** Tag aus 96 Werten, mit denselben abgeleiteten Feldern wie die API (Mittel, Min, Max, Stundenmittel) */
+const priceDayOf = (date: string, weekday: number, slots: (number | null)[], kind: PriceDayFixture['kind'] = 'past'): PriceDayFixture => {
+  const mean = (values: (number | null)[]): number | null => {
+    const present = values.filter((value): value is number => value !== null);
+    return present.length === 0 ? null : Math.round((present.reduce((sum, value) => sum + value, 0) / present.length) * 10) / 10;
+  };
+  const present = slots.filter((value): value is number => value !== null);
+  return {
+    date,
+    kind,
+    weekday,
+    average: mean(slots),
+    min: present.length === 0 ? null : Math.min(...present),
+    max: present.length === 0 ? null : Math.max(...present),
+    slots,
+    hours: Array.from({ length: 24 }, (_, hour) => mean(slots.slice(hour * 4, hour * 4 + 4))),
+  };
+};
+
+const priceDay = (date: string, weekday: number, fill: number | null, kind: PriceDayFixture['kind'] = 'past'): PriceDayFixture =>
+  priceDayOf(date, weekday, Array.from({ length: 96 }, () => fill), kind);
+
+// 17.12.: 13:15 Uhr negativ, 18:00 Uhr teuer, 02:00 Uhr ohne Wert
+const priceToday = priceDayOf('2026-12-17', 4, Array.from({ length: 96 }, (_, index) => (index === 53 ? -4.2 : index === 72 ? 31 : index === 8 ? null : 10)), 'today');
 
 /** Stand wie in den übrigen Fixtures: Donnerstag, 17.12.2026 */
 export const gridPrices: GridPrices = {
@@ -490,18 +509,17 @@ export const gridPrices: GridPrices = {
   min: -4.2,
   max: 31,
   steps: [0, 5, 10, 15, 20, 30],
-  days: [
-    // 17.12.: 13:15 Uhr negativ, 18:00 Uhr teuer, 02:00 Uhr ohne Wert
-    {
-      date: '2026-12-17',
-      kind: 'today',
-      weekday: 4,
-      average: 9.4,
-      slots: Array.from({ length: 96 }, (_, index) => (index === 53 ? -4.2 : index === 72 ? 31 : index === 8 ? null : 10)),
-    },
-    priceDay('2026-12-16', 3, 12.5),
-    priceDay('2026-12-15', 2, null),
-  ],
+  summary: {
+    average: 11.3,
+    cheapestHour: { date: '2026-12-17', hour: 13, price: 6.5 },
+    dearestHour: { date: '2026-12-17', hour: 18, price: 15.3 },
+    negativeHours: 0.25,
+  },
+  typicalDay: {
+    slots: Array.from({ length: 96 }, (_, index) => (index === 53 ? 4.2 : index === 72 ? 21.8 : index === 8 ? 12.5 : 11.3)),
+    today: priceToday.slots,
+  },
+  days: [priceToday, priceDay('2026-12-16', 3, 12.5), priceDay('2026-12-15', 2, null)],
   attribution: 'Börsenstrompreise: Bundesnetzagentur | SMARD.de (CC BY 4.0) via Energy-Charts',
 };
 

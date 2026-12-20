@@ -1,7 +1,8 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { gridPricesWithTomorrow, mockApi } from '../../test/fixtures';
+import { gridPrices, gridPricesWithTomorrow, mockApi } from '../../test/fixtures';
 import { PriceHeatmap } from './PriceHeatmap';
+import { TypicalDayTooltip } from './TypicalDayChart';
 
 /** Donnerstag, 17.12.2026, 13:20 Uhr in Berlin; nur Date wird ersetzt, damit fetch und findBy* normal laufen */
 function at(time = '2026-12-17T12:20:00Z'): void {
@@ -70,5 +71,91 @@ describe('PriceHeatmap orientation', () => {
     const guides = Array.from(card.querySelectorAll<HTMLElement>('.price-guides > span')).map((guide) => guide.style.left);
     expect(guides).toEqual(['25%', '50%', '75%']);
     expect(Array.from(card.querySelectorAll('.price-axis > span')).map((label) => label.textContent)).toEqual(['0 Uhr', '6 Uhr', '12 Uhr', '18 Uhr', '24 Uhr']);
+  });
+});
+
+describe('PriceHeatmap summaries', () => {
+  it('shows the four figures above the heatmap', async () => {
+    at();
+    const card = await renderHeatmap();
+
+    const figures = Array.from(card.querySelectorAll('dl > div')).map((figure) => figure.textContent);
+    expect(figures).toEqual([
+      'Ø Preis der 3 Tage11,3 ct/kWh',
+      'Günstigste Stunde6,5 ct/kWhDo., 17.12., 13–14 Uhr',
+      'Teuerste Stunde15,3 ct/kWhDo., 17.12., 18–19 Uhr',
+      'Stunden mit negativem Preis0,25 Std.in 3 Tagen',
+    ]);
+  });
+
+  it('shows dashes while there is no summary', async () => {
+    at();
+    const card = await renderHeatmap({
+      '/api/grid/prices': { ...gridPrices, summary: { average: null, cheapestHour: null, dearestHour: null, negativeHours: 0 } },
+    });
+
+    expect(Array.from(card.querySelectorAll('dl dd > span:first-child')).map((value) => value.textContent)).toEqual(['–', '–', '–', '0 Std.']);
+  });
+
+  it('draws a bar with the daily mean and a whisker for every day with prices', async () => {
+    at();
+    const card = await renderHeatmap();
+
+    const bars = Array.from(card.querySelectorAll<HTMLElement>('.price-daybar'));
+    expect(bars).toHaveLength(3);
+    // Heute: Mittel 10,1 ct, Min −4,2, Max 31 auf der Skala −4,2 bis 30: die Spitze ist abgeschnitten
+    expect(bars[0]!.querySelector('.price-daybar-value')).toHaveTextContent('10,1');
+    expect(bars[0]!.querySelector('.price-daybar-range')).toHaveAttribute('data-clipped');
+    expect(bars[0]!.querySelector<HTMLElement>('.price-daybar-range')!.style.left).toBe('0%');
+    expect(bars[1]!.querySelector('.price-daybar-value')).toHaveTextContent('12,5');
+    expect(bars[1]!.querySelector('.price-daybar-range')).not.toHaveAttribute('data-clipped');
+    // 15.12. ohne Preise: kein Balken
+    expect(bars[2]!.children).toHaveLength(0);
+  });
+
+  it('lists mean, minimum and maximum per day in the hidden table', async () => {
+    at();
+    const card = await renderHeatmap();
+
+    const table = within(card).getByRole('table', { name: 'Börsenstrompreise je Tag' });
+    expect(Array.from(table.querySelectorAll('tbody tr')).map((row) => Array.from(row.querySelectorAll('td')).map((cell) => cell.textContent))).toEqual([
+      ['Heute, Do., 17.12.', '−4,2 ct/kWh', '31,0 ct/kWh', '10,1 ct/kWh'],
+      ['Mi., 16.12.', '12,5 ct/kWh', '12,5 ct/kWh', '12,5 ct/kWh'],
+    ]);
+  });
+
+  it('adds the typical day below the heatmap', async () => {
+    at();
+    const card = await renderHeatmap();
+
+    expect(await within(card).findByRole('img', { name: /Typischer Tag im Mittel der letzten 3 Tage: am günstigsten um 13:15 Uhr mit 4,2 ct\/kWh/ })).toBeInTheDocument();
+    const table = within(card).getByRole('table', { name: 'Typischer Tag: Preis zur vollen Stunde' });
+    expect(within(table).getAllByRole('row')).toHaveLength(25);
+    expect(Array.from(table.querySelectorAll('tbody tr')[2]!.querySelectorAll('td')).map((cell) => cell.textContent)).toEqual(['02:00', '12,5', '–']);
+    expect(within(card).getByText('Mittel der 3 Tage')).toBeInTheDocument();
+  });
+});
+
+describe('TypicalDayTooltip', () => {
+  it('names today and the typical price', () => {
+    const { rerender } = render(
+      <TypicalDayTooltip
+        active
+        label="13:15"
+        payload={[
+          { dataKey: 'typical', value: 4.2 },
+          { dataKey: 'today', value: -4.2 },
+        ]}
+      />,
+    );
+    expect(screen.getByText('13:15 Uhr')).toBeInTheDocument();
+    expect(screen.getByText('Heute: −4,2 ct/kWh')).toBeInTheDocument();
+    expect(screen.getByText('Typisch: 4,2 ct/kWh')).toBeInTheDocument();
+
+    rerender(<TypicalDayTooltip active label="02:00" payload={[{ dataKey: 'typical', value: 12.5 }]} />);
+    expect(screen.queryByText(/Heute/)).toBeNull();
+
+    rerender(<TypicalDayTooltip active={false} payload={[]} />);
+    expect(screen.queryByText(/Uhr/)).toBeNull();
   });
 });

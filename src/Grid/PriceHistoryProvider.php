@@ -34,9 +34,9 @@ final readonly class PriceHistoryProvider
 
     /**
      * The last days up to today, newest first. Tomorrow comes on top as soon as it has a day-ahead price; it does not
-     * count for min and max, which describe the days up to today.
+     * count for min, max, summary and typical day, which describe the days up to today.
      *
-     * @return array{unit: string, from: string, to: string, min: ?float, max: ?float, steps: list<float>, days: list<array{date: string, kind: string, weekday: int, average: ?float, slots: list<?float>}>, attribution: string}
+     * @return array{unit: string, from: string, to: string, min: ?float, max: ?float, steps: list<float>, summary: array{average: ?float, cheapestHour: ?array{date: string, hour: int, price: float}, dearestHour: ?array{date: string, hour: int, price: float}, negativeHours: float}, typicalDay: array{slots: list<?float>, today: list<?float>}, days: list<array{date: string, kind: string, weekday: int, average: ?float, min: ?float, max: ?float, slots: list<?float>, hours: list<?float>}>, attribution: string}
      */
     public function history(): array
     {
@@ -58,39 +58,49 @@ final readonly class PriceHistoryProvider
             ];
         }
 
+        $todayDate = $today->format('Y-m-d');
         $days = [];
-        $all = [];
+        $window = [];
         for ($day = $tomorrow; $day >= $first; $day = $day->modify('-1 day')) {
             $date = $day->format('Y-m-d');
             $slots = self::slots($byDate[$date] ?? [], $this->time->zone);
-            $values = array_values(array_filter($slots, static fn(?float $value): bool => null !== $value));
+            $range = PriceStatistics::range($slots);
             $isTomorrow = $day > $today;
-            if ($isTomorrow && [] === $values) {
+            if ($isTomorrow && null === $range['min']) {
                 continue;
             }
             if (!$isTomorrow) {
-                $all = [...$all, ...$values];
+                $window[$date] = $slots;
             }
             $days[] = [
                 'date' => $date,
                 'kind' => match (true) {
                     $isTomorrow => self::KIND_TOMORROW,
-                    $day == $today => self::KIND_TODAY,
+                    $date === $todayDate => self::KIND_TODAY,
                     default => self::KIND_PAST,
                 },
                 'weekday' => (int) $day->format('N'),
-                'average' => [] === $values ? null : round(array_sum($values) / count($values), 1),
+                'average' => PriceStatistics::mean($slots),
+                'min' => $range['min'],
+                'max' => $range['max'],
                 'slots' => $slots,
+                'hours' => PriceStatistics::hours($slots),
             ];
         }
+        $all = PriceStatistics::range(array_merge(...array_values($window)));
 
         return [
             'unit' => 'ct/kWh',
             'from' => $first->format('Y-m-d'),
             'to' => $today->format('Y-m-d'),
-            'min' => [] === $all ? null : min($all),
-            'max' => [] === $all ? null : max($all),
+            'min' => $all['min'],
+            'max' => $all['max'],
             'steps' => array_map(floatval(...), $this->steps),
+            'summary' => PriceStatistics::summary($window),
+            'typicalDay' => [
+                'slots' => PriceStatistics::typicalDay($window),
+                'today' => $window[$todayDate],
+            ],
             'days' => $days,
             'attribution' => MarketProvider::ATTRIBUTION,
         ];

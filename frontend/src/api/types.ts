@@ -466,6 +466,12 @@ export interface CityMix {
   asOf: string | null;
 }
 
+export interface GridPriceHour {
+  date: string;
+  hour: number;
+  price: number;
+}
+
 /** GET /api/grid/prices: Viertelstundenpreise der letzten 30 Tage und, sobald bekannt, von morgen; neuester Tag zuerst */
 export interface GridPrices {
   unit: string;
@@ -475,6 +481,17 @@ export interface GridPrices {
   max: number | null;
   /** Untere Grenzen der Farbstufen in ct/kWh, aufsteigend (app.grid.price_steps) */
   steps: number[];
+  /** Kennzahlen über die Tage bis heute (ohne morgen) */
+  summary: {
+    average: number | null;
+    /** Stundenmittel; hour 13 = 13 bis 14 Uhr */
+    cheapestHour: GridPriceHour | null;
+    dearestHour: GridPriceHour | null;
+    /** Jede Viertelstunde unter null zählt 0,25 */
+    negativeHours: number;
+  };
+  /** Mittel je Viertelstunde über die Tage bis heute, dazu die Werte von heute */
+  typicalDay: { slots: (number | null)[]; today: (number | null)[] };
   days: {
     /** „JJJJ-MM-TT“ */
     date: string;
@@ -483,8 +500,12 @@ export interface GridPrices {
     /** 1 = Montag … 7 = Sonntag */
     weekday: number;
     average: number | null;
+    min: number | null;
+    max: number | null;
     /** 96 Viertelstunden in Ortszeit, Index 0 = 00:00 Uhr; null = kein Wert */
     slots: (number | null)[];
+    /** 24 Stundenmittel */
+    hours: (number | null)[];
   }[];
   attribution: string;
 }

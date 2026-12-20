@@ -1,14 +1,67 @@
-import { useState, type CSSProperties, type PointerEvent } from 'react';
+import { Suspense, lazy, useState, type CSSProperties, type PointerEvent } from 'react';
 import type { GridPrices } from '../../api/types';
 import { useApi } from '../../hooks/useApi';
 import { ChartTable } from '../dashboard/ChartTable';
 import { AXIS_HOURS, GUIDE_HOURS, columnCenter, dayName, isWeekend, localNow, nowSlot, rowLabel, shortDate, slotTime, startsWeek, type PriceDay } from './priceGrid';
 import { PRICE_NONE_CLASS, formatCents, levelColor, levelLabels, priceLevel } from './priceScale';
+import { barDomain, dayBar, formatHours, hourName, type BarDomain } from './priceSummary';
+
+const TypicalDayChart = lazy(() => import('./TypicalDayChart').then((module) => ({ default: module.TypicalDayChart })));
 
 const COLUMNS = 96;
 
-function prices(values: (number | null)[]): number[] {
-  return values.filter((value): value is number => value !== null);
+function Figure({ label, value, detail }: { label: string; value: string; detail?: string | undefined }) {
+  return (
+    <div className="rounded-tile bg-track px-4 py-3">
+      <dt className="text-sm font-semibold text-muted">{label}</dt>
+      <dd className="mt-1">
+        <span className="block font-display text-2xl font-semibold tabular-nums">{value}</span>
+        {detail === undefined ? null : <span className="mt-0.5 block text-sm text-muted tabular-nums">{detail}</span>}
+      </dd>
+    </div>
+  );
+}
+
+/** Vier Kennzahlen über der Heatmap; gerechnet wird in der API (summary) */
+function Figures({ data }: { data: GridPrices }) {
+  const { average, cheapestHour, dearestHour, negativeHours } = data.summary;
+  const days = data.days.filter((day) => day.kind !== 'tomorrow').length;
+
+  return (
+    <dl className="mb-6 grid grid-cols-[minmax(0,1fr)] gap-3 min-[520px]:grid-cols-2 min-[1000px]:grid-cols-4">
+      <Figure label={`Ø Preis der ${days} Tage`} value={average === null ? '–' : formatCents(average)} />
+      <Figure
+        label="Günstigste Stunde"
+        value={cheapestHour === null ? '–' : formatCents(cheapestHour.price)}
+        detail={cheapestHour === null ? undefined : hourName(cheapestHour, data.days)}
+      />
+      <Figure
+        label="Teuerste Stunde"
+        value={dearestHour === null ? '–' : formatCents(dearestHour.price)}
+        detail={dearestHour === null ? undefined : hourName(dearestHour, data.days)}
+      />
+      <Figure label="Stunden mit negativem Preis" value={formatHours(negativeHours)} detail={`in ${days} Tagen`} />
+    </dl>
+  );
+}
+
+/** Rechts neben der Zeile: Balken für das Tagesmittel, Strich von Min bis Max, daneben das Mittel als Zahl */
+function DayBar({ day, domain }: { day: PriceDay; domain: BarDomain }) {
+  const bar = dayBar(day, domain);
+
+  return (
+    <div className="price-daybar" aria-hidden="true">
+      {bar === null || day.average === null ? null : (
+        <>
+          <span className="price-daybar-track">
+            <span className="price-daybar-mean" style={{ left: `${bar.barFrom}%`, width: `${bar.barTo - bar.barFrom}%` }} />
+            <span className="price-daybar-range" data-clipped={bar.clipped ? '' : undefined} style={{ left: `${bar.whiskerFrom}%`, width: `${bar.whiskerTo - bar.whiskerFrom}%` }} />
+          </span>
+          <span className="price-daybar-value">{formatCents(day.average).replace(' ct/kWh', '')}</span>
+        </>
+      )}
+    </div>
+  );
 }
 
 function Legend({ steps }: { steps: number[] }) {
@@ -32,7 +85,7 @@ function Legend({ steps }: { steps: number[] }) {
   );
 }
 
-function Row({ day, dayIndex, steps, weekGap, now }: { day: PriceDay; dayIndex: number; steps: number[]; weekGap: boolean; now: number | null }) {
+function Row({ day, dayIndex, steps, weekGap, now, domain }: { day: PriceDay; dayIndex: number; steps: number[]; weekGap: boolean; now: number | null; domain: BarDomain }) {
   return (
     <div className="price-row" data-kind={day.kind} data-week-gap={weekGap ? '' : undefined} data-now={now === null ? undefined : ''}>
       <span className="price-label" data-weekend={isWeekend(day.weekday) ? '' : undefined}>
@@ -58,6 +111,7 @@ function Row({ day, dayIndex, steps, weekGap, now }: { day: PriceDay; dayIndex: 
           </span>
         )}
       </div>
+      <DayBar day={day} domain={domain} />
     </div>
   );
 }
@@ -67,6 +121,7 @@ function Heatmap({ data }: { data: GridPrices }) {
   const first = data.days[data.days.length - 1];
   const last = data.days[0];
   const now = localNow(new Date());
+  const domain = barDomain(data.days, data.steps);
 
   const onPointer = (event: PointerEvent<HTMLDivElement>): void => {
     const target = event.target as HTMLElement;
@@ -80,6 +135,10 @@ function Heatmap({ data }: { data: GridPrices }) {
 
   return (
     <>
+      <Figures data={data} />
+      <div aria-hidden="true" className="price-head">
+        <span>Ø Tag, Min–Max (ct)</span>
+      </div>
       <div
         role="img"
         aria-label={`Börsenstrompreise je Viertelstunde vom ${shortDate(first?.date ?? data.from)} bis ${shortDate(last?.date ?? data.to)}, ein Tag je Zeile, neuester oben`}
@@ -89,7 +148,7 @@ function Heatmap({ data }: { data: GridPrices }) {
         onPointerDown={onPointer}
       >
         {data.days.map((day, dayIndex) => (
-          <Row key={day.date} day={day} dayIndex={dayIndex} steps={data.steps} weekGap={startsWeek(data.days, dayIndex)} now={nowSlot(day, now)} />
+          <Row key={day.date} day={day} dayIndex={dayIndex} steps={data.steps} weekGap={startsWeek(data.days, dayIndex)} now={nowSlot(day, now)} domain={domain} />
         ))}
         <div aria-hidden="true" className="price-guides">
           {GUIDE_HOURS.map((hour) => (
@@ -114,12 +173,20 @@ function Heatmap({ data }: { data: GridPrices }) {
         caption="Börsenstrompreise je Tag"
         head={['Tag', 'Niedrigster Preis', 'Höchster Preis', 'Mittel']}
         rows={data.days
-          .filter((day) => day.average !== null)
-          .map((day) => {
-            const values = prices(day.slots);
-            return [dayName(day), formatCents(Math.min(...values)), formatCents(Math.max(...values)), formatCents(day.average ?? 0)];
-          })}
+          .filter((day) => day.average !== null && day.min !== null && day.max !== null)
+          .map((day) => [dayName(day), formatCents(day.min ?? 0), formatCents(day.max ?? 0), formatCents(day.average ?? 0)])}
       />
+      <p className="mt-3 max-w-prose text-sm">
+        Jede Zeile ist ein Tag, jedes Feld eine Viertelstunde von Mitternacht bis Mitternacht, der neueste Tag steht oben.
+        Sobald die Preise für morgen feststehen (gegen 13 Uhr), kommt „Morgen“ als oberste Zeile dazu. Grün sind negative und
+        sehr günstige Preise, Blaugrau der mittlere Bereich, Orange bis Rot die teuren Viertelstunden. Die Stufen sind fest,
+        ein einzelner Ausreißer verschiebt die Farben nicht. Um die Mittagszeit drückt viel Sonnenstrom den Preis, an manchen
+        Tagen unter null. Rechts neben jeder Zeile zeigt der Balken den Durchschnittspreis des Tages, der Strich reicht vom
+        niedrigsten bis zum höchsten Preis; Spitzen über der Skala sind abgeschnitten und enden in einem Pfeil.
+      </p>
+      <Suspense fallback={null}>
+        <TypicalDayChart typicalDay={data.typicalDay} days={data.days.filter((day) => day.kind !== 'tomorrow').length} />
+      </Suspense>
     </>
   );
 }
@@ -148,14 +215,7 @@ export function PriceHeatmap() {
           </p>
         )}
       </div>
-      <p className="mt-3 max-w-prose text-sm">
-        Jede Zeile ist ein Tag, jedes Feld eine Viertelstunde von Mitternacht bis Mitternacht, der neueste Tag steht oben.
-        Sobald die Preise für morgen feststehen (gegen 13 Uhr), kommt „Morgen“ als oberste Zeile dazu. Grün sind negative und
-        sehr günstige Preise, Blaugrau der mittlere Bereich, Orange bis Rot die teuren Viertelstunden. Die Stufen sind fest,
-        ein einzelner Ausreißer verschiebt die Farben nicht. Um die Mittagszeit drückt viel Sonnenstrom den Preis, an manchen
-        Tagen unter null.
-      </p>
-      <p className="mt-2 text-xs text-muted">
+      <p className="mt-6 text-xs text-muted">
         Börsenpreis (Day-Ahead) für Deutschland und Luxemburg, ohne Steuern, Umlagen und Netzentgelte. Quelle: Bundesnetzagentur |
         SMARD.de (CC BY 4.0) über Energy-Charts.
       </p>

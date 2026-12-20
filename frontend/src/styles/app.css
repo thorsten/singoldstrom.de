@@ -314,8 +314,23 @@
 }
 
 /* Preis-Heatmap (/netz): eine Zeile je Tag, links die Beschriftung, daneben die Felder mit 1 px Abstand */
-.price-grid {
+.price-grid,
+.price-head,
+.price-axis {
   --price-label: 4.25rem;
+  /* Spalte rechts: Tagesbalken und Zahl, mit Abstand zum Raster */
+  --price-bar: 6.5rem;
+}
+
+@media (min-width: 640px) {
+  .price-grid,
+  .price-head,
+  .price-axis {
+    --price-bar: 10rem;
+  }
+}
+
+.price-grid {
   position: relative;
   display: grid;
   row-gap: 1px;
@@ -323,7 +338,7 @@
 
 .price-row {
   display: grid;
-  grid-template-columns: var(--price-label) minmax(0, 1fr);
+  grid-template-columns: var(--price-label) minmax(0, 1fr) var(--price-bar);
   align-items: center;
 }
 
@@ -402,10 +417,83 @@
   pointer-events: none;
 }
 
+/* Überschrift der Spalte mit den Tagesbalken */
+.price-head {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 4px;
+  font-size: 10px;
+  line-height: 12px;
+  color: var(--color-muted);
+}
+
+.price-head > span {
+  width: calc(var(--price-bar) - 12px);
+}
+
+/* Tagesbalken: Mittel als Balken ab null, Min bis Max als Strich darüber */
+.price-daybar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.25rem;
+  align-items: center;
+  gap: 6px;
+  height: 18px;
+  padding-left: 12px;
+}
+
+.price-daybar-track {
+  position: relative;
+  height: 100%;
+}
+
+.price-daybar-mean {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  min-width: 1px;
+  border-radius: 2px;
+  background: var(--color-bar);
+}
+
+.price-daybar-range {
+  position: absolute;
+  top: 50%;
+  box-sizing: border-box;
+  min-width: 4px;
+  height: 8px;
+  margin-top: -4px;
+  /* Strich in der Mitte, Endstriche bei Min und Max */
+  border-inline: 2px solid var(--color-text);
+  background: linear-gradient(var(--color-text), var(--color-text)) center / 100% 2px no-repeat;
+}
+
+/* Abgeschnittene Spitze: Pfeil statt Endstrich */
+.price-daybar-range[data-clipped] {
+  border-right: 0;
+}
+
+.price-daybar-range[data-clipped]::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  top: 50%;
+  margin-top: -4px;
+  border-block: 4px solid transparent;
+  border-left: 5px solid var(--color-text);
+}
+
+.price-daybar-value {
+  font-size: 11px;
+  line-height: 18px;
+  text-align: right;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
 /* Senkrechte Hilfslinien bei 6, 12 und 18 Uhr: in Flächenfarbe, damit sie auf jeder Feldfarbe gleich fein wirken */
 .price-guides {
   position: absolute;
-  inset: 0 0 0 var(--price-label);
+  inset: 0 var(--price-bar) 0 var(--price-label);
   pointer-events: none;
 }
 
@@ -422,7 +510,8 @@
   position: relative;
   height: 16px;
   margin-top: 4px;
-  margin-left: 4.25rem;
+  margin-left: var(--price-label);
+  margin-right: var(--price-bar);
   font-size: 10px;
   color: var(--color-muted);
   font-variant-numeric: tabular-nums;
