@@ -247,12 +247,24 @@ export function MethodologyPage() {
           ? ` Die Leistung eines Jahres zeigen wir erst ab ${formatNumber(balcony.data.minGroup)} Geräten, damit sich keine einzelnen Geräte herauslesen lassen.`
           : ''}
       </p>
+      <h2 id="strommix">Strommix der Stadt</h2>
+      <p>
+        Die Karte „Strommix der Stadt“ auf der Startseite zeigt alle Erzeugungsanlagen in Betrieb, die das Marktstammdatenregister
+        für Schwabmünchen führt: Sonne, Wasserkraft, Wind und Blockheizkraftwerke (Erdgas, Biogas, Klärgas und andere Gase). Die
+        Balken zeigen die installierte Leistung, nicht die Erzeugung: Ein Blockheizkraftwerk läuft, wenn Wärme gebraucht wird, eine
+        Solaranlage, wenn die Sonne scheint. Wie viel die anderen Anlagen gerade liefern, wissen wir nicht. Nur für die Sonne
+        steht daneben unsere Schätzung der aktuellen Leistung.
+      </p>
+      <p>
+        Gibt es von einer Art weniger als drei Anlagen, nennen wir nur die Anzahl und keine Leistung, damit sich nichts auf eine
+        einzelne Anlage zurückrechnen lässt. Brennstoffe werden nur gezählt, nicht nach Leistung aufgeschlüsselt.
+      </p>
       <h2 id="anlagenkarte">Anlagenkarte</h2>
       <p>
         Auf der <a href="/karte">Anlagenkarte</a> erscheinen einzeln nur Anlagen in Betrieb, für die das Marktstammdatenregister
         Koordinaten veröffentlicht (über 30 kW) und die einem Unternehmen, der Stadt oder einer anderen Organisation ohne Personenbezug
-        gehören. PV-Freiflächen, Wasserkraftanlagen und Batteriespeicher mit Koordinaten zeigen wir unabhängig vom Betreiber, den Namen
-        aber nur bei Organisationen. Betreiber, deren Firmenname Namen von Personen enthält, nehmen wir ganz aus. Alle übrigen Anlagen
+        gehören. Das gilt auch für Biogas- und Biomasseanlagen, Blockheizkraftwerke und Windkraft. PV-Freiflächen, Wasserkraftanlagen
+        und Batteriespeicher mit Koordinaten zeigen wir unabhängig vom Betreiber, den Namen aber nur bei Organisationen. Betreiber, deren Firmenname Namen von Personen enthält, nehmen wir ganz aus. Alle übrigen Anlagen
         zählen nur in der Zusammenfassung für das ganze Stadtgebiet; Ortsteile kennt das Register nicht.
       </p>
       <h2 id="stromnetz">Stromnetz</h2>

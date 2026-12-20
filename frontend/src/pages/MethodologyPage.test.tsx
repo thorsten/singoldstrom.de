@@ -75,4 +75,14 @@ describe('MethodologyPage', () => {
     expect(await screen.findByText(/erst ab 5 Geräten/)).toBeInTheDocument();
     expect(screen.getByText(/Ausrichtung der Anlagen zu dem Zeitpunkt, an dem die Datei erstellt wurde/)).toBeInTheDocument();
   });
+
+  it('explains the city mix and its protection rule', async () => {
+    mockApi();
+    render(<MethodologyPage />);
+
+    expect(screen.getByRole('heading', { name: 'Strommix der Stadt' })).toBeInTheDocument();
+    expect(screen.getByText(/installierte Leistung, nicht die Erzeugung/)).toBeInTheDocument();
+    expect(screen.getByText(/Gibt es von einer Art weniger als drei Anlagen/)).toBeInTheDocument();
+    expect(screen.getByText(/Brennstoffe werden nur gezählt/)).toBeInTheDocument();
+  });
 });

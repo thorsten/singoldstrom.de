@@ -120,6 +120,13 @@ export function Footer({ dataStatus, extraSources }: FooterProps) {
               </a>
             </li>
             <li>
+              <Label>Netzfrequenz und Strommix:</Label>{' '}
+              <a className={LINK} href="https://www.energy-charts.info">
+                Energy-Charts
+              </a>{' '}
+              / Fraunhofer ISE, CC BY 4.0
+            </li>
+            <li>
               <Label>Stromverbrauch:</Label>{' '}
               <a
                 className={LINK}

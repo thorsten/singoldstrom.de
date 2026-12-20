@@ -26,8 +26,9 @@ describe('Footer', () => {
 
   it('names the sources of prices and renewable share', () => {
     render(<Footer />);
-    expect(screen.getByRole('link', { name: 'Energy-Charts' })).toHaveAttribute('href', 'https://www.energy-charts.info');
-    expect(screen.getByText(/SMARD\.de/)).toBeInTheDocument();
+    const prices = screen.getByText(/SMARD\.de/).closest('li');
+    expect(prices?.querySelector('a')).toHaveAttribute('href', 'https://www.energy-charts.info');
+    expect(prices).toHaveTextContent('Energy-Charts');
   });
 
   it('links the licences and marks the register data as changed', () => {
@@ -93,6 +94,14 @@ describe('Footer', () => {
   it('links the developer page in the project group', () => {
     render(<Footer />);
     expect(screen.getByRole('link', { name: 'API und Home Assistant' })).toHaveAttribute('href', '/entwickler');
+  });
+
+  it('names the source of grid frequency and power mix', () => {
+    render(<Footer />);
+    expect(screen.getByText('Netzfrequenz und Strommix:')).toBeInTheDocument();
+    const grid = screen.getByText('Netzfrequenz und Strommix:').closest('li');
+    expect(grid).toHaveTextContent('Energy-Charts / Fraunhofer ISE, CC BY 4.0');
+    expect(grid?.querySelector('a')).toHaveAttribute('href', 'https://www.energy-charts.info');
   });
 
   it('leaves the source code link to the about page', () => {

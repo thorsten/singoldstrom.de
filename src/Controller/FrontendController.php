@@ -49,7 +49,7 @@ final class FrontendController extends AbstractController
         ],
         'plants' => [
             'title' => 'Anlagenkarte – Singoldstrom',
-            'description' => 'Große Solaranlagen, Wasserkraft, Batteriespeicher und Ladesäulen in Schwabmünchen auf einer Karte.',
+            'description' => 'Große Solaranlagen, Wasserkraft, Biogas, Blockheizkraftwerke, Batteriespeicher und Ladesäulen in Schwabmünchen auf einer Karte.',
         ],
         'review' => [
             'title' => 'Jahresrückblick – Singoldstrom',
