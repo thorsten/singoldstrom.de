@@ -12,5 +12,4 @@ enum ImportType: string
     case EvShare = 'ev-share';
     case Weather = 'weather';
     case ReferenceYear = 'reference-year';
-    case Hydro = 'hydro';
 }

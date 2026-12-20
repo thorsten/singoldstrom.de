@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
 
-export type ThemeColors = Record<'sun' | 'hydro' | 'bar' | 'teal' | 'heroMuted' | 'heroLine' | 'heroChart' | 'muted' | 'line' | 'text' | 'surface' | 'normal' | 'mapBiomass' | 'mapThermal' | 'mapWind', string>;
+export type ThemeColors = Record<'sun' | 'bar' | 'teal' | 'heroMuted' | 'heroLine' | 'heroChart' | 'muted' | 'line' | 'text' | 'surface' | 'normal' | 'mapBiomass' | 'mapThermal' | 'mapWind', string>;
 
 const VARIABLES: Record<keyof ThemeColors, string> = {
   sun: '--sg-sun',
-  hydro: '--sg-mix-hydro',
   bar: '--sg-bar',
   teal: '--sg-teal',
   heroMuted: '--sg-hero-muted',
@@ -23,7 +22,6 @@ const VARIABLES: Record<keyof ThemeColors, string> = {
 // Fallback, falls CSS nicht geladen ist (Tests): helle Werte aus DESIGN.md
 const FALLBACK: ThemeColors = {
   sun: '#abc950',
-  hydro: '#00b894',
   bar: '#273c82',
   teal: '#007976',
   heroMuted: '#c2cbe6',

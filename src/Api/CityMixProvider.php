@@ -10,7 +10,6 @@ use App\Entity\HydroUnit;
 use App\Entity\PvUnit;
 use App\Enum\EnergyCarrier;
 use App\Enum\ImportType;
-use App\Hydro\HydroProvider;
 use App\Plants\PlantKind;
 use App\Plants\PlantProvider;
 use App\Repository\GenerationEstimateRepository;
@@ -24,7 +23,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * Installed generation capacity of the city by kind (MaStR). Renewable or fossil is decided by the energy carrier, not
  * by the kind of plant (App\Energy\CarrierClassifier): combined heat and power that burns biomass, biogas or sewage gas
  * is its own renewable group, everything else that burns a fuel is the group „Kraft-Wärme-Kopplung (Erdgas)“, which
- * never counts as renewable. Solar and hydropower have a live value (hydropower: estimate from river gauges); wind and
+ * never counts as renewable. Only solar has a live value; hydropower, wind and
  * both combined heat and power groups are shown with their installed capacity only. A kind with fewer units than the
  * minimum group size shows its count only, so the capacity never points at a single operator, unless every unit of it
  * is a point on the plant map (/api/plants) and therefore public with its capacity anyway. The same holds when the map
@@ -46,7 +45,6 @@ final readonly class CityMixProvider
         private GenerationEstimateRepository $estimates,
         private ImportRunRepository $importRuns,
         private PlantProvider $plants,
-        private HydroProvider $hydro,
         private LocalTime $time,
         private CarrierClassifier $classifier,
         #[Autowire('%app.mastr.ticker_min_group%')]
@@ -54,7 +52,7 @@ final readonly class CityMixProvider
     ) {}
 
     /**
-     * @return array{totalKw: float, renewableKw: float, renewableShare: ?float, groups: list<Group>, solarNowKw: ?float, hydroNowKw: ?float, solarNowShareOfCapacity: ?float, minGroup: int, asOf: ?string}
+     * @return array{totalKw: float, renewableKw: float, renewableShare: ?float, groups: list<Group>, solarNowKw: ?float, solarNowShareOfCapacity: ?float, minGroup: int, asOf: ?string}
      */
     public function mix(): array
     {
@@ -146,7 +144,6 @@ final readonly class CityMixProvider
             'renewableShare' => $totalKw <= 0.0 ? null : round($renewableKw / $totalKw, 3),
             'groups' => $groups,
             'solarNowKw' => $solarNowKw,
-            'hydroNowKw' => $this->hydro->nowKw(),
             'solarNowShareOfCapacity' =>
                 null === $solarNowKw || $solarKw <= 0.0 ? null : round($solarNowKw / $solarKw, 3),
             'minGroup' => $this->minGroup,

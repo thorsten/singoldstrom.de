@@ -10,14 +10,13 @@ describe('StatusPage', () => {
     expect(document.title).toBe('Status – Singoldstrom');
     const list = await screen.findByRole('list', { name: 'Datenquellen' });
     const items = within(list).getAllByRole('listitem');
-    expect(items).toHaveLength(5);
+    expect(items).toHaveLength(4);
     expect(within(items[0]!).getByText('Aktuell')).toBeInTheDocument();
     expect(within(items[1]!).getByText('Verzögert')).toBeInTheDocument();
     expect(within(items[1]!).getByText(/letzter Lauf fehlgeschlagen/)).toBeInTheDocument();
     expect(within(items[2]!).getByText('Gestört')).toBeInTheDocument();
     expect(within(items[3]!).getByText('Noch keine Daten')).toBeInTheDocument();
-    expect(within(items[4]!).getByText('1 Wasserkraftanlage ist keinem Pegel zugeordnet und zählt nicht mit.')).toBeInTheDocument();
-    expect(within(items[0]!).queryByText(/Pegel zugeordnet/)).not.toBeInTheDocument();
+    expect(within(list).queryByText(/Abfluss|Pegel/)).not.toBeInTheDocument();
   });
 
   it('names the data status instead of "never successful" when data exists without a run', async () => {

@@ -308,14 +308,10 @@ final class CityMixApiTest extends ApiTestCase
         static::assertNull($mix['asOf']);
     }
 
-    public function testHydropowerHasALiveValueOnceTheGaugesAreStored(): void
+    public function testHydropowerHasNoLiveValue(): void
     {
         $this->world();
-        static::assertNull($this->get('/api/mix')['hydroNowKw']);
 
-        self::seedRiverFlow();
-
-        // 150 kW × 5 ÷ 10
-        static::assertSame(75.0, $this->get('/api/mix')['hydroNowKw']);
+        static::assertArrayNotHasKey('hydroNowKw', $this->get('/api/mix'));
     }
 }

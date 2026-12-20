@@ -10,7 +10,7 @@ use Symfony\Component\HttpKernel\Attribute\Cache;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * Hydropower live: estimate from the river gauges, sum over all units.
+ * Hydropower as installed capacity and expected annual yield, sum over all units.
  */
 final readonly class HydroController
 {
@@ -19,7 +19,7 @@ final readonly class HydroController
     ) {}
 
     #[Route('/api/hydro', name: 'api_hydro', methods: ['GET'])]
-    #[Cache(maxage: 900, public: true)]
+    #[Cache(maxage: 3600, public: true)]
     public function hydro(): JsonResponse
     {
         $response = new JsonResponse(null);

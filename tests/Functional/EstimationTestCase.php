@@ -10,7 +10,6 @@ use App\Grid\EnergyChartsClient;
 use App\Grid\EnergyChartsFrequencyClient;
 use App\Grid\EnergyChartsGridClient;
 use App\Import\MastrImporter;
-use App\Repository\RiverFlowRepository;
 use App\Weather\WeatherClient;
 use Closure;
 use DateTimeImmutable;
@@ -40,28 +39,6 @@ abstract class EstimationTestCase extends WebTestCase
         $importer = static::getContainer()->get(MastrImporter::class);
         static::assertInstanceOf(MastrImporter::class, $importer);
         $importer->import($payload);
-    }
-
-    /**
-     * Quarter-hour values of $flow m³/s from 17.12.2026 00:00 to 11:45 local time for every given gauge.
-     *
-     * @param list<string> $gauges
-     */
-    protected static function seedRiverFlow(float $flow = 5.0, array $gauges = ['tuerkheim', 'langerringen']): void
-    {
-        $flows = [];
-        for (
-            $at = new DateTimeImmutable('2026-12-17 00:00 Europe/Berlin');
-            $at < new DateTimeImmutable('2026-12-17 12:00 Europe/Berlin');
-            $at = $at->modify('+15 minutes')
-        ) {
-            $flows[$at->getTimestamp()] = $flow;
-        }
-        $rows = static::getContainer()->get(RiverFlowRepository::class);
-        static::assertInstanceOf(RiverFlowRepository::class, $rows);
-        foreach ($gauges as $gauge) {
-            $rows->upsert($gauge, $flows);
-        }
     }
 
     protected static function mockOpenMeteo(

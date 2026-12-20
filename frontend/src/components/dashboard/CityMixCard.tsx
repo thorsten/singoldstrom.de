@@ -66,8 +66,8 @@ export function CityMixChart({ data }: { data: CityMix }) {
 }
 
 /**
- * Strommix der Stadt: installierte Leistung aller Erzeugungsanlagen aus dem Marktstammdatenregister. Sonne und Wasserkraft haben
- * einen Live-Wert (Wasserkraft: Schätzung aus Abflusspegeln), Kraft-Wärme-Kopplung nie: Für sie gibt es keine belastbare Quelle.
+ * Strommix der Stadt: installierte Leistung aller Erzeugungsanlagen aus dem Marktstammdatenregister. Nur die Sonne hat
+ * einen Live-Wert; für Wasserkraft und Kraft-Wärme-Kopplung gibt es keine Quelle, die sich automatisch abrufen ließe.
  * Fossile Kraft-Wärme-Kopplung ist eine eigene Kategorie. Lädt selbst und zeigt bei Fehler oder ohne Daten nichts.
  */
 export function CityMixCard() {
@@ -75,7 +75,7 @@ export function CityMixCard() {
   if (mix.status !== 'ok' || mix.data.groups.length === 0) {
     return null;
   }
-  const { solarNowKw, hydroNowKw, solarNowShareOfCapacity, asOf } = mix.data;
+  const { solarNowKw, solarNowShareOfCapacity, asOf } = mix.data;
 
   return (
     <div className="container-page mt-8">
@@ -93,17 +93,8 @@ export function CityMixCard() {
             installierten Solarleistung (geschätzt).
           </p>
         ) : null}
-        {hydroNowKw !== null ? (
-          <p className="mt-3">
-            Die Wasserkraft liefert gerade rund <strong>{formatPower(hydroNowKw)}</strong> (geschätzt aus den Abflusspegeln an Wertach und
-            Singold).
-          </p>
-        ) : null}
         <p className="mt-2 text-sm text-muted">
-          {hydroNowKw === null
-            ? 'Für Wasserkraft und Kraft-Wärme-Kopplung gibt es keine Live-Werte.'
-            : 'Für Kraft-Wärme-Kopplung gibt es keine Live-Werte.'}{' '}
-          Gezeigt ist die installierte Leistung, nicht die Erzeugung.
+          Für Wasserkraft und Kraft-Wärme-Kopplung gibt es keine Live-Werte. Gezeigt ist die installierte Leistung, nicht die Erzeugung.
           {asOf === null ? null : <> Stand des Marktstammdatenregisters: {formatDate(asOf)}.</>}
         </p>
       </section>

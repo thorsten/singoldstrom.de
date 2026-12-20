@@ -36,7 +36,7 @@ export function HomePage() {
   const records = useApi<Records>('/api/records');
   const balcony = useApi<Balcony>('/api/balcony');
   const heatPump = useApi<HeatPump>('/api/heat-pump', POLL_MS);
-  const hydro = useApi<Hydro>('/api/hydro', POLL_MS);
+  const hydro = useApi<Hydro>('/api/hydro');
 
   return (
     <>
@@ -52,7 +52,7 @@ export function HomePage() {
           />
           {generation.status === 'ok' ? (
             <Suspense fallback={<Placeholder state="loading" label="Tagesverlauf" dark />}>
-              <DayChart generation={generation.data} hydro={hydro.status === 'ok' && hydro.data.calibrated ? hydro.data.day.points : undefined} />
+              <DayChart generation={generation.data} />
             </Suspense>
           ) : (
             <Placeholder state={generation.status} label="Tagesverlauf" dark />
@@ -64,7 +64,7 @@ export function HomePage() {
       {summary.status === 'ok' && summary.data.live.greenCharging ? <GreenHint /> : null}
       {records.status === 'ok' ? <RecordHint records={records.data} /> : null}
       <ReviewTeaser />
-      {hydro.status === 'ok' && hydro.data.calibrated && hydro.data.units > 0 ? (
+      {hydro.status === 'ok' && hydro.data.units > 0 ? (
         <div className="container-page mt-8">
           <HydroCard data={hydro.data} />
         </div>

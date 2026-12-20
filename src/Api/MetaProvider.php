@@ -118,13 +118,6 @@ final readonly class MetaProvider
                     'url' => 'https://www.kba.de',
                     'license' => 'Datenlizenz Deutschland – Namensnennung – Version 2.0',
                 ],
-                [
-                    'key' => 'gkd',
-                    'name' => 'Abfluss an Wertach und Singold (Pegel Türkheim und Langerringen), Gewässerkundlicher Dienst Bayern',
-                    'publisher' => 'Bayerisches Landesamt für Umwelt, www.lfu.bayern.de',
-                    'url' => 'https://www.gkd.bayern.de',
-                    'license' => $this->hydro->license,
-                ],
                 ...$this->consumption->sources(),
             ],
             'imports' => [

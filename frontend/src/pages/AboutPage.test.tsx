@@ -22,13 +22,6 @@ describe('AboutPage', () => {
     expect(screen.getByRole('link', { name: 'Was zählt als erneuerbar?' })).toHaveAttribute('href', '/methodik#erneuerbar');
   });
 
-  it('names the source of the discharge values', () => {
-    render(<AboutPage />);
-
-    expect(screen.getByText(/Gewässerkundlichen Dienst Bayern\s+\(Datenquelle: Bayerisches Landesamt für Umwelt,/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'www.lfu.bayern.de' })).toHaveAttribute('href', 'https://www.lfu.bayern.de');
-  });
-
   it('links the methodology, the source code and the data', () => {
     render(<AboutPage />);
 

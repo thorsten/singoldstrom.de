@@ -10,7 +10,6 @@ use App\Entity\ImportRun;
 use App\Entity\OrientationBucket;
 use App\Enum\ImportStatus;
 use App\Enum\ImportType;
-use App\Repository\RiverFlowRepository;
 use App\Tests\Functional\EstimationTestCase;
 use App\Tests\Functional\EvShare\EvShareUpdaterTest;
 use DateTimeImmutable;
@@ -90,23 +89,6 @@ final class CronTest extends EstimationTestCase
         // ≈ 759 kWp × ~420 W/m² × 0.8 plus the small buckets
         static::assertEqualsWithDelta(262.0, $noon->estimatedKw, 15.0);
         static::assertSame('open-meteo', $noon->source);
-    }
-
-    public function testCronDoesNotFetchRiverGauges(): void
-    {
-        static::mockTime(self::NOW);
-        $client = static::createClient();
-        $client->disableReboot();
-        self::importMastrFixture();
-        self::mockOpenMeteo();
-
-        $client->request('GET', '/api/internal/cron/irradiance?token=test-cron-token');
-
-        static::assertResponseIsSuccessful();
-        $rows = static::getContainer()->get(RiverFlowRepository::class);
-        static::assertInstanceOf(RiverFlowRepository::class, $rows);
-        static::assertNull($rows->latest('tuerkheim'));
-        static::assertNull(self::em()->getRepository(ImportRun::class)->findOneBy(['type' => ImportType::Hydro]));
     }
 
     public function testCronReportsFailures(): void

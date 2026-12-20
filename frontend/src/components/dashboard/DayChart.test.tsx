@@ -34,26 +34,4 @@ describe('DayChart', () => {
     rerender(<DayChartTooltip active={false} payload={[]} />);
     expect(screen.queryByText(/Uhr/)).not.toBeInTheDocument();
   });
-
-  it('adds hydropower to the legend, the label and the table when points are given', () => {
-    render(<DayChart generation={generation} hydro={[{ time: '2026-12-17T12:00:00+01:00', kw: 1840 }]} />);
-
-    expect(screen.getByText('Wasserkraft')).toBeInTheDocument();
-    expect(screen.getByRole('img').getAttribute('aria-label')).toContain('Wasserkraft zuletzt 1.840 kW');
-    expect(screen.getByRole('columnheader', { name: 'Wasserkraft (kW)' })).toBeInTheDocument();
-  });
-
-  it('shows no trace of hydropower without points', () => {
-    render(<DayChart generation={generation} />);
-
-    expect(screen.queryByText('Wasserkraft')).not.toBeInTheDocument();
-    expect(screen.queryByRole('columnheader', { name: 'Wasserkraft (kW)' })).not.toBeInTheDocument();
-    expect(screen.getByRole('img').getAttribute('aria-label')).not.toContain('Wasserkraft');
-  });
-
-  it('names hydropower in the tooltip', () => {
-    render(<DayChartTooltip active label="03:00" payload={[{ dataKey: 'hydro', value: 2100 }]} />);
-
-    expect(screen.getByText('Wasserkraft: 2.100 kW')).toBeInTheDocument();
-  });
 });

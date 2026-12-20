@@ -22,7 +22,6 @@ function ChartTooltip({ active, payload, label }: { active?: boolean; payload?: 
   };
   const today = value('today') ?? value('forecast');
   const yesterday = value('yesterday');
-  const hydro = value('hydro');
 
   return (
     <div className="rounded-tile border border-hero-line bg-hero px-3 py-2 text-sm text-white shadow-lg">
@@ -33,22 +32,18 @@ function ChartTooltip({ active, payload, label }: { active?: boolean; payload?: 
         </p>
       ) : null}
       {yesterday !== null ? <p className="tabular-nums text-hero-muted">Gestern: {formatPower(yesterday)}</p> : null}
-      {hydro !== null ? <p className="tabular-nums">Wasserkraft: {formatPower(hydro)}</p> : null}
     </div>
   );
 }
 
-export function DayChart({ generation, hydro = [] }: { generation: Generation; hydro?: readonly { time: string; kw: number }[] | undefined }) {
+export function DayChart({ generation }: { generation: Generation }) {
   const colors = useThemeColors();
-  const rows = buildDayRows(generation, hydro);
-  const withHydro = hydro.length > 0;
-  const lastHydro = hydro[hydro.length - 1];
+  const rows = buildDayRows(generation);
   const now = nowSlot(generation);
   const { totals } = generation;
   const label =
     `Geschätzte PV-Erzeugung heute im Tagesverlauf: Spitze ${formatPower(totals.peakKw)}, ` +
-    `Ertrag heute ${formatEnergy(totals.kwh)} inklusive Prognose, gestern ${formatEnergy(totals.previousKwh)}.` +
-    (lastHydro ? ` Wasserkraft zuletzt ${formatPower(lastHydro.kw)} (Schätzung aus Abflusspegeln).` : '');
+    `Ertrag heute ${formatEnergy(totals.kwh)} inklusive Prognose, gestern ${formatEnergy(totals.previousKwh)}.`;
 
   return (
     <figure className="rounded-card bg-hero-chart p-5 text-white sm:p-6">
@@ -58,7 +53,6 @@ export function DayChart({ generation, hydro = [] }: { generation: Generation; h
           <LegendItem color={colors.sun} label="Heute" />
           <LegendItem color={colors.sun} label="Prognose" dashed />
           <LegendItem color={colors.heroMuted} label="Gestern" />
-          {withHydro ? <LegendItem color={colors.hydro} label="Wasserkraft" /> : null}
         </span>
       </figcaption>
       <div role="img" aria-label={label} className="h-60 w-full sm:h-72">
@@ -113,9 +107,6 @@ export function DayChart({ generation, hydro = [] }: { generation: Generation; h
               dot={false}
               isAnimationActive={false}
             />
-            {withHydro ? (
-              <Line type="monotone" dataKey="hydro" stroke={colors.hydro} strokeWidth={2} dot={false} isAnimationActive={false} />
-            ) : null}
             {now ? (
               <ReferenceLine
                 x={now}
@@ -129,13 +120,12 @@ export function DayChart({ generation, hydro = [] }: { generation: Generation; h
       </div>
       <ChartTable
         caption="Geschätzte Leistung zur vollen Stunde"
-        head={['Uhrzeit', 'Heute (kW)', 'Prognose (kW)', 'Gestern (kW)', ...(withHydro ? ['Wasserkraft (kW)'] : [])]}
+        head={['Uhrzeit', 'Heute (kW)', 'Prognose (kW)', 'Gestern (kW)']}
         rows={rows.filter((row) => row.slot.endsWith(':00')).map((row) => [
           row.slot,
           row.today === null ? '–' : formatNumber(row.today),
           row.forecast === null ? '–' : formatNumber(row.forecast),
           row.yesterday === null ? '–' : formatNumber(row.yesterday),
-          ...(withHydro ? [row.hydro === null ? '–' : formatNumber(row.hydro)] : []),
         ])}
       />
     </figure>

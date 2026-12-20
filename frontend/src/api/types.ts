@@ -345,8 +345,6 @@ export interface SourceState {
   lastRunAt: string | null;
   lastRunOk: boolean | null;
   dataUntil: string | null;
-  /** nur bei „hydro“: Hinweis auf nicht zugeordnete Anlagen */
-  note?: string | null;
 }
 
 export interface StatusResponse {
@@ -483,8 +481,6 @@ export interface CityMix {
   groups: CityMixGroup[];
   solarNowKw: number | null;
   solarNowShareOfCapacity: number | null;
-  /** Schätzung aus Abflusspegeln; null ohne Kalibrierung oder aktuelle Daten */
-  hydroNowKw: number | null;
   minGroup: number;
   asOf: string | null;
 }
@@ -588,35 +584,18 @@ export interface OpenApiDocument {
   paths: Record<string, { get?: { summary?: string; parameters?: { name: string; in: string }[] } }>;
 }
 
-export interface HydroGauge {
-  key: string;
-  name: string;
-  river: string;
-  /** Ausbauabfluss aus der Kalibrierung; null = noch nicht kalibriert */
-  designFlowM3s: number | null;
-}
-
 export interface HydroAssumptions {
   fullLoadHours: number;
   source: string;
-  calibrationYears: number;
-  maxAgeMinutes: number;
-  gauges: HydroGauge[];
 }
 
-/** GET /api/hydro: geschätzte Leistung aller Wasserkraftanlagen aus den Abflusspegeln, nur als Summe */
+/** GET /api/hydro: Wasserkraft als installierte Leistung und erwarteter Jahresertrag, nur als Summe; kein aktueller Wert */
 export interface Hydro {
-  /** false, solange ein Ausbauabfluss fehlt: dann gibt es keine Schätzung */
-  calibrated: boolean;
-  /** null ohne Kalibrierung, ohne Daten oder bei zu alten Daten */
-  nowKw: number | null;
-  shareOfCapacity: number | null;
-  /** Anteil am geschätzten Verbrauch der Stadt (0–1) */
-  consumptionShare: number | null;
-  asOf: string | null;
-  capacityKw: number;
   units: number;
-  gauges: { key: string; name: string; river: string; flowM3s: number | null; asOf: string | null }[];
-  day: { date: string; points: { time: string; kw: number }[]; kwhSoFar: number };
+  capacityKw: number;
+  /** Leistung × Volllaststunden */
+  annualMwh: number;
+  /** Anteil am Jahresstromverbrauch der Stadt (0–1) */
+  consumptionShare: number | null;
   assumptions: HydroAssumptions;
 }

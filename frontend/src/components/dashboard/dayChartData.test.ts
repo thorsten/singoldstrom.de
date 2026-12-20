@@ -24,32 +24,3 @@ describe('buildDayRows', () => {
     expect(buildDayRows({ ...generation, points: [], previous: [] })).toEqual([]);
   });
 });
-
-describe('buildDayRows with hydropower', () => {
-  const sparse = {
-    ...generation,
-    points: [
-      { time: '2026-12-17T11:45:00+01:00', kw: 900, forecast: false },
-      { time: '2026-12-17T12:00:00+01:00', kw: 1000, forecast: false },
-      { time: '2026-12-17T12:15:00+01:00', kw: 950, forecast: true },
-    ],
-    previous: [{ time: '2026-12-16T12:00:00+01:00', kw: 700 }],
-  };
-
-  it('merges hydropower by clock time and adds rows the sun does not have', () => {
-    const rows = buildDayRows(sparse, [
-      { time: '2026-12-17T03:00:00+01:00', kw: 2100 },
-      { time: '2026-12-17T12:00:00+01:00', kw: 1840 },
-    ]);
-
-    expect(rows.map((row) => row.slot)).toEqual(['03:00', '11:45', '12:00', '12:15']);
-    expect(rows[0]).toEqual({ slot: '03:00', today: null, forecast: null, yesterday: null, hydro: 2100 });
-    expect(rows[2]).toMatchObject({ slot: '12:00', today: 1000, yesterday: 700, hydro: 1840 });
-    expect(rows[3]?.hydro).toBeNull();
-  });
-
-  it('leaves hydro null everywhere without hydropower points', () => {
-    expect(buildDayRows(sparse).every((row) => row.hydro === null)).toBe(true);
-    expect(buildDayRows(sparse, []).every((row) => row.hydro === null)).toBe(true);
-  });
-});

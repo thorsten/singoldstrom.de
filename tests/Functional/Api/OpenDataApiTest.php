@@ -49,18 +49,13 @@ final class OpenDataApiTest extends ApiTestCase
         static::assertGreaterThan(0.0, $records['co2']['yearTonnes']);
     }
 
-    public function testStatusNamesHydropowerUnitsWithoutAGauge(): void
+    public function testStatusHasNoDischargeSource(): void
     {
         $this->world(withEstimates: false);
 
-        $sources = $this->get('/api/status')['sources'];
-        static::assertIsArray($sources);
-        $hydro = array_values(array_filter(
-            $sources,
-            static fn(mixed $source): bool => is_array($source) && 'hydro' === $source['key'],
-        ))[0];
-
-        // SEE900000000202 of the fixture is not in app.hydro.units
-        static::assertSame('1 Wasserkraftanlage ist keinem Pegel zugeordnet und zählt nicht mit.', $hydro['note']);
+        $sources = json_encode($this->get('/api/status')['sources'], JSON_THROW_ON_ERROR);
+        static::assertStringContainsString('"key":"mastr"', $sources);
+        static::assertStringNotContainsString('"key":"hydro"', $sources);
+        static::assertStringNotContainsString('Abfluss', $sources);
     }
 }

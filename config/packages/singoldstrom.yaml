@@ -210,41 +210,11 @@ parameters:
     app.heat_pump.indoor_temp: 20.0
     app.heat_pump.heating_limit: 15.0
 
-    # Wasserkraft live (Schätzung aus Abflusspegeln): Leistung je Anlage = Nennleistung netto × min(1, Q ÷ Q_Ausbau).
+    # Wasserkraft: installierte Leistung aus dem MaStR und Jahresertrag = Leistung × Volllaststunden. Kein aktueller
+    # Wert: Abflussdaten dürfen nicht automatisch abgerufen werden (docs/DECISIONS.md).
     # Volllaststunden aus dem Energienutzungsplan: 21.361 MWh/a ÷ 5.170 kW (Entscheidung des Betreibers, 20.12.2026)
     app.hydro.full_load_hours: 4132
     app.hydro.full_load_hours_source: 'Energienutzungsplan (bifa, 27.03.2025), Tabelle 29: 21.361 MWh/a bei 5.170 kW'
-    # Älterer Abfluss gilt nicht mehr als „jetzt“
-    app.hydro.max_age_minutes: 180
-    # Kalibrierung über die letzten vollen Kalenderjahre der GKD-Tageswerte (app:hydro:calibrate)
-    app.hydro.calibration_years: 10
-    # Zeilen in river_flow, die älter sind, werden gelöscht
-    app.hydro.retention_days: 400
-    # Lizenz der Pegeldaten: Download-Daten des Gewässerkundlichen Dienstes Bayern (gkd.bayern.de), CC BY 4.0, geprüft am
-    # 20.12.2026. Pflicht-Quellenvermerk: „Datenquelle: Bayerisches Landesamt für Umwelt, www.lfu.bayern.de“.
-    # Die Seiten des HND (hnd.bayern.de) sind nur zum privaten Gebrauch frei und werden nicht abgerufen
-    app.hydro.license: 'CC BY 4.0'
-    # design_flow (Ausbauabfluss in m³/s) kommt aus app:hydro:calibrate; ohne Wert gibt es keine Schätzung
-    app.hydro.gauges:
-        tuerkheim:
-            name: 'Türkheim'
-            river: 'Wertach'
-            design_flow: 27.1503
-        langerringen:
-            name: 'Langerringen'
-            river: 'Singold'
-            design_flow: 4.2109
-    # MaStR-Nummer => Pegel (Zuordnung vom Betreiber am 20.12.2026 bestätigt). Keine Betreibernamen
-    app.hydro.units:
-        SEE989743813804: tuerkheim
-        SEE907913889855: langerringen
-        SEE969245981102: langerringen
-        SEE993568080037: langerringen
-        SEE924626544192: langerringen
-        SEE982604872385: langerringen
-    # Statusseite, Abfluss: Gelb bzw. Rot ab diesem Alter des letzten erfolgreichen Abrufs
-    app.status.hydro_warn_minutes: 180
-    app.status.hydro_error_minutes: 720
 
     # Eigenversorgungsquote: Jahresstromverbrauch der Stadt (MWh, Datenstand 2022) aus dem Energienutzungsplan,
     # verteilt über die BDEW-Standardlastprofile 2025 (Haushalte H25 mit Dynamisierung, Gewerbe und Kommune G25)
@@ -271,8 +241,3 @@ when@test:
         app.co2.year: 2024
         app.co2.source: 'Umweltbundesamt, Entwicklung der spezifischen Treibhausgas-Emissionen des deutschen Strommix'
         app.co2.url: 'https://www.umweltbundesamt.de/publikationen'
-        app.hydro.gauges:
-            tuerkheim: { name: 'Türkheim', river: 'Wertach', design_flow: 10.0 }
-            langerringen: { name: 'Langerringen', river: 'Singold', design_flow: 1.0 }
-        app.hydro.units:
-            SEE900000000201: tuerkheim

@@ -346,6 +346,35 @@ automatischer Abruf müsste `enqueue_download` und `download` aufrufen und ist d
   lädt. Vorschlag: einmal je Woche; `/status` gelb, wenn der letzte Tageswert älter als 10 Tage ist, rot nach
   21 Tagen. Der Rhythmus ist offen und entscheidet der Betreiber.
 
+## Wasserkraft: nur Leistung und Jahresertrag, keine Abflussdaten (20.12.2026)
+
+Der Betreiber will keinen Schritt von Hand. Damit entfällt der Upload der GKD-Dateien aus dem Abschnitt oben, und
+weil ein automatischer Abruf weder beim HND noch beim GKD erlaubt ist, gibt es keine Abflussdaten mehr. Zur Wahl
+standen drei Wege; der Betreiber hat sich für den dritten entschieden:
+
+1. Modellierter Abfluss aus der Flood-API von Open-Meteo (GloFAS). Nicht geprüft; verworfen.
+2. Einwilligung des Bayerischen Landesamts für Umwelt für den Abruf der HND-Werte anfragen. Bleibt möglich, ist aber
+   keine Voraussetzung mehr.
+3. **Wasserkraft ohne aktuellen Wert zeigen.**
+
+Umgesetzt:
+
+- **Anzeige:** Kachel „Wasserkraft“ mit installierter Leistung (MaStR, alle Einheiten in Betrieb), erwartetem
+  Jahresertrag und dessen Anteil am Jahresstromverbrauch der Stadt. Jahresertrag = Leistung × 4.132 Volllaststunden
+  (`app.hydro.full_load_hours`). Bei 2.760 kW sind das rund 11.404 MWh, etwa 15 % von 76.500 MWh.
+- **Kein Live-Wert:** keine Linie in der Tageskurve, kein Satz im Strommix (`hydroNowKw` entfällt aus `/api/mix`),
+  die Kachel sagt ausdrücklich, dass die aktuelle Leistung unbekannt ist.
+- **`GET /api/hydro`** liefert `units`, `capacityKw`, `annualMwh`, `consumptionShare` und `assumptions`
+  (`fullLoadHours`, `source`). Die Felder zu Pegeln, Tagesverlauf und Kalibrierung entfallen.
+- **Entfernt:** Schätzmodell, Tageskurve, Pegelzuordnung (`app.hydro.gauges`, `app.hydro.units`), die Kalibrierung
+  (`app:hydro:calibrate`, `GkdDailyParser`, `DesignFlowCalibrator`), die Tabelle `river_flow` (Migration
+  `Version20261220600000`), der Importtyp `hydro` und der Eintrag „Abfluss“ auf `/status`. Der Code steht in der
+  Git-Historie bis Commit `3dc9530`. Die Entscheidungen im Abschnitt „Wasserkraft live“ gelten nicht mehr, außer der
+  Kalibrierung über 4.132 Volllaststunden, die jetzt direkt den Jahresertrag ergibt.
+- **Keine Quellenangabe für Pegeldaten mehr.** Die Seite verwendet keine Daten des Landesamts; Footer, `/ueber` und
+  `/api/meta` nennen deshalb weder HND noch GKD. `/methodik` erklärt, warum es keinen aktuellen Wert gibt.
+- **Alle Einheiten in Betrieb zählen.** Die Zuordnung zu einem Pegel war nur für das Abflussmodell nötig.
+
 ## BHKW und KWK: Bestandsaufnahme (20.12.2026)
 
 Stand vor der Regel „Energieträger entscheidet“. Quelle: MaStR-Gesamtdatenexport vom 17.12.2026, AGS `09772200`,

@@ -444,7 +444,7 @@
     "/api/mix": {
       "get": {
         "summary": "Strommix der Stadt: installierte Leistung nach Art der Erzeugung",
-        "description": "Erneuerbar oder fossil entscheidet der Energieträger aus dem MaStR, nicht der Anlagentyp (renewable je Gruppe). Kraft-Wärme-Kopplung mit Biomasse, Biogas oder Klärgas ist die Gruppe chp-renewable, alle übrige (Erdgas, unbekannte Träger) chp-fossil; für beide gibt es nur die installierte Leistung, keinen Live-Wert. renewableKw und renewableShare zählen nur erneuerbare Gruppen. Gruppen mit weniger Anlagen als minGroup tragen nur ihre Anzahl (kw und share sind null), außer alle ihre Anlagen stehen ohnehin einzeln auf der Anlagenkarte. Brennstoffe werden nur gezählt. Sonne (solarNowKw) und Wasserkraft (hydroNowKw) haben einen Live-Wert.",
+        "description": "Erneuerbar oder fossil entscheidet der Energieträger aus dem MaStR, nicht der Anlagentyp (renewable je Gruppe). Kraft-Wärme-Kopplung mit Biomasse, Biogas oder Klärgas ist die Gruppe chp-renewable, alle übrige (Erdgas, unbekannte Träger) chp-fossil; für beide gibt es nur die installierte Leistung, keinen Live-Wert. renewableKw und renewableShare zählen nur erneuerbare Gruppen. Gruppen mit weniger Anlagen als minGroup tragen nur ihre Anzahl (kw und share sind null), außer alle ihre Anlagen stehen ohnehin einzeln auf der Anlagenkarte. Brennstoffe werden nur gezählt. Nur die Sonne (solarNowKw) hat einen Live-Wert.",
         "responses": {
           "200": {
             "description": "Erfolg",
@@ -466,9 +466,6 @@
                       "type": "array"
                     },
                     "solarNowKw": {
-                      "type": "number"
-                    },
-                    "hydroNowKw": {
                       "type": "number"
                     },
                     "solarNowShareOfCapacity": {
@@ -535,7 +532,6 @@
                     }
                   ],
                   "solarNowKw": 261.21,
-                  "hydroNowKw": 1840.0,
                   "solarNowShareOfCapacity": 0.335,
                   "minGroup": 3,
                   "asOf": "2026-12-17T12:07:00+01:00"
@@ -1558,7 +1554,8 @@
     },
     "/api/hydro": {
       "get": {
-        "summary": "Wasserkraft live: geschätzte Leistung aller Wasserkraftanlagen aus den Abflusspegeln",
+        "summary": "Wasserkraft: installierte Leistung und erwarteter Jahresertrag aller Wasserkraftanlagen, nur als Summe",
+        "description": "Kein aktueller Wert: Abflussdaten der Pegel dürfen nicht automatisch abgerufen werden. annualMwh = capacityKw × assumptions.fullLoadHours.",
         "responses": {
           "200": {
             "description": "Erfolg",
@@ -1567,37 +1564,21 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "calibrated": { "type": "boolean" },
-                    "nowKw": { "type": ["number", "null"] },
-                    "shareOfCapacity": { "type": ["number", "null"] },
-                    "consumptionShare": { "type": ["number", "null"] },
-                    "asOf": { "type": ["string", "null"] },
-                    "capacityKw": { "type": "number" },
                     "units": { "type": "integer" },
-                    "gauges": { "type": "array" },
-                    "day": { "type": "object" },
+                    "capacityKw": { "type": "number" },
+                    "annualMwh": { "type": "number" },
+                    "consumptionShare": { "type": ["number", "null"] },
                     "assumptions": { "type": "object" }
                   }
                 },
                 "example": {
-                  "calibrated": true,
-                  "nowKw": 1840.0,
-                  "shareOfCapacity": 0.667,
-                  "consumptionShare": 0.21,
-                  "asOf": "2026-12-20T11:30:00+01:00",
-                  "capacityKw": 2760.0,
                   "units": 6,
-                  "gauges": [
-                    { "key": "tuerkheim", "name": "Türkheim", "river": "Wertach", "flowM3s": 8.33, "asOf": "2026-12-20T11:30:00+01:00" },
-                    { "key": "langerringen", "name": "Langerringen", "river": "Singold", "flowM3s": 0.862, "asOf": "2026-12-20T11:30:00+01:00" }
-                  ],
-                  "day": { "date": "2026-12-20", "points": [{ "time": "2026-12-20T00:00:00+01:00", "kw": 2100.0 }], "kwhSoFar": 22400.0 },
+                  "capacityKw": 2760.0,
+                  "annualMwh": 11404.0,
+                  "consumptionShare": 0.1491,
                   "assumptions": {
                     "fullLoadHours": 4132,
-                    "source": "Energienutzungsplan (bifa, 27.03.2025), Tabelle 29: 21.361 MWh/a bei 5.170 kW",
-                    "calibrationYears": 10,
-                    "maxAgeMinutes": 180,
-                    "gauges": [{ "key": "tuerkheim", "name": "Türkheim", "river": "Wertach", "designFlowM3s": 12.0 }]
+                    "source": "Energienutzungsplan (bifa, 27.03.2025), Tabelle 29: 21.361 MWh/a bei 5.170 kW"
                   }
                 }
               }

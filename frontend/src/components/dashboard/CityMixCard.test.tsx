@@ -68,21 +68,13 @@ describe('CityMixCard', () => {
       'Die Sonne liefert gerade rund 3.525 kW, das sind 15 % der installierten Solarleistung (geschätzt).',
     );
     expect(card).toHaveTextContent(
-      'Für Kraft-Wärme-Kopplung gibt es keine Live-Werte. Gezeigt ist die installierte Leistung, nicht die Erzeugung.',
+      'Für Wasserkraft und Kraft-Wärme-Kopplung gibt es keine Live-Werte. Gezeigt ist die installierte Leistung, nicht die Erzeugung.',
     );
     expect(card).toHaveTextContent('Stand des Marktstammdatenregisters: 17.12.2026');
   });
 
-  it('names the live estimate for hydropower and stops saying there is none', async () => {
-    const card = await show({ ...cityMix, hydroNowKw: 1840 });
-
-    expect(card).toHaveTextContent('Die Wasserkraft liefert gerade rund 1.840 kW');
-    expect(card).toHaveTextContent('Für Kraft-Wärme-Kopplung gibt es keine Live-Werte.');
-    expect(card).not.toHaveTextContent('Für Wasserkraft und Kraft-Wärme-Kopplung');
-  });
-
-  it('keeps the old note while hydropower has no live value', async () => {
-    const card = await show({ ...cityMix, hydroNowKw: null });
+  it('says that hydropower has no live value', async () => {
+    const card = await show();
 
     expect(card).toHaveTextContent('Für Wasserkraft und Kraft-Wärme-Kopplung gibt es keine Live-Werte.');
     expect(card).not.toHaveTextContent('Die Wasserkraft liefert gerade');
