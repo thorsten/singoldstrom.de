@@ -50,6 +50,7 @@ final class MastrExtractCommandTest extends KernelTestCase
         static::assertCount(7, $data['pvUnits']);
         static::assertCount(5, $data['storageUnits']);
         static::assertCount(2, $data['hydroUnits']);
+        static::assertCount(5, $data['generationUnits']);
         static::assertSame('09772200', $data['meta']['municipalityKey']);
         static::assertStringContainsString('Operating kWp', $tester->getDisplay());
         // The test config lists ABR900000000888, which the fixture registers as a natural person
@@ -69,6 +70,8 @@ final class MastrExtractCommandTest extends KernelTestCase
             'EinheitenStromSpeicher_1',
             'AnlagenStromSpeicher_1',
             'EinheitenWasser',
+            'EinheitenBiomasse',
+            'EinheitenVerbrennung',
         ] as $name) {
             $zip->addFile(self::FIXTURES . '/' . $name . '.xml', $name . '.xml');
         }
@@ -92,6 +95,7 @@ final class MastrExtractCommandTest extends KernelTestCase
         static::assertCount(7, $data['pvUnits']);
         static::assertCount(5, $data['storageUnits']);
         static::assertCount(2, $data['hydroUnits']);
+        static::assertCount(5, $data['generationUnits']);
         static::assertFileExists($this->dir . '/export/Gesamtdatenexport_20261214_25.2.zip');
         static::assertStringContainsString('MB/s', $tester->getDisplay());
     }

@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Internal;
 
+use App\Entity\GenerationUnit;
 use App\Entity\HydroUnit;
 use App\Entity\PvUnit;
 use App\Entity\StorageUnit;
+use App\Enum\EnergyCarrier;
+use App\Enum\UnitStatus;
 use App\Import\MastrImporter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -103,5 +106,109 @@ final class MastrImportPlantDataTest extends KernelTestCase
         self::import($without);
 
         static::assertSame(0, self::em()->getRepository(HydroUnit::class)->count());
+    }
+
+    /**
+     * @return list<array<string, scalar|null>>
+     */
+    private static function generationUnits(): array
+    {
+        $base = [
+            'grossKw' => 600.0,
+            'netKw' => 580.0,
+            'commissionedAt' => '2015-03-01',
+            'decommissionedAt' => null,
+            'status' => 'operating',
+            'postalCode' => '86830',
+            'city' => 'Schwabmünchen',
+            'latitude' => null,
+            'longitude' => null,
+            'operatorOrganisation' => false,
+            'operatorName' => null,
+        ];
+
+        return [
+            [
+                ...$base,
+                'mastrNumber' => 'SEE900000000502',
+                'carrier' => 'natural_gas',
+                'latitude' => 48.1934,
+                'longitude' => 10.76,
+                'operatorOrganisation' => true,
+                'operatorName' => 'Stadt Musterstadt',
+            ],
+            [...$base, 'mastrNumber' => 'SEE900000000503', 'carrier' => 'natural_gas', 'grossKw' => 4.7],
+            [...$base, 'mastrNumber' => 'SEE900000000501', 'carrier' => 'biomass', 'grossKw' => 50.0],
+        ];
+    }
+
+    public function testStoresGenerationUnits(): void
+    {
+        static::bootKernel();
+        $payload = self::payload();
+        $payload['generationUnits'] = self::generationUnits();
+        $importer = static::getContainer()->get(MastrImporter::class);
+        static::assertInstanceOf(MastrImporter::class, $importer);
+        $run = $importer->import($payload);
+        static::assertTrue(MastrImporter::isSuccess($run));
+        static::assertStringContainsString('3 other generation units', (string) $run->message);
+        self::em()->clear();
+
+        $units = self::em()->getRepository(GenerationUnit::class)->findBy([], ['mastrNumber' => 'ASC']);
+        static::assertCount(3, $units);
+        static::assertSame(EnergyCarrier::Biomass, $units[0]->carrier);
+        static::assertSame(50.0, $units[0]->grossKw);
+        static::assertSame(EnergyCarrier::NaturalGas, $units[1]->carrier);
+        static::assertSame(UnitStatus::Operating, $units[1]->status);
+        static::assertSame(580.0, $units[1]->netKw);
+        static::assertSame('2015-03-01', $units[1]->commissionedAt?->format('Y-m-d'));
+        static::assertSame(48.1934, $units[1]->latitude);
+        static::assertSame('86830', $units[1]->postalCode);
+        static::assertTrue($units[1]->operatorOrganisation);
+        static::assertSame('Stadt Musterstadt', $units[1]->operatorName);
+        static::assertFalse($units[2]->operatorOrganisation);
+        static::assertNull($units[2]->operatorName);
+
+        // A second import updates in place and removes what is gone
+        $payload['generationUnits'] = [[...self::generationUnits()[0], 'grossKw' => 650.0]];
+        self::import($payload);
+
+        $units = self::em()->getRepository(GenerationUnit::class)->findAll();
+        static::assertCount(1, $units);
+        static::assertSame(650.0, $units[0]->grossKw);
+    }
+
+    public function testPayloadWithoutGenerationUnitsKeepsTheStoredOnes(): void
+    {
+        static::bootKernel();
+        $payload = self::payload();
+        $payload['generationUnits'] = self::generationUnits();
+        self::import($payload);
+
+        // Older extract: no key at all
+        self::import(self::payload());
+        static::assertSame(3, self::em()->getRepository(GenerationUnit::class)->count());
+
+        $payload['generationUnits'] = [];
+        self::import($payload);
+        static::assertSame(0, self::em()->getRepository(GenerationUnit::class)->count());
+    }
+
+    public function testRejectsGenerationUnitsThatAreNoList(): void
+    {
+        static::bootKernel();
+        $importer = static::getContainer()->get(MastrImporter::class);
+        static::assertInstanceOf(MastrImporter::class, $importer);
+
+        $payload = self::payload();
+        $payload['generationUnits'] = 'nope';
+        $run = $importer->import($payload);
+        static::assertFalse(MastrImporter::isSuccess($run));
+        static::assertSame('"generationUnits" must be a list.', $run->message);
+
+        $payload['generationUnits'] = [['carrier' => 'wind']];
+        $run = $importer->import($payload);
+        static::assertFalse(MastrImporter::isSuccess($run));
+        static::assertStringStartsWith('Invalid record: ', (string) $run->message);
     }
 }

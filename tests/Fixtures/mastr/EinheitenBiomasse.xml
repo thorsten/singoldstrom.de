@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<EinheitenBiomasse>
+  <EinheitBiomasse>
+    <EinheitMastrNummer>SEE900000000501</EinheitMastrNummer>
+    <AnlagenbetreiberMastrNummer>ABR900000000777</AnlagenbetreiberMastrNummer>
+    <Gemeindeschluessel>09772200</Gemeindeschluessel>
+    <Postleitzahl>86830</Postleitzahl>
+    <Ort>Schwabmünchen</Ort>
+    <Strasse>Fiktiver Werkweg</Strasse>
+    <Breitengrad>48.2009</Breitengrad>
+    <Laengengrad>10.7600</Laengengrad>
+    <Inbetriebnahmedatum>2015-03-01</Inbetriebnahmedatum>
+    <EinheitBetriebsstatus>35</EinheitBetriebsstatus>
+    <NameStromerzeugungseinheit>Fiktives BHKW</NameStromerzeugungseinheit>
+    <Energietraeger>2493</Energietraeger>
+    <Bruttoleistung>50</Bruttoleistung>
+    <Nettonennleistung>50</Nettonennleistung>
+  </EinheitBiomasse>
+</EinheitenBiomasse>

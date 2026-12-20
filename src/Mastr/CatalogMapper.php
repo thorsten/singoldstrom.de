@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mastr;
 
+use App\Enum\EnergyCarrier;
 use App\Enum\Orientation;
 use App\Enum\PvLocation;
 use App\Enum\PvUsage;
@@ -132,6 +133,13 @@ final class CatalogMapper
             str_contains($label, 'oeffentlich') => PvUsage::Public,
             default => PvUsage::Other,
         };
+    }
+
+    public function carrier(?string $value): EnergyCarrier
+    {
+        return null === $value
+            ? EnergyCarrier::Other
+            : EnergyCarrier::fromCatalog($this->normalize($this->label($value)), $value);
     }
 
     public function label(string $value): string

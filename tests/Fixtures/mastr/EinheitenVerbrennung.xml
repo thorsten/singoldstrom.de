@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<EinheitenVerbrennung>
+  <EinheitVerbrennung>
+    <EinheitMastrNummer>SEE900000000502</EinheitMastrNummer>
+    <AnlagenbetreiberMastrNummer>ABR900000000777</AnlagenbetreiberMastrNummer>
+    <Gemeindeschluessel>09772200</Gemeindeschluessel>
+    <Postleitzahl>86830</Postleitzahl>
+    <Ort>Schwabmünchen</Ort>
+    <Strasse>Fiktiver Werkweg</Strasse>
+    <Breitengrad>48.1934</Breitengrad>
+    <Laengengrad>10.7600</Laengengrad>
+    <Inbetriebnahmedatum>2015-03-01</Inbetriebnahmedatum>
+    <EinheitBetriebsstatus>35</EinheitBetriebsstatus>
+    <NameStromerzeugungseinheit>Fiktives BHKW</NameStromerzeugungseinheit>
+    <Energietraeger>2410</Energietraeger>
+    <Bruttoleistung>600</Bruttoleistung>
+    <Nettonennleistung>600</Nettonennleistung>
+  </EinheitVerbrennung>
+  <EinheitVerbrennung>
+    <EinheitMastrNummer>SEE900000000503</EinheitMastrNummer>
+    <AnlagenbetreiberMastrNummer>ABR900000000888</AnlagenbetreiberMastrNummer>
+    <Gemeindeschluessel>09772200</Gemeindeschluessel>
+    <Postleitzahl>86830</Postleitzahl>
+    <Ort>Schwabmünchen</Ort>
+    <Strasse>Fiktiver Werkweg</Strasse>
+    <Breitengrad>48.1701</Breitengrad>
+    <Laengengrad>10.7600</Laengengrad>
+    <Inbetriebnahmedatum>2015-03-01</Inbetriebnahmedatum>
+    <EinheitBetriebsstatus>35</EinheitBetriebsstatus>
+    <NameStromerzeugungseinheit>Fiktives BHKW</NameStromerzeugungseinheit>
+    <Energietraeger>2410</Energietraeger>
+    <Bruttoleistung>4.7</Bruttoleistung>
+    <Nettonennleistung>4.7</Nettonennleistung>
+  </EinheitVerbrennung>
+  <EinheitVerbrennung>
+    <EinheitMastrNummer>SEE900000000504</EinheitMastrNummer>
+    <AnlagenbetreiberMastrNummer>ABR900000000888</AnlagenbetreiberMastrNummer>
+    <Gemeindeschluessel>09772200</Gemeindeschluessel>
+    <Postleitzahl>86830</Postleitzahl>
+    <Ort>Schwabmünchen</Ort>
+    <Strasse>Fiktiver Werkweg</Strasse>
+    <Breitengrad>48.1702</Breitengrad>
+    <Laengengrad>10.7600</Laengengrad>
+    <Inbetriebnahmedatum>2015-03-01</Inbetriebnahmedatum>
+    <EinheitBetriebsstatus>35</EinheitBetriebsstatus>
+    <NameStromerzeugungseinheit>Fiktives BHKW</NameStromerzeugungseinheit>
+    <Energietraeger>2410</Energietraeger>
+    <Bruttoleistung>35</Bruttoleistung>
+    <Nettonennleistung>35</Nettonennleistung>
+  </EinheitVerbrennung>
+  <EinheitVerbrennung>
+    <EinheitMastrNummer>SEE900000000505</EinheitMastrNummer>
+    <AnlagenbetreiberMastrNummer>ABR900000000777</AnlagenbetreiberMastrNummer>
+    <Gemeindeschluessel>09772200</Gemeindeschluessel>
+    <Postleitzahl>86830</Postleitzahl>
+    <Ort>Schwabmünchen</Ort>
+    <Strasse>Fiktiver Werkweg</Strasse>
+    <Breitengrad>48.1703</Breitengrad>
+    <Laengengrad>10.7600</Laengengrad>
+    <Inbetriebnahmedatum>2015-03-01</Inbetriebnahmedatum>
+    <EinheitBetriebsstatus>38</EinheitBetriebsstatus>
+    <NameStromerzeugungseinheit>Fiktives BHKW</NameStromerzeugungseinheit>
+    <Energietraeger>2411</Energietraeger>
+    <Bruttoleistung>48</Bruttoleistung>
+    <Nettonennleistung>48</Nettonennleistung>
+    <DatumEndgueltigeStilllegung>2024-01-31</DatumEndgueltigeStilllegung>
+  </EinheitVerbrennung>
+  <EinheitVerbrennung>
+    <EinheitMastrNummer>SEE900000000506</EinheitMastrNummer>
+    <AnlagenbetreiberMastrNummer>ABR900000000777</AnlagenbetreiberMastrNummer>
+    <Gemeindeschluessel>09772163</Gemeindeschluessel>
+    <Postleitzahl>86830</Postleitzahl>
+    <Ort>Schwabmünchen</Ort>
+    <Strasse>Fiktiver Werkweg</Strasse>
+    <Breitengrad>48.3000</Breitengrad>
+    <Laengengrad>10.7600</Laengengrad>
+    <Inbetriebnahmedatum>2015-03-01</Inbetriebnahmedatum>
+    <EinheitBetriebsstatus>35</EinheitBetriebsstatus>
+    <NameStromerzeugungseinheit>Fiktives BHKW</NameStromerzeugungseinheit>
+    <Energietraeger>2410</Energietraeger>
+    <Bruttoleistung>900</Bruttoleistung>
+    <Nettonennleistung>900</Nettonennleistung>
+  </EinheitVerbrennung>
+</EinheitenVerbrennung>

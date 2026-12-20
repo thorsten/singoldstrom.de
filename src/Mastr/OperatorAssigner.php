@@ -43,6 +43,12 @@ final readonly class OperatorAssigner
             static fn(HydroUnitRecord $unit): HydroUnitRecord => $unit->withOperator($operatorOf($unit->mastrNumber)),
             $result->hydroUnits,
         );
+        $result->generationUnits = array_map(
+            static fn(
+                GenerationUnitRecord $unit,
+            ): GenerationUnitRecord => $unit->withOperator($operatorOf($unit->mastrNumber)),
+            $result->generationUnits,
+        );
         // Operator numbers never leave the extractor
         $result->operatorNumbers = [];
     }

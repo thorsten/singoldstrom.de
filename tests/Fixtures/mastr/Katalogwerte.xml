@@ -25,5 +25,8 @@
   <Katalogwert><Id>2961</Id><Wert>Steckerfertige Solaranlage (sog. Balkonkraftwerk)</Wert><KatalogKategorieId>82</KatalogKategorieId></Katalogwert>
   <Katalogwert><Id>517</Id><Wert>Natürliche Person</Wert><KatalogKategorieId>10</KatalogKategorieId></Katalogwert>
   <Katalogwert><Id>518</Id><Wert>Organisation</Wert><KatalogKategorieId>10</KatalogKategorieId></Katalogwert>
+  <Katalogwert><Id>2493</Id><Wert>Biomasse</Wert><KatalogKategorieId>19</KatalogKategorieId></Katalogwert>
+  <Katalogwert><Id>2410</Id><Wert>Erdgas</Wert><KatalogKategorieId>19</KatalogKategorieId></Katalogwert>
+  <Katalogwert><Id>2411</Id><Wert>andere Gase</Wert><KatalogKategorieId>19</KatalogKategorieId></Katalogwert>
   <Katalogwert><Id>999</Id><KatalogKategorieId>1</KatalogKategorieId></Katalogwert>
 </Katalogwerte>

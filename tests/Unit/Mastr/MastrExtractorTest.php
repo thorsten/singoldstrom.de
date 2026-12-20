@@ -11,6 +11,7 @@ use App\Enum\TiltClass;
 use App\Enum\UnitStatus;
 use App\Mastr\CatalogMapper;
 use App\Mastr\DistrictResolver;
+use App\Mastr\GenerationUnitExtractor;
 use App\Mastr\HydroExtractor;
 use App\Mastr\MastrExtractor;
 use App\Mastr\MunicipalityFilter;
@@ -45,6 +46,7 @@ final class MastrExtractorTest extends TestCase
             new OperatorDirectory(),
             new HydroExtractor($filter, 30.0),
             new OperatorAssigner(new OperatorDirectory()),
+            new GenerationUnitExtractor($filter, 30.0),
             $municipalOperators,
         );
     }
@@ -201,6 +203,8 @@ final class MastrExtractorTest extends TestCase
             'EinheitenStromSpeicher_1',
             'AnlagenStromSpeicher_1',
             'EinheitenWasser',
+            'EinheitenBiomasse',
+            'EinheitenVerbrennung',
             'Marktakteure_1',
         ] as $name) {
             $zip->addFile(self::FIXTURES . '/' . $name . '.xml', 'Gesamtdatenexport/' . $name . '.xml');
