@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Api;
 
+use App\Security\InternalTokenSubscriber;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
@@ -18,12 +19,12 @@ final readonly class CorsListener
     public function __invoke(ResponseEvent $event): void
     {
         $request = $event->getRequest();
-        $path = $request->getPathInfo();
+        $path = InternalTokenSubscriber::decodedPath($request);
         if (
             !$event->isMainRequest()
             || !$request->isMethod('GET')
             || !str_starts_with($path, '/api/')
-            || str_starts_with($path, '/api/internal')
+            || str_starts_with($path, rtrim(InternalTokenSubscriber::PREFIX, '/'))
         ) {
             return;
         }

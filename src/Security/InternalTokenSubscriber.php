@@ -40,7 +40,7 @@ final readonly class InternalTokenSubscriber
         }
 
         $request = $event->getRequest();
-        $path = $request->getPathInfo();
+        $path = self::decodedPath($request);
         if (!str_starts_with($path, self::PREFIX)) {
             return;
         }
@@ -60,11 +60,24 @@ final readonly class InternalTokenSubscriber
     #[AsEventListener(event: KernelEvents::RESPONSE)]
     public function onResponse(ResponseEvent $event): void
     {
-        $path = $event->getRequest()->getPathInfo();
-        if (str_starts_with($path, self::PREFIX)) {
+        if (self::isInternal($event->getRequest())) {
             $event->getResponse()->headers->set('X-Robots-Tag', 'noindex, nofollow');
             $event->getResponse()->headers->set('Cache-Control', 'no-store');
         }
+    }
+
+    /**
+     * The router matches the percent-decoded path, so /api/%69nternal/… reaches the same controller as
+     * /api/internal/…. Every check of the prefix has to look at the decoded path as well.
+     */
+    public static function decodedPath(Request $request): string
+    {
+        return rawurldecode($request->getPathInfo());
+    }
+
+    public static function isInternal(Request $request): bool
+    {
+        return str_starts_with(self::decodedPath($request), self::PREFIX);
     }
 
     private function bearerToken(Request $request): ?string
