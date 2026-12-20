@@ -19,7 +19,7 @@ export function PlantDetails({ plant }: { plant: PlantFeature }) {
       <p>Betreiber: {name ?? 'privat'}</p>
       {municipal ? <p>Anlage der Stadt</p> : null}
       <p>
-        <a className="underline" href={unitUrl} rel="noreferrer">
+        <a className="underline" href={unitUrl} target="_blank" rel="noopener noreferrer">
           Im Marktstammdatenregister ansehen
         </a>
       </p>
