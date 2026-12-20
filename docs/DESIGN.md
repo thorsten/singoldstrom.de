@@ -51,6 +51,7 @@ der Eindruck einer offiziellen Seite nicht.
 | `hint-text`      | `#3C4A2A` | `#CBD6B4` | Text im Hinweisband |
 | `score-1` … `score-5` | `#D7E6E5` `#B0CECC` `#86B4B1` `#569895` `#007976` | `#1A3758` `#22506A` `#2A6C7E` `#348D94` `#3FB3AE` | Stundenband „Beste Zeit für Strom“: `teal` in OKLab zur Fläche gemischt (18/36/55/76/100 %), Helligkeit gleichmäßig gestuft; nie als Textfarbe |
 | `signal-green`, `signal-yellow`, `signal-red` | `#5E8A1A` `#B07D00` `#C93A32` | `#ABC950` `#F2C14E` `#F0716A` | Stromampel (Energy-Charts) in „Beste Zeit für Strom“; mindestens 3:1 gegen `surface` und `track`; Netzengpass in `signal-red`; nie ohne Text daneben |
+| `price-0` … `price-6` | `#ABC950` `#DBF2A8` `#C6D0E4` `#848DA0` `#CC8A1E` `#B8522A` `#8D0018` | `#ABC950` `#4A661C` `#283964` `#5C668D` `#CC9718` `#C9683E` `#FC7A84` | Preis-Heatmap (`/netz`), feste Stufen unter 0 / 0–5 / 5–10 / 10–15 / 15–20 / 20–30 / ab 30 ct/kWh (Grenzen in `app.grid.price_steps`). Zweiseitig: `sun` für negativ, ein Grünton für sehr günstig, Blaugrau in der Mitte, Orange bis Rot für teuer; nie als Textfarbe. „Kein Wert“ ist schraffiert in `track` |
 | `btn`            | `#273C82` | `#ABC950` | Primärbutton, aktiver Filter |
 | `btn-text`       | `#FFFFFF` | `#0B1330` | Text darauf |
 | `map-bg` / `map-road` / `map-river` | `#E6EAF2` / `#FFFFFF` / `#9FD0CE` | `#141F48` / `#22326A` / `#1C5560` | Kartenstil (Vektorkacheln bzw. Leaflet-Theme) |
@@ -63,6 +64,18 @@ Kartenschatten hell: `0 1px 2px rgba(18,26,51,.06), 0 8px 24px rgba(18,26,51,.07
 - Die Wahl wird in `localStorage` gespeichert. Das ist technisch notwendig, kein Tracking, braucht keinen Consent.
 - Kein Aufblitzen beim Laden: Ein kleines Inline-Script im `<head>` der Twig-Shell setzt `data-theme`, bevor React startet.
 - Charts und die Karte lesen ihre Farben aus den CSS-Variablen, damit sie beim Umschalten mitwechseln.
+
+### Preis-Heatmap: Farbskala
+- Geprüft mit der Simulation nach Machado et al. (Protanopie und Deuteranopie, volle Ausprägung), Abstand ΔE in OKLab × 100
+  über **alle** Paare, weil in einer Heatmap jede Stufe neben jeder liegen kann. Hell: kleinster Abstand 10,2 (`price-0`
+  gegen `price-4`), benachbarte Stufen mindestens 12,5. Dunkel: kleinster Abstand 7,9 (`price-0` gegen `price-4`),
+  benachbarte Stufen mindestens 9,4. Ziel ist 8; im Dunkelmodus liegt ein Paar knapp darunter, das nie direkt
+  aufeinander folgt.
+- Der warme Arm ist dunkler bzw. anders hell als der grüne. Das trägt die Unterscheidung bei Rot-Grün-Schwäche; deshalb
+  die Werte nicht einzeln nachfärben, sondern die Skala als Ganzes neu prüfen.
+- Kontrast zur Kartenfläche: hell 1,2 (`price-1`) bis 9,8 (`price-6`), dunkel 1,4 (`price-2`) bis 8,6 (`price-0`). Die
+  Stufen nahe an der Fläche liegen unter 3:1; den Wert liefern deshalb immer auch der Tooltip, die Legende und die
+  versteckte Tabelle. Farbe ist nie das einzige Merkmal.
 
 ## Typografie
 - Überschriften und Zahlen: **Prompt** 500/600/700 (wie die Stadtseite)

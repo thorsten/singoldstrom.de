@@ -486,6 +486,7 @@ export const gridPrices: GridPrices = {
   to: '2026-12-17',
   min: -4.2,
   max: 31,
+  steps: [0, 5, 10, 15, 20, 30],
   days: [
     // 17.12.: 13:15 Uhr negativ, 18:00 Uhr teuer, 02:00 Uhr ohne Wert
     { date: '2026-12-17', average: 9.4, slots: Array.from({ length: 96 }, (_, index) => (index === 53 ? -4.2 : index === 72 ? 31 : index === 8 ? null : 10)) },

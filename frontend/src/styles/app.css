@@ -65,8 +65,16 @@
   --sg-map-biomass: #d6337f;
   --sg-map-thermal: #f47230;
   --sg-map-wind: #6a4ce2;
-  /* Preis-Heatmap: negative Preise, bewusst kein Ton der Skala --sg-score-* */
-  --sg-price-negative: #6a4ce2;
+  /* Preis-Heatmap: zweiseitige Skala in sieben festen Stufen (unter 0 | 0–5 | 5–10 | 10–15 | 15–20 | 20–30 | ab 30 ct/kWh).
+     Grün (sun) für negativ und sehr günstig, Blaugrau in der Mitte, Orange bis Rot für teuer. Der warme Arm ist dunkler
+     als der grüne, damit beide bei Rot-Grün-Schwäche unterscheidbar bleiben; Werte nicht einzeln ändern (docs/DESIGN.md) */
+  --sg-price-0: #abc950;
+  --sg-price-1: #dbf2a8;
+  --sg-price-2: #c6d0e4;
+  --sg-price-3: #848da0;
+  --sg-price-4: #cc8a1e;
+  --sg-price-5: #b8522a;
+  --sg-price-6: #8d0018;
 }
 
 /* Dunkel */
@@ -118,7 +126,13 @@
   --sg-map-biomass: #e24d8b;
   --sg-map-thermal: #e76624;
   --sg-map-wind: #9887ef;
-  --sg-price-negative: #9887ef;
+  --sg-price-0: #abc950;
+  --sg-price-1: #4a661c;
+  --sg-price-2: #283964;
+  --sg-price-3: #5c668d;
+  --sg-price-4: #cc9718;
+  --sg-price-5: #c9683e;
+  --sg-price-6: #fc7a84;
 }
 
 @theme inline {

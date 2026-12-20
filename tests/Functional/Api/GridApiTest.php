@@ -64,6 +64,7 @@ final class GridApiTest extends ApiTestCase
         static::assertSame('2026-12-17', $data['to']);
         static::assertSame(-4.2, $data['min']);
         static::assertSame(31.0, $data['max']);
+        static::assertSame([0.0, 5.0, 10.0, 15.0, 20.0, 30.0], $data['steps']);
         static::assertIsArray($data['days']);
         static::assertCount(30, $data['days']);
         $today = $data['days'][0];

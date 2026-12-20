@@ -33,24 +33,28 @@ describe('GridPage', () => {
     expect(within(prices).getByText(/ohne Steuern, Umlagen und Netzentgelte/)).toBeInTheDocument();
   });
 
-  it('explains the colours in words that hold in the light and in the dark theme', async () => {
+  it('colours by fixed steps and explains the scale in text and legend alike', async () => {
     mockApi();
     render(<App path="/netz" />);
     const prices = await screen.findByRole('region', { name: 'Börsenstrompreise der letzten 30 Tage' });
 
-    // Die Stufen laufen im Dunkelmodus von dunkel nach hell: „hell = günstig“ wäre dort falsch
-    expect(within(prices).getByText(/Blasse Felder.*sind günstige Viertelstunden, kräftige teure/)).toBeInTheDocument();
-    expect(within(prices).queryByText(/Helle Felder/)).toBeNull();
+    expect(within(prices).getByText(/Grün sind negative und sehr günstige Preise, Blaugrau der mittlere Bereich, Orange bis Rot/)).toBeInTheDocument();
     const legend = within(prices).getByRole('list', { name: 'Legende' });
     expect(within(legend).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
       'unter 0 ct',
-      'ab 0 ct',
-      'ab 6,2 ct',
-      'ab 12,4 ct',
-      'ab 18,6 ct',
-      'ab 24,8 ct',
+      '0–5 ct',
+      '5–10 ct',
+      '10–15 ct',
+      '15–20 ct',
+      '20–30 ct',
+      'ab 30 ct',
       'kein Wert',
     ]);
+    // 17.12.: −4,2 ct um 13:15 Uhr, 31 ct um 18:00 Uhr, 10 ct sonst, 02:00 Uhr ohne Wert
+    expect(prices.querySelector('[data-day="0"][data-slot="53"]')).toHaveAttribute('data-level', '0');
+    expect(prices.querySelector('[data-day="0"][data-slot="72"]')).toHaveAttribute('data-level', '6');
+    expect(prices.querySelector('[data-day="0"][data-slot="0"]')).toHaveAttribute('data-level', '3');
+    expect(prices.querySelector('[data-day="0"][data-slot="8"]')).toHaveClass('score-none');
   });
 
   it('names day, time and price of the cell under the pointer', async () => {
@@ -102,7 +106,7 @@ describe('GridPage', () => {
   });
 
   it('says so when there are no prices', async () => {
-    mockApi({ '/api/grid/prices': { unit: 'ct/kWh', from: '2026-12-15', to: '2026-12-17', min: null, max: null, days: [], attribution: '' } });
+    mockApi({ '/api/grid/prices': { unit: 'ct/kWh', from: '2026-12-15', to: '2026-12-17', min: null, max: null, steps: [0, 5, 10, 15, 20, 30], days: [], attribution: '' } });
     render(<App path="/netz" />);
 
     expect(await screen.findByText('Noch keine Preise.')).toBeInTheDocument();

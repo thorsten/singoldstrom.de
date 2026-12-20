@@ -1,29 +1,51 @@
 /**
- * Farben der Preis-Heatmap: fünf Stufen von günstig (nah an der Kartenfläche) bis teuer (kräftig), dazu eigene Farben für
- * „negativ“ und „kein Wert“. Im Dunkelmodus ist die günstigste Stufe die dunkelste, deshalb nennt der Text keine Helligkeit
+ * Farben der Preis-Heatmap (docs/DESIGN.md, price-0 bis price-6): zweiseitige Skala mit festen Stufen. Grün für negative
+ * und sehr günstige Preise, Blaugrau für die Mitte, Orange bis Rot für teure. Die Grenzen kommen aus der Config
+ * (app.grid.price_steps) über die API.
  */
-export const PRICE_STEPS = ['var(--sg-score-1)', 'var(--sg-score-2)', 'var(--sg-score-3)', 'var(--sg-score-4)', 'var(--sg-score-5)'] as const;
-export const PRICE_NEGATIVE = 'var(--sg-price-negative)';
-export const PRICE_NONE = 'var(--sg-track)';
+export const PRICE_COLORS = [
+  'var(--sg-price-0)',
+  'var(--sg-price-1)',
+  'var(--sg-price-2)',
+  'var(--sg-price-3)',
+  'var(--sg-price-4)',
+  'var(--sg-price-5)',
+  'var(--sg-price-6)',
+] as const;
 
-/** Farbe eines Preises auf der Skala von 0 bis max (ct/kWh) */
-export function priceColor(ct: number | null, max: number): string {
+/** CSS-Klasse für „kein Wert“: schraffiert, damit es keine Farbe der Skala ist */
+export const PRICE_NONE_CLASS = 'score-none';
+
+const NUMBER = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
+
+/**
+ * Stufe eines Preises: 0 liegt unter der ersten Grenze, jede erreichte Grenze zählt eine Stufe weiter (die Grenze selbst
+ * gehört zur höheren Stufe). null = kein Wert.
+ */
+export function priceLevel(ct: number | null, steps: readonly number[]): number | null {
   if (ct === null) {
-    return PRICE_NONE;
+    return null;
   }
-  if (ct < 0) {
-    return PRICE_NEGATIVE;
-  }
-  if (max <= 0) {
-    return PRICE_STEPS[0];
-  }
-  const step = Math.min(PRICE_STEPS.length - 1, Math.floor((ct / max) * PRICE_STEPS.length));
-  return PRICE_STEPS[step] ?? PRICE_STEPS[0];
+  return steps.filter((bound) => ct >= bound).length;
 }
 
-/** Untere Grenze jeder Stufe in ct/kWh, für die Legende */
-export function priceThresholds(max: number): number[] {
-  return PRICE_STEPS.map((_, index) => Math.round(((Math.max(max, 0) * index) / PRICE_STEPS.length) * 10) / 10);
+/** Farbe einer Stufe; mehr Stufen als Farben teilen sich die letzte Farbe */
+export function levelColor(level: number): string {
+  return PRICE_COLORS[Math.max(0, Math.min(PRICE_COLORS.length - 1, level))] ?? PRICE_COLORS[0];
+}
+
+/** Beschriftung je Stufe für die Legende: „unter 0 ct“, „0–5 ct“, …, „ab 30 ct“ */
+export function levelLabels(steps: readonly number[]): string[] {
+  const first = steps[0];
+  if (first === undefined) {
+    return [];
+  }
+  const labels = [`unter ${NUMBER.format(first)} ct`];
+  steps.forEach((bound, index) => {
+    const next = steps[index + 1];
+    labels.push(next === undefined ? `ab ${NUMBER.format(bound)} ct` : `${NUMBER.format(bound)}–${NUMBER.format(next)} ct`);
+  });
+  return labels;
 }
 
 /** „12,5 ct/kWh“, negative Preise mit echtem Minuszeichen */

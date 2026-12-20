@@ -473,6 +473,8 @@ export interface GridPrices {
   to: string;
   min: number | null;
   max: number | null;
+  /** Untere Grenzen der Farbstufen in ct/kWh, aufsteigend (app.grid.price_steps) */
+  steps: number[];
   days: {
     /** „JJJJ-MM-TT“ */
     date: string;

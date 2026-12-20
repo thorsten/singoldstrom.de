@@ -23,10 +23,13 @@ final readonly class PriceHistoryProvider
         private LocalTime $time,
         #[Autowire('%app.grid.price_history_days%')]
         private int $days,
+        /** @var list<int|float> lower bounds of the colour steps in ct/kWh, ascending */
+        #[Autowire('%app.grid.price_steps%')]
+        private array $steps,
     ) {}
 
     /**
-     * @return array{unit: string, from: string, to: string, min: ?float, max: ?float, days: list<array{date: string, average: ?float, slots: list<?float>}>, attribution: string}
+     * @return array{unit: string, from: string, to: string, min: ?float, max: ?float, steps: list<float>, days: list<array{date: string, average: ?float, slots: list<?float>}>, attribution: string}
      */
     public function history(): array
     {
@@ -67,6 +70,7 @@ final readonly class PriceHistoryProvider
             'to' => $today->format('Y-m-d'),
             'min' => [] === $all ? null : min($all),
             'max' => [] === $all ? null : max($all),
+            'steps' => array_map(floatval(...), $this->steps),
             'days' => $days,
             'attribution' => MarketProvider::ATTRIBUTION,
         ];

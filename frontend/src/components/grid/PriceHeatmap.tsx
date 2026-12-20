@@ -2,7 +2,7 @@ import { useState, type PointerEvent } from 'react';
 import type { GridPrices } from '../../api/types';
 import { useApi } from '../../hooks/useApi';
 import { ChartTable } from '../dashboard/ChartTable';
-import { PRICE_NEGATIVE, PRICE_NONE, PRICE_STEPS, formatCents, priceColor, priceThresholds } from './priceScale';
+import { PRICE_NONE_CLASS, formatCents, levelColor, levelLabels, priceLevel } from './priceScale';
 
 // Eigene Tabelle statt Intl: Die Kurzform mit oder ohne Punkt hängt von der ICU-Version des Browsers ab
 const WEEKDAYS = ['So.', 'Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.'];
@@ -25,26 +25,17 @@ function prices(values: (number | null)[]): number[] {
   return values.filter((value): value is number => value !== null);
 }
 
-function Legend({ max, hasNegative }: { max: number; hasNegative: boolean }) {
-  const thresholds = priceThresholds(max);
-  const swatch = (color: string) => <span aria-hidden="true" className="inline-block h-3 w-3 shrink-0 rounded-sm" style={{ background: color }} />;
-
+function Legend({ steps }: { steps: number[] }) {
   return (
     <ul aria-label="Legende" className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-      {hasNegative ? (
-        <li className="flex items-center gap-1.5">
-          {swatch(PRICE_NEGATIVE)}
-          unter 0 ct
-        </li>
-      ) : null}
-      {PRICE_STEPS.map((color, index) => (
-        <li key={color} className="flex items-center gap-1.5">
-          {swatch(color)}
-          ab {new Intl.NumberFormat('de-DE').format(thresholds[index] ?? 0)} ct
+      {levelLabels(steps).map((label, level) => (
+        <li key={label} className="flex items-center gap-1.5">
+          <span aria-hidden="true" className="inline-block h-3 w-3 shrink-0 rounded-sm" style={{ background: levelColor(level) }} />
+          {label}
         </li>
       ))}
       <li className="flex items-center gap-1.5">
-        {swatch(PRICE_NONE)}
+        <span aria-hidden="true" className={`inline-block h-3 w-3 shrink-0 rounded-sm border border-line ${PRICE_NONE_CLASS}`} />
         kein Wert
       </li>
     </ul>
@@ -53,7 +44,6 @@ function Legend({ max, hasNegative }: { max: number; hasNegative: boolean }) {
 
 function Heatmap({ data }: { data: GridPrices }) {
   const [active, setActive] = useState<{ day: number; slot: number } | null>(null);
-  const max = data.max ?? 0;
   const first = data.days[data.days.length - 1];
   const last = data.days[0];
 
@@ -80,9 +70,14 @@ function Heatmap({ data }: { data: GridPrices }) {
         {data.days.map((day, dayIndex) => (
           <div key={day.date} className="contents">
             <span className="pr-1 text-right text-[10px] leading-3 text-muted tabular-nums">{shortDate(day.date)}</span>
-            {day.slots.map((price, slot) => (
-              <span key={slot} data-day={dayIndex} data-slot={slot} className="h-3" style={{ background: priceColor(price, max) }} />
-            ))}
+            {day.slots.map((price, slot) => {
+              const level = priceLevel(price, data.steps);
+              return level === null ? (
+                <span key={slot} data-day={dayIndex} data-slot={slot} className={`h-3 ${PRICE_NONE_CLASS}`} />
+              ) : (
+                <span key={slot} data-day={dayIndex} data-slot={slot} data-level={level} className="h-3" style={{ background: levelColor(level) }} />
+              );
+            })}
           </div>
         ))}
       </div>
@@ -96,7 +91,7 @@ function Heatmap({ data }: { data: GridPrices }) {
           ? `${weekday(activeDay.date)}, ${shortDate(activeDay.date)}, ${slotTime(active.slot)} Uhr: ${activePrice === null ? 'kein Wert' : formatCents(activePrice)}`
           : 'Mit dem Zeiger oder Finger auf ein Feld: Tag, Uhrzeit und Preis.'}
       </p>
-      <Legend max={max} hasNegative={(data.min ?? 0) < 0} />
+      <Legend steps={data.steps} />
       <ChartTable
         caption="Börsenstrompreise je Tag"
         head={['Tag', 'Niedrigster Preis', 'Höchster Preis', 'Mittel']}
@@ -136,8 +131,9 @@ export function PriceHeatmap() {
         )}
       </div>
       <p className="mt-3 max-w-prose text-sm">
-        Jede Zeile ist ein Tag, jedes Feld eine Viertelstunde von Mitternacht bis Mitternacht. Blasse Felder, die sich kaum vom
-        Hintergrund abheben, sind günstige Viertelstunden, kräftige teure. Um die Mittagszeit drückt viel Sonnenstrom den Preis, an manchen Tagen unter null.
+        Jede Zeile ist ein Tag, jedes Feld eine Viertelstunde von Mitternacht bis Mitternacht. Grün sind negative und sehr
+        günstige Preise, Blaugrau der mittlere Bereich, Orange bis Rot die teuren Viertelstunden. Die Stufen sind fest, ein
+        einzelner Ausreißer verschiebt die Farben nicht. Um die Mittagszeit drückt viel Sonnenstrom den Preis, an manchen Tagen unter null.
       </p>
       <p className="mt-2 text-xs text-muted">
         Börsenpreis (Day-Ahead) für Deutschland und Luxemburg, ohne Steuern, Umlagen und Netzentgelte. Quelle: Bundesnetzagentur |

@@ -65,6 +65,10 @@ parameters:
 
     # Stromnetz (/netz): Die Preis-Heatmap zeigt so viele Tage; fehlende Tage lädt der Cron nach
     app.grid.price_history_days: 30
+    # Farbstufen der Preis-Heatmap: untere Grenzen in ct/kWh, aufsteigend. Unter der ersten Grenze liegt die Stufe
+    # „unter 0“, ab der letzten die teuerste. Sieben Stufen, weil die Farbskala (docs/DESIGN.md, price-0 bis price-6)
+    # sieben Farben hat; feste Grenzen, damit ein einzelner Ausreißer die Skala nicht staucht
+    app.grid.price_steps: [0, 5, 10, 15, 20, 30]
     # Strommix Deutschland: Abruf, wenn der letzte älter ist (Minuten); ältere Daten gelten als „keine Daten“ (Stunden)
     app.grid.mix_refresh_minutes: 30
     app.grid.mix_max_age_hours: 3

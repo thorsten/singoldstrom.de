@@ -1165,6 +1165,10 @@
                     "max": {
                       "type": "number"
                     },
+                    "steps": {
+                      "type": "array",
+                      "description": "Untere Grenzen der Farbstufen in ct/kWh, aufsteigend; darunter liegt die Stufe „unter 0“"
+                    },
                     "days": {
                       "type": "array"
                     },
@@ -1179,6 +1183,14 @@
                   "to": "2026-12-17",
                   "min": 6.0,
                   "max": 12.0,
+                  "steps": [
+                    0.0,
+                    5.0,
+                    10.0,
+                    15.0,
+                    20.0,
+                    30.0
+                  ],
                   "days": [
                     {
                       "date": "2026-12-17",
