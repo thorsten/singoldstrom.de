@@ -6,6 +6,7 @@ namespace App\Grid;
 
 use App\Api\LocalTime;
 use App\Market\MarketProvider;
+use App\Repository\GenerationEstimateRepository;
 use App\Repository\GridSignalRepository;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -13,7 +14,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Day-ahead prices of the last days and, once published, of tomorrow as 96 local quarter-hour slots per day, for the
- * price heatmap on /netz.
+ * price heatmap on /netz. Fields in which the town's estimated PV output was high are marked.
  */
 final readonly class PriceHistoryProvider
 {
@@ -30,13 +31,17 @@ final readonly class PriceHistoryProvider
         /** @var list<int|float> lower bounds of the colour steps in ct/kWh, ascending */
         #[Autowire('%app.grid.price_steps%')]
         private array $steps,
+        private GenerationEstimateRepository $estimates,
+        /** Share of the day's maximum above which the estimated PV output marks a field */
+        #[Autowire('%app.grid.price_sun_threshold%')]
+        private float $sunThreshold,
     ) {}
 
     /**
      * The last days up to today, newest first. Tomorrow comes on top as soon as it has a day-ahead price; it does not
      * count for min, max, summary and typical day, which describe the days up to today.
      *
-     * @return array{unit: string, from: string, to: string, min: ?float, max: ?float, steps: list<float>, summary: array{average: ?float, cheapestHour: ?array{date: string, hour: int, price: float}, dearestHour: ?array{date: string, hour: int, price: float}, negativeHours: float}, typicalDay: array{slots: list<?float>, today: list<?float>}, days: list<array{date: string, kind: string, weekday: int, average: ?float, min: ?float, max: ?float, slots: list<?float>, hours: list<?float>}>, attribution: string}
+     * @return array{unit: string, from: string, to: string, min: ?float, max: ?float, steps: list<float>, summary: array{average: ?float, cheapestHour: ?array{date: string, hour: int, price: float}, dearestHour: ?array{date: string, hour: int, price: float}, negativeHours: float}, typicalDay: array{slots: list<?float>, today: list<?float>}, sun: array{threshold: float}, days: list<array{date: string, kind: string, weekday: int, average: ?float, min: ?float, max: ?float, slots: list<?float>, hours: list<?float>, sunSlots: list<int>, sunHours: list<int>}>, attribution: string}
      */
     public function history(): array
     {
@@ -58,6 +63,14 @@ final readonly class PriceHistoryProvider
             ];
         }
 
+        $powerByDate = [];
+        foreach ($this->estimates->findBetween($from, $to) as $estimate) {
+            $powerByDate[$estimate->timestamp->setTimezone($this->time->zone)->format('Y-m-d')][] = [
+                $estimate->timestamp,
+                $estimate->estimatedKw,
+            ];
+        }
+
         $todayDate = $today->format('Y-m-d');
         $days = [];
         $window = [];
@@ -72,6 +85,7 @@ final readonly class PriceHistoryProvider
             if (!$isTomorrow) {
                 $window[$date] = $slots;
             }
+            $power = self::quarterHours($powerByDate[$date] ?? [], $this->time->zone);
             $days[] = [
                 'date' => $date,
                 'kind' => match (true) {
@@ -85,6 +99,12 @@ final readonly class PriceHistoryProvider
                 'max' => $range['max'],
                 'slots' => $slots,
                 'hours' => PriceStatistics::hours($slots),
+                'sunSlots' => PriceStatistics::above($power, $this->sunThreshold),
+                'sunHours' => PriceStatistics::above(
+                    PriceStatistics::hours($power),
+                    $this->sunThreshold,
+                    PriceStatistics::peak($power),
+                ),
             ];
         }
         $all = PriceStatistics::range(array_merge(...array_values($window)));
@@ -101,6 +121,7 @@ final readonly class PriceHistoryProvider
                 'slots' => PriceStatistics::typicalDay($window),
                 'today' => $window[$todayDate],
             ],
+            'sun' => ['threshold' => $this->sunThreshold],
             'days' => $days,
             'attribution' => MarketProvider::ATTRIBUTION,
         ];
@@ -116,15 +137,31 @@ final readonly class PriceHistoryProvider
      */
     public static function slots(array $prices, DateTimeZone $zone): array
     {
+        return array_map(
+            static fn(?float $value): ?float => null === $value ? null : self::centsPerKwh($value),
+            self::quarterHours($prices, $zone),
+        );
+    }
+
+    /**
+     * Values of one local day as 96 quarter-hour means, unconverted and unrounded; null where nothing falls into a
+     * quarter hour.
+     *
+     * @param list<array{DateTimeImmutable, float}> $values
+     *
+     * @return list<?float>
+     */
+    public static function quarterHours(array $values, DateTimeZone $zone): array
+    {
         $buckets = array_fill(0, self::SLOTS_PER_DAY, []);
-        foreach ($prices as [$time, $price]) {
+        foreach ($values as [$time, $value]) {
             $local = $time->setTimezone($zone);
-            $buckets[((int) $local->format('G') * 4) + intdiv((int) $local->format('i'), 15)][] = $price;
+            $buckets[((int) $local->format('G') * 4) + intdiv((int) $local->format('i'), 15)][] = $value;
         }
 
-        return array_map(static fn(array $values): ?float => [] === $values
+        return array_map(static fn(array $bucket): ?float => [] === $bucket
             ? null
-            : self::centsPerKwh(array_sum($values) / count($values)), $buckets);
+            : array_sum($bucket) / count($bucket), $buckets);
     }
 
     /**

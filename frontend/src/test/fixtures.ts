@@ -477,7 +477,7 @@ export const cityMix: CityMix = {
 type PriceDayFixture = GridPrices['days'][number];
 
 /** Tag aus 96 Werten, mit denselben abgeleiteten Feldern wie die API (Mittel, Min, Max, Stundenmittel) */
-const priceDayOf = (date: string, weekday: number, slots: (number | null)[], kind: PriceDayFixture['kind'] = 'past'): PriceDayFixture => {
+const priceDayOf = (date: string, weekday: number, slots: (number | null)[], kind: PriceDayFixture['kind'] = 'past', sunSlots: number[] = [], sunHours: number[] = []): PriceDayFixture => {
   const mean = (values: (number | null)[]): number | null => {
     const present = values.filter((value): value is number => value !== null);
     return present.length === 0 ? null : Math.round((present.reduce((sum, value) => sum + value, 0) / present.length) * 10) / 10;
@@ -492,14 +492,23 @@ const priceDayOf = (date: string, weekday: number, slots: (number | null)[], kin
     max: present.length === 0 ? null : Math.max(...present),
     slots,
     hours: Array.from({ length: 24 }, (_, hour) => mean(slots.slice(hour * 4, hour * 4 + 4))),
+    sunSlots,
+    sunHours,
   };
 };
 
 const priceDay = (date: string, weekday: number, fill: number | null, kind: PriceDayFixture['kind'] = 'past'): PriceDayFixture =>
   priceDayOf(date, weekday, Array.from({ length: 96 }, () => fill), kind);
 
-// 17.12.: 13:15 Uhr negativ, 18:00 Uhr teuer, 02:00 Uhr ohne Wert
-const priceToday = priceDayOf('2026-12-17', 4, Array.from({ length: 96 }, (_, index) => (index === 53 ? -4.2 : index === 72 ? 31 : index === 8 ? null : 10)), 'today');
+// 17.12.: 13:15 Uhr negativ, 18:00 Uhr teuer, 02:00 Uhr ohne Wert; viel Sonne von 11:45 bis 13:30 Uhr
+const priceToday = priceDayOf(
+  '2026-12-17',
+  4,
+  Array.from({ length: 96 }, (_, index) => (index === 53 ? -4.2 : index === 72 ? 31 : index === 8 ? null : 10)),
+  'today',
+  [47, 48, 49, 50, 51, 52, 53],
+  [12],
+);
 
 /** Stand wie in den übrigen Fixtures: Donnerstag, 17.12.2026 */
 export const gridPrices: GridPrices = {
@@ -519,6 +528,7 @@ export const gridPrices: GridPrices = {
     slots: Array.from({ length: 96 }, (_, index) => (index === 53 ? 4.2 : index === 72 ? 21.8 : index === 8 ? 12.5 : 11.3)),
     today: priceToday.slots,
   },
+  sun: { threshold: 0.5 },
   days: [priceToday, priceDay('2026-12-16', 3, 12.5), priceDay('2026-12-15', 2, null)],
   attribution: 'Börsenstrompreise: Bundesnetzagentur | SMARD.de (CC BY 4.0) via Energy-Charts',
 };

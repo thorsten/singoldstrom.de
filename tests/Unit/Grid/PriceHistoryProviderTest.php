@@ -90,6 +90,20 @@ final class PriceHistoryProviderTest extends TestCase
         static::assertSame(10.0, $slots[12]); // 03:00 local
     }
 
+    public function testQuarterHoursKeepTheUnitAndThePrecision(): void
+    {
+        $zone = new DateTimeZone('Europe/Berlin');
+
+        $values = PriceHistoryProvider::quarterHours([
+            [new DateTimeImmutable('2026-12-10 12:00', $zone), 161.65],
+            [new DateTimeImmutable('2026-12-10 12:05', $zone), 100.0],
+        ], $zone);
+
+        static::assertCount(96, $values);
+        static::assertSame(130.825, $values[48]);
+        static::assertNull($values[49]);
+    }
+
     public function testNegativePricesStayNegative(): void
     {
         $zone = new DateTimeZone('Europe/Berlin');

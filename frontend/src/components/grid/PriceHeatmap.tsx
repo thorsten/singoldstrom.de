@@ -2,7 +2,7 @@ import { Suspense, lazy, useState, type CSSProperties, type PointerEvent } from 
 import type { GridPrices } from '../../api/types';
 import { useApi } from '../../hooks/useApi';
 import { ChartTable } from '../dashboard/ChartTable';
-import { AXIS_HOURS, GUIDE_HOURS, columnCenter, dayName, isWeekend, localNow, nowSlot, rowLabel, shortDate, slotTime, startsWeek, type PriceDay } from './priceGrid';
+import { AXIS_HOURS, GUIDE_HOURS, columnCenter, dayName, isWeekend, localNow, nowSlot, rowLabel, sharePercent, shortDate, slotTime, startsWeek, sunColumns, type PriceDay } from './priceGrid';
 import { PRICE_NONE_CLASS, formatCents, levelColor, levelLabels, priceLevel } from './priceScale';
 import { barDomain, dayBar, formatHours, hourName, type BarDomain } from './priceSummary';
 
@@ -64,7 +64,7 @@ function DayBar({ day, domain }: { day: PriceDay; domain: BarDomain }) {
   );
 }
 
-function Legend({ steps }: { steps: number[] }) {
+function Legend({ steps, sunThreshold }: { steps: number[]; sunThreshold: number | null }) {
   return (
     <ul aria-label="Legende" className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
       {levelLabels(steps).map((label, level) => (
@@ -81,11 +81,33 @@ function Legend({ steps }: { steps: number[] }) {
         <span aria-hidden="true" className="price-now mx-1 inline-block h-3 w-2 shrink-0" />
         jetzt
       </li>
+      {sunThreshold === null ? null : (
+        <li className="flex items-center gap-1.5">
+          <span aria-hidden="true" className="price-sun inline-block h-3 w-3 shrink-0 rounded-sm border border-line" />
+          Sonnenstrom in Schwabmünchen über {sharePercent(sunThreshold)} des Tagesmaximums (Schätzung)
+        </li>
+      )}
     </ul>
   );
 }
 
-function Row({ day, dayIndex, steps, weekGap, now, domain }: { day: PriceDay; dayIndex: number; steps: number[]; weekGap: boolean; now: number | null; domain: BarDomain }) {
+function Row({
+  day,
+  dayIndex,
+  steps,
+  weekGap,
+  now,
+  domain,
+  sun,
+}: {
+  day: PriceDay;
+  dayIndex: number;
+  steps: number[];
+  weekGap: boolean;
+  now: number | null;
+  domain: BarDomain;
+  sun: ReadonlySet<number>;
+}) {
   return (
     <div className="price-row" data-kind={day.kind} data-week-gap={weekGap ? '' : undefined} data-now={now === null ? undefined : ''}>
       <span className="price-label" data-weekend={isWeekend(day.weekday) ? '' : undefined}>
@@ -100,7 +122,7 @@ function Row({ day, dayIndex, steps, weekGap, now, domain }: { day: PriceDay; da
               data-day={dayIndex}
               data-slot={slot}
               data-level={level ?? undefined}
-              className={`${level === null ? PRICE_NONE_CLASS : ''}${slot === now ? ' price-now' : ''}`}
+              className={`${level === null ? PRICE_NONE_CLASS : ''}${slot === now ? ' price-now' : ''}${sun.has(slot) ? ' price-sun' : ''}`}
               style={level === null ? undefined : { background: levelColor(level) }}
             />
           );
@@ -118,6 +140,8 @@ function Row({ day, dayIndex, steps, weekGap, now, domain }: { day: PriceDay; da
 
 function Heatmap({ data }: { data: GridPrices }) {
   const [active, setActive] = useState<{ day: number; slot: number } | null>(null);
+  const [showSun, setShowSun] = useState(true);
+  const hasSun = data.days.some((day) => day.sunSlots.length > 0);
   const first = data.days[data.days.length - 1];
   const last = data.days[0];
   const now = localNow(new Date());
@@ -148,7 +172,7 @@ function Heatmap({ data }: { data: GridPrices }) {
         onPointerDown={onPointer}
       >
         {data.days.map((day, dayIndex) => (
-          <Row key={day.date} day={day} dayIndex={dayIndex} steps={data.steps} weekGap={startsWeek(data.days, dayIndex)} now={nowSlot(day, now)} domain={domain} />
+          <Row key={day.date} day={day} dayIndex={dayIndex} steps={data.steps} weekGap={startsWeek(data.days, dayIndex)} now={nowSlot(day, now)} domain={domain} sun={sunColumns(day, showSun)} />
         ))}
         <div aria-hidden="true" className="price-guides">
           {GUIDE_HOURS.map((hour) => (
@@ -168,7 +192,13 @@ function Heatmap({ data }: { data: GridPrices }) {
           ? `${dayName(activeDay)}, ${slotTime(active.slot)} Uhr: ${activePrice === null ? 'kein Wert' : formatCents(activePrice)}`
           : 'Mit dem Zeiger oder Finger auf ein Feld: Tag, Uhrzeit und Preis.'}
       </p>
-      <Legend steps={data.steps} />
+      <Legend steps={data.steps} sunThreshold={hasSun && showSun ? data.sun.threshold : null} />
+      {hasSun ? (
+        <label className="mt-3 flex min-h-11 w-fit cursor-pointer items-center gap-2 text-sm">
+          <input type="checkbox" className="h-4 w-4 accent-[var(--sg-btn)]" checked={showSun} onChange={(event) => setShowSun(event.target.checked)} />
+          Sonnenstunden in Schwabmünchen markieren
+        </label>
+      ) : null}
       <ChartTable
         caption="Börsenstrompreise je Tag"
         head={['Tag', 'Niedrigster Preis', 'Höchster Preis', 'Mittel']}
@@ -181,7 +211,8 @@ function Heatmap({ data }: { data: GridPrices }) {
         Sobald die Preise für morgen feststehen (gegen 13 Uhr), kommt „Morgen“ als oberste Zeile dazu. Grün sind negative und
         sehr günstige Preise, Blaugrau der mittlere Bereich, Orange bis Rot die teuren Viertelstunden. Die Stufen sind fest,
         ein einzelner Ausreißer verschiebt die Farben nicht. Um die Mittagszeit drückt viel Sonnenstrom den Preis, an manchen
-        Tagen unter null. Rechts neben jeder Zeile zeigt der Balken den Durchschnittspreis des Tages, der Strich reicht vom
+        Tagen unter null. Ein Punkt im Feld heißt: In dieser Viertelstunde lieferten die Solaranlagen in Schwabmünchen laut Schätzung
+        mehr als {sharePercent(data.sun.threshold)} ihrer höchsten Leistung an diesem Tag. Rechts neben jeder Zeile zeigt der Balken den Durchschnittspreis des Tages, der Strich reicht vom
         niedrigsten bis zum höchsten Preis; Spitzen über der Skala sind abgeschnitten und enden in einem Pfeil.
       </p>
       <Suspense fallback={null}>

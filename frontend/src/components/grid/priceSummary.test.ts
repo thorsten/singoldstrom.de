@@ -4,7 +4,7 @@ import type { PriceDay } from './priceGrid';
 import { barDomain, dayBar, formatHours, hourName, hourRange, typicalExtremes, typicalLabel, typicalRows } from './priceSummary';
 
 const STEPS = [0, 5, 10, 15, 20, 30];
-const day = (average: number | null, min: number | null, max: number | null): PriceDay => ({ date: '2026-12-16', kind: 'past', weekday: 3, average, min, max, slots: [], hours: [] });
+const day = (average: number | null, min: number | null, max: number | null): PriceDay => ({ date: '2026-12-16', kind: 'past', weekday: 3, average, min, max, slots: [], hours: [], sunSlots: [], sunHours: [] });
 
 describe('hour names', () => {
   it('names an hour as a range with weekday and date', () => {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Api;
 
+use App\Entity\GenerationEstimate;
 use App\Entity\GridMix;
 use App\Entity\GridSignal;
 use DateTimeImmutable;
@@ -145,6 +146,46 @@ final class GridApiTest extends ApiTestCase
         static::assertSame(0.0, $data['summary']['negativeHours']);
         static::assertIsArray($data['typicalDay']);
         static::assertSame($days[1]['slots'], $data['typicalDay']['today']);
+    }
+
+    public function testMarksFieldsWithHighEstimatedPvOutput(): void
+    {
+        $this->world(withEstimates: false);
+        self::price('2026-12-17 11:00 UTC', 100.0);
+        $now = new DateTimeImmutable('2026-12-17 11:00 UTC');
+        // 17.12. local: 11:00 80 kW, 11:15 110 kW, 12:00–12:45 200 kW, 13:00 100 kW; the peak is 200 kW
+        $power = [
+            '10:00' => 80.0,
+            '10:15' => 110.0,
+            '11:00' => 200.0,
+            '11:15' => 200.0,
+            '11:30' => 200.0,
+            '11:45' => 200.0,
+            '12:00' => 100.0,
+        ];
+        foreach ($power as $time => $kw) {
+            self::em()->persist(
+                new GenerationEstimate(
+                    new DateTimeImmutable('2026-12-17 ' . $time . ' UTC'),
+                    $kw,
+                    100.0,
+                    'forecast',
+                    $now,
+                ),
+            );
+        }
+        self::em()->flush();
+
+        $data = $this->get('/api/grid/prices');
+
+        static::assertSame(['threshold' => 0.5], $data['sun']);
+        $days = self::rows($data['days']);
+        // Above 50 % of 200 kW: 11:15 (slot 45) and 12:00–12:45 (slots 48–51); exactly 100 kW at 13:00 does not count
+        static::assertSame([45, 48, 49, 50, 51], $days[0]['sunSlots']);
+        // Hourly means: 11–12 is 95 kW, 12–13 is 200 kW, 13–14 is 100 kW
+        static::assertSame([12], $days[0]['sunHours']);
+        static::assertSame([], $days[1]['sunSlots']);
+        static::assertSame([], $days[1]['sunHours']);
     }
 
     public function testPriceHistoryWithoutAnyPrice(): void

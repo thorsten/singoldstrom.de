@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { gridPrices, gridPricesWithTomorrow } from '../../test/fixtures';
-import { columnCenter, dayName, isWeekend, localNow, nowSlot, rowLabel, shortDate, slotTime, startsWeek, weekdayShort } from './priceGrid';
+import { columnCenter, dayName, isWeekend, localNow, nowSlot, rowLabel, sharePercent, shortDate, slotTime, startsWeek, sunColumns, weekdayShort } from './priceGrid';
 
 const [tomorrow, today, yesterday] = gridPricesWithTomorrow.days;
 
@@ -63,5 +63,18 @@ describe('columnCenter', () => {
     expect(columnCenter(0, 96)).toBeCloseTo(0.52, 2);
     expect(columnCenter(48, 96)).toBeCloseTo(50.52, 2);
     expect(columnCenter(12, 24)).toBeCloseTo(52.08, 2);
+  });
+});
+
+describe('sun marks', () => {
+  it('names the threshold as a percentage', () => {
+    expect(sharePercent(0.5)).toBe('50 %');
+    expect(sharePercent(0.6)).toBe('60 %');
+  });
+
+  it('marks the columns of the day unless switched off', () => {
+    expect([...sunColumns(today!, true)]).toEqual([47, 48, 49, 50, 51, 52, 53]);
+    expect(sunColumns(today!, false).size).toBe(0);
+    expect(sunColumns(yesterday!, true).size).toBe(0);
   });
 });

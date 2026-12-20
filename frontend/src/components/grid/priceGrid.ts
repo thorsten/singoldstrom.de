@@ -87,3 +87,13 @@ export function nowSlot(day: PriceDay, now: { date: string; slot: number }): num
 export function columnCenter(column: number, columns: number): number {
   return ((column + 0.5) / columns) * 100;
 }
+
+/** „50 %“ aus 0.5, für die Legende der PV-Markierung */
+export function sharePercent(share: number): string {
+  return `${new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 }).format(share * 100)} %`;
+}
+
+/** Spalten einer Zeile mit PV-Markierung; leer, wenn die Markierung abgeschaltet ist */
+export function sunColumns(day: PriceDay, enabled: boolean): ReadonlySet<number> {
+  return new Set(enabled ? day.sunSlots : []);
+}

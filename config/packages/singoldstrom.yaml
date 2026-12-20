@@ -69,6 +69,9 @@ parameters:
     # „unter 0“, ab der letzten die teuerste. Sieben Stufen, weil die Farbskala (docs/DESIGN.md, price-0 bis price-6)
     # sieben Farben hat; feste Grenzen, damit ein einzelner Ausreißer die Skala nicht staucht
     app.grid.price_steps: [0, 5, 10, 15, 20, 30]
+    # Punkt in den Feldern der Preis-Heatmap, in denen die geschätzte PV-Leistung der Stadt über diesem Anteil ihres
+    # Tagesmaximums lag (für heute und morgen: laut Prognose liegt)
+    app.grid.price_sun_threshold: 0.5
     # Strommix Deutschland: Abruf, wenn der letzte älter ist (Minuten); ältere Daten gelten als „keine Daten“ (Stunden)
     app.grid.mix_refresh_minutes: 30
     app.grid.mix_max_age_hours: 3

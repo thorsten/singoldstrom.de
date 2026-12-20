@@ -1173,6 +1173,10 @@
                       "type": "object",
                       "description": "Kennzahlen über die Tage bis heute (ohne morgen): Durchschnitt, günstigste und teuerste Stunde (Stundenmittel, hour 13 = 13 bis 14 Uhr) und Stunden mit negativem Preis (jede Viertelstunde zählt 0,25)"
                     },
+                    "sun": {
+                      "type": "object",
+                      "description": "threshold: Anteil des Tagesmaximums der geschätzten PV-Leistung in Schwabmünchen, über dem eine Viertelstunde in sunSlots bzw. eine Stunde in sunHours steht"
+                    },
                     "typicalDay": {
                       "type": "object",
                       "description": "slots: Mittel je Viertelstunde über die Tage bis heute; today: die Werte von heute"
@@ -1225,6 +1229,9 @@
                       12.0
                     ]
                   },
+                  "sun": {
+                    "threshold": 0.5
+                  },
                   "days": [
                     {
                       "date": "2026-12-17",
@@ -1242,6 +1249,14 @@
                         12.0,
                         12.0,
                         12.0
+                      ],
+                      "sunSlots": [
+                        48,
+                        49,
+                        50
+                      ],
+                      "sunHours": [
+                        12
                       ]
                     },
                     {
@@ -1260,7 +1275,9 @@
                         null,
                         null,
                         null
-                      ]
+                      ],
+                      "sunSlots": [],
+                      "sunHours": []
                     },
                     {
                       "date": "2026-12-15",
@@ -1278,7 +1295,9 @@
                         null,
                         null,
                         null
-                      ]
+                      ],
+                      "sunSlots": [],
+                      "sunHours": []
                     }
                   ],
                   "attribution": "Börsenstrompreise: Bundesnetzagentur | SMARD.de (CC BY 4.0) via Energy-Charts"

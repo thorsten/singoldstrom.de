@@ -492,6 +492,8 @@ export interface GridPrices {
   };
   /** Mittel je Viertelstunde über die Tage bis heute, dazu die Werte von heute */
   typicalDay: { slots: (number | null)[]; today: (number | null)[] };
+  /** Schwelle der PV-Markierung als Anteil des Tagesmaximums (app.grid.price_sun_threshold) */
+  sun: { threshold: number };
   days: {
     /** „JJJJ-MM-TT“ */
     date: string;
@@ -506,6 +508,9 @@ export interface GridPrices {
     slots: (number | null)[];
     /** 24 Stundenmittel */
     hours: (number | null)[];
+    /** Viertelstunden bzw. Stunden, in denen die geschätzte PV-Leistung der Stadt über der Schwelle lag */
+    sunSlots: number[];
+    sunHours: number[];
   }[];
   attribution: string;
 }

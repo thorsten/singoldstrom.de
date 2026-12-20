@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { gridPrices, gridPricesWithTomorrow, mockApi } from '../../test/fixtures';
 import { PriceHeatmap } from './PriceHeatmap';
@@ -133,6 +133,39 @@ describe('PriceHeatmap summaries', () => {
     expect(within(table).getAllByRole('row')).toHaveLength(25);
     expect(Array.from(table.querySelectorAll('tbody tr')[2]!.querySelectorAll('td')).map((cell) => cell.textContent)).toEqual(['02:00', '12,5', '–']);
     expect(within(card).getByText('Mittel der 3 Tage')).toBeInTheDocument();
+  });
+});
+
+describe('PriceHeatmap sun marks', () => {
+  it('marks the quarter hours with much local solar power and explains the dot', async () => {
+    at();
+    const card = await renderHeatmap();
+
+    const marked = Array.from(card.querySelectorAll<HTMLElement>('.price-cells .price-sun')).map((cell) => `${cell.dataset.day}/${cell.dataset.slot}`);
+    expect(marked).toEqual(['0/47', '0/48', '0/49', '0/50', '0/51', '0/52', '0/53']);
+    expect(within(card).getByText('Sonnenstrom in Schwabmünchen über 50 % des Tagesmaximums (Schätzung)')).toBeInTheDocument();
+    expect(within(card).getByText(/Ein Punkt im Feld heißt:.*mehr als 50 % ihrer höchsten Leistung an diesem Tag/)).toBeInTheDocument();
+  });
+
+  it('can be switched off', async () => {
+    at();
+    const card = await renderHeatmap();
+
+    fireEvent.click(within(card).getByRole('checkbox', { name: 'Sonnenstunden in Schwabmünchen markieren' }));
+
+    expect(card.querySelectorAll('.price-cells .price-sun')).toHaveLength(0);
+    expect(within(card).queryByText(/Sonnenstrom in Schwabmünchen über/)).toBeNull();
+    expect(within(card).getByRole('checkbox', { name: 'Sonnenstunden in Schwabmünchen markieren' })).not.toBeChecked();
+  });
+
+  it('offers no switch without any estimate', async () => {
+    at();
+    const card = await renderHeatmap({
+      '/api/grid/prices': { ...gridPrices, days: gridPrices.days.map((day) => ({ ...day, sunSlots: [], sunHours: [] })) },
+    });
+
+    expect(within(card).queryByRole('checkbox')).toBeNull();
+    expect(card.querySelectorAll('.price-sun')).toHaveLength(0);
   });
 });
 

@@ -119,6 +119,30 @@ final class PriceStatisticsTest extends TestCase
         static::assertNull($typical[8]);
     }
 
+    public function testMarksValuesAboveAShareOfThePeak(): void
+    {
+        // Peak 200 kW: above 50 % means more than 100 kW, exactly 100 kW does not count
+        $power = [0.0, 60.0, 100.0, 100.1, 200.0, 150.0, null, 20.0];
+
+        static::assertSame([3, 4, 5], PriceStatistics::above($power, 0.5));
+        static::assertSame([4], PriceStatistics::above($power, 0.9));
+        static::assertSame(200.0, PriceStatistics::peak($power));
+    }
+
+    public function testMarksAgainstAGivenPeak(): void
+    {
+        // Hourly means against the peak of the quarter hours
+        static::assertSame([1], PriceStatistics::above([90.0, 120.0], 0.5, 200.0));
+    }
+
+    public function testADayWithoutOutputHasNoMarks(): void
+    {
+        static::assertSame([], PriceStatistics::above([0.0, 0.0, null], 0.5));
+        static::assertSame([], PriceStatistics::above([], 0.5));
+        static::assertSame([], PriceStatistics::above([null], 0.5));
+        static::assertNull(PriceStatistics::peak([null]));
+    }
+
     public function testTypicalDayWithoutDays(): void
     {
         static::assertSame(array_fill(0, 96, null), PriceStatistics::typicalDay([]));

@@ -50,6 +50,7 @@ describe('GridPage', () => {
       'ab 30 ct',
       'kein Wert',
       'jetzt',
+      'Sonnenstrom in Schwabmünchen über 50 % des Tagesmaximums (Schätzung)',
     ]);
     // 17.12.: −4,2 ct um 13:15 Uhr, 31 ct um 18:00 Uhr, 10 ct sonst, 02:00 Uhr ohne Wert
     expect(prices.querySelector('[data-day="0"][data-slot="53"]')).toHaveAttribute('data-level', '0');
@@ -107,7 +108,7 @@ describe('GridPage', () => {
   });
 
   it('says so when there are no prices', async () => {
-    mockApi({ '/api/grid/prices': { unit: 'ct/kWh', from: '2026-12-15', to: '2026-12-17', min: null, max: null, steps: [0, 5, 10, 15, 20, 30], days: [], attribution: '' } });
+    mockApi({ '/api/grid/prices': { unit: 'ct/kWh', from: '2026-12-15', to: '2026-12-17', min: null, max: null, steps: [0, 5, 10, 15, 20, 30], summary: { average: null, cheapestHour: null, dearestHour: null, negativeHours: 0 }, typicalDay: { slots: [], today: [] }, sun: { threshold: 0.5 }, days: [], attribution: '' } });
     render(<App path="/netz" />);
 
     expect(await screen.findByText('Noch keine Preise.')).toBeInTheDocument();

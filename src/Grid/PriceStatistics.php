@@ -112,6 +112,45 @@ final class PriceStatistics
     }
 
     /**
+     * Indexes of the values above the given share of the largest value, for the "sun" marks: quarter hours (or hours)
+     * in which the estimated PV output was above e.g. 50 % of the maximum of that day. A day without output has none.
+     *
+     * @param list<?float> $power estimated PV output per quarter hour or hour
+     * @param ?float $peak the maximum to compare with; null = the largest value of the list
+     *
+     * @return list<int>
+     */
+    public static function above(array $power, float $share, ?float $peak = null): array
+    {
+        $present = self::present($power);
+        $peak ??= [] === $present ? 0.0 : max($present);
+        if ($peak <= 0.0) {
+            return [];
+        }
+
+        $marked = [];
+        foreach ($power as $index => $value) {
+            if (null !== $value && $value > ($share * $peak)) {
+                $marked[] = $index;
+            }
+        }
+
+        return $marked;
+    }
+
+    /**
+     * Largest value of a list, null without any.
+     *
+     * @param list<?float> $values
+     */
+    public static function peak(array $values): ?float
+    {
+        $present = self::present($values);
+
+        return [] === $present ? null : max($present);
+    }
+
+    /**
      * @param array<array-key, ?float> $values
      *
      * @return list<float>
