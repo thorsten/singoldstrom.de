@@ -1,11 +1,6 @@
 import type { GridPriceHour, GridPrices } from '../../api/types';
-import { shortDate, slotTime, weekdayShort, type PriceDay } from './priceGrid';
+import { hourRange, shortDate, slotTime, weekdayShort, type PriceDay } from './priceGrid';
 import { formatCents } from './priceScale';
-
-/** „13–14 Uhr“ für die Stunde 13 */
-export function hourRange(hour: number): string {
-  return `${hour}–${hour + 1} Uhr`;
-}
 
 /** „Di., 08.12., 13–14 Uhr“; der Wochentag kommt aus den Tagen der Antwort */
 export function hourName(hour: GridPriceHour, days: readonly PriceDay[]): string {
@@ -100,5 +95,23 @@ export function typicalLabel(rows: readonly TypicalRow[], days: number): string 
   return (
     `Typischer Tag im Mittel der letzten ${days} Tage: am günstigsten um ${extremes.low.slot} Uhr mit ${formatCents(extremes.low.typical)}, ` +
     `am teuersten um ${extremes.high.slot} Uhr mit ${formatCents(extremes.high.typical)}. Dazu die Preise von heute.`
+  );
+}
+
+/** Kernaussage der Heatmap für das aria-label */
+export function heatmapLabel(data: GridPrices, hourly: boolean): string {
+  const first = data.days[data.days.length - 1];
+  const last = data.days[0];
+  const { average, cheapestHour, dearestHour, negativeHours } = data.summary;
+  const parts = [
+    average === null ? null : `im Mittel ${formatCents(average)}`,
+    cheapestHour === null ? null : `günstigste Stunde ${formatCents(cheapestHour.price)} am ${hourName(cheapestHour, data.days)}`,
+    dearestHour === null ? null : `teuerste Stunde ${formatCents(dearestHour.price)} am ${hourName(dearestHour, data.days)}`,
+    `${formatHours(negativeHours).replace('Std.', 'Stunden')} mit negativem Preis`,
+  ].filter((part): part is string => part !== null);
+
+  return (
+    `Börsenstrompreise je ${hourly ? 'Stunde' : 'Viertelstunde'} vom ${shortDate(first?.date ?? data.from)} bis ${shortDate(last?.date ?? data.to)}: ` +
+    `${parts.join(', ')}. Ein Tag je Zeile, neuester oben.`
   );
 }

@@ -317,17 +317,26 @@
 .price-grid,
 .price-head,
 .price-axis {
-  --price-label: 4.25rem;
-  /* Spalte rechts: Tagesbalken und Zahl, mit Abstand zum Raster */
-  --price-bar: 6.5rem;
+  /* Schmal (unter 640 px): 24 Stunden statt 96 Viertelstunden, rechts nur der Balken ohne Zahl */
+  --price-label: 3.75rem;
+  --price-bar: 3.5rem;
+  --price-row: 20px;
 }
 
 @media (min-width: 640px) {
   .price-grid,
   .price-head,
   .price-axis {
+    --price-label: 4.25rem;
+    /* Spalte rechts: Tagesbalken und Zahl, mit Abstand zum Raster */
     --price-bar: 10rem;
+    --price-row: 18px;
   }
+}
+
+.price-grid:focus-visible {
+  outline-offset: 4px;
+  border-radius: 2px;
 }
 
 .price-grid {
@@ -360,7 +369,7 @@
   padding-right: 8px;
   text-align: right;
   font-size: 11px;
-  line-height: 18px;
+  line-height: var(--price-row);
   white-space: nowrap;
   color: var(--color-muted);
   font-variant-numeric: tabular-nums;
@@ -378,7 +387,7 @@
   display: grid;
   grid-template-columns: repeat(var(--price-columns), minmax(0, 1fr));
   column-gap: 1px;
-  height: 18px;
+  height: var(--price-row);
 }
 
 /* Heutige Zeile: Rahmen in Textfarbe um die ganze Zeile, über den Hilfslinien, mit Luft zur nächsten Zeile */
@@ -417,6 +426,46 @@
   pointer-events: none;
 }
 
+/* Gewähltes Feld (Zeiger, Finger oder Pfeiltasten) */
+.price-active {
+  position: relative;
+  z-index: 4;
+  box-shadow:
+    0 0 0 1px var(--color-surface),
+    0 0 0 3px var(--color-normal);
+  border-radius: 1px;
+}
+
+/* Tooltip am gewählten Feld, über der Zeile (in den obersten Zeilen darunter) */
+.price-tip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  z-index: 6;
+  display: grid;
+  gap: 1px;
+  width: max-content;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--color-hero-line);
+  border-radius: var(--radius-tile);
+  background: var(--color-hero);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+.price-tip[data-below] {
+  top: calc(100% + 8px);
+  bottom: auto;
+}
+
+.price-tip-note {
+  color: var(--color-hero-muted);
+}
+
 /* PV-Markierung: dezenter Punkt in der Feldmitte, in Textfarbe mit hellem Hof, damit er auf jeder Stufe sichtbar bleibt */
 .price-sun {
   position: relative;
@@ -441,7 +490,7 @@
 .price-head {
   display: flex;
   justify-content: flex-end;
-  margin-bottom: 4px;
+  margin-bottom: 8px;
   font-size: 10px;
   line-height: 12px;
   color: var(--color-muted);
@@ -449,6 +498,7 @@
 
 .price-head > span {
   width: calc(var(--price-bar) - 12px);
+  white-space: nowrap;
 }
 
 /* Tagesbalken: Mittel als Balken ab null, Min bis Max als Strich darüber */
@@ -457,8 +507,24 @@
   grid-template-columns: minmax(0, 1fr) 2.25rem;
   align-items: center;
   gap: 6px;
-  height: 18px;
+  height: var(--price-row);
   padding-left: 12px;
+}
+
+@media (max-width: 639px) {
+  .price-daybar {
+    grid-template-columns: minmax(0, 1fr);
+    padding-left: 8px;
+  }
+
+  .price-daybar-value {
+    display: none;
+  }
+
+  .price-label {
+    padding-right: 6px;
+    font-size: 10px;
+  }
 }
 
 .price-daybar-track {
@@ -529,7 +595,7 @@
 .price-axis {
   position: relative;
   height: 16px;
-  margin-top: 4px;
+  margin-top: 8px;
   margin-left: var(--price-label);
   margin-right: var(--price-bar);
   font-size: 10px;

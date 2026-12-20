@@ -1,6 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import { gridPrices, gridPricesWithTomorrow } from '../../test/fixtures';
-import { columnCenter, dayName, isWeekend, localNow, nowSlot, rowLabel, sharePercent, shortDate, slotTime, startsWeek, sunColumns, weekdayShort } from './priceGrid';
+import {
+  cellTime,
+  cellValues,
+  columnCenter,
+  columnCount,
+  dayName,
+  isWeekend,
+  localNow,
+  moveActive,
+  nowSlot,
+  rowLabel,
+  sharePercent,
+  shortDate,
+  slotColumn,
+  slotTime,
+  startCell,
+  startsWeek,
+  sunColumns,
+  tipBelow,
+  weekdayShort,
+} from './priceGrid';
 
 const [tomorrow, today, yesterday] = gridPricesWithTomorrow.days;
 
@@ -76,5 +96,69 @@ describe('sun marks', () => {
     expect([...sunColumns(today!, true)]).toEqual([47, 48, 49, 50, 51, 52, 53]);
     expect(sunColumns(today!, false).size).toBe(0);
     expect(sunColumns(yesterday!, true).size).toBe(0);
+  });
+});
+
+describe('compact view', () => {
+  it('has 96 columns of quarter hours or 24 columns of hours', () => {
+    expect(columnCount(false)).toBe(96);
+    expect(columnCount(true)).toBe(24);
+    expect(cellValues(today!, false)).toBe(today!.slots);
+    expect(cellValues(today!, true)).toBe(today!.hours);
+    expect(cellValues(today!, true)).toHaveLength(24);
+  });
+
+  it('names a column as a time or as an hour', () => {
+    expect(cellTime(53, false)).toBe('13:15 Uhr');
+    expect(cellTime(13, true)).toBe('13–14 Uhr');
+    expect(slotColumn(53, false)).toBe(53);
+    expect(slotColumn(53, true)).toBe(13);
+  });
+
+  it('marks sunny hours instead of quarter hours', () => {
+    expect([...sunColumns(today!, true, true)]).toEqual([12]);
+    expect(sunColumns(today!, false, true).size).toBe(0);
+  });
+});
+
+describe('moveActive', () => {
+  const start = { day: 1, column: 53 };
+
+  it('starts at the running quarter hour', () => {
+    expect(moveActive(null, 'ArrowRight', 7, 96, start)).toEqual(start);
+    expect(moveActive(null, 'Home', 7, 96, start)).toEqual(start);
+  });
+
+  it('walks from field to field and stops at the edges', () => {
+    expect(moveActive({ day: 1, column: 53 }, 'ArrowRight', 7, 96, start)).toEqual({ day: 1, column: 54 });
+    expect(moveActive({ day: 1, column: 53 }, 'ArrowLeft', 7, 96, start)).toEqual({ day: 1, column: 52 });
+    expect(moveActive({ day: 1, column: 53 }, 'ArrowUp', 7, 96, start)).toEqual({ day: 0, column: 53 });
+    expect(moveActive({ day: 1, column: 53 }, 'ArrowDown', 7, 96, start)).toEqual({ day: 2, column: 53 });
+    expect(moveActive({ day: 0, column: 0 }, 'ArrowLeft', 7, 96, start)).toEqual({ day: 0, column: 0 });
+    expect(moveActive({ day: 0, column: 0 }, 'ArrowUp', 7, 96, start)).toEqual({ day: 0, column: 0 });
+    expect(moveActive({ day: 6, column: 95 }, 'ArrowRight', 7, 96, start)).toEqual({ day: 6, column: 95 });
+    expect(moveActive({ day: 6, column: 95 }, 'ArrowDown', 7, 96, start)).toEqual({ day: 6, column: 95 });
+  });
+
+  it('jumps to the ends of the row', () => {
+    expect(moveActive({ day: 2, column: 10 }, 'Home', 7, 24, start)).toEqual({ day: 2, column: 0 });
+    expect(moveActive({ day: 2, column: 10 }, 'End', 7, 24, start)).toEqual({ day: 2, column: 23 });
+  });
+
+  it('ignores other keys and an empty grid', () => {
+    expect(moveActive({ day: 2, column: 10 }, 'a', 7, 96, start)).toBeNull();
+    expect(moveActive({ day: 2, column: 10 }, 'Tab', 7, 96, start)).toBeNull();
+    expect(moveActive(null, 'ArrowRight', 0, 96, start)).toBeNull();
+  });
+
+  it('finds the start field in the row of today', () => {
+    const days = gridPricesWithTomorrow.days;
+    expect(startCell(days, { date: '2026-12-17', slot: 53 }, false)).toEqual({ day: 1, column: 53 });
+    expect(startCell(days, { date: '2026-12-17', slot: 53 }, true)).toEqual({ day: 1, column: 13 });
+    expect(startCell(days, { date: '2026-12-19', slot: 3 }, false)).toEqual({ day: 0, column: 0 });
+  });
+
+  it('puts the tooltip below the top rows', () => {
+    expect([0, 1, 2, 10].map(tipBelow)).toEqual([true, true, false, false]);
   });
 });

@@ -13,7 +13,7 @@ function at(time = '2026-12-17T12:20:00Z'): void {
 async function renderHeatmap(overrides: Parameters<typeof mockApi>[0] = {}): Promise<HTMLElement> {
   mockApi(overrides);
   render(<PriceHeatmap />);
-  await screen.findByRole('img', { name: /Börsenstrompreise je Viertelstunde/ });
+  await screen.findByRole('img', { name: /Börsenstrompreise je/ });
 
   return screen.getByRole('region', { name: 'Börsenstrompreise der letzten 30 Tage' });
 }
@@ -166,6 +166,105 @@ describe('PriceHeatmap sun marks', () => {
 
     expect(within(card).queryByRole('checkbox')).toBeNull();
     expect(card.querySelectorAll('.price-sun')).toHaveLength(0);
+  });
+});
+
+describe('PriceHeatmap tooltip', () => {
+  const grid = (): HTMLElement => screen.getByRole('img', { name: /Börsenstrompreise je/ });
+
+  it('carries the key message in its label and can be focused', async () => {
+    at();
+    await renderHeatmap();
+
+    expect(grid()).toHaveAccessibleName(/im Mittel 11,3 ct\/kWh, günstigste Stunde 6,5 ct\/kWh am Do\., 17\.12\., 13–14 Uhr/);
+    expect(grid()).toHaveAttribute('tabindex', '0');
+    expect(grid()).toHaveAccessibleDescription(/mit den Pfeiltasten wählen/);
+  });
+
+  it('opens on tap, stays after the finger leaves and closes for the mouse', async () => {
+    at();
+    const card = await renderHeatmap();
+    const cell = card.querySelector('[data-day="2"][data-slot="10"]') as Element;
+
+    fireEvent.pointerDown(cell, { pointerType: 'touch' });
+    const tip = card.querySelector('.price-tip') as HTMLElement;
+    expect(tip).toHaveTextContent('Di., 15.12., 02:30 Uhrkein Wert');
+    expect(tip).not.toHaveAttribute('data-below');
+    expect(cell).toHaveClass('price-active');
+
+    fireEvent.pointerLeave(grid(), { pointerType: 'touch' });
+    expect(card.querySelector('.price-tip')).not.toBeNull();
+
+    fireEvent.pointerLeave(grid(), { pointerType: 'mouse' });
+    expect(card.querySelector('.price-tip')).toBeNull();
+  });
+
+  it('walks with the arrow keys from the running quarter hour and closes with Escape', async () => {
+    at();
+    const card = await renderHeatmap();
+
+    fireEvent.keyDown(grid(), { key: 'ArrowRight' });
+    expect(card.querySelector('.price-tip')).toHaveTextContent('Heute, Do., 17.12., 13:15 Uhr−4,2 ct/kWhviel Sonnenstrom in Schwabmünchen');
+    expect(card.querySelector('.price-tip')).toHaveAttribute('data-below');
+
+    fireEvent.keyDown(grid(), { key: 'ArrowRight' });
+    fireEvent.keyDown(grid(), { key: 'ArrowDown' });
+    expect(within(card).getByText('Mi., 16.12., 13:30 Uhr: 12,5 ct/kWh')).toBeInTheDocument();
+    expect(card.querySelector('[data-day="1"][data-slot="54"]')).toHaveClass('price-active');
+
+    fireEvent.keyDown(grid(), { key: 'End' });
+    expect(card.querySelector('.price-tip')).toHaveTextContent('23:45 Uhr');
+    fireEvent.keyDown(grid(), { key: 'x' });
+    expect(card.querySelector('.price-tip')).toHaveTextContent('23:45 Uhr');
+
+    fireEvent.keyDown(grid(), { key: 'Escape' });
+    expect(card.querySelector('.price-tip')).toBeNull();
+    expect(within(card).getByText(/Feld antippen, mit dem Zeiger überfahren oder mit den Pfeiltasten wählen/)).toBeInTheDocument();
+  });
+
+  it('closes when the focus leaves', async () => {
+    at();
+    const card = await renderHeatmap();
+
+    fireEvent.keyDown(grid(), { key: 'ArrowDown' });
+    expect(card.querySelector('.price-tip')).not.toBeNull();
+    fireEvent.blur(grid());
+    expect(card.querySelector('.price-tip')).toBeNull();
+  });
+});
+
+describe('PriceHeatmap on a narrow screen', () => {
+  function narrow(): void {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(max-width: 639px)', media: query, addEventListener: () => undefined, removeEventListener: () => undefined }));
+  }
+
+  it('sums up by hour: 24 columns with the hourly means', async () => {
+    at();
+    narrow();
+    const card = await renderHeatmap();
+
+    expect(screen.getByRole('img', { name: /Börsenstrompreise je Stunde vom 15\.12\. bis 17\.12\./ })).toHaveAttribute('data-view', 'hours');
+    expect(card.querySelectorAll('.price-row:first-child .price-cells > [data-slot]')).toHaveLength(24);
+    // 13–14 Uhr: (10 + −4,2 + 10 + 10) ÷ 4 = 6,5 ct, Stufe 5–10; 18–19 Uhr: (31 + 3 × 10) ÷ 4 = 15,3 ct
+    expect(card.querySelector('[data-day="0"][data-slot="13"]')).toHaveAttribute('data-level', '2');
+    expect(card.querySelector('[data-day="0"][data-slot="18"]')).toHaveAttribute('data-level', '4');
+    expect(card.querySelector('[data-day="0"][data-slot="13"]')).toHaveClass('price-now');
+    expect(Array.from(card.querySelectorAll<HTMLElement>('.price-cells .price-sun')).map((cell) => cell.dataset.slot)).toEqual(['12']);
+    expect(within(card).getByText(/jedes Feld eine Stunde \(Mittel der vier Viertelstunden\)/)).toBeInTheDocument();
+  });
+
+  it('names the hour and its mean on tap', async () => {
+    at();
+    narrow();
+    const card = await renderHeatmap();
+
+    fireEvent.pointerDown(card.querySelector('[data-day="0"][data-slot="18"]') as Element, { pointerType: 'touch' });
+
+    expect(card.querySelector('.price-tip')).toHaveTextContent('Heute, Do., 17.12., 18–19 Uhrim Mittel 15,3 ct/kWh');
+    expect(within(card).getByText('Heute, Do., 17.12., 18–19 Uhr: im Mittel 15,3 ct/kWh')).toBeInTheDocument();
+
+    fireEvent.pointerDown(card.querySelector('[data-day="2"][data-slot="3"]') as Element, { pointerType: 'touch' });
+    expect(card.querySelector('.price-tip')).toHaveTextContent('Di., 15.12., 3–4 Uhrkein Wert');
   });
 });
 

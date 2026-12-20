@@ -374,6 +374,7 @@ Grundlage: Art. 20 AFIR (VO (EU) 2023/1804). Betreiber öffentlich zugänglicher
 Umgesetzt am 20.12.2026. Entwurf: `docs/superpowers/specs/2026-12-20-grid-mix-widget-kiosk-api-design.md`,
 Entscheidungen und Datenlage in `docs/DECISIONS.md`.
 - [x] **Preis-Heatmap:** Viertelstundenpreise der letzten 30 Tage als Kalender auf `/netz` (`GET /api/grid/prices`)
+  - [x] Überarbeitung: feste Farbstufen auf zweiseitiger Skala (`app.grid.price_steps`), Hilfslinien, Wochenenden, „Heute“ mit „jetzt“, „Morgen“ als oberste Zeile, Kennzahlen, Tagesbalken, typischer Tag, PV-Markierung (`app.grid.price_sun_threshold`), schmal nach Stunden, Tooltip per Antippen und Tastatur
 - [x] **Strommix Deutschland jetzt:** gestapelter Balken auf `/netz` (`GET /api/grid/mix`), jüngste vollständige Viertelstunde, Abruf über den Cronjob
 - [x] **Netzfrequenz live:** Tacho um 50,00 Hz auf `/netz` (`GET /api/grid/frequency`), Abruf über den Server mit Cache
 - [x] **Strommix der Stadt:** Biomasse-, Verbrennungs-, Wind- und Geothermie-Einheiten aus dem MaStR (`generation_unit`), Karte auf der Startseite (`GET /api/mix`), Sonne mit Live-Schätzung; Leistung je Gruppe erst ab drei Anlagen

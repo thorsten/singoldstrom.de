@@ -1,14 +1,35 @@
-import { Suspense, lazy, useState, type CSSProperties, type PointerEvent } from 'react';
+import { Suspense, lazy, useId, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import type { GridPrices } from '../../api/types';
 import { useApi } from '../../hooks/useApi';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { ChartTable } from '../dashboard/ChartTable';
-import { AXIS_HOURS, GUIDE_HOURS, columnCenter, dayName, isWeekend, localNow, nowSlot, rowLabel, sharePercent, shortDate, slotTime, startsWeek, sunColumns, type PriceDay } from './priceGrid';
+import {
+  AXIS_HOURS,
+  COMPACT_QUERY,
+  GUIDE_HOURS,
+  cellTime,
+  cellValues,
+  columnCenter,
+  columnCount,
+  dayName,
+  isWeekend,
+  localNow,
+  moveActive,
+  nowSlot,
+  rowLabel,
+  sharePercent,
+  slotColumn,
+  startCell,
+  startsWeek,
+  sunColumns,
+  tipBelow,
+  type ActiveCell,
+  type PriceDay,
+} from './priceGrid';
 import { PRICE_NONE_CLASS, formatCents, levelColor, levelLabels, priceLevel } from './priceScale';
-import { barDomain, dayBar, formatHours, hourName, type BarDomain } from './priceSummary';
+import { barDomain, dayBar, formatHours, heatmapLabel, hourName, type BarDomain } from './priceSummary';
 
 const TypicalDayChart = lazy(() => import('./TypicalDayChart').then((module) => ({ default: module.TypicalDayChart })));
-
-const COLUMNS = 96;
 
 function Figure({ label, value, detail }: { label: string; value: string; detail?: string | undefined }) {
   return (
@@ -91,6 +112,16 @@ function Legend({ steps, sunThreshold }: { steps: number[]; sunThreshold: number
   );
 }
 
+/** Text zu einem Feld: Preis oder „kein Wert“, bei Stunden als Mittel gekennzeichnet */
+function cellPrice(price: number | null, hourly: boolean): string {
+  if (price === null) {
+    return 'kein Wert';
+  }
+  return hourly ? `im Mittel ${formatCents(price)}` : formatCents(price);
+}
+
+const SUN_NOTE = 'viel Sonnenstrom in Schwabmünchen';
+
 function Row({
   day,
   dayIndex,
@@ -99,6 +130,8 @@ function Row({
   now,
   domain,
   sun,
+  hourly,
+  activeColumn,
 }: {
   day: PriceDay;
   dayIndex: number;
@@ -107,29 +140,47 @@ function Row({
   now: number | null;
   domain: BarDomain;
   sun: ReadonlySet<number>;
+  hourly: boolean;
+  activeColumn: number | null;
 }) {
+  const values = cellValues(day, hourly);
+  const columns = columnCount(hourly);
+  const nowColumn = now === null ? null : slotColumn(now, hourly);
+  const center = activeColumn === null ? 0 : columnCenter(activeColumn, columns);
+
   return (
     <div className="price-row" data-kind={day.kind} data-week-gap={weekGap ? '' : undefined} data-now={now === null ? undefined : ''}>
       <span className="price-label" data-weekend={isWeekend(day.weekday) ? '' : undefined}>
         {rowLabel(day)}
       </span>
       <div className="price-cells">
-        {day.slots.map((price, slot) => {
+        {values.map((price, column) => {
           const level = priceLevel(price, steps);
+          const classes = [level === null ? PRICE_NONE_CLASS : '', column === nowColumn ? 'price-now' : '', sun.has(column) ? 'price-sun' : '', column === activeColumn ? 'price-active' : ''];
           return (
             <span
-              key={slot}
+              key={column}
               data-day={dayIndex}
-              data-slot={slot}
+              data-slot={column}
               data-level={level ?? undefined}
-              className={`${level === null ? PRICE_NONE_CLASS : ''}${slot === now ? ' price-now' : ''}${sun.has(slot) ? ' price-sun' : ''}`}
+              className={classes.filter((name) => name !== '').join(' ')}
               style={level === null ? undefined : { background: levelColor(level) }}
             />
           );
         })}
-        {now === null ? null : (
-          <span className="price-now-label" style={{ left: `${columnCenter(now, COLUMNS)}%` }}>
+        {nowColumn === null ? null : (
+          <span className="price-now-label" style={{ left: `${columnCenter(nowColumn, columns)}%` }}>
             jetzt
+          </span>
+        )}
+        {activeColumn === null ? null : (
+          // Der Tooltip wandert mit der Spalte: links bündig am linken Rand, rechts bündig am rechten
+          <span className="price-tip" aria-hidden="true" data-below={tipBelow(dayIndex) ? '' : undefined} style={{ left: `${center}%`, transform: `translateX(-${center}%)` }}>
+            <strong>
+              {dayName(day)}, {cellTime(activeColumn, hourly)}
+            </strong>
+            <span>{cellPrice(values[activeColumn] ?? null, hourly)}</span>
+            {sun.has(activeColumn) ? <span className="price-tip-note">{SUN_NOTE}</span> : null}
           </span>
         )}
       </div>
@@ -139,40 +190,78 @@ function Row({
 }
 
 function Heatmap({ data }: { data: GridPrices }) {
-  const [active, setActive] = useState<{ day: number; slot: number } | null>(null);
+  const [active, setActive] = useState<ActiveCell | null>(null);
   const [showSun, setShowSun] = useState(true);
+  const hourly = useMediaQuery(COMPACT_QUERY);
+  const hintId = useId();
+  const columns = columnCount(hourly);
   const hasSun = data.days.some((day) => day.sunSlots.length > 0);
-  const first = data.days[data.days.length - 1];
-  const last = data.days[0];
   const now = localNow(new Date());
   const domain = barDomain(data.days, data.steps);
+  // Nach dem Wechsel der Ansicht (Drehen des Geräts) kann die Spalte außerhalb liegen
+  const shown = active !== null && active.column < columns && active.day < data.days.length ? active : null;
+  const shownDay = shown ? data.days[shown.day] : undefined;
 
   const onPointer = (event: PointerEvent<HTMLDivElement>): void => {
     const target = event.target as HTMLElement;
     const { day, slot } = target.dataset;
     if (day !== undefined && slot !== undefined) {
-      setActive({ day: Number(day), slot: Number(slot) });
+      setActive({ day: Number(day), column: Number(slot) });
     }
   };
-  const activeDay = active ? data.days[active.day] : undefined;
-  const activePrice = active && activeDay ? (activeDay.slots[active.slot] ?? null) : null;
+  const onPointerLeave = (event: PointerEvent<HTMLDivElement>): void => {
+    // Mit dem Finger bleibt der Tooltip stehen, bis ein anderes Feld angetippt wird
+    if (event.pointerType === 'mouse') {
+      setActive(null);
+    }
+  };
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
+    if (event.key === 'Escape') {
+      setActive(null);
+      return;
+    }
+    const next = moveActive(shown, event.key, data.days.length, columns, startCell(data.days, now, hourly));
+    if (next !== null) {
+      event.preventDefault();
+      setActive(next);
+    }
+  };
 
   return (
     <>
       <Figures data={data} />
       <div aria-hidden="true" className="price-head">
-        <span>Ø Tag, Min–Max (ct)</span>
+        <span>
+          Ø Tag<span className="max-sm:hidden">, Min–Max (ct)</span>
+        </span>
       </div>
       <div
         role="img"
-        aria-label={`Börsenstrompreise je Viertelstunde vom ${shortDate(first?.date ?? data.from)} bis ${shortDate(last?.date ?? data.to)}, ein Tag je Zeile, neuester oben`}
+        aria-label={heatmapLabel(data, hourly)}
+        aria-describedby={hintId}
+        tabIndex={0}
         className="price-grid"
-        style={{ '--price-columns': COLUMNS } as CSSProperties}
+        data-view={hourly ? 'hours' : 'quarters'}
+        style={{ '--price-columns': columns } as CSSProperties}
         onPointerOver={onPointer}
         onPointerDown={onPointer}
+        onPointerLeave={onPointerLeave}
+        onKeyDown={onKeyDown}
+        onBlur={() => setActive(null)}
       >
         {data.days.map((day, dayIndex) => (
-          <Row key={day.date} day={day} dayIndex={dayIndex} steps={data.steps} weekGap={startsWeek(data.days, dayIndex)} now={nowSlot(day, now)} domain={domain} sun={sunColumns(day, showSun)} />
+          <Row
+            key={day.date}
+            day={day}
+            dayIndex={dayIndex}
+            steps={data.steps}
+            weekGap={startsWeek(data.days, dayIndex)}
+            now={nowSlot(day, now)}
+            domain={domain}
+            sun={sunColumns(day, showSun, hourly)}
+            hourly={hourly}
+            activeColumn={shown !== null && shown.day === dayIndex ? shown.column : null}
+          />
         ))}
         <div aria-hidden="true" className="price-guides">
           {GUIDE_HOURS.map((hour) => (
@@ -183,14 +272,16 @@ function Heatmap({ data }: { data: GridPrices }) {
       <div aria-hidden="true" className="price-axis">
         {AXIS_HOURS.map((hour) => (
           <span key={hour} style={{ left: `${(hour / 24) * 100}%` }}>
-            {hour} Uhr
+            {hour}
+            <span className="max-sm:hidden"> Uhr</span>
           </span>
         ))}
       </div>
-      <p className="mt-3 min-h-5 text-sm font-semibold tabular-nums" aria-live="polite">
-        {active && activeDay
-          ? `${dayName(activeDay)}, ${slotTime(active.slot)} Uhr: ${activePrice === null ? 'kein Wert' : formatCents(activePrice)}`
-          : 'Mit dem Zeiger oder Finger auf ein Feld: Tag, Uhrzeit und Preis.'}
+      <p id={hintId} className="mt-3 min-h-5 text-sm font-semibold tabular-nums" aria-live="polite">
+        {shown && shownDay
+          ? `${dayName(shownDay)}, ${cellTime(shown.column, hourly)}: ${cellPrice(cellValues(shownDay, hourly)[shown.column] ?? null, hourly)}` +
+            (sunColumns(shownDay, showSun, hourly).has(shown.column) ? `, ${SUN_NOTE}` : '')
+          : 'Feld antippen, mit dem Zeiger überfahren oder mit den Pfeiltasten wählen: Tag, Uhrzeit und Preis.'}
       </p>
       <Legend steps={data.steps} sunThreshold={hasSun && showSun ? data.sun.threshold : null} />
       {hasSun ? (
@@ -207,13 +298,13 @@ function Heatmap({ data }: { data: GridPrices }) {
           .map((day) => [dayName(day), formatCents(day.min ?? 0), formatCents(day.max ?? 0), formatCents(day.average ?? 0)])}
       />
       <p className="mt-3 max-w-prose text-sm">
-        Jede Zeile ist ein Tag, jedes Feld eine Viertelstunde von Mitternacht bis Mitternacht, der neueste Tag steht oben.
-        Sobald die Preise für morgen feststehen (gegen 13 Uhr), kommt „Morgen“ als oberste Zeile dazu. Grün sind negative und
-        sehr günstige Preise, Blaugrau der mittlere Bereich, Orange bis Rot die teuren Viertelstunden. Die Stufen sind fest,
-        ein einzelner Ausreißer verschiebt die Farben nicht. Um die Mittagszeit drückt viel Sonnenstrom den Preis, an manchen
-        Tagen unter null. Ein Punkt im Feld heißt: In dieser Viertelstunde lieferten die Solaranlagen in Schwabmünchen laut Schätzung
-        mehr als {sharePercent(data.sun.threshold)} ihrer höchsten Leistung an diesem Tag. Rechts neben jeder Zeile zeigt der Balken den Durchschnittspreis des Tages, der Strich reicht vom
-        niedrigsten bis zum höchsten Preis; Spitzen über der Skala sind abgeschnitten und enden in einem Pfeil.
+        Jede Zeile ist ein Tag, jedes Feld eine {hourly ? 'Stunde (Mittel der vier Viertelstunden)' : 'Viertelstunde'} von Mitternacht bis Mitternacht, der
+        neueste Tag steht oben. Sobald die Preise für morgen feststehen (gegen 13 Uhr), kommt „Morgen“ als oberste Zeile dazu. Grün sind negative und sehr
+        günstige Preise, Blaugrau der mittlere Bereich, Orange bis Rot die teuren Zeiten. Die Stufen sind fest, ein einzelner Ausreißer verschiebt die Farben
+        nicht. Um die Mittagszeit drückt viel Sonnenstrom den Preis, an manchen Tagen unter null. Ein Punkt im Feld heißt: In dieser Zeit lieferten die
+        Solaranlagen in Schwabmünchen laut Schätzung mehr als {sharePercent(data.sun.threshold)} ihrer höchsten Leistung an diesem Tag. Rechts neben jeder
+        Zeile zeigt der Balken den Durchschnittspreis des Tages, der Strich reicht vom niedrigsten bis zum höchsten Preis; Spitzen über der Skala sind
+        abgeschnitten und enden in einem Pfeil.
       </p>
       <Suspense fallback={null}>
         <TypicalDayChart typicalDay={data.typicalDay} days={data.days.filter((day) => day.kind !== 'tomorrow').length} />

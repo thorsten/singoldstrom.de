@@ -120,6 +120,24 @@ Kartenschatten hell: `0 1px 2px rgba(18,26,51,.06), 0 8px 24px rgba(18,26,51,.07
 Responsiv: Alle Zeilen sind `flex-wrap` bzw. `grid auto-fit`. Unter etwa 900 px stapelt sich alles einspaltig,
 die Karte steht vor der Liste, die Navigation bricht um.
 
+## Seitenaufbau (Stromnetz, `/netz`): Preis-Heatmap
+Karte „Börsenstrompreise der letzten 30 Tage“, von oben nach unten:
+1. **Vier Kennzahlen** (Kacheln in `track`): Ø Preis, günstigste und teuerste Stunde mit Datum, Stunden mit negativem Preis
+2. **Heatmap**: eine Zeile je Tag (18 px, schmal 20 px), neuester oben, Felder mit 1 px Abstand in `price-0` bis `price-6`.
+   Links die Beschriftung (Sa/So fett in `text`, 6 px Abstand über jedem Sonntag), „Morgen“ als oberste Zeile, sobald
+   Day-Ahead-Preise vorliegen. „Heute“ hat einen Rahmen in `text`, die laufende Viertelstunde einen Ring und die Marke
+   „jetzt“. Senkrechte Hilfslinien bei 6, 12 und 18 Uhr in `surface` (3 px). Ein Punkt (3 px, `text`) markiert Felder, in
+   denen die geschätzte PV-Leistung der Stadt über 50 % ihres Tagesmaximums lag (`app.grid.price_sun_threshold`, abschaltbar).
+   Rechts je Tag ein Balken in `bar` für das Tagesmittel und ein Strich in `text` von Min bis Max; Spitzen über der
+   Skala enden in einem Pfeil.
+3. **Tooltip** am gewählten Feld (Zeiger, Antippen, Pfeiltasten; Ring in `normal`), dieselbe Aussage als Textzeile darunter
+4. **Legende** mit allen Stufen, „kein Wert“ (schraffiert), „jetzt“ und dem PV-Punkt; Erklärtext
+5. **Der typische Tag**: Mittel je Viertelstunde in `muted`, heute in `teal`, eine Achse in ct/kWh
+
+Unter 640 px fasst die Heatmap nach Stunden zusammen (24 statt 96 Spalten, Stundenmittel), rechts bleibt nur der Balken.
+Die Heatmap ist `role="img"` mit der Kernaussage im `aria-label` und per Tab erreichbar; die versteckte Tabelle nennt
+je Tag Minimum, Maximum und Mittel.
+
 ## Barrierefreiheit
 - Kontraste WCAG AA in beiden Modi, Hellgrün nie als Textfarbe auf Weiß
 - Jedes Chart bekommt `role="img"` und ein `aria-label` mit der Kernaussage, zusätzlich eine visuell versteckte Tabelle

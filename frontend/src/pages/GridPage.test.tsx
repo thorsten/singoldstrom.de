@@ -68,7 +68,7 @@ describe('GridPage', () => {
 
     fireEvent.pointerOver(cell as Element);
 
-    expect(within(prices).getByText('Heute, Do., 17.12., 13:15 Uhr: −4,2 ct/kWh')).toBeInTheDocument();
+    expect(within(prices).getByText('Heute, Do., 17.12., 13:15 Uhr: −4,2 ct/kWh, viel Sonnenstrom in Schwabmünchen')).toBeInTheDocument();
 
     fireEvent.pointerOver(prices.querySelector('[data-day="0"][data-slot="8"]') as Element);
     expect(within(prices).getByText('Heute, Do., 17.12., 02:00 Uhr: kein Wert')).toBeInTheDocument();

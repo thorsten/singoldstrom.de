@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { gridPrices, gridPricesWithTomorrow } from '../../test/fixtures';
-import type { PriceDay } from './priceGrid';
-import { barDomain, dayBar, formatHours, hourName, hourRange, typicalExtremes, typicalLabel, typicalRows } from './priceSummary';
+import { hourRange, type PriceDay } from './priceGrid';
+import { barDomain, dayBar, formatHours, heatmapLabel, hourName, typicalExtremes, typicalLabel, typicalRows } from './priceSummary';
 
 const STEPS = [0, 5, 10, 15, 20, 30];
 const day = (average: number | null, min: number | null, max: number | null): PriceDay => ({ date: '2026-12-16', kind: 'past', weekday: 3, average, min, max, slots: [], hours: [], sunSlots: [], sunHours: [] });
@@ -18,6 +18,20 @@ describe('hour names', () => {
     expect(formatHours(61)).toBe('61 Std.');
     expect(formatHours(0.25)).toBe('0,25 Std.');
     expect(formatHours(0)).toBe('0 Std.');
+  });
+});
+
+describe('heatmapLabel', () => {
+  it('puts the key message into the label', () => {
+    expect(heatmapLabel(gridPrices, false)).toBe(
+      'Börsenstrompreise je Viertelstunde vom 15.12. bis 17.12.: im Mittel 11,3 ct/kWh, günstigste Stunde 6,5 ct/kWh am Do., 17.12., 13–14 Uhr, ' +
+        'teuerste Stunde 15,3 ct/kWh am Do., 17.12., 18–19 Uhr, 0,25 Stunden mit negativem Preis. Ein Tag je Zeile, neuester oben.',
+    );
+  });
+
+  it('says hours in the compact view and copes without a summary', () => {
+    const empty = { ...gridPrices, days: [], summary: { average: null, cheapestHour: null, dearestHour: null, negativeHours: 0 } };
+    expect(heatmapLabel(empty, true)).toBe('Börsenstrompreise je Stunde vom 15.12. bis 17.12.: 0 Stunden mit negativem Preis. Ein Tag je Zeile, neuester oben.');
   });
 });
 
