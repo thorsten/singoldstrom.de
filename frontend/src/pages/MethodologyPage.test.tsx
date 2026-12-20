@@ -86,4 +86,16 @@ describe('MethodologyPage', () => {
     expect(screen.getByText(/Brennstoffe werden nur gezählt/)).toBeInTheDocument();
     expect(screen.getByText(/Summe abzüglich der Punkte auf der Anlagenkarte/)).toBeInTheDocument();
   });
+
+  it('explains the imagined wind turbine of the scenario', async () => {
+    mockApi();
+    render(<MethodologyPage />);
+
+    const list = await screen.findByTestId('scenario-assumptions');
+    expect(list).toHaveTextContent('Gedachtes Windrad: 5,5 MW Nennleistung, 160 m Nabenhöhe');
+    expect(list).toHaveTextContent('Leistung ab 3 m/s, Nennleistung ab 11 m/s, Abschaltung ab 25 m/s');
+    expect(list).toHaveTextContent('Pauschaler Abschlag: 15 %');
+    expect(screen.getByText(/In Schwabmünchen steht kein Windrad/)).toBeInTheDocument();
+    expect(screen.getByText(/keine Planungsgrundlage/)).toBeInTheDocument();
+  });
 });

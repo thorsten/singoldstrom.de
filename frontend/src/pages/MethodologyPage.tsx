@@ -144,6 +144,15 @@ export function MethodologyPage() {
         heutigen. Alle Speicher zählen als ein gemeinsamer Speicher, der nur mit Überschuss lädt; die zeitgleiche Deckung ist deshalb
         eine Obergrenze. Das ist ein Gedankenspiel, keine Prognose.
       </p>
+      <p>
+        Der dritte Regler stellt gedachte Windräder dazu. In Schwabmünchen steht kein Windrad, und das Gedankenspiel sagt nichts
+        darüber, ob und wo eines gebaut werden dürfte. Der Ertrag folgt der stündlichen Windgeschwindigkeit in 100 m Höhe aus dem
+        Open-Meteo-Archiv, umgerechnet auf die Nabenhöhe, und einer allgemeinen Kennlinie für Schwachwindanlagen (keine
+        Herstellerangabe): unterhalb der Einschaltgeschwindigkeit nichts, dann ein Anstieg mit der dritten Potenz bis zur
+        Nennleistung, bei Sturm Abschaltung. Ein pauschaler Abschlag steht für Stillstand, Leitungsverluste und Abschaltungen wegen
+        Schall, Schatten oder Fledermäusen. Mehrere Windräder nehmen sich im Modell nicht gegenseitig den Wind. Das Wettermodell
+        kennt keine einzelnen Standorte; der Jahresertrag ist deshalb nur grob richtig und keine Planungsgrundlage.
+      </p>
       {meta.status === 'ok' ? (
         <ul data-testid="scenario-assumptions">
           <li>
@@ -153,6 +162,17 @@ export function MethodologyPage() {
             Ertrag der städtischen Anlagen, solange das Wetterjahr fehlt:{' '}
             {formatNumber(meta.data.assumptions.scenario.fallbackSpecificYield)} kWh je kWp und Jahr
           </li>
+          <li>
+            Gedachtes Windrad: {formatNumber(meta.data.assumptions.scenario.wind.turbineKw / 1000, 1)} MW Nennleistung,{' '}
+            {formatNumber(meta.data.assumptions.scenario.wind.hubHeightM)} m Nabenhöhe; Höhenexponent{' '}
+            {formatNumber(meta.data.assumptions.scenario.wind.shearExponent, 1)}
+          </li>
+          <li>
+            Leistung ab {formatNumber(meta.data.assumptions.scenario.wind.cutInMs)} m/s, Nennleistung ab{' '}
+            {formatNumber(meta.data.assumptions.scenario.wind.ratedMs)} m/s, Abschaltung ab{' '}
+            {formatNumber(meta.data.assumptions.scenario.wind.cutOutMs)} m/s
+          </li>
+          <li>Pauschaler Abschlag: {formatPercent(1 - meta.data.assumptions.scenario.wind.lossFactor)}</li>
         </ul>
       ) : null}
 

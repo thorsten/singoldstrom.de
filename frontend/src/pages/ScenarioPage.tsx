@@ -53,6 +53,11 @@ export function ScenarioPage() {
 function ScenarioSliders({ data }: { data: Scenario }) {
   const [pvPercent, setPvPercent] = useState(0);
   const [storageMwh, setStorageMwh] = useState(0);
+  const [turbines, setTurbines] = useState(0);
+  // Ohne Windreihe im Wetterjahr gibt es keinen Wind-Regler
+  const wind = data.windPerKw === null ? null : data.assumptions.wind;
+  const windMw = ((wind?.turbineKw ?? 0) * turbines) / 1000;
+  const deferredTurbines = useDeferredValue(turbines);
   const deferredPv = useDeferredValue(pvPercent);
   const deferredStorage = useDeferredValue(storageMwh);
   const efficiency = data.assumptions.roundTripEfficiency;
@@ -68,13 +73,17 @@ function ScenarioSliders({ data }: { data: Scenario }) {
         kwp: data.current.pvKwp * (1 + deferredPv / 100),
         storageKwh: data.current.storageKwh + deferredStorage * 1000,
         efficiency,
+        windKw: (wind?.turbineKw ?? 0) * deferredTurbines,
       }),
-    [data, deferredPv, deferredStorage, efficiency],
+    [data, deferredPv, deferredStorage, deferredTurbines, efficiency, wind],
   );
-  const preset = (pv: number, storage: number) => () => {
-    setPvPercent(pv);
-    setStorageMwh(storage);
-  };
+  const preset =
+    (pv: number, storage: number, windTurbines = 0) =>
+    () => {
+      setPvPercent(pv);
+      setStorageMwh(storage);
+      setTurbines(windTurbines);
+    };
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-8">
@@ -87,6 +96,7 @@ function ScenarioSliders({ data }: { data: Scenario }) {
           <PresetButton label="Heute" onClick={preset(0, 0)} />
           <PresetButton label="Doppelt so viel PV" onClick={preset(100, 0)} />
           <PresetButton label="Jede Anlage mit Speicher" onClick={preset(0, storagePerUnitMwh(data.current))} />
+          {wind ? <PresetButton label="Ein Windrad" onClick={preset(0, 0, 1)} /> : null}
         </div>
         <label className="mt-6 block font-semibold" htmlFor="scenario-pv">
           Zusätzliche PV: +{formatNumber(pvPercent)} % ({formatNumber((data.current.pvKwp * pvPercent) / 100 / 1000, 1)} MWp)
@@ -114,6 +124,27 @@ function ScenarioSliders({ data }: { data: Scenario }) {
           onChange={(event) => setStorageMwh(Number(event.target.value))}
           className="mt-2 w-full accent-sun"
         />
+        {wind ? (
+          <>
+            <label className="mt-6 block font-semibold" htmlFor="scenario-wind">
+              Windräder: {formatNumber(turbines)} ({formatNumber(windMw, Number.isInteger(windMw) ? 0 : 1)} MW)
+            </label>
+            <input
+              id="scenario-wind"
+              type="range"
+              min={0}
+              max={wind.maxTurbines}
+              step={1}
+              value={turbines}
+              onChange={(event) => setTurbines(Number(event.target.value))}
+              aria-describedby="scenario-wind-hint"
+              className="mt-2 w-full accent-sun"
+            />
+            <p id="scenario-wind-hint" className="mt-2 text-sm text-muted">
+              In Schwabmünchen steht kein Windrad. Das Gedankenspiel sagt nichts darüber, ob und wo eines gebaut werden dürfte.
+            </p>
+          </>
+        ) : null}
       </section>
 
       <section aria-labelledby="scenario-result-heading" className="card">
@@ -123,19 +154,32 @@ function ScenarioSliders({ data }: { data: Scenario }) {
         <dl className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
           <Figure
             label="Zeitgleich gedeckt"
-            note="Anteil des Verbrauchs, der direkt oder aus dem Speicher mit Sonnenstrom gedeckt wird"
+            note={
+              wind
+                ? 'Anteil des Verbrauchs, der direkt oder aus dem Speicher mit eigenem Strom aus Sonne und Wind gedeckt wird'
+                : 'Anteil des Verbrauchs, der direkt oder aus dem Speicher mit Sonnenstrom gedeckt wird'
+            }
             today={formatPercent(today.coveredShare)}
             scenario={formatPercent(result.coveredShare)}
             testId="covered"
           />
           <Figure
             label="Bilanziell"
-            note="Sonnenstrom im Jahr geteilt durch den Jahresverbrauch; der Speicher ändert daran nichts"
+            note={
+              wind
+                ? 'Strom aus Sonne und Wind im Jahr geteilt durch den Jahresverbrauch; der Speicher ändert daran nichts'
+                : 'Sonnenstrom im Jahr geteilt durch den Jahresverbrauch; der Speicher ändert daran nichts'
+            }
             today={formatPercent(today.balanceShare)}
             scenario={formatPercent(result.balanceShare)}
             testId="balance"
           />
         </dl>
+        {turbines > 0 ? (
+          <p className="mt-4 text-muted" data-testid="scenario-wind-yield">
+            Erzeugung Wind im Jahr: {formatNumber(result.windMwh)} MWh, Sonne: {formatNumber(result.pvMwh)} MWh
+          </p>
+        ) : null}
         <MonthBars result={result} />
       </section>
 
@@ -149,6 +193,15 @@ function ScenarioSliders({ data }: { data: Scenario }) {
             und den BDEW-Lastprofilen.
           </li>
           <li>Zusätzliche PV-Anlagen sind so ausgerichtet wie die heutigen.</li>
+          {wind ? (
+            <li>
+              Ein gedachtes Windrad hat {formatNumber(wind.turbineKw / 1000, 1)} MW Nennleistung und {formatNumber(wind.hubHeightM)} m
+              Nabenhöhe. Sein Ertrag folgt der stündlichen Windgeschwindigkeit aus dem Open-Meteo-Archiv und einer allgemeinen Kennlinie
+              einer Schwachwindanlage, abzüglich {formatPercent(1 - wind.lossFactor)} für Stillstand, Verluste und Abschaltungen. Das
+              Wettermodell kennt keine einzelnen Standorte; der Ertrag ist nur grob richtig. Mehr dazu in der{' '}
+              <a href="/methodik">Methodik</a>.
+            </li>
+          ) : null}
           <li>
             Alle Speicher zählen als ein gemeinsamer Speicher der Stadt. In Wirklichkeit versorgt ein Hausspeicher nur sein eigenes Haus;
             die zeitgleiche Deckung ist deshalb eine Obergrenze.

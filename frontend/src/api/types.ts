@@ -138,7 +138,21 @@ export interface Meta {
     consumption: ConsumptionAssumptions;
     bestTimes: { weightRenewable: number; weightPrice: number; weightPv: number; windowHours: number };
     market: { minPricedShare: number };
-    scenario: { roundTripEfficiency: number; fallbackSpecificYield: number };
+    scenario: {
+      roundTripEfficiency: number;
+      fallbackSpecificYield: number;
+      /** Gedachtes Windrad des Gedankenspiels: Kennlinie und Abschlag */
+      wind: {
+        turbineKw: number;
+        hubHeightM: number;
+        maxTurbines: number;
+        shearExponent: number;
+        cutInMs: number;
+        ratedMs: number;
+        cutOutMs: number;
+        lossFactor: number;
+      };
+    };
   };
 }
 
@@ -165,8 +179,16 @@ export interface Scenario {
   pvPerKwp: number[];
   /** geschätzter Stromverbrauch der Stadt je Stunde (kW) */
   consumptionKw: number[];
+  /** Ertrag eines gedachten Windrads je kW Nennleistung und Stunde (kWh); null, wenn das Wetterjahr keinen Wind enthält */
+  windPerKw: number[] | null;
   current: { pvKwp: number; pvUnits: number; storageKwh: number; storageUnits: number };
-  assumptions: { roundTripEfficiency: number; strategy: string; gridCharging: boolean };
+  assumptions: {
+    roundTripEfficiency: number;
+    strategy: string;
+    gridCharging: boolean;
+    /** null, wenn das Wetterjahr keinen Wind enthält */
+    wind: { turbineKw: number; hubHeightM: number; maxTurbines: number; lossFactor: number } | null;
+  };
 }
 
 export interface EvSharePoint {

@@ -1,8 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { App } from '../App';
-import { mockApi } from '../test/fixtures';
+import { mockApi, scenarioWithoutWind } from '../test/fixtures';
 
 describe('ScenarioPage', () => {
   it('starts with today and reacts to the presets', async () => {
@@ -28,6 +28,53 @@ describe('ScenarioPage', () => {
     expect(screen.getByTestId('scenario-covered').textContent).toBe(before);
     expect(screen.getByText(/ein gemeinsamer Speicher/)).toBeInTheDocument();
     expect(screen.getByRole('table', { name: /Deckung je Monat/ })).toBeInTheDocument();
+  });
+
+  it('adds imagined wind turbines and says that there are none today', async () => {
+    mockApi();
+    render(<App path="/szenario" />);
+
+    const slider = await screen.findByLabelText(/Windräder/);
+    expect(slider).toHaveValue('0');
+    expect(slider).toHaveAttribute('max', '5');
+    expect(screen.getByText(/In Schwabmünchen steht kein Windrad/)).toBeInTheDocument();
+    expect(screen.getByText(/ob und wo eines gebaut werden dürfte/)).toBeInTheDocument();
+    expect(screen.queryByTestId('scenario-wind-yield')).not.toBeInTheDocument();
+    const before = screen.getByTestId('scenario-covered').textContent;
+
+    fireEvent.change(slider, { target: { value: '2' } });
+
+    expect(screen.getByText('Windräder: 2 (11 MW)')).toBeInTheDocument();
+    expect(screen.getByTestId('scenario-covered').textContent).not.toBe(before);
+    // 2 × 5.500 kW × 0,3 × 48 h = 158,4 MWh
+    expect(screen.getByTestId('scenario-wind-yield')).toHaveTextContent('158 MWh');
+    expect(screen.getByText(/allgemeinen Kennlinie einer Schwachwindanlage/)).toBeInTheDocument();
+  });
+
+  it('has a preset for one wind turbine and resets it with today', async () => {
+    mockApi();
+    render(<App path="/szenario" />);
+    const slider = await screen.findByLabelText(/Windräder/);
+    const before = screen.getByTestId('scenario-covered').textContent;
+
+    await userEvent.click(screen.getByRole('button', { name: 'Ein Windrad' }));
+    expect(slider).toHaveValue('1');
+    expect(screen.getByLabelText(/Zusätzliche PV/)).toHaveValue('0');
+    expect(screen.getByText('Windräder: 1 (5,5 MW)')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Heute' }));
+    expect(slider).toHaveValue('0');
+    expect(screen.getByTestId('scenario-covered').textContent).toBe(before);
+  });
+
+  it('shows no wind slider when the weather year has no wind', async () => {
+    mockApi({ '/api/scenario': scenarioWithoutWind });
+    render(<App path="/szenario" />);
+
+    expect(await screen.findByLabelText(/Zusätzliche PV/)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Windräder/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ein Windrad' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/In Schwabmünchen steht kein Windrad/)).not.toBeInTheDocument();
   });
 
   it('says honestly when the reference year is not set up yet', async () => {

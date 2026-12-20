@@ -140,7 +140,11 @@ export const meta: Meta = {
     },
     bestTimes: { weightRenewable: 0.5, weightPrice: 0.3, weightPv: 0.2, windowHours: 3 },
     market: { minPricedShare: 0.95 },
-    scenario: { roundTripEfficiency: 0.9, fallbackSpecificYield: 950 },
+    scenario: {
+      roundTripEfficiency: 0.9,
+      fallbackSpecificYield: 950,
+      wind: { turbineKw: 5500, hubHeightM: 160, maxTurbines: 5, shearExponent: 0.2, cutInMs: 3, ratedMs: 11, cutOutMs: 25, lossFactor: 0.85 },
+    },
   },
 };
 
@@ -239,7 +243,21 @@ export const scenario: Scenario = {
   pvPerKwp: [...SCENARIO_DAY_PV, ...SCENARIO_DAY_PV],
   consumptionKw: new Array<number>(48).fill(9000),
   current: { pvKwp: 25_100, pvUnits: 2045, storageKwh: 26_000, storageUnits: 898 },
-  assumptions: { roundTripEfficiency: 0.9, strategy: 'greedy', gridCharging: false },
+  // Wind weht in diesem Testjahr gleichmäßig, auch nachts
+  windPerKw: new Array<number>(48).fill(0.3),
+  assumptions: {
+    roundTripEfficiency: 0.9,
+    strategy: 'greedy',
+    gridCharging: false,
+    wind: { turbineKw: 5500, hubHeightM: 160, maxTurbines: 5, lossFactor: 0.85 },
+  },
+};
+
+/** Referenzjahr, das vor dem Wind gebaut wurde */
+export const scenarioWithoutWind: Scenario = {
+  ...scenario,
+  windPerKw: null,
+  assumptions: { ...scenario.assumptions, wind: null },
 };
 
 export const evShare: EvShare = {
