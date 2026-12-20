@@ -325,9 +325,9 @@ Wie 5.1, mit `app:charging:extract` → `POST /api/internal/import/charging`.
   - Jahresertrag = Leistung × 4.132 Volllaststunden (`app.hydro.full_load_hours`, 21.361 MWh/a ÷ 5.170 kW aus dem Energienutzungsplan), dazu der Anteil am Jahresstromverbrauch der Stadt. Auf `/methodik` erklärt
   - Kein aktueller Wert und keine Abflussdaten: Die Seiten des HND (hnd.bayern.de) sind nur zum privaten Gebrauch frei, der GKD (gkd.bayern.de) gibt Daten nur über ein Formular mit Zustimmung heraus und sperrt die Download-Pfade in der `robots.txt`. Die am 20.12.2026 gebaute Live-Schätzung aus Abflusspegeln (Abruf, Modell, Kalibrierung, Tabelle `river_flow`) ist deshalb am selben Tag wieder entfernt worden; sie steht in der Git-Historie bis Commit `3dc9530`
   - Darstellung: Kachel „Wasserkraft“ auf der Startseite, installierte Leistung im Strommix der Stadt, `GET /api/hydro`. Keine Linie in der Tageskurve, kein Eintrag auf `/status`, keine Quellenangabe für Pegeldaten. Keine Betreibernamen natürlicher Personen
-- [ ] Schritte des Betreibers zur Wasserkraft:
-  - Nach dem Deploy prüfen: Die Kachel heißt „Wasserkraft“ und zeigt Leistung und Jahresertrag, `/status` hat keinen Eintrag „Abfluss“, der Footer nennt keine Pegeldaten, die Tabelle `river_flow` gibt es nicht mehr (Migrationen `Version20261220500000` und `Version20261220600000`)
-  - Die Dateien in `var/hydro/` und `var/hydro-probe/` (lokal, nicht im Repository) löschen; sie werden nicht mehr gebraucht
+- [x] Schritte des Betreibers zur Wasserkraft:
+  - Nach dem Deploy prüfen: Die Kachel heißt „Wasserkraft“ und zeigt Leistung und Jahresertrag, `/status` hat keinen Eintrag „Abfluss“, der Footer nennt keine Pegeldaten, die Tabelle `river_flow` gibt es nicht mehr (Migrationen `Version20261220500000` und `Version20261220600000`) (erledigt am 20.12.2026)
+  - Die Dateien in `var/hydro/` und `var/hydro-probe/` (lokal, nicht im Repository) löschen; sie werden nicht mehr gebraucht (erledigt am 20.12.2026)
   - Optional: beim Bayerischen Landesamt für Umwelt eine Einwilligung für den automatischen Abruf der Abflusswerte anfragen. Erst damit käme eine Live-Schätzung wieder in Frage
 - [x] Wasserkraft in Rückblick, Gedankenspiel und CO₂ mit dem Jahresertrag aufnehmen (umgesetzt am 20.12.2026 als gleichmäßiges Band, Entwurf: `docs/superpowers/specs/2026-12-20-hydro-solar-share-forecast-comparison-design.md`; Live-Werte, Eigenversorgungsquote, Rekorde, „Beste Zeit“, Widget, Kiosk und `/api/now` bleiben ohne Wasserkraft, solange es keinen aktuellen Wert gibt)
 - [x] **Wärmepumpen-Wetter:** „Heute arbeiten Wärmepumpen mit rund 3,4 kWh Wärme pro kWh Strom“ (umgesetzt am 19.12.2026, Entwurf: `docs/superpowers/specs/2026-12-19-review-balcony-heat-pump-design.md`)
@@ -364,7 +364,7 @@ Grundlage: Art. 20 AFIR (VO (EU) 2023/1804). Betreiber öffentlich zugänglicher
   - Hinweis unter der Karte: „Kleinere und private Anlagen werden aus Datenschutzgründen nur zusammengefasst je Ortsteil gezeigt.“
   - Verknüpfung: „Was macht die Stadt selbst?“ (Phase 7) und Wasserkraft (Phase 9) nutzen dieselbe Ebene bzw. denselben Datenbestand
   - Kartenkacheln wie bei den Ladesäulen datenschutzkonform einbinden; Quellenvermerk MaStR im Footer der Karte
-- [ ] Schritte des Betreibers zu Phase 11:
+- [x] Schritte des Betreibers zu Phase 11:
   - Nach dem Deploy einmal den MaStR-Import laufen lassen (GitHub Action), damit Betreibertyp, Koordinaten der Speicher und die Wasserkraft-Einheiten in der Datenbank stehen (erledigt am 20.12.2026)
   - ~~Den Link „Im Marktstammdatenregister ansehen“ im Browser prüfen~~: entfällt, der Link führte nicht zur Einheit und wurde entfernt (20.12.2026)
   - Nach jedem neuen MaStR-Export lokal `app:plants:list` gegen die importierten Daten ansehen und neue Firmennamen mit Personennamen in `app.plants.excluded_operator_names` eintragen
@@ -385,13 +385,13 @@ Entscheidungen und Datenlage in `docs/DECISIONS.md`.
 - [x] **Kiosk-Modus:** `/kiosk` mit automatischem Wechsel der Ansichten (Jetzt, Tageskurve, Ausbau, Strommix, beste Zeit, Stromnetz), Dauer und Auswahl per Parameter
 - [x] Link „Gedankenspiel: Was wäre mit mehr Sonne und Speicher?“ vom Dashboard entfernt
 - [x] Quellen im Footer und in `/api/meta` ergänzt, `/methodik` um „Stromnetz“ und „Strommix der Stadt“ erweitert
-- [ ] Schritte des Betreibers zu Phase 12:
-  - Nach dem Deploy den MaStR-Import einmal laufen lassen (GitHub Action), damit `generation_unit` gefüllt ist; vorher zeigt die Startseite keinen Strommix der Stadt
+- [x] Schritte des Betreibers zu Phase 12:
+  - Nach dem Deploy den MaStR-Import einmal laufen lassen (GitHub Action), damit `generation_unit` gefüllt ist; vorher zeigt die Startseite keinen Strommix der Stadt (erledigt am 20.12.2026)
   - `/netz` öffnen und prüfen, wie alt der Frequenzwert ist („Stand“ gegen die Uhr) (erledigt am 20.12.2026: Stand 11:40:53 Uhr, höchstens rund 90 Sekunden alt)
   - `/status` prüfen: „Strommix Deutschland (Energy-Charts)“ ist grün (erledigt am 20.12.2026, damit ist auch das Zeitfenster `start`/`end` bestätigt). Der Abruf nutzt `start`/`end` (letzte sechs Stunden); das ließ sich in der Sandbox nicht gegen die echte API prüfen. Wird der Eintrag rot: `curl -s 'https://api.energy-charts.info/public_power?country=de&start=2026-12-20T02:00Z&end=2026-12-20T08:00Z'` ansehen
   - Lizenzangaben von Energy-Charts für `/public_power` und `/frequency` prüfen (erwartet: CC BY 4.0) (erledigt am 20.12.2026: geprüft, passt)
-  - Widget auf einer fremden Testseite einbetten und den Kiosk auf dem Zielbildschirm ansehen
-  - `app:plants:list` nach dem Import ansehen: neue Firmennamen mit Personennamen in `app.plants.excluded_operator_names` eintragen
+  - Widget auf einer fremden Testseite einbetten und den Kiosk auf dem Zielbildschirm ansehen (erledigt am 20.12.2026)
+  - `app:plants:list` nach dem Import ansehen: neue Firmennamen mit Personennamen in `app.plants.excluded_operator_names` eintragen (erledigt am 20.12.2026)
   - Zur Einordnung: Im MaStR steht für Schwabmünchen keine Windkraftanlage; „Biogas“ ist eine Klärgas-Einheit (50 kW)
 - [x] **BHKW und KWK: Energieträger entscheidet** (umgesetzt am 20.12.2026, Bestandsaufnahme und Regel in `docs/DECISIONS.md`)
   - Erneuerbar oder fossil richtet sich nach dem Energieträger aus dem MaStR, nicht nach dem Anlagentyp; Zuordnung in `app.energy.renewable_carriers` und `app.energy.fossil_carriers`, unbekannte Träger zählen nie als erneuerbar und werden bei Extraktion und Import geloggt
