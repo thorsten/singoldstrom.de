@@ -26,6 +26,9 @@
   --sg-hero-chart: #22336f;
   --sg-hero-line: #3a4d92;
   --sg-hero-muted: #c2cbe6;
+  /* Tageskurve: Prognose Deutschland (Solar, Last); auf hero-chart geprüft, hell und dunkel gleich */
+  --sg-hero-de-solar: #f47230;
+  --sg-hero-de-load: #38bdf8;
   --sg-sun: #abc950;
   --sg-bar: #273c82;
   --sg-teal: #007976;
@@ -92,6 +95,9 @@
   --sg-hero-chart: #101a3d;
   --sg-hero-line: #24336a;
   --sg-hero-muted: #a9b3cf;
+  /* Tageskurve: Prognose Deutschland (Solar, Last); auf hero-chart geprüft, hell und dunkel gleich */
+  --sg-hero-de-solar: #f47230;
+  --sg-hero-de-load: #38bdf8;
   --sg-sun: #abc950;
   --sg-bar: #5b7bd8;
   --sg-teal: #3fb3ae;

@@ -36,6 +36,18 @@ describe('HomePage', () => {
     expect(screen.queryByRole('region', { name: 'Jetzt grün laden' })).not.toBeInTheDocument();
   });
 
+  it('draws the forecast for Germany behind the day curve and survives its failure', async () => {
+    mockApi();
+    const first = render(<HomePage />);
+    expect(await screen.findByRole('button', { name: 'Solar Deutschland' })).toBeInTheDocument();
+    first.unmount();
+
+    mockApi({}, ['/api/grid/forecast']);
+    render(<HomePage />);
+    expect(await screen.findByRole('img', { name: /Spitze 9\.000 kW/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Deutschland/ })).not.toBeInTheDocument();
+  });
+
   it('shows the solar share next to Germany and survives its failure', async () => {
     mockApi();
     const first = render(<HomePage />);

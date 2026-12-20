@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-export type ThemeColors = Record<'sun' | 'bar' | 'teal' | 'heroMuted' | 'heroLine' | 'heroChart' | 'muted' | 'line' | 'text' | 'surface' | 'normal' | 'mapBiomass' | 'mapThermal' | 'mapWind', string>;
+export type ThemeColors = Record<'sun' | 'bar' | 'teal' | 'heroMuted' | 'heroLine' | 'heroChart' | 'muted' | 'line' | 'text' | 'surface' | 'normal' | 'mapBiomass' | 'mapThermal' | 'mapWind' | 'heroGermanySolar' | 'heroGermanyLoad', string>;
 
 const VARIABLES: Record<keyof ThemeColors, string> = {
   sun: '--sg-sun',
@@ -17,6 +17,8 @@ const VARIABLES: Record<keyof ThemeColors, string> = {
   mapBiomass: '--sg-map-biomass',
   mapThermal: '--sg-map-thermal',
   mapWind: '--sg-map-wind',
+  heroGermanySolar: '--sg-hero-de-solar',
+  heroGermanyLoad: '--sg-hero-de-load',
 };
 
 // Fallback, falls CSS nicht geladen ist (Tests): helle Werte aus DESIGN.md
@@ -35,6 +37,8 @@ const FALLBACK: ThemeColors = {
   mapBiomass: '#d6337f',
   mapThermal: '#f47230',
   mapWind: '#6a4ce2',
+  heroGermanySolar: '#f47230',
+  heroGermanyLoad: '#38bdf8',
 };
 
 export function readThemeColors(): ThemeColors {

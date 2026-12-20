@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { SolarShare, CityMix, Hydro, Now, OpenApiDocument, GridFrequency, GridMix, GridPrices, Balcony, PlantFeature, Plants, HeatPump, Review, ReviewYears, BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, StatusResponse, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
+import type { GridForecast, SolarShare, CityMix, Hydro, Now, OpenApiDocument, GridFrequency, GridMix, GridPrices, Balcony, PlantFeature, Plants, HeatPump, Review, ReviewYears, BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, StatusResponse, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
 
 const quarter = (day: string, index: number): string => {
   const minutes = index * 15;
@@ -19,6 +19,18 @@ export const generation: Generation = {
   points: Array.from({ length: 96 }, (_, index) => ({ time: quarter('2026-12-17', index), kw: bell(index, 9000), forecast: index > 48 })),
   previous: Array.from({ length: 96 }, (_, index) => ({ time: quarter('2026-12-16', index), kw: bell(index, 3000) })),
   totals: { kwh: 48_000, kwhSoFar: 21_000, previousKwh: 16_000, peakKw: 9000, peakTime: '2026-12-17T12:15:00+01:00' },
+};
+
+/** Prognose Deutschland: Solar je Viertelstunde (Spitze 40.000 MW um 12:00), Last nur zur vollen Stunde (Spitze 60.000 MW um 18:00) */
+export const gridForecast: GridForecast = {
+  date: '2026-12-17',
+  fetchedAt: '2026-12-17T11:30:00+01:00',
+  points: Array.from({ length: 96 }, (_, index) => ({
+    time: quarter('2026-12-17', index),
+    solarMw: bell(index, 40_000),
+    loadMw: index % 4 === 0 ? 40_000 + (20_000 * Math.min(index, 72)) / 72 : null,
+  })),
+  source: 'Energy-Charts / Fraunhofer ISE (CC BY 4.0)',
 };
 
 export const summary: Summary = {
@@ -597,6 +609,7 @@ export const API: Record<string, unknown> = {
   '/api/summary': summary,
   '/api/solar-share': solarShare,
   '/api/generation': generation,
+  '/api/grid/forecast': gridForecast,
   '/api/buildout': buildout,
   '/api/segments': segments,
   '/api/meta': meta,

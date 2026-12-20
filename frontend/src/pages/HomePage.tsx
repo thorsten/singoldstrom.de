@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import type { Balcony, HeatPump, Hydro, BestTimes, Buildout, Generation, Market, Meta, Municipal, Records, Segments, SolarShare, Summary } from '../api/types';
+import type { Balcony, HeatPump, Hydro, BestTimes, Buildout, Generation, GridForecast, Market, Meta, Municipal, Records, Segments, SolarShare, Summary } from '../api/types';
 import { CityMixCard } from '../components/dashboard/CityMixCard';
 import { BestTimesCard } from '../components/dashboard/BestTimesCard';
 import { GreenHint } from '../components/dashboard/GreenHint';
@@ -28,6 +28,7 @@ export function HomePage() {
   const summary = useApi<Summary>('/api/summary', POLL_MS);
   const solarShare = useApi<SolarShare>('/api/solar-share', POLL_MS);
   const generation = useApi<Generation>('/api/generation', POLL_MS);
+  const forecast = useApi<GridForecast>('/api/grid/forecast', POLL_MS);
   const buildout = useApi<Buildout>('/api/buildout');
   const segments = useApi<Segments>('/api/segments');
   const bestTimes = useApi<BestTimes>('/api/best-times', POLL_MS);
@@ -54,7 +55,7 @@ export function HomePage() {
           />
           {generation.status === 'ok' ? (
             <Suspense fallback={<Placeholder state="loading" label="Tagesverlauf" dark />}>
-              <DayChart generation={generation.data} />
+              <DayChart generation={generation.data} forecast={forecast.status === 'ok' ? forecast.data : null} />
             </Suspense>
           ) : (
             <Placeholder state={generation.status} label="Tagesverlauf" dark />

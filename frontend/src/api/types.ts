@@ -67,6 +67,17 @@ export interface Generation {
   totals: { kwh: number; kwhSoFar: number; previousKwh: number; peakKw: number; peakTime: string | null };
 }
 
+/**
+ * GET /api/grid/forecast: Prognose für Solarerzeugung und Last in Deutschland (MW) für heute. Die Reihen können auf
+ * verschiedenen Zeitrastern liegen; ohne aktuellen Abruf ist points leer.
+ */
+export interface GridForecast {
+  date: string;
+  fetchedAt: string | null;
+  points: { time: string; solarMw: number | null; loadMw: number | null }[];
+  source: string;
+}
+
 export interface BuildoutYear {
   year: number;
   addedKwp: number;

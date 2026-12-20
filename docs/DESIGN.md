@@ -39,6 +39,8 @@ der Eindruck einer offiziellen Seite nicht.
 | `hero-chart`     | `#22336F` | `#101A3D` | Chart-Karte im Hero |
 | `hero-line`      | `#3A4D92` | `#24336A` | Gitterlinien, Rahmen im Hero |
 | `hero-muted`     | `#C2CBE6` | `#A9B3CF` | Sekundärtext im Hero/Footer |
+| `hero-de-solar`  | `#F47230` | `#F47230` | Tageskurve: dünne Linie „Solar Deutschland“ (Strich 9 4) |
+| `hero-de-load`   | `#38BDF8` | `#38BDF8` | Tageskurve: dünne Linie „Last Deutschland“ (Strich 1 4, gepunktet) |
 | `sun`            | `#ABC950` | `#ABC950` | Live-Punkt, Heute-Kurve, laufendes Jahr, Schnellladen. **Nie als Text auf hellem Grund** |
 | `bar`            | `#273C82` | `#5B7BD8` | Balken Zubau |
 | `teal`           | `#007976` | `#3FB3AE` | Fortschrittsbalken Ortsteile |

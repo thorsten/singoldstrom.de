@@ -382,6 +382,14 @@ export function MethodologyPage() {
           Tage. Das ist der Großhandelspreis ohne Steuern, Umlagen und Netzentgelte, nicht der Preis auf der Stromrechnung.
         </li>
       </ul>
+      <p data-testid="forecast-method">
+        <strong>Deutschland in der Tageskurve:</strong> Hinter der Tageskurve der Stadt liegen zwei dünne Linien mit der Prognose
+        von Energy-Charts für Deutschland: die Solarerzeugung und die Last (der Stromverbrauch). Deutschland erzeugt Gigawatt, die
+        Stadt Kilowatt; deshalb zeigen wir jede der beiden Linien im Verhältnis zu ihrer eigenen Tagesspitze, auf einer eigenen
+        Skala von 0 bis 100 %. Ablesen lässt sich daran der Verlauf: wann die Sonne im ganzen Land am meisten liefert und wann
+        der Verbrauch am höchsten ist. Die Höhe der Linien lässt sich mit der Kurve der Stadt nicht vergleichen. Die Prognose
+        holt unser Server höchstens einmal je Stunde; die Linien lassen sich über die Legende ausblenden.
+      </p>
       <p data-testid="solar-share-method">
         <strong>Solaranteil im Vergleich:</strong> Auf der Startseite steht, welchen Teil des Verbrauchs die Sonne gerade deckt, für
         Schwabmünchen und für Deutschland. Beide Werte sind Erzeugung geteilt durch Verbrauch: für die Stadt unsere Schätzung der
