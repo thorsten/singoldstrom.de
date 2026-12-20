@@ -265,3 +265,19 @@ Ein Commit pro logischer Änderung nach Conventional Commits, Tests jeweils im s
 - Lizenz von Energy-Charts für `/public_power_forecast` gegenlesen.
 - Ansehen: Rückblick (Zeile Wasserkraft), Gedankenspiel (Hinweis zum Band), Live-Kachel (Solaranteil tagsüber),
   Tageskurve (zwei Linien, Legende), Karte „Sonnenstrom pro Kopf“.
+
+## Abweichungen bei der Umsetzung
+
+- Die Summen des Vergleichs speichert ein eigener Importer in einer eigenen Transaktion nach den PV-Einheiten (wie
+  Wasserkraft und übrige Erzeuger), nicht in der Transaktion der PV-Einheiten. Geprüft werden sie vorher: Eine
+  fehlerhafte Liste `comparison` lässt den ganzen Import scheitern, bevor etwas gespeichert ist.
+- Der Importer weist außer den genannten Fällen auch leere oder zu lange Schlüssel (über 8 Zeichen) und doppelte
+  Schlüssel ab.
+- Das Zählen im Abzug liegt in einer eigenen Klasse (`ComparisonCounter`), nicht im `MastrExtractor`.
+- Prognose: Zeitschritte ohne jeden Wert bekommen keine Zeile; der Zustand auf `/status` richtet sich nach dem Alter
+  des letzten Abrufs.
+- Karte „Sonnenstrom pro Kopf“: Der Satz zum Landkreis erscheint nur, wenn ein Landkreis in der Liste steht, und
+  nennt die Zahl der Städte aus den Daten. `app.comparison.population_source` enthält nur den Namen des Landesamts,
+  weil der Stichtag schon daneben steht.
+- Der CO₂-Wert der Wasserkraft im Rückblick wird aus dem gerundeten Jahresertrag gerechnet, damit er zur gezeigten
+  MWh-Zahl passt.

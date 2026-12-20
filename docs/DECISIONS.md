@@ -499,3 +499,50 @@ Regel des Betreibers vom 20.12.2026, umgesetzt nach der Bestandsaufnahme oben:
 
 Der Vergleich lief ohne Docker auf SQLite mit synthetischer Einstrahlung; die Quote selbst ist deshalb kein echter
 Wert, wohl aber der Befund, dass sie sich nicht ändert.
+
+## Wasserkraft im Rückblick, Solaranteil, Prognose, Vergleich pro Kopf (20.12.2026)
+
+Vier Erweiterungen in einer Runde. Entwurf:
+`docs/superpowers/specs/2026-12-20-hydro-solar-share-forecast-comparison-design.md`.
+
+### Entscheidungen des Betreibers
+
+| Frage | Entscheidung | Grund |
+|---|---|---|
+| Wie geht die Wasserkraft ins Gedankenspiel ein? | Als gleichmäßiges Band: Jahresertrag ÷ 8.760 Stunden, kein Regler | Es gibt keinen Verlauf über das Jahr (keine Abflussdaten); ein Band ist die einfachste ehrliche Annahme und steht so bei den Annahmen |
+| Woher kommt der Solaranteil für Deutschland? | Aus dem gespeicherten Strommix (`grid_mix`: Solar ÷ Last) | Kein weiterer Abruf bei Energy-Charts; Zähler und Nenner sind dieselben Größen wie bei der Stadt |
+| Was zeigt die Tageskurve für Deutschland? | Solar und Last, jede Linie im Verhältnis zur eigenen Tagesspitze | Gigawatt und Kilowatt passen auf keine gemeinsame Achse; die Form der Kurven (wann Mittagsspitze, wann Abendlast) ist das, was man sehen soll |
+| Wer besorgt die Einwohnerzahlen? | Der Agent sucht, der Betreiber prüft | Die Zahlen ändern sich einmal im Jahr und stehen in der Config |
+
+### Was offen ist
+
+- **Prognose-Endpoint ungeprüft:** `api.energy-charts.info` ist aus der Sandbox nicht erreichbar. Der Client erwartet
+  für `/public_power_forecast` die Felder `unix_seconds` und `forecast_values` und die Parameter `country`,
+  `production_type` (`solar`, `load`) und `forecast_type` (`current`, `day-ahead`). Stimmt das nicht, bleibt die
+  Tageskurve ohne die beiden Linien und `/status` meldet die Prognose als veraltet; sonst ändert sich nichts.
+- **Einwohnerzahlen vorläufig** (Stand 31.12.2025): Schwabmünchen 15.512 aus einem Suchtreffer auf den Bericht
+  A1210C 202500 des Bayerischen Landesamts für Statistik; Bobingen 18.108, Königsbrunn 27.847 und Landkreis Augsburg
+  263.381 aus dem Wikipedia-Artikel „Landkreis Augsburg“. Eine zweite Wikipedia-Liste nennt andere Werte, das PDF des
+  Landesamts ließ sich nicht öffnen.
+- **Zweite Achse in der Tageskurve:** Zwei Skalen in einem Diagramm verleiten dazu, Höhen zu vergleichen. Die
+  rechte Achse hat deshalb nur die Marken 0 % und 100 %, und unter dem Diagramm wie auf `/methodik` steht, dass die
+  Höhen nicht mit der Kurve der Stadt vergleichbar sind.
+
+### Echte Zahlen aus dem MaStR-Gesamtdatenexport vom 17.12.2026
+
+PV-Einheiten in Betrieb, zugeordnet nur über den Gemeindeschlüssel:
+
+| Gebiet | Schlüssel | Leistung | Einheiten | Einwohner (vorläufig) | kWp je Einwohner |
+|---|---|---|---|---|---|
+| Landkreis Augsburg | 09772 | 632.920,0 kWp | 36.077 | 263.381 | 2,40 |
+| Bobingen | 09772125 | 42.023,5 kWp | 2.299 | 18.108 | 2,32 |
+| Schwabmünchen | 09772200 | 25.137,5 kWp | 2.045 | 15.512 | 1,62 |
+| Königsbrunn | 09772163 | 28.400,0 kWp | 2.529 | 27.847 | 1,02 |
+
+Plausibilität: Die Summe für Schwabmünchen stimmt genau mit dem normalen Abzug überein (2.045 Einheiten in Betrieb,
+25.137,5 kWp; keine Einheit kam nur über die Postleitzahl dazu). Der Landkreis liegt weit über der Summe der drei
+Städte (95.561 kWp). Die Wasserkraft geht mit 6 Einheiten, 2.760 kW und 11.404 MWh im Jahr in Rückblick und
+Gedankenspiel ein; das entspricht rund 3.923 t vermiedenem CO₂ im Jahr.
+
+Der Lauf war ohne Docker auf SQLite mit synthetischer Einstrahlung und synthetischen Deutschland-Werten; Solaranteil
+und Prognoselinien in den Bildschirmfotos sind deshalb keine echten Werte.

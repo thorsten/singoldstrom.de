@@ -171,6 +171,9 @@ Wie 5.1, mit `app:charging:extract` → `POST /api/internal/import/charging`.
 | `GET /api/grid/frequency`       | Netzfrequenz (Energy-Charts, Freiburg), über den Server mit Cache |
 | `GET /api/grid/mix`             | Strommix Deutschland, jüngste vollständige Viertelstunde       |
 | `GET /api/grid/prices`          | Day-Ahead-Preise je Viertelstunde, letzte 30 Tage              |
+| `GET /api/grid/forecast`        | Solar- und Lastprognose Deutschland für heute (Energy-Charts)  |
+| `GET /api/solar-share`          | Solaranteil am Verbrauch: Stadt (Schätzung) neben Deutschland  |
+| `GET /api/comparison`           | kWp je Einwohner: Stadt, Nachbarstädte, Landkreis (nur Summen) |
 | `GET /api/now`                  | kompakte Zusammenfassung für Home Assistant und eigene Anwendungen |
 | `GET /api/openapi.json`         | OpenAPI-Beschreibung aller öffentlichen Endpoints              |
 
@@ -326,7 +329,7 @@ Wie 5.1, mit `app:charging:extract` → `POST /api/internal/import/charging`.
   - Nach dem Deploy prüfen: Die Kachel heißt „Wasserkraft“ und zeigt Leistung und Jahresertrag, `/status` hat keinen Eintrag „Abfluss“, der Footer nennt keine Pegeldaten, die Tabelle `river_flow` gibt es nicht mehr (Migrationen `Version20261220500000` und `Version20261220600000`)
   - Die Dateien in `var/hydro/` und `var/hydro-probe/` (lokal, nicht im Repository) löschen; sie werden nicht mehr gebraucht
   - Optional: beim Bayerischen Landesamt für Umwelt eine Einwilligung für den automatischen Abruf der Abflusswerte anfragen. Erst damit käme eine Live-Schätzung wieder in Frage
-- [ ] Wasserkraft in Rückblick, Gedankenspiel und CO₂ mit dem Jahresertrag aufnehmen (eigene Runde; Live-Werte, Eigenversorgungsquote, Rekorde, „Beste Zeit“, Widget, Kiosk und `/api/now` bleiben ohne Wasserkraft, solange es keinen aktuellen Wert gibt)
+- [x] Wasserkraft in Rückblick, Gedankenspiel und CO₂ mit dem Jahresertrag aufnehmen (umgesetzt am 20.12.2026 als gleichmäßiges Band, Entwurf: `docs/superpowers/specs/2026-12-20-hydro-solar-share-forecast-comparison-design.md`; Live-Werte, Eigenversorgungsquote, Rekorde, „Beste Zeit“, Widget, Kiosk und `/api/now` bleiben ohne Wasserkraft, solange es keinen aktuellen Wert gibt)
 - [x] **Wärmepumpen-Wetter:** „Heute arbeiten Wärmepumpen mit rund 3,4 kWh Wärme pro kWh Strom“ (umgesetzt am 19.12.2026, Entwurf: `docs/superpowers/specs/2026-12-19-review-balcony-heat-pump-design.md`)
   - Außentemperatur aus Open-Meteo (bereits angebunden), stündlich und Prognose für morgen
   - Modell: COP-Schätzung für Luft-Wasser-Wärmepumpen über den Carnot-Ansatz (COP ≈ η × T_Vorlauf / (T_Vorlauf − T_Außen), Temperaturen in Kelvin, Gütegrad η ≈ 0,45) oder über eine typische Herstellerkurve, getrennt für Fußbodenheizung (Vorlauf 35 °C) und Heizkörper (Vorlauf 55 °C). Parameter in der Config, Methodik auf `/ueber`, klar als Richtwert kennzeichnen
@@ -400,6 +403,20 @@ Entscheidungen und Datenlage in `docs/DECISIONS.md`.
   - Log des Imports ansehen: Einheiten mit unbekanntem Energieträger stehen dort als Warnung (derzeit zwei Einheiten „andere Gase“, eine davon stillgelegt)
   - Prüfen, ob die private Einheit „andere Gase“ (5,3 kW, Inbetriebnahme 2000) fossil ist; sie steht bis dahin als unbekannt in der Gruppe „Kraft-Wärme-Kopplung (Erdgas)“
 
+### Phase 13 – Wasserkraft im Rückblick, Solaranteil, Prognose Deutschland, Vergleich pro Kopf
+Umgesetzt am 20.12.2026. Entwurf: `docs/superpowers/specs/2026-12-20-hydro-solar-share-forecast-comparison-design.md`,
+Entscheidungen und echte Zahlen in `docs/DECISIONS.md`, Abschnitt „Wasserkraft im Rückblick, Solaranteil, Prognose, Vergleich pro Kopf“.
+- [x] **Wasserkraft** mit dem Jahresertrag in Jahresrückblick (eigene Zeile, CO₂), Gedankenspiel (gleichmäßiges Band: Jahresertrag ÷ 8.760 h, kein Regler) und CO₂ der Kachel. Live-Werte, Eigenversorgungsquote, Rekorde, „Beste Zeit“, Widget, Kiosk und `/api/now` bleiben ohne Wasserkraft
+- [x] **Solaranteil im Vergleich:** Zeile in der Live-Kachel „Sonne deckt 13 % des Verbrauchs in Schwabmünchen, in Deutschland 7,3 %“, beide Werte für dieselbe Viertelstunde des gespeicherten Strommix (`grid_mix`: Solar ÷ Last), kein neuer Abruf. `GET /api/solar-share`
+- [x] **Prognose Deutschland in der Tageskurve:** zwei dünne Linien (Solar, Last) von Energy-Charts `/public_power_forecast`, jede im Verhältnis zur eigenen Tagesspitze auf einer zweiten Achse in Prozent, über die Legende abschaltbar. Abruf höchstens einmal je Stunde im Cron, Tabelle `grid_forecast`, Eintrag „Prognose Deutschland“ auf `/status`, `GET /api/grid/forecast`
+- [x] **Sonnenstrom pro Kopf:** Karte unter dem Ausbau mit kWp je Einwohner für Schwabmünchen, Bobingen, Königsbrunn und den Landkreis Augsburg. Der MaStR-Abzug zählt für die anderen Gebiete nur Summen (`comparison` im Export, Tabelle `comparison_capacity`), Einwohnerzahlen in `app.comparison.areas`. `GET /api/comparison`
+- [ ] Schritte des Betreibers zu Phase 13:
+  - Einwohnerzahlen prüfen: Die vier Werte in `config/packages/singoldstrom.yaml` (`app.comparison.areas`, Stand 31.12.2025) sind vorläufig. Gegen den Bericht A1210C 202500 des Bayerischen Landesamts für Statistik lesen (Schlüssel 772200, 772125, 772163 und die Kreissumme 772) und korrigieren
+  - Nach dem Deploy laufen zwei Migrationen (`Version20261220700000` für `grid_forecast`, `Version20261220800000` für `comparison_capacity`). Danach einmal den MaStR-Import starten (GitHub Action), damit `comparison_capacity` gefüllt ist; vorher fehlt die Karte
+  - Format der Prognose prüfen (in der Sandbox nicht erreichbar, der Client ist gegen eine angenommene Antwort gebaut): `curl -s 'https://api.energy-charts.info/public_power_forecast?country=de&production_type=solar&forecast_type=current'` und `curl -s 'https://api.energy-charts.info/public_power_forecast?country=de&production_type=load&forecast_type=day-ahead'`. Erwartet werden `unix_seconds` und `forecast_values`. `/status` zeigt dann „Prognose Deutschland (Energy-Charts)“ grün. Weicht das Format ab, die Antwort an den Agenten geben
+  - Lizenz von Energy-Charts für `/public_power_forecast` gegenlesen (für `/public_power` und `/frequency` geprüft am 20.12.2026)
+  - Ansehen: Rückblick (Zeile Wasserkraft, CO₂), Gedankenspiel (Hinweis zum Band), Live-Kachel (Solaranteil, nur tagsüber), Tageskurve (zwei Linien, Legende), Karte „Sonnenstrom pro Kopf“, `/methodik#vergleich`
+
 ## 9. Ideen für später
 
 - **Ausschöpfung des Dachpotenzials:** Fortschrittsbalken „Schwabmünchen nutzt X % seines PV-Dachpotenzials“ (installierte Dach-PV aus dem MaStR geteilt durch das technische Dachpotenzial) Zurückgestellt am 19.12.2026: Der Wert liegt nicht vor und wird nicht geschätzt.
@@ -410,11 +427,10 @@ Entscheidungen und Datenlage in `docs/DECISIONS.md`.
 - Eigene Messwerte: Freiwillige stellen ihre PV-Leistung anonym bereit (z. B. per Home-Assistant-Integration) und kalibrieren damit die Schätzung
 - **Großanlagen-Porträts:** Freiflächen- und Bürgerenergie-Anlagen mit öffentlichen Koordinaten auf der Karte (Leistung, Baujahr, Ertragsschätzung)
 - **Dach-Rechner:** Ausrichtung, Neigung und Fläche eingeben und eine Ertragsschätzung über die PVGIS-API (EU JRC) bekommen, dazu ein Link zum Solarkataster im Energie-Atlas Bayern. Keine Adressen speichern
-- **Vergleich und Ziele:** kWp pro Einwohner gegenüber Bobingen, Königsbrunn und dem Landkreis Augsburg; Fortschrittsbalken zu einem offiziellen Ausbauziel, falls es eines gibt
-- **Solaranteil lokal und bundesweit:** „Schwabmünchen deckt gerade 38 %, Deutschland 24 %“ (Energy-Charts `/v2/solar_share`)
-- **Last- und Erzeugungsprognose Deutschland** (`/v2/public_power_forecast`) als Hintergrund der Tageskurve
+- **Ziele:** Fortschrittsbalken zu einem offiziellen Ausbauziel, falls es eines gibt
 - Stromimporte/-exporte und Ländervergleich: eher Randthemen, nur bei Bedarf
 - Umgesetzt in Phase 12 (20.12.2026) und hier gestrichen: Widget zum Einbetten, Strommix der Stadt, offene API und Home-Assistant-Sensor, Kiosk-Modus, Strommix Deutschland jetzt, Preis-Heatmap, Netzfrequenz live
+- Umgesetzt am 20.12.2026 (Phase 13) und hier gestrichen: Vergleich kWp pro Einwohner mit Bobingen, Königsbrunn und dem Landkreis Augsburg, Solaranteil der Stadt neben dem deutschen, Solar- und Lastprognose Deutschland hinter der Tageskurve
 
 ---
 
