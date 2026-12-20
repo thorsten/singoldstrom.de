@@ -199,6 +199,8 @@ final readonly class SourceStatus
 
     /**
      * A forecast reaches into the future, so it is judged by the age of the last fetch, not by its newest step.
+     * The two series are fetched one by one: when today has values of only one of them, the other fetch fails
+     * while the fetch time stays fresh, so that is a warning of its own.
      *
      * @return array{key: string, label: string, level: string, lastSuccessAt: ?string, lastRunAt: ?string, lastRunOk: ?bool, dataUntil: ?string}
      */
@@ -207,6 +209,7 @@ final readonly class SourceStatus
         $fetchedAt = $this->gridForecasts->findLatestFetchedAt();
         $until = $this->gridForecasts->findLatest()?->timestamp;
         $age = null === $fetchedAt ? null : $this->time->now()->getTimestamp() - $fetchedAt->getTimestamp();
+        $today = $this->gridForecasts->seriesBetween(...$this->time->dayRange($this->time->today()));
 
         return [
             'key' => 'gridForecast',
@@ -214,6 +217,7 @@ final readonly class SourceStatus
             'level' => match (true) {
                 null === $age => 'unknown',
                 $age > ($this->forecastMaxAgeHours * 3600) => 'red',
+                $today['solar'] !== $today['load'] => 'yellow',
                 default => 'green',
             },
             'lastSuccessAt' => null === $fetchedAt ? null : $this->time->format($fetchedAt),

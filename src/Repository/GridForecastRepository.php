@@ -48,6 +48,21 @@ class GridForecastRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    /**
+     * Whether any step of the range carries a solar value and whether any carries a load value.
+     *
+     * @return array{solar: bool, load: bool}
+     */
+    public function seriesBetween(DateTimeImmutable $from, DateTimeImmutable $to): array
+    {
+        $rows = $this->findBetweenOrdered($from, $to);
+
+        return [
+            'solar' => array_any($rows, static fn(GridForecast $row): bool => null !== $row->solarMw),
+            'load' => array_any($rows, static fn(GridForecast $row): bool => null !== $row->loadMw),
+        ];
+    }
+
     public function findLatestFetchedAt(): ?DateTimeImmutable
     {
         /** @var GridForecast|null $latest */

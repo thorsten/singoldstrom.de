@@ -275,7 +275,11 @@ Ein Commit pro logischer Änderung nach Conventional Commits, Tests jeweils im s
   Schlüssel ab.
 - Das Zählen im Abzug liegt in einer eigenen Klasse (`ComparisonCounter`), nicht im `MastrExtractor`.
 - Prognose: Zeitschritte ohne jeden Wert bekommen keine Zeile; der Zustand auf `/status` richtet sich nach dem Alter
-  des letzten Abrufs.
+  des letzten Abrufs. Liegt für heute nur eine der beiden Reihen vor, ist der Eintrag gelb. Vor dem ersten gelungenen
+  Abruf bleibt er „unbekannt“, auch wenn der Abruf dauerhaft scheitert.
+- Stichtag der Wasserkraft: Eine Einheit ohne Stilllegungsdatum zählt, außer sie ist heute endgültig stillgelegt
+  (seit wann, weiß niemand) oder nur geplant. Eine heute vorübergehend stillgelegte Einheit zählt für vergangene
+  Jahre weiter.
 - Karte „Sonnenstrom pro Kopf“: Der Satz zum Landkreis erscheint nur, wenn ein Landkreis in der Liste steht, und
   nennt die Zahl der Städte aus den Daten. `app.comparison.population_source` enthält nur den Namen des Landesamts,
   weil der Stichtag schon daneben steht.

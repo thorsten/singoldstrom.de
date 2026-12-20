@@ -241,4 +241,28 @@ final class SourceStatusTest extends WebTestCase
         static::mockTime('2026-12-18 10:16:00 UTC');
         static::assertSame('red', self::levels()['gridForecast']);
     }
+
+    /**
+     * One series may fail for good while the other keeps the fetch time fresh.
+     */
+    #[\PHPUnit\Framework\Attributes\TestWith([12000.0, null], 'load missing')]
+    #[\PHPUnit\Framework\Attributes\TestWith([null, 40000.0], 'solar missing')]
+    public function testGridForecastTurnsYellowWhenOneSeriesIsMissingToday(?float $solarMw, ?float $loadMw): void
+    {
+        static::mockTime(self::NOW);
+        static::bootKernel();
+        $em = static::getContainer()->get(\Doctrine\ORM\EntityManagerInterface::class);
+        static::assertInstanceOf(\Doctrine\ORM\EntityManagerInterface::class, $em);
+        $fetched = new \DateTimeImmutable('2026-12-17 10:15 UTC');
+        // Yesterday both series were there: that does not count for today
+        $old = new \App\Entity\GridForecast(new \DateTimeImmutable('2026-12-16 11:00 UTC'), $fetched);
+        $old->record(9000.0, 50000.0, $fetched);
+        $em->persist($old);
+        $row = new \App\Entity\GridForecast(new \DateTimeImmutable('2026-12-17 11:00 UTC'), $fetched);
+        $row->record($solarMw, $loadMw, $fetched);
+        $em->persist($row);
+        $em->flush();
+
+        static::assertSame('yellow', self::levels()['gridForecast']);
+    }
 }
