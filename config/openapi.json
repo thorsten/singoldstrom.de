@@ -1715,6 +1715,89 @@
         }
       }
     },
+    "/api/comparison": {
+      "get": {
+        "summary": "Vergleich: installierte PV-Leistung pro Einwohner in Schwabmünchen, den Nachbarstädten und im Landkreis",
+        "description": "Leistung als Summe je Gebiet aus dem Marktstammdatenregister (Stand importedAt), Einwohnerzahlen aus der amtlichen Statistik (Stand populationDate). kwpPerCapita = kwp ÷ population. Gebiete ohne Summe fehlen; vor dem ersten Import mit Summen ist areas leer. Es werden nur Summen veröffentlicht, keine einzelnen Anlagen.",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "areas": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "own": {
+                            "type": "boolean"
+                          },
+                          "kwp": {
+                            "type": "number"
+                          },
+                          "units": {
+                            "type": "integer"
+                          },
+                          "population": {
+                            "type": "integer"
+                          },
+                          "kwpPerCapita": {
+                            "type": "number"
+                          }
+                        }
+                      }
+                    },
+                    "populationDate": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "populationSource": {
+                      "type": "string"
+                    },
+                    "importedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date-time"
+                    }
+                  }
+                },
+                "example": {
+                  "areas": [
+                    {
+                      "name": "Schwabmünchen",
+                      "own": true,
+                      "kwp": 30512.4,
+                      "units": 1630,
+                      "population": 15512,
+                      "kwpPerCapita": 1.97
+                    },
+                    {
+                      "name": "Bobingen",
+                      "own": false,
+                      "kwp": 28210.0,
+                      "units": 1712,
+                      "population": 18108,
+                      "kwpPerCapita": 1.56
+                    }
+                  ],
+                  "populationDate": "2025-12-31",
+                  "populationSource": "Bayerisches Landesamt für Statistik",
+                  "importedAt": "2026-12-17T04:12:00+01:00"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/records": {
       "get": {
         "summary": "Rekorde: bester Tag, höchste Leistung, grüne Stunden",

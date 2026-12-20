@@ -32,6 +32,7 @@ final class MigrationsTest extends TestCase
         yield 'river flow' => ['CREATE TABLE river_flow'];
         yield 'generation unit fuel' => ['ALTER TABLE generation_unit ADD fuel'];
         yield 'grid forecast' => ['CREATE TABLE grid_forecast'];
+        yield 'comparison capacity' => ['CREATE TABLE comparison_capacity'];
     }
 
     #[DataProvider('statements')]

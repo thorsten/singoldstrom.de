@@ -23,7 +23,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 /**
  * Upserts the filtered MaStR data by MaStR number. Units missing from the payload are removed; hydropower and other
  * generation units only when the payload has the "hydroUnits" or "generationUnits" key at all (older extracts lack
- * them).
+ * them). The same holds for the sums of the comparison "kWp per inhabitant" under "comparison".
  * Aborts when the operating capacity deviates too much from the last import.
  */
 final readonly class MastrImporter
@@ -34,6 +34,7 @@ final readonly class MastrImporter
         private StorageUnitRepository $storageUnits,
         private HydroUnitImporter $hydroUnits,
         private GenerationUnitImporter $generationUnits,
+        private ComparisonImporter $comparison,
         private ImportRunRepository $importRuns,
         private EventDispatcherInterface $dispatcher,
         private EntitySynchronizer $synchronizer,
@@ -55,6 +56,7 @@ final readonly class MastrImporter
             [$pvRecords, $storageRecords] = $this->parse($payload);
             $hydroRecords = $this->hydroUnits->parse($payload);
             $generationRecords = $this->generationUnits->parse($payload);
+            $comparison = $this->comparison->parse($payload);
             $newKwp = array_sum(array_map(static fn(PvUnitRecord $record): float => $record->status->counts()
                 ? $record->grossKwp
                 : 0.0, $pvRecords));
@@ -66,6 +68,7 @@ final readonly class MastrImporter
             $changes = $this->store($pvRecords, $storageRecords, $previous);
             $this->hydroUnits->store($hydroRecords);
             $this->generationUnits->store($generationRecords);
+            $this->comparison->store($comparison);
 
             $run->succeed(
                 count($pvRecords)
