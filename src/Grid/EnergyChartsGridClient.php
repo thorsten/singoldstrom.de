@@ -8,8 +8,8 @@ use RuntimeException;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
- * Energy-Charts API (Fraunhofer ISE) for the page /netz: public net electricity generation of Germany and the grid
- * frequency. Neither answer carries a licence field (CC BY 4.0 per the Energy-Charts documentation).
+ * Energy-Charts API (Fraunhofer ISE) for the page /netz: public net electricity generation of Germany. The answer
+ * carries no licence field (CC BY 4.0 per the Energy-Charts documentation).
  */
 final readonly class EnergyChartsGridClient
 {

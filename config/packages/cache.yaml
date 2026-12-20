@@ -4,3 +4,6 @@ cache:
     pools:
         cache.monitoring:
             adapter: cache.adapter.filesystem
+        # Netzfrequenz von Energy-Charts: letzter Messwert und Wartezeit nach Fehlern (/api/grid/frequency)
+        cache.grid:
+            adapter: cache.adapter.filesystem

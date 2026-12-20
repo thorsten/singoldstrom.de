@@ -80,6 +80,18 @@ parameters:
     # Reihen, die keine Erzeugung sind
     app.grid.mix_ignored: ['Hydro pumped storage consumption', 'Cross border electricity trading', 'Load', 'Residual load', 'Renewable share of load', 'Renewable share of generation']
 
+    # Netzfrequenz: Messort bei Energy-Charts, Fenster und Zwischenspeicher in Sekunden
+    app.grid.frequency_region: 'DE-Freiburg'
+    app.grid.frequency_window_seconds: 300
+    app.grid.frequency_cache_seconds: 30
+    # So lange wird der letzte Wert weiter geliefert, wenn Energy-Charts nicht antwortet
+    app.grid.frequency_stale_seconds: 300
+    # Skala des Tachos (Hz) und markierte Bereiche (mHz Abweichung von 50 Hz)
+    app.grid.frequency_scale_min_hz: 49.8
+    app.grid.frequency_scale_max_hz: 50.2
+    app.grid.frequency_normal_mhz: 20
+    app.grid.frequency_full_reserve_mhz: 200
+
     # Marktwert des Sonnenstroms: Tage, deren Erzeugung zu weniger als diesem Anteil einen Preis hat, gelten als
     # unvollständig
     app.market.min_priced_share: 0.95

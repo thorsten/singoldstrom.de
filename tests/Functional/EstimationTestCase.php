@@ -7,6 +7,7 @@ namespace App\Tests\Functional;
 use App\Estimation\OpenMeteoClient;
 use App\Estimation\SatelliteIrradianceClient;
 use App\Grid\EnergyChartsClient;
+use App\Grid\EnergyChartsFrequencyClient;
 use App\Grid\EnergyChartsGridClient;
 use App\Import\MastrImporter;
 use App\Weather\WeatherClient;
@@ -169,6 +170,7 @@ abstract class EstimationTestCase extends WebTestCase
         $client ??= self::energyChartsResponses();
         static::getContainer()->set(EnergyChartsClient::class, new EnergyChartsClient($client));
         static::getContainer()->set(EnergyChartsGridClient::class, new EnergyChartsGridClient($client));
+        static::getContainer()->set(EnergyChartsFrequencyClient::class, new EnergyChartsFrequencyClient($client));
     }
 
     /** Satellite fixture: half the modelled irradiance (fog) until 10:30 UTC, the 10:45 scan is missing. */

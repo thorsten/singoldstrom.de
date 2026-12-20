@@ -8,6 +8,9 @@ use App\Entity\GridMix;
 use App\Entity\GridSignal;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Cache\CacheItemPoolInterface;
+use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpClient\Response\MockResponse;
 
 final class GridApiTest extends ApiTestCase
 {
@@ -160,5 +163,47 @@ final class GridApiTest extends ApiTestCase
 
         static::assertNull($data['timestamp']);
         static::assertSame([], $data['groups']);
+    }
+
+    public function testGridFrequencyFromEnergyCharts(): void
+    {
+        $this->world(withEstimates: false);
+        static::mockTime('2026-12-20 08:09:28 UTC');
+        self::clearGridCache();
+        self::mockEnergyCharts(new MockHttpClient(new MockResponse((string) file_get_contents(__DIR__
+        . '/../../Fixtures/energy-charts/frequency.json'))));
+
+        $data = $this->get('/api/grid/frequency');
+
+        static::assertResponseHeaderSame('Cache-Control', 'max-age=30, public');
+        static::assertSame(50.023, $data['hz']);
+        static::assertSame(23, $data['deviationMhz']);
+        static::assertSame(155, $data['ageSeconds']);
+        static::assertIsArray($data['scale']);
+        static::assertSame(49.8, $data['scale']['minHz']);
+        static::assertStringContainsString('Energy-Charts', (string) $data['attribution']);
+    }
+
+    public function testGridFrequencyUnavailable(): void
+    {
+        $this->world(withEstimates: false);
+        self::clearGridCache();
+        self::mockEnergyCharts(new MockHttpClient(new MockResponse('', ['http_code' => 500])));
+
+        $this->client->request('GET', '/api/grid/frequency');
+
+        static::assertResponseStatusCodeSame(503);
+        static::assertResponseHeaderSame('Cache-Control', 'no-store, private');
+        static::assertSame(
+            ['error' => 'frequency unavailable'],
+            json_decode((string) $this->client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR),
+        );
+    }
+
+    private static function clearGridCache(): void
+    {
+        $cache = static::getContainer()->get('cache.grid');
+        static::assertInstanceOf(CacheItemPoolInterface::class, $cache);
+        $cache->clear();
     }
 }

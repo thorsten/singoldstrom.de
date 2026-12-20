@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Controller\Api;
 
+use App\Grid\FrequencyProvider;
+use App\Grid\FrequencyUnavailableException;
 use App\Grid\PowerMixProvider;
 use App\Grid\PriceHistoryProvider;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\Cache;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -18,6 +21,7 @@ final readonly class GridController
     public function __construct(
         private PriceHistoryProvider $prices,
         private PowerMixProvider $mix,
+        private FrequencyProvider $frequency,
     ) {}
 
     #[Route('/api/grid/prices', name: 'api_grid_prices', methods: ['GET'])]
@@ -32,6 +36,26 @@ final readonly class GridController
     public function mix(): JsonResponse
     {
         return self::json($this->mix->mix());
+    }
+
+    /**
+     * Not cached as a whole: the provider keeps the reading for 30 seconds and the 503 must not stick.
+     */
+    #[Route('/api/grid/frequency', name: 'api_grid_frequency', methods: ['GET'])]
+    public function frequency(): JsonResponse
+    {
+        try {
+            $response = self::json($this->frequency->frequency());
+        } catch (FrequencyUnavailableException) {
+            $response = new JsonResponse(['error' => 'frequency unavailable'], Response::HTTP_SERVICE_UNAVAILABLE);
+            $response->headers->set('Cache-Control', 'no-store');
+
+            return $response;
+        }
+        $response->setPublic();
+        $response->setMaxAge(30);
+
+        return $response;
     }
 
     /**
