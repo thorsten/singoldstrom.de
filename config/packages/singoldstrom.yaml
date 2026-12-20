@@ -13,6 +13,19 @@ parameters:
     # Einwohner je Ortsteil für „kWp pro Kopf“ (optional, leer = nicht anzeigen)
     app.city.population: []
 
+    # Vergleich „kWp pro Einwohner“. Schlüssel mit acht Stellen = Gemeinde, mit fünf Stellen = Landkreis (Präfix des
+    # Gemeindeschlüssels). „own“ markiert die eigene Stadt. Leere Liste = kein Vergleich. Gezählt wird beim MaStR-Export
+    # die Leistung der Solaranlagen in Betrieb je Gebiet, nur als Summe.
+    # Einwohner: Stand 31.12.2025. VORLÄUFIG, vom Betreiber gegen den Bericht A1210C 202500 zu prüfen: Schwabmünchen aus
+    # einem Suchtreffer auf den Bericht, die anderen drei aus dem Wikipedia-Artikel „Landkreis Augsburg“ (20.12.2026)
+    app.comparison.population_date: '2025-12-31'
+    app.comparison.population_source: 'Bayerisches Landesamt für Statistik, Einwohnerzahlen am 31. Dezember 2025 (A1210C 202500)'
+    app.comparison.areas:
+        - { key: '09772200', name: 'Schwabmünchen', population: 15512, own: true }
+        - { key: '09772125', name: 'Bobingen', population: 18108 }
+        - { key: '09772163', name: 'Königsbrunn', population: 27847 }
+        - { key: '09772', name: 'Landkreis Augsburg', population: 263381 }
+
     # MaStR-Import: Abbruch, wenn die Gesamtleistung um mehr als diesen Anteil von der Vorwoche abweicht
     app.mastr.max_deviation: 0.2
     # Koordinaten nur für größere Anlagen übernehmen (kleine Anlagen gehören meist Privatpersonen)
@@ -242,6 +255,12 @@ parameters:
 when@test:
     parameters:
         app.mastr.municipal_operators: ['ABR900000000777', 'ABR900000000888']
+        # Runde Einwohnerzahlen, damit die Tests nicht an den vorläufigen echten hängen
+        app.comparison.areas:
+            - { key: '09772200', name: 'Schwabmünchen', population: 10000, own: true }
+            - { key: '09772125', name: 'Bobingen', population: 20000 }
+            - { key: '09772163', name: 'Königsbrunn', population: 30000 }
+            - { key: '09772', name: 'Landkreis Augsburg', population: 250000 }
         app.scenario.reference_file: '%kernel.project_dir%/tests/Fixtures/scenario/missing.json'
         app.scenario.wind.note: 'Testhinweis zum Windertrag.'
         app.review.directory: '%kernel.project_dir%/tests/Fixtures/review'

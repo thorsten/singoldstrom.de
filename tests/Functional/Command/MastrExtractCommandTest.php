@@ -53,6 +53,11 @@ final class MastrExtractCommandTest extends KernelTestCase
         static::assertCount(5, $data['generationUnits']);
         static::assertSame('09772200', $data['meta']['municipalityKey']);
         static::assertStringContainsString('Operating kWp', $tester->getDisplay());
+        // Sums for the comparison "kWp per inhabitant": written to the file and shown
+        static::assertSame(['09772200', '09772125', '09772163', '09772'], array_column($data['comparison'], 'key'));
+        static::assertSame(['key' => '09772125', 'kwp' => 10.0, 'units' => 1], $data['comparison'][1]);
+        static::assertMatchesRegularExpression('/Comparison 09772125\s+10,0 kWp in 1 units/', $tester->getDisplay());
+        static::assertMatchesRegularExpression('/Comparison 09772\s+808,1 kWp in 8 units/', $tester->getDisplay());
         // The test config lists ABR900000000888, which the fixture registers as a natural person
         static::assertStringContainsString('natural person', $tester->getDisplay());
         // One solar unit and three combined heat and power units of the municipal operator

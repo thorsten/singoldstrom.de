@@ -14,7 +14,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * EinheitenWasser.xml, EinheitenBiomasse.xml, EinheitenVerbrennung.xml, EinheitenWind.xml,
  * EinheitenGeothermieGrubengasDruckentspannung.xml and Marktakteure_*.xml (operator type; company names only for organisations).
  * Personal data (names of natural persons, operator numbers, unit names, streets) is never copied into the result;
- * unit names only for confirmed municipal operators.
+ * unit names only for confirmed municipal operators. For the areas of the comparison (neighbouring municipalities,
+ * the district) only the sum of the operating solar capacity is counted.
  */
 final readonly class MastrExtractor
 {
@@ -30,6 +31,7 @@ final readonly class MastrExtractor
         private HydroExtractor $hydroExtractor,
         private OperatorAssigner $operatorAssigner,
         private GenerationUnitExtractor $generationExtractor,
+        private ComparisonCounter $comparison,
         #[Autowire('%app.mastr.municipal_operators%')]
         private array $municipalOperators = [],
     ) {}
@@ -39,6 +41,7 @@ final readonly class MastrExtractor
         $catalog = $this->loadCatalog($directory);
         $mapper = $this->catalogMapper->withCatalog($catalog);
         $result = new ExtractResult();
+        $this->comparison->start($result);
 
         $municipal = $this->operators->confirmOrganisations($directory, $catalog, $this->municipalOperators, $result);
         $locationToPv = $this->extractSolar($directory, $mapper, $result, $municipal);
@@ -80,7 +83,7 @@ final readonly class MastrExtractor
     ): array {
         $locationToPv = [];
         foreach (XmlElementStream::files($directory, 'EinheitenSolar') as $file) {
-            foreach (XmlElementStream::read($file, 'EinheitSolar', $this->filter->mightMatch(...)) as $fields) {
+            foreach ($this->comparison->solarUnits($file, $this->filter, $mapper, $result) as $fields) {
                 $result->increment('solarScanned');
                 $match = $this->filter->classify($fields);
                 $result->increment(match ($match) {

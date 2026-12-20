@@ -30,6 +30,14 @@ final class ExtractResult
     public array $unclassifiedCarriers = [];
 
     /**
+     * Comparison "kWp per inhabitant": area key (app.comparison.areas) => gross capacity and number of the operating
+     * solar units. Sums only; no unit of another municipality is kept.
+     *
+     * @var array<string, array{kwp: float, units: int}>
+     */
+    public array $comparison = [];
+
+    /**
      * Internal while extracting, never serialised: unit number => operator MaStR number.
      *
      * @var array<string, string>
@@ -68,6 +76,12 @@ final class ExtractResult
         }
     }
 
+    public function addToComparison(string $areaKey, float $kwp): void
+    {
+        $current = $this->comparison[$areaKey] ?? ['kwp' => 0.0, 'units' => 0];
+        $this->comparison[$areaKey] = ['kwp' => $current['kwp'] + $kwp, 'units' => $current['units'] + 1];
+    }
+
     public function increment(string $key, int $by = 1): void
     {
         $current = $this->stats[$key] ?? 0;
@@ -77,7 +91,7 @@ final class ExtractResult
     /**
      * @param array<string, mixed> $meta
      *
-     * @return array{meta: array<string, mixed>, pvUnits: list<array<string, scalar|null>>, storageUnits: list<array<string, scalar|null>>, hydroUnits: list<array<string, scalar|null>>, generationUnits: list<array<string, scalar|null>>}
+     * @return array{meta: array<string, mixed>, pvUnits: list<array<string, scalar|null>>, storageUnits: list<array<string, scalar|null>>, hydroUnits: list<array<string, scalar|null>>, generationUnits: list<array<string, scalar|null>>, comparison: list<array{key: string, kwp: float, units: int}>}
      */
     public function toArray(array $meta): array
     {
@@ -92,6 +106,15 @@ final class ExtractResult
             'generationUnits' => array_map(
                 static fn(GenerationUnitRecord $unit): array => $unit->toArray(),
                 $this->generationUnits,
+            ),
+            'comparison' => array_map(
+                static fn(string $key, array $sum): array => [
+                    'key' => $key,
+                    'kwp' => round($sum['kwp'], 1),
+                    'units' => $sum['units'],
+                ],
+                array_map(strval(...), array_keys($this->comparison)),
+                array_values($this->comparison),
             ),
         ];
     }

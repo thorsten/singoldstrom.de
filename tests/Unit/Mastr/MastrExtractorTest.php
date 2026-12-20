@@ -11,6 +11,8 @@ use App\Enum\PvUsage;
 use App\Enum\TiltClass;
 use App\Enum\UnitStatus;
 use App\Mastr\CatalogMapper;
+use App\Mastr\ComparisonAreas;
+use App\Mastr\ComparisonCounter;
 use App\Mastr\DistrictResolver;
 use App\Mastr\GenerationUnitExtractor;
 use App\Mastr\HydroExtractor;
@@ -33,9 +35,12 @@ final class MastrExtractorTest extends TestCase
 
     /**
      * @param list<string> $municipalOperators
+     * @param list<array{key: string, name: string, population: int, own?: bool}> $areas
      */
-    public static function extractor(array $municipalOperators = []): MastrExtractor
-    {
+    public static function extractor(
+        array $municipalOperators = [],
+        array $areas = ComparisonAreasTest::AREAS,
+    ): MastrExtractor {
         $districts = new DistrictResolver('Schwabmünchen');
         $filter = new MunicipalityFilter('09772200', ['86830']);
 
@@ -51,6 +56,7 @@ final class MastrExtractorTest extends TestCase
                 'natural_gas',
                 'mineral_oil',
             ])),
+            new ComparisonCounter(new ComparisonAreas($areas)),
             $municipalOperators,
         );
     }
@@ -205,6 +211,7 @@ final class MastrExtractorTest extends TestCase
             'Katalogwerte',
             'EinheitenSolar_1',
             'EinheitenSolar_2',
+            'EinheitenSolar_3',
             'EinheitenStromSpeicher_1',
             'AnlagenStromSpeicher_1',
             'EinheitenWasser',
@@ -247,5 +254,49 @@ final class MastrExtractorTest extends TestCase
 
         static::assertSame([], $result->pvUnits);
         static::assertSame([], $result->storageUnits);
+    }
+
+    public function testCountsOperatingCapacityPerComparisonArea(): void
+    {
+        $result = self::extractor()->extract(self::FIXTURES);
+
+        // Own town by key only: 9.86 + 14.4 + 749.5 + 0.8 kWp; planned, decommissioned and the unit without key do not count
+        static::assertEqualsWithDelta(774.56, $result->comparison['09772200']['kwp'], 0.001);
+        static::assertSame(4, $result->comparison['09772200']['units']);
+        // Bobingen: one operating unit, the decommissioned one does not count
+        static::assertSame(['kwp' => 10.0, 'units' => 1], $result->comparison['09772125']);
+        // Configured, but no unit in the export
+        static::assertSame(['kwp' => 0.0, 'units' => 0], $result->comparison['09772163']);
+        // District: the town, Bobingen and the units of 09772130, 09772157 and 09772999
+        static::assertEqualsWithDelta(774.56 + 10.0 + 10.0 + 8.0 + 5.5, $result->comparison['09772']['kwp'], 0.001);
+        static::assertSame(8, $result->comparison['09772']['units']);
+    }
+
+    public function testComparisonSumsAreRoundedInTheOutput(): void
+    {
+        $payload = self::extractor()->extract(self::FIXTURES)->toArray([]);
+
+        static::assertSame(
+            [
+                ['key' => '09772200', 'kwp' => 774.6, 'units' => 4],
+                ['key' => '09772125', 'kwp' => 10.0, 'units' => 1],
+                ['key' => '09772163', 'kwp' => 0.0, 'units' => 0],
+                ['key' => '09772', 'kwp' => 808.1, 'units' => 8],
+            ],
+            $payload['comparison'],
+        );
+    }
+
+    public function testComparisonRowsTouchNeitherUnitsNorStatistics(): void
+    {
+        $with = self::extractor()->extract(self::FIXTURES);
+        $without = self::extractor(areas: [])->extract(self::FIXTURES);
+
+        static::assertSame($without->stats, $with->stats);
+        static::assertEquals($without->pvUnits, $with->pvUnits);
+        static::assertSame([], $without->comparison);
+        static::assertSame([], $without->toArray([])['comparison']);
+        // No unit of another municipality leaves the extract
+        static::assertStringNotContainsString('SEE9000000003', json_encode($with->toArray([]), JSON_THROW_ON_ERROR));
     }
 }

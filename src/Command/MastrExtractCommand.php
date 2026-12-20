@@ -99,6 +99,17 @@ final readonly class MastrExtractCommand
                 array_keys($result->stats),
                 $result->stats,
             ),
+            ...array_map(
+                static fn(int|string $key, array $sum): array => [
+                    'Comparison ' . $key => sprintf(
+                        '%s kWp in %d units',
+                        number_format($sum['kwp'], 1, ',', '.'),
+                        $sum['units'],
+                    ),
+                ],
+                array_keys($result->comparison),
+                array_values($result->comparison),
+            ),
         );
         if (
             ($result->stats['municipalOperatorIsPerson'] ?? 0) > 0
