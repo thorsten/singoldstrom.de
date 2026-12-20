@@ -1413,6 +1413,56 @@
         }
       }
     },
+    "/api/hydro": {
+      "get": {
+        "summary": "Wasserkraft live: geschätzte Leistung aller Wasserkraftanlagen aus den Abflusspegeln",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "calibrated": { "type": "boolean" },
+                    "nowKw": { "type": ["number", "null"] },
+                    "shareOfCapacity": { "type": ["number", "null"] },
+                    "consumptionShare": { "type": ["number", "null"] },
+                    "asOf": { "type": ["string", "null"] },
+                    "capacityKw": { "type": "number" },
+                    "units": { "type": "integer" },
+                    "gauges": { "type": "array" },
+                    "day": { "type": "object" },
+                    "assumptions": { "type": "object" }
+                  }
+                },
+                "example": {
+                  "calibrated": true,
+                  "nowKw": 1840.0,
+                  "shareOfCapacity": 0.667,
+                  "consumptionShare": 0.21,
+                  "asOf": "2026-12-20T11:30:00+01:00",
+                  "capacityKw": 2760.0,
+                  "units": 6,
+                  "gauges": [
+                    { "key": "tuerkheim", "name": "Türkheim", "river": "Wertach", "flowM3s": 8.33, "asOf": "2026-12-20T11:30:00+01:00" },
+                    { "key": "langerringen", "name": "Langerringen", "river": "Singold", "flowM3s": 0.862, "asOf": "2026-12-20T11:30:00+01:00" }
+                  ],
+                  "day": { "date": "2026-12-20", "points": [{ "time": "2026-12-20T00:00:00+01:00", "kw": 2100.0 }], "kwhSoFar": 22400.0 },
+                  "assumptions": {
+                    "fullLoadHours": 4132,
+                    "source": "Energienutzungsplan (bifa, 27.03.2025), Tabelle 29: 21.361 MWh/a bei 5.170 kW",
+                    "calibrationYears": 10,
+                    "maxAgeMinutes": 180,
+                    "gauges": [{ "key": "tuerkheim", "name": "Türkheim", "river": "Wertach", "designFlowM3s": 12.0 }]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/records": {
       "get": {
         "summary": "Rekorde: bester Tag, höchste Leistung, grüne Stunden",
