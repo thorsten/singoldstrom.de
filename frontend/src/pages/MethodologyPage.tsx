@@ -328,6 +328,13 @@ export function MethodologyPage() {
         Hochwasserabschaltungen bildet er nicht ab. Wir zeigen nur die Summe aller Anlagen. Die Wasserkraft zählt nicht in die
         Live-Werte und nicht in die Eigenversorgungsquote.
       </p>
+      <p data-testid="hydro-usage">
+        Mit dem Jahresertrag rechnen wir an drei Stellen weiter. Im <a href="/rueckblick">Jahresrückblick</a> steht er als eigene Zahl
+        neben dem Sonnenstrom, für die Anlagen, die am 31. Dezember des Jahres in Betrieb waren; Monatswerte gibt es dafür nicht. Im{' '}
+        <a href="/szenario">Gedankenspiel</a> geht er als gleichmäßiges Band ein: Jahresertrag geteilt durch 8.760 Stunden, in jeder
+        Stunde gleich viel. Das überschätzt trockene und unterschätzt nasse Zeiten. Und das vermiedene CO₂ rechnen wir wie beim
+        Sonnenstrom mit dem Emissionsfaktor des deutschen Strommix (siehe <a href="#co2">Vermiedenes CO₂</a>).
+      </p>
       <h2 id="strommix">Strommix der Stadt</h2>
       <p>
         Die Karte „Strommix der Stadt“ auf der Startseite zeigt alle Erzeugungsanlagen in Betrieb, die das Marktstammdatenregister

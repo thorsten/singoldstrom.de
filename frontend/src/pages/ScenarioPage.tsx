@@ -62,10 +62,14 @@ function ScenarioSliders({ data }: { data: Scenario }) {
   const deferredPv = useDeferredValue(pvPercent);
   const deferredStorage = useDeferredValue(storageMwh);
   const efficiency = data.assumptions.roundTripEfficiency;
+  // Wasserkraft: fest eingerechnet, ohne Regler
+  const hydroKw = data.current.hydroKw;
+  const sources = ['Sonne', ...(wind ? ['Wind'] : []), ...(hydroKw > 0 ? ['Wasserkraft'] : [])];
+  const sourceList = sources.length > 1 ? `${sources.slice(0, -1).join(', ')} und ${sources[sources.length - 1]}` : null;
 
   const today = useMemo(
-    () => simulate({ ...data, kwp: data.current.pvKwp, storageKwh: data.current.storageKwh, efficiency }),
-    [data, efficiency],
+    () => simulate({ ...data, kwp: data.current.pvKwp, storageKwh: data.current.storageKwh, efficiency, hydroKw }),
+    [data, efficiency, hydroKw],
   );
   const result = useMemo(
     () =>
@@ -75,8 +79,9 @@ function ScenarioSliders({ data }: { data: Scenario }) {
         storageKwh: data.current.storageKwh + deferredStorage * 1000,
         efficiency,
         windKw: (wind?.turbineKw ?? 0) * deferredTurbines,
+        hydroKw,
       }),
-    [data, deferredPv, deferredStorage, deferredTurbines, efficiency, wind],
+    [data, deferredPv, deferredStorage, deferredTurbines, efficiency, wind, hydroKw],
   );
   const preset =
     (pv: number, storage: number, windTurbines = 0) =>
@@ -156,8 +161,8 @@ function ScenarioSliders({ data }: { data: Scenario }) {
           <Figure
             label="Zeitgleich gedeckt"
             note={
-              wind
-                ? 'Anteil des Verbrauchs, der direkt oder aus dem Speicher mit eigenem Strom aus Sonne und Wind gedeckt wird'
+              sourceList
+                ? `Anteil des Verbrauchs, der direkt oder aus dem Speicher mit eigenem Strom aus ${sourceList} gedeckt wird`
                 : 'Anteil des Verbrauchs, der direkt oder aus dem Speicher mit Sonnenstrom gedeckt wird'
             }
             today={formatPercent(today.coveredShare)}
@@ -167,8 +172,8 @@ function ScenarioSliders({ data }: { data: Scenario }) {
           <Figure
             label="Bilanziell"
             note={
-              wind
-                ? 'Strom aus Sonne und Wind im Jahr geteilt durch den Jahresverbrauch; der Speicher ändert daran nichts'
+              sourceList
+                ? `Strom aus ${sourceList} im Jahr geteilt durch den Jahresverbrauch; der Speicher ändert daran nichts`
                 : 'Sonnenstrom im Jahr geteilt durch den Jahresverbrauch; der Speicher ändert daran nichts'
             }
             today={formatPercent(today.balanceShare)}
@@ -179,6 +184,12 @@ function ScenarioSliders({ data }: { data: Scenario }) {
         {turbines > 0 ? (
           <p className="mt-4 text-muted" data-testid="scenario-wind-yield">
             Erzeugung Wind im Jahr: {formatNumber(result.windMwh)} MWh, Sonne: {formatNumber(result.pvMwh)} MWh
+          </p>
+        ) : null}
+        {hydroKw > 0 ? (
+          <p className="mt-4 text-muted" data-testid="scenario-hydro">
+            Erzeugung Wasserkraft: {formatNumber(result.hydroMwh)} MWh. Wasserkraft ist als gleichmäßiges Band eingerechnet. In Wirklichkeit
+            schwankt sie mit dem Abfluss.
           </p>
         ) : null}
         <MonthBars result={result} />
@@ -194,6 +205,13 @@ function ScenarioSliders({ data }: { data: Scenario }) {
             und den BDEW-Lastprofilen.
           </li>
           <li>Zusätzliche PV-Anlagen sind so ausgerichtet wie die heutigen.</li>
+          {data.assumptions.hydro ? (
+            <li>
+              Die Wasserkraft der Stadt liefert in jeder Stunde gleich viel: ihre installierte Leistung mal{' '}
+              {formatNumber(data.assumptions.hydro.fullLoadHours)} Volllaststunden, verteilt auf das ganze Jahr. Trockene und nasse
+              Zeiten bildet das nicht ab.
+            </li>
+          ) : null}
           {wind ? (
             <li>
               Ein gedachtes Windrad hat {formatNumber(wind.turbineKw / 1000, 1)} MW Nennleistung und {formatNumber(wind.hubHeightM)} m

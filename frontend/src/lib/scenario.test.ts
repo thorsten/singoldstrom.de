@@ -57,4 +57,24 @@ describe('simulate', () => {
   it('reports monthly coverage', () => {
     expect(simulate({ ...base, kwp: 15, storageKwh: 0 }).monthlyCovered[0]).toBeCloseTo(0.5);
   });
+
+  it('adds hydropower as a constant band to every hour', () => {
+    const result = simulate({ year: 2025, pvPerKwp: [0, 0], consumptionKw: [10, 10], kwp: 0, storageKwh: 0, efficiency: 0.9, hydroKw: 4 });
+    expect(result.hydroMwh).toBeCloseTo(0.008);
+    expect(result.coveredShare).toBeCloseTo(0.4);
+    expect(result.balanceShare).toBeCloseTo(0.4);
+  });
+
+  it('is unchanged without hydropower', () => {
+    const input = { year: 2025, pvPerKwp: [1, 0], consumptionKw: [5, 5], kwp: 3, storageKwh: 0, efficiency: 0.9 };
+    expect(simulate({ ...input, hydroKw: 0 })).toEqual(simulate(input));
+    expect(simulate(input).hydroMwh).toBe(0);
+    expect(simulate(input).coveredShare).toBeCloseTo(0.3);
+  });
+
+  it('lets surplus hydropower charge the storage', () => {
+    const result = simulate({ year: 2025, pvPerKwp: [0, 0], consumptionKw: [0, 20], kwp: 0, storageKwh: 100, efficiency: 1, hydroKw: 10 });
+    // Stunde 1: 10 kWh gespeichert; Stunde 2: 10 direkt und 10 aus dem Speicher
+    expect(result.coveredShare).toBeCloseTo(1);
+  });
 });

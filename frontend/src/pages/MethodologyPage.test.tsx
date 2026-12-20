@@ -63,6 +63,7 @@ describe('MethodologyPage', () => {
     expect(assumptions).toHaveTextContent('Quelle: Energienutzungsplan (bifa, 27.03.2025), Tabelle 29');
     await waitFor(() => expect(assumptions).toHaveTextContent('Für 6 Anlagen mit zusammen 2.760 kW ergibt das rund 11.404 MWh im Jahr'));
     expect(screen.getByText(/Für die Wasserkraft zeigen wir keinen aktuellen Wert/)).toBeInTheDocument();
+    expect(screen.getByTestId('hydro-usage')).toHaveTextContent(/Jahresrückblick.*Gedankenspiel.*gleichmäßiges Band.*CO₂/);
     expect(screen.getByText(/nur über ein Formular von Hand/)).toBeInTheDocument();
     expect(screen.getByText(/für die Wasserkraft gibt es keine/)).toBeInTheDocument();
     expect(document.body.innerHTML).not.toContain('hnd.bayern.de');

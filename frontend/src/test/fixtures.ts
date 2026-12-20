@@ -89,6 +89,7 @@ export const hydro: Hydro = {
   capacityKw: 2760,
   annualMwh: 11404,
   consumptionShare: 0.1491,
+  co2Tonnes: 3923,
   assumptions: hydroAssumptions,
 };
 
@@ -277,7 +278,7 @@ export const scenario: Scenario = {
   year: 2025,
   pvPerKwp: [...SCENARIO_DAY_PV, ...SCENARIO_DAY_PV],
   consumptionKw: new Array<number>(48).fill(9000),
-  current: { pvKwp: 25_100, pvUnits: 2045, storageKwh: 26_000, storageUnits: 898 },
+  current: { pvKwp: 25_100, pvUnits: 2045, storageKwh: 26_000, storageUnits: 898, hydroKw: 1301.9 },
   // Wind weht in diesem Testjahr gleichmäßig, auch nachts
   windPerKw: new Array<number>(48).fill(0.3),
   assumptions: {
@@ -285,7 +286,15 @@ export const scenario: Scenario = {
     strategy: 'greedy',
     gridCharging: false,
     wind: { turbineKw: 5500, hubHeightM: 160, maxTurbines: 5, lossFactor: 0.85 },
+    hydro: { ...hydroAssumptions, constant: true },
   },
+};
+
+/** Stadt ohne Wasserkraft */
+export const scenarioWithoutHydro: Scenario = {
+  ...scenario,
+  current: { ...scenario.current, hydroKw: 0 },
+  assumptions: { ...scenario.assumptions, hydro: null },
 };
 
 /** Referenzjahr, das vor dem Wind gebaut wurde */
@@ -363,7 +372,8 @@ export const review: Review = {
   bestMonth: { month: '2025-06', energyMwh: 3900.1 },
   worstMonth: { month: '2025-12', energyMwh: 410.7 },
   buildout: { addedKwp: 3100.4, addedUnits: 310, addedStorageKwh: 2900.0, addedChargePoints: 8, balcony: { added: 120, addedKwp: 95.2 } },
-  co2: { tonnes: 9140.1, factorYear: 2025 },
+  hydro: { units: 6, capacityKw: 2760, annualMwh: 11404, fullLoadHours: 4132 },
+  co2: { tonnes: 9140.1, hydroTonnes: null, factorYear: 2025 },
   evShare: { from: { period: '2025-01-01', sharePercent: 2.9 }, to: { period: '2026-01-01', sharePercent: 4.1 } },
   source: 'Open-Meteo Archiv, Schätzung ohne Satellitenkorrektur',
 };

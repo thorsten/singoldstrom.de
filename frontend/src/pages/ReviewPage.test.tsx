@@ -42,13 +42,40 @@ describe('ReviewPage', () => {
     mockApi({
       '/api/review/2025': {
         ...review,
-        co2: { tonnes: 9140.1, factorYear: 2024 },
+        co2: { tonnes: 9140.1, hydroTonnes: null, factorYear: 2024 },
         evShare: { from: { period: '2025-01-01', sharePercent: 4.1 }, to: { period: '2026-01-01', sharePercent: 3.9 } },
       },
     });
     render(<App path="/rueckblick/2025" />);
     expect(await screen.findByText(/mit dem Faktor für 2024/)).toBeInTheDocument();
     expect(screen.getByText(/änderte sich von 4,1 % auf 3,9 %/)).toBeInTheDocument();
+  });
+
+  it('shows hydropower as its own expected yield and adds its CO₂', async () => {
+    mockApi({
+      '/api/review/2025': {
+        ...review,
+        hydro: { units: 6, capacityKw: 2760, annualMwh: 11404, fullLoadHours: 4132 },
+        co2: { tonnes: 9140.1, hydroTonnes: 3923, factorYear: 2025 },
+      },
+    });
+    render(<App path="/rueckblick/2025" />);
+    const line = await screen.findByTestId('review-hydro');
+    expect(line).toHaveTextContent('Wasserkraft: rund 11.404 MWh erwartet');
+    expect(line).toHaveTextContent('2.760 kW × 4.132 Volllaststunden');
+    expect(line).toHaveTextContent('keine Monatswerte');
+    // 9.140,1 t + 3.923 t
+    expect(screen.getByTestId('review-co2')).toHaveTextContent('Rund 13.063 t CO₂ vermieden, davon 3.923 t durch Wasserkraft');
+    // The headline stays the sun alone
+    expect(screen.getByText('26.570 MWh')).toBeInTheDocument();
+  });
+
+  it('shows no hydropower line without hydropower', async () => {
+    mockApi({ '/api/review/2025': { ...review, hydro: null, co2: { tonnes: 9140.1, hydroTonnes: null, factorYear: 2025 } } });
+    render(<App path="/rueckblick/2025" />);
+    expect(await screen.findByTestId('review-co2')).toHaveTextContent('Rund 9.140 t CO₂ vermieden.');
+    expect(screen.queryByTestId('review-hydro')).not.toBeInTheDocument();
+    expect(screen.queryByText(/davon/)).not.toBeInTheDocument();
   });
 
   it('explains a missing year and links the available ones', async () => {

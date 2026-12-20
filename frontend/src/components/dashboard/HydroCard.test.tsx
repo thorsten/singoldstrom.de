@@ -41,4 +41,17 @@ describe('HydroCard', () => {
 
     expect(container).toBeEmptyDOMElement();
   });
+
+  it('names the avoided CO₂ of a year as an estimate', () => {
+    render(<HydroCard data={hydro} />);
+
+    expect(screen.getByTestId('hydro-co2')).toHaveTextContent('vermeidet rund 3.923 t CO₂ im Jahr (geschätzt)');
+  });
+
+  it('shows no CO₂ without an emission factor', () => {
+    render(<HydroCard data={{ ...hydro, co2Tonnes: null }} />);
+
+    expect(screen.queryByTestId('hydro-co2')).not.toBeInTheDocument();
+    expect(screen.queryByText(/CO₂/)).not.toBeInTheDocument();
+  });
 });

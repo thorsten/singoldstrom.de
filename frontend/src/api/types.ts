@@ -200,13 +200,16 @@ export interface Scenario {
   consumptionKw: number[];
   /** Ertrag eines gedachten Windrads je kW Nennleistung und Stunde (kWh); null, wenn das Wetterjahr keinen Wind enthält */
   windPerKw: number[] | null;
-  current: { pvKwp: number; pvUnits: number; storageKwh: number; storageUnits: number };
+  /** hydroKw: erwarteter Jahresertrag der Wasserkraft als gleichmäßiges Band (kW), 0 ohne Anlagen */
+  current: { pvKwp: number; pvUnits: number; storageKwh: number; storageUnits: number; hydroKw: number };
   assumptions: {
     roundTripEfficiency: number;
     strategy: string;
     gridCharging: boolean;
     /** null, wenn das Wetterjahr keinen Wind enthält */
     wind: { turbineKw: number; hubHeightM: number; maxTurbines: number; lossFactor: number } | null;
+    /** null ohne Wasserkraftanlagen */
+    hydro: (HydroAssumptions & { constant: true }) | null;
   };
 }
 
@@ -388,8 +391,10 @@ export interface Review {
     addedChargePoints: number;
     balcony: { added: number; addedKwp: number | null };
   };
-  /** null, solange kein CO₂-Faktor konfiguriert ist */
-  co2: { tonnes: number; factorYear: number } | null;
+  /** Wasserkraftanlagen, die am 31.12. des Jahres in Betrieb waren, mit erwartetem Jahresertrag; null ohne Anlagen */
+  hydro: { units: number; capacityKw: number; annualMwh: number; fullLoadHours: number } | null;
+  /** null, solange kein CO₂-Faktor konfiguriert ist; tonnes zählt nur Sonnenstrom, hydroTonnes die Wasserkraft */
+  co2: { tonnes: number; hydroTonnes: number | null; factorYear: number } | null;
   /** null bei weniger als zwei KBA-Ständen im Jahr */
   evShare: { from: { period: string; sharePercent: number }; to: { period: string; sharePercent: number } } | null;
   source: string;
@@ -597,5 +602,7 @@ export interface Hydro {
   annualMwh: number;
   /** Anteil am Jahresstromverbrauch der Stadt (0–1) */
   consumptionShare: number | null;
+  /** vermiedenes CO₂ des Jahresertrags in Tonnen; null ohne Emissionsfaktor */
+  co2Tonnes: number | null;
   assumptions: HydroAssumptions;
 }

@@ -98,9 +98,20 @@ function ReviewYear({ year }: { year: number }) {
             {sentence}
           </p>
         ))}
+        {data.hydro ? (
+          <p className="mt-2" data-testid="review-hydro">
+            Wasserkraft: rund {formatNumber(data.hydro.annualMwh)} MWh erwartet ({formatNumber(data.hydro.capacityKw)} kW ×{' '}
+            {formatNumber(data.hydro.fullLoadHours)} Volllaststunden). Das ist ein langjähriger Mittelwert, keine Messung; für die
+            Wasserkraft gibt es keine Monatswerte.{' '}
+            <a className="underline" href="/methodik#wasserkraft">
+              So rechnen wir
+            </a>
+          </p>
+        ) : null}
         {data.co2 ? (
-          <p className="mt-2">
-            Rund {formatNumber(data.co2.tonnes)} t CO₂ vermieden
+          <p className="mt-2" data-testid="review-co2">
+            Rund {formatNumber(data.co2.tonnes + (data.co2.hydroTonnes ?? 0))} t CO₂ vermieden
+            {data.co2.hydroTonnes !== null ? `, davon ${formatNumber(data.co2.hydroTonnes)} t durch Wasserkraft` : ''}
             {data.co2.factorYear !== data.year ? ` (mit dem Faktor für ${data.co2.factorYear})` : ''}.
           </p>
         ) : null}

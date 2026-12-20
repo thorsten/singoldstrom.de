@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { App } from '../App';
-import { mockApi, scenarioWithoutWind } from '../test/fixtures';
+import { mockApi, scenario, scenarioWithoutHydro, scenarioWithoutWind } from '../test/fixtures';
 
 describe('ScenarioPage', () => {
   it('starts with today and reacts to the presets', async () => {
@@ -28,6 +28,34 @@ describe('ScenarioPage', () => {
     expect(screen.getByTestId('scenario-covered').textContent).toBe(before);
     expect(screen.getByText(/ein gemeinsamer Speicher/)).toBeInTheDocument();
     expect(screen.getByRole('table', { name: /Deckung je Monat/ })).toBeInTheDocument();
+  });
+
+  it('counts hydropower as a constant band and says so', async () => {
+    mockApi();
+    render(<App path="/szenario" />);
+
+    // 1.301,9 kW × 48 h = 62,5 MWh
+    const line = await screen.findByTestId('scenario-hydro');
+    expect(line).toHaveTextContent('Wasserkraft: 62 MWh');
+    expect(line).toHaveTextContent('Wasserkraft ist als gleichmäßiges Band eingerechnet. In Wirklichkeit schwankt sie mit dem Abfluss.');
+    expect(screen.getByText(/4\.132 Volllaststunden/)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Wasserkraft/)).not.toBeInTheDocument();
+  });
+
+  it('covers more with hydropower than without', async () => {
+    mockApi();
+    const withHydro = render(<App path="/szenario" />);
+    const covered = (await screen.findByTestId('today-covered')).textContent;
+    withHydro.unmount();
+
+    mockApi({ '/api/scenario': scenarioWithoutHydro });
+    render(<App path="/szenario" />);
+    const without = (await screen.findByTestId('today-covered')).textContent;
+
+    expect(scenario.current.hydroKw).toBeGreaterThan(0);
+    expect(without).not.toBe(covered);
+    expect(screen.queryByTestId('scenario-hydro')).not.toBeInTheDocument();
+    expect(screen.queryByText(/gleichmäßiges Band/)).not.toBeInTheDocument();
   });
 
   it('adds imagined wind turbines and says that there are none today', async () => {

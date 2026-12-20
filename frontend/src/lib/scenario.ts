@@ -10,6 +10,8 @@ export interface SimulationInput {
   windPerKw?: number[] | null;
   /** Nennleistung der gedachten Windräder in kW */
   windKw?: number;
+  /** Wasserkraft als gleichmäßiges Band in kW (erwarteter Jahresertrag ÷ 8.760 h) */
+  hydroKw?: number;
 }
 
 export interface SimulationResult {
@@ -17,6 +19,7 @@ export interface SimulationResult {
   coveredShare: number;
   pvMwh: number;
   windMwh: number;
+  hydroMwh: number;
   monthlyCovered: number[];
 }
 
@@ -24,7 +27,7 @@ const HOUR_MS = 3_600_000;
 
 /**
  * Stundenweise, gierig: Überschuss lädt, Defizit entlädt; kein Netzladen, Start leer, keine Leistungsgrenze.
- * Sonne und Wind zählen zusammen als eigene Erzeugung.
+ * Sonne, Wind und Wasserkraft zählen zusammen als eigene Erzeugung; die Wasserkraft liefert in jeder Stunde gleich viel.
  */
 export function simulate({
   year,
@@ -35,6 +38,7 @@ export function simulate({
   efficiency,
   windPerKw = null,
   windKw = 0,
+  hydroKw = 0,
 }: SimulationInput): SimulationResult {
   const oneWay = Math.sqrt(efficiency);
   const start = Date.UTC(year, 0, 1);
@@ -43,13 +47,14 @@ export function simulate({
   let soc = 0;
   let pvSum = 0;
   let windSum = 0;
+  let hydroSum = 0;
   let loadSum = 0;
   let coveredSum = 0;
 
   consumptionKw.forEach((load, hour) => {
     const pv = (pvPerKwp[hour] ?? 0) * kwp;
     const wind = (windPerKw?.[hour] ?? 0) * windKw;
-    const generation = pv + wind;
+    const generation = pv + wind + hydroKw;
     const direct = Math.min(generation, load);
     let covered = direct;
     if (generation > load) {
@@ -64,15 +69,17 @@ export function simulate({
     monthCovered[month] = (monthCovered[month] ?? 0) + covered;
     pvSum += pv;
     windSum += wind;
+    hydroSum += hydroKw;
     loadSum += load;
     coveredSum += covered;
   });
 
   return {
-    balanceShare: loadSum > 0 ? (pvSum + windSum) / loadSum : 0,
+    balanceShare: loadSum > 0 ? (pvSum + windSum + hydroSum) / loadSum : 0,
     coveredShare: loadSum > 0 ? coveredSum / loadSum : 0,
     pvMwh: pvSum / 1000,
     windMwh: windSum / 1000,
+    hydroMwh: hydroSum / 1000,
     monthlyCovered: monthCovered.map((value, month) => ((monthLoad[month] ?? 0) > 0 ? value / (monthLoad[month] ?? 1) : 0)),
   };
 }

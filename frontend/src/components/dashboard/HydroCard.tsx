@@ -30,6 +30,11 @@ export function HydroCard({ data }: { data: Hydro }) {
         Jahreswert, gerechnet mit {formatNumber(data.assumptions.fullLoadHours)} Volllaststunden. Wie viel die Wasserkraft gerade liefert,
         wissen wir nicht.
       </p>
+      {data.co2Tonnes === null ? null : (
+        <p className="mt-1 text-sm text-muted" data-testid="hydro-co2">
+          Das vermeidet rund {formatNumber(data.co2Tonnes)} t CO₂ im Jahr (geschätzt).
+        </p>
+      )}
     </section>
   );
 }
