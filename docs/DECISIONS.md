@@ -241,3 +241,76 @@ Dazu:
 - **`DataHealth` ignoriert Ausfälle des HND.** Die Datenlage der Seite hängt an Einstrahlung und Netzdaten. Ein
   Pegelausfall würde sonst die PV-Anzeige als gestört markieren; er zeigt sich auf `/status` („Abfluss (HND Bayern)“,
   gelb nach 180, rot nach 720 Minuten) und an der Kachel.
+
+## BHKW und KWK: Bestandsaufnahme (20.12.2026)
+
+Stand vor der Regel „Energieträger entscheidet“. Quelle: MaStR-Gesamtdatenexport vom 17.12.2026, AGS `09772200`,
+Dateien `EinheitenVerbrennung`, `EinheitenBiomasse`, `EinheitenWind`, `EinheitenGeothermieGrubengasDruckentspannung`,
+`EinheitenKernkraft`, dazu `AnlagenKwk`, `Katalogwerte` und `Marktakteure`. Noch keine Codeänderung.
+
+**Bestand:** 24 Einheiten, davon 20 in Betrieb (5.007,2 kW netto) und 4 endgültig stillgelegt. Kein Wind, keine
+Geothermie. Alle 24 haben eine KWK-Anlage in `AnlagenKwk`, keine ist ein Notstromaggregat. Technologie ist überall
+Verbrennungsmotor, außer bei einer stillgelegten Brennstoffzelle.
+
+| Energieträger (MaStR) | Hauptbrennstoff | Einheiten in Betrieb | kW netto |
+|---|---|---:|---:|
+| Erdgas | Erdgas, Erdölgas | 18 | 4.951,9 |
+| Biomasse | Klärgas | 1 | 50,0 |
+| andere Gase | Andere Gase | 1 | 5,3 |
+
+Einheiten von Organisationen mit öffentlichen Koordinaten (ab 30 kW), alle in Betrieb, alle KWK, Verbrennungsmotor:
+
+| MaStR-Nr. | Energieträger | kW netto | kW thermisch (KWK-Anlage) | Inbetriebnahme | Betreiber |
+|---|---|---:|---:|---|---|
+| SEE920736998726 | Erdgas | 1.999,0 | 2.213 | 01.01.2012 | OSRAM GmbH |
+| SEE904435853302 | Erdgas | 1.060,0 | 3.672 (gemeinsam mit der nächsten) | 23.12.2015 | Ritter GmbH |
+| SEE904449947691 | Erdgas | 939,0 | siehe oben | 23.12.2015 | Ritter GmbH |
+| SEE957629462132 | Erdgas | 600,0 | 658 | 06.10.2016 | OSRAM GmbH |
+| SEE912602230689 | Erdgas | 140,0 | 212 | 19.08.2020 | Wertachkliniken Bobingen und Schwabmünchen gKU |
+| SEE957375200446 | Erdgas | 100,0 | 167 | 16.05.2019 | Stadt Schwabmünchen (Freibad) |
+| SEE969827791273 | Biomasse (Klärgas), EEG | 50,0 | 100,2 | 18.06.2020 | Stadt Schwabmünchen (Kläranlage) |
+| SEE937213160859 | Erdgas | 49,2 | 83 | 14.01.2026 | Stadt Schwabmünchen (Hallenbad) |
+
+Die übrigen 12 Einheiten in Betrieb liegen unter 30 kW und haben keine öffentlichen Koordinaten:
+
+| Energieträger | kW netto | Inbetriebnahme | Betreiber |
+|---|---:|---|---|
+| Erdgas | 20,0 | 2014 | natürliche Person oder Personenbezug |
+| Erdgas | 7,5 | 2012 | natürliche Person oder Personenbezug |
+| Erdgas | 7,0 | 2023 | Erbengemeinschaft (im Register Organisation, Name enthält einen Familiennamen) |
+| andere Gase | 5,3 | 2000 | natürliche Person oder Personenbezug |
+| Erdgas | 4 × 4,7 | 2010, 2012, 2015, 2017 | vier Wohnungseigentümergemeinschaften (im Register Organisation) |
+| Erdgas | 2 × 4,7 | 2009, 2017 | natürliche Person oder Personenbezug |
+| Erdgas | 2 × 1,0 | 2012, 2017 | natürliche Person oder Personenbezug |
+
+Endgültig stillgelegt: andere Gase 40 kW (2009 bis 2020, Vorgänger des Klärgas-BHKW der Kläranlage), Erdgas 5,5 kW
+(2012 bis 2023), Erdgas 3 kW (2012 bis 2025), Erdgas-Brennstoffzelle 0,75 kW (2017 bis 2026).
+
+**Wo die Einheiten heute eingehen:**
+
+| Stelle | Heute | Anmerkung |
+|---|---|---|
+| Live-Schätzung (`/api/summary`, `/api/now`, Tageskurve) | nein | nur PV; Wasserkraft als eigene Größe |
+| Eigenversorgungsquote | nein | `ConsumptionProvider` rechnet nur mit der PV-Schätzung |
+| Vermiedenes CO₂ | nein | PV-Tageswerte × `app.co2.factor_g_per_kwh` |
+| Rekorde, Jahresrückblick | nein | `daily_generation` enthält nur PV |
+| Downloads (`DataExport`) | nein | Tageswerte, Ausbau, Segmente, E-Auto-Anteil |
+| „Was macht die Stadt selbst?“ | nein | `MunicipalProvider` kennt nur PV; Freibad, Hallenbad und Kläranlage fehlen |
+| Strommix der Stadt (`/api/mix`, Startseite, Kiosk) | **ja** | eine Gruppe `thermal` „Blockheizkraftwerke“, 20 Einheiten, 5.007,2 kW, zählt in `totalKw` und in die Anteile. Das Klärgas-BHKW steckt in derselben Gruppe wie Erdgas; Brennstoffe nur als Anzahl (18 Erdgas, 1 Biomasse, 1 andere Gase) |
+| Anlagenkarte (`/api/plants`) | **ja** | 7 Punkte in der Ebene „Blockheizkraftwerke“, 1 Punkt in „Biogas und Biomasse“ (Kläranlage); die 12 übrigen im Aggregat `generation` (70,0 kW) |
+
+Der Strommix heute: Sonne 25.137,5 kW (76,4 %), Wasserkraft 2.760 kW (8,4 %), Blockheizkraftwerke 5.007,2 kW (15,2 %).
+Fossile KWK geht also in keine Erzeugungs-, Quoten- oder CO₂-Zahl ein, drückt aber den Anteil von Sonne und Wasser am
+Strommix und ist dort nicht als fossil erkennbar.
+
+**Lücken für die Regel:**
+
+- `EnergyCarrier` kennt nur Biomasse, Erdgas, andere Gase, Wind und Sonstige; ob ein Träger erneuerbar ist, steht
+  nirgends, auch nicht in der Config. `thermal()` fasst alles außer Wind zusammen.
+- Der Hauptbrennstoff (Klärgas) wird nicht importiert. Für „erneuerbar“ reicht der Energieträger „Biomasse“, für die
+  Anzeige „Klärgas“ nicht.
+- „andere Gase“ steht weder auf der Liste der erneuerbaren noch der fossilen Träger. Betroffen ist eine private
+  Einheit mit 5,3 kW.
+- Ein unbekannter Energieträger wird beim Import nicht geloggt; `EinheitenVerbrennung` fällt still auf „Sonstige“.
+- Für WEG und Erbengemeinschaft speichert der Import den Betreibernamen (`operator_name`), weil das Register sie als
+  Organisation führt. Angezeigt wird er nirgends, da die Einheiten unter 30 kW liegen.
