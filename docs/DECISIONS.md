@@ -199,6 +199,19 @@ Entwurf: `docs/superpowers/specs/2026-12-20-scenario-wind-design.md`.
 - **Keine stille Kalibrierung:** Der Befehl `app:scenario:build-reference` gibt die Volllaststunden aus. Für die
   Region wären grob 1.800 bis 2.600 zu erwarten (Größenordnung, keine geprüfte Quelle). Liegt der Wert daneben,
   entscheidet der Betreiber über Exponent oder Abschlag.
+- **Ergebnis für 2025 und Einordnung (20.12.2026):** Das Modell ergibt 1.292 Volllaststunden, je Windrad rund
+  7,1 GWh im Jahr. **Entscheidung des Betreibers:** Parameter bleiben, kein Nachkalibrieren; `/methodik` nennt die Zahl
+  und ordnet sie ein (`app.scenario.wind.note`). Einordnung aus einer Websuche, die Seiten selbst waren aus der
+  Sandbox nicht abrufbar, vom Betreiber noch gegenzulesen:
+  - Energie-Atlas Bayern: rund 2.000 Volllaststunden als Planungswert für moderne Anlagen in Bayern (dort auf den
+    Bundesverband Windenergie gestützt), Bestand im Schnitt rund 1.500
+    (<https://www.energieatlas.bayern.de/thema_wind/windenergie_wissen/betrieb-technik-bau>).
+  - Landtags-Drucksache 18/25679: Regierungsbezirk Schwaben 2020 im Schnitt 1.680 Volllaststunden, alte und kleine
+    Anlagen eingeschlossen.
+  - 2025 war ein schwaches Windjahr: anemos-Ertragsindex 88,1 % für Deutschland (<https://www.anemos.de/Windreport.pdf>);
+    der DWD nennt das windärmste Frühjahr seit 1950.
+  - Folgerung: Auch für ein schwaches Jahr wären eher 1.700 bis 1.800 Stunden zu erwarten. Das Modell liegt rund ein
+    Viertel darunter, rechnet also vorsichtig. Die zuerst genannte Spanne von 1.800 bis 2.600 war am oberen Ende zu hoch.
 - **Wind bleibt optional:** Eine Referenzdatei ohne `windPerKw` ist gültig, dann fehlt der Regler. Schlägt der
   Wind-Abruf beim Bau fehl, entsteht die Datei ohne Wind; der Jahresrückblick hängt nicht am Wind.
 - **Nur im Gedankenspiel:** kein Wind in Live-Kachel, Tageskurve, Strommix der Stadt oder Jahresrückblick.
