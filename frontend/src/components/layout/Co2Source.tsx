@@ -11,9 +11,9 @@ export function Co2Source() {
 
   return (
     <li>
-      CO₂-Faktor:{' '}
+      <span className="font-semibold text-white">CO₂-Faktor:</span>{' '}
       {co2.url ? (
-        <a className="underline hover:text-white" href={co2.url}>
+        <a className="underline underline-offset-2 hover:text-white" href={co2.url}>
           {co2.source}
         </a>
       ) : (

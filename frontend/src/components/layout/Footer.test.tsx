@@ -69,14 +69,28 @@ describe('Footer', () => {
     expect(screen.getByText(/Einstrahlung und Temperatur/)).toBeInTheDocument();
   });
 
+  it('links the about and the methodology page separately', () => {
+    render(<Footer />);
+    expect(screen.getByRole('link', { name: 'Über das Projekt' })).toHaveAttribute('href', '/ueber');
+    expect(screen.getByRole('link', { name: 'Methodik' })).toHaveAttribute('href', '/methodik');
+  });
+
+  it('groups the links and keeps the legal pages', () => {
+    render(<Footer />);
+    for (const group of ['Entdecken', 'Projekt', 'Rechtliches', 'Quellen']) {
+      expect(screen.getByRole('heading', { name: group })).toBeInTheDocument();
+    }
+    expect(screen.getByRole('link', { name: 'Impressum' })).toHaveAttribute('href', '/impressum');
+    expect(screen.getByRole('link', { name: 'Datenschutz' })).toHaveAttribute('href', '/datenschutz');
+  });
+
   it('links the plant map', () => {
     render(<Footer />);
     expect(screen.getByRole('link', { name: 'Anlagenkarte' })).toHaveAttribute('href', '/karte');
   });
 
-  it('says that the code is open source and links the repository', () => {
+  it('leaves the source code link to the about page', () => {
     render(<Footer />);
-    expect(screen.getByText(/Der Quellcode ist Open Source \(MIT-Lizenz\)/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Quellcode auf GitHub' })).toHaveAttribute('href', 'https://github.com/thorsten/singoldstrom.de');
+    expect(screen.queryByRole('link', { name: 'Quellcode auf GitHub' })).not.toBeInTheDocument();
   });
 });
