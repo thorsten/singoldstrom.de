@@ -191,8 +191,8 @@ final class GridSignalUpdaterTest extends EstimationTestCase
         $em = self::em();
         $em->persist(
             new GridSignal(
-                new DateTimeImmutable('2026-12-10 10:00 UTC'),
-                new DateTimeImmutable('2026-12-10 09:00 UTC'),
+                new DateTimeImmutable('2026-11-10 10:00 UTC'),
+                new DateTimeImmutable('2026-11-10 09:00 UTC'),
             ),
         );
         $em->flush();
@@ -201,7 +201,102 @@ final class GridSignalUpdaterTest extends EstimationTestCase
         self::updater()->updateIfDue();
 
         static::assertNull(
-            self::repository()->findOneBy(['timestamp' => new DateTimeImmutable('2026-12-10 10:00 UTC')]),
+            self::repository()->findOneBy(['timestamp' => new DateTimeImmutable('2026-11-10 10:00 UTC')]),
         );
+    }
+
+    /**
+     * Prices for every day the request asks for (one value at noon UTC), everything else as in the fixture.
+     *
+     * @param list<string> $priceUrls
+     */
+    private static function historyClient(array &$priceUrls, bool $failHistory = false): MockHttpClient
+    {
+        return new MockHttpClient(static function (string $_method, string $url) use (
+            &$priceUrls,
+            $failHistory,
+        ): MockResponse {
+            if (!str_contains($url, EnergyChartsClient::PRICE_PATH)) {
+                return self::energyChartsResponse($url);
+            }
+            $priceUrls[] = $url;
+            if (1 === count($priceUrls)) {
+                return self::energyChartsResponse($url);
+            }
+            if ($failHistory) {
+                return new MockResponse('', ['http_code' => 503]);
+            }
+            static::assertSame(1, preg_match('/start=(\d{4}-\d{2}-\d{2}).*end=(\d{4}-\d{2}-\d{2})/', $url, $range));
+            $times = [];
+            $prices = [];
+            $end = new DateTimeImmutable($range[2] . ' 12:00 UTC');
+            for ($day = new DateTimeImmutable($range[1] . ' 12:00 UTC'); $day <= $end; $day = $day->modify('+1 day')) {
+                $times[] = $day->getTimestamp();
+                $prices[] = 90.0;
+            }
+
+            return new JsonMockResponse([
+                EnergyChartsClient::LICENSE_KEY => 'CC BY 4.0',
+                EnergyChartsClient::TIME_KEY => $times,
+                EnergyChartsClient::PRICE_KEY => $prices,
+            ]);
+        });
+    }
+
+    public function testLoadsMissingDaysOfThePriceHistoryInOneRequest(): void
+    {
+        static::mockTime(self::NOW);
+        static::bootKernel();
+        $priceUrls = [];
+        self::mockEnergyCharts(self::historyClient($priceUrls));
+
+        static::assertSame('grid signals updated', self::updater()->updateIfDue());
+
+        static::assertCount(2, $priceUrls);
+        static::assertStringContainsString('start=2026-11-16', $priceUrls[1]);
+        static::assertStringContainsString('end=2026-12-17', $priceUrls[1]);
+        $old = self::repository()->findOneBy(['timestamp' => new DateTimeImmutable('2026-11-20 12:00 UTC')]);
+        static::assertInstanceOf(GridSignal::class, $old);
+        static::assertSame(90.0, $old->priceEurMwh);
+    }
+
+    public function testDoesNotLoadTheHistoryWhenEveryDayHasPrices(): void
+    {
+        static::mockTime(self::NOW);
+        static::bootKernel();
+        $em = self::em();
+        for (
+            $day = new DateTimeImmutable('2026-11-17 12:00 UTC');
+            $day < new DateTimeImmutable('2026-12-17');
+            $day = $day->modify('+1 day')
+        ) {
+            $signal = new GridSignal($day, $day);
+            $signal->recordPrice(70.0, $day);
+            $em->persist($signal);
+        }
+        $em->flush();
+        $priceUrls = [];
+        self::mockEnergyCharts(self::historyClient($priceUrls));
+
+        self::updater()->updateIfDue();
+
+        static::assertCount(1, $priceUrls);
+    }
+
+    public function testAFailingHistoryRequestKeepsTheRegularUpdate(): void
+    {
+        static::mockTime(self::NOW);
+        static::bootKernel();
+        $priceUrls = [];
+        self::mockEnergyCharts(self::historyClient($priceUrls, failHistory: true));
+
+        static::assertSame(
+            'grid signals updated, price history failed: Energy-Charts HTTP 503 on /price',
+            self::updater()->updateIfDue(),
+        );
+
+        $signal = self::repository()->findOneBy(['timestamp' => new DateTimeImmutable('2026-12-17 11:00 UTC')]);
+        static::assertInstanceOf(GridSignal::class, $signal);
+        static::assertSame(60.0, $signal->priceEurMwh);
     }
 }

@@ -17,7 +17,8 @@ use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpClientExcep
 /**
  * Runs inside the 15-minute irradiance cron and fetches Energy-Charts only when due: no data yet, the last fetch is
  * older than refresh_hours, or it is after publish_hour and tomorrow has no price yet. Three requests per fetch; the
- * traffic light may fail on its own without losing prices and shares.
+ * traffic light may fail on its own without losing prices and shares. Days missing in the price history (heatmap on
+ * /netz) are loaded with one extra request, which may fail on its own as well.
  */
 final readonly class GridSignalUpdater
 {
@@ -34,6 +35,8 @@ final readonly class GridSignalUpdater
         private int $retentionDays,
         #[Autowire('%app.best_times.postal_code%')]
         private string $postalCode,
+        #[Autowire('%app.grid.price_history_days%')]
+        private int $historyDays,
     ) {}
 
     /**
@@ -50,10 +53,17 @@ final readonly class GridSignalUpdater
         } catch (HttpClientException|RuntimeException $exception) {
             return 'grid signals failed: ' . $exception->getMessage();
         }
-
-        return null === $trafficLightError
+        $message = null === $trafficLightError
             ? 'grid signals updated'
             : 'grid signals updated, traffic light failed: ' . $trafficLightError;
+
+        try {
+            $this->loadMissingHistory();
+        } catch (HttpClientException|RuntimeException $exception) {
+            $message .= ', price history failed: ' . $exception->getMessage();
+        }
+
+        return $message;
     }
 
     public function isDue(): bool
@@ -91,6 +101,45 @@ final readonly class GridSignalUpdater
             throw new RuntimeException('Energy-Charts returned no values');
         }
 
+        $now = $this->store($prices, $shares, $lights);
+        $this->signals->deleteBefore($now->modify(sprintf('-%d days', $this->retentionDays)));
+
+        return $trafficLightError;
+    }
+
+    /**
+     * One request for the whole window if any local day before today has no price at all.
+     */
+    private function loadMissingHistory(): void
+    {
+        $today = $this->time->today();
+        $first = $today->modify(sprintf('-%d days', $this->historyDays));
+        [$from] = $this->time->dayRange($first);
+        [$to] = $this->time->dayRange($today);
+        $priced = [];
+        foreach ($this->signals->findPricedBetween($from, $to) as $signal) {
+            $priced[$signal->timestamp->setTimezone($this->time->zone)->format('Y-m-d')] = true;
+        }
+        if (count($priced) >= $this->historyDays) {
+            return;
+        }
+
+        $prices = $this->client->prices($first->modify('-1 day'), $today);
+        if ([] !== $prices) {
+            $this->store($prices, [], []);
+        }
+    }
+
+    /**
+     * @param array<int, float> $prices
+     * @param array<int, float> $shares
+     * @param array<int, int> $lights
+     *
+     * @return DateTimeImmutable the fetch time written to the signals
+     */
+    private function store(array $prices, array $shares, array $lights): DateTimeImmutable
+    {
+        $timestamps = array_keys($prices + $shares + $lights);
         // Stored like every other timestamp: UTC wall time in a zone-less DATETIME column
         $now = $this->time->now()->setTimezone(new DateTimeZone('UTC'));
         $existing = $this->signals->findIndexedBetween(
@@ -117,8 +166,7 @@ final readonly class GridSignalUpdater
             }
         }
         $this->entityManager->flush();
-        $this->signals->deleteBefore($now->modify(sprintf('-%d days', $this->retentionDays)));
 
-        return $trafficLightError;
+        return $now;
     }
 }

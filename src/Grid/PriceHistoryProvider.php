@@ -1,0 +1,95 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Grid;
+
+use App\Api\LocalTime;
+use App\Market\MarketProvider;
+use App\Repository\GridSignalRepository;
+use DateTimeImmutable;
+use DateTimeZone;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+
+/**
+ * Day-ahead prices of the last days as 96 local quarter-hour slots per day, for the price heatmap on /netz.
+ */
+final readonly class PriceHistoryProvider
+{
+    public const int SLOTS_PER_DAY = 96;
+
+    public function __construct(
+        private GridSignalRepository $signals,
+        private LocalTime $time,
+        #[Autowire('%app.grid.price_history_days%')]
+        private int $days,
+    ) {}
+
+    /**
+     * @return array{unit: string, from: string, to: string, min: ?float, max: ?float, days: list<array{date: string, average: ?float, slots: list<?float>}>, attribution: string}
+     */
+    public function history(): array
+    {
+        $today = $this->time->today();
+        $first = $today->modify(sprintf('-%d days', $this->days - 1));
+        [$from] = $this->time->dayRange($first);
+        [, $to] = $this->time->dayRange($today);
+
+        $byDate = [];
+        foreach ($this->signals->findPricedBetween($from, $to) as $signal) {
+            $price = $signal->priceEurMwh;
+            if (null === $price) {
+                continue;
+            }
+            $byDate[$signal->timestamp->setTimezone($this->time->zone)->format('Y-m-d')][] = [
+                $signal->timestamp,
+                $price,
+            ];
+        }
+
+        $days = [];
+        $all = [];
+        for ($day = $today; $day >= $first; $day = $day->modify('-1 day')) {
+            $date = $day->format('Y-m-d');
+            $slots = self::slots($byDate[$date] ?? [], $this->time->zone);
+            $values = array_values(array_filter($slots, static fn(?float $value): bool => null !== $value));
+            $all = [...$all, ...$values];
+            $days[] = [
+                'date' => $date,
+                'average' => [] === $values ? null : round(array_sum($values) / count($values), 1),
+                'slots' => $slots,
+            ];
+        }
+
+        return [
+            'unit' => 'ct/kWh',
+            'from' => $first->format('Y-m-d'),
+            'to' => $today->format('Y-m-d'),
+            'min' => [] === $all ? null : min($all),
+            'max' => [] === $all ? null : max($all),
+            'days' => $days,
+            'attribution' => MarketProvider::ATTRIBUTION,
+        ];
+    }
+
+    /**
+     * Prices of one local day as 96 quarter-hour slots in ct/kWh. The hour missing in March stays null, the hour
+     * that happens twice in October gets the mean of both.
+     *
+     * @param list<array{DateTimeImmutable, float}> $prices time and €/MWh
+     *
+     * @return list<?float>
+     */
+    public static function slots(array $prices, DateTimeZone $zone): array
+    {
+        $buckets = array_fill(0, self::SLOTS_PER_DAY, []);
+        foreach ($prices as [$time, $price]) {
+            $local = $time->setTimezone($zone);
+            $buckets[((int) $local->format('G') * 4) + intdiv((int) $local->format('i'), 15)][] = $price;
+        }
+
+        return array_map(static fn(array $values): ?float => [] === $values
+            ? null
+            : round((array_sum($values) / count($values)) / 10, 1), $buckets);
+    }
+}
