@@ -50,6 +50,39 @@ final class PlantsApiTest extends WebTestCase
         static::assertIsArray($payload['storageUnits'][1]);
         $payload['storageUnits'][1] = [...$payload['storageUnits'][1], 'latitude' => 48.174, 'longitude' => 10.77];
 
+        $generation = static fn(
+            string $number,
+            string $carrier,
+            float $kw,
+            bool $organisation,
+            ?float $lat,
+            string $status = 'operating',
+        ): array => [
+            'mastrNumber' => $number,
+            'carrier' => $carrier,
+            'grossKw' => $kw,
+            'netKw' => $kw,
+            'commissionedAt' => '2015-03-01',
+            'decommissionedAt' => null,
+            'status' => $status,
+            'postalCode' => '86830',
+            'city' => 'Schwabmünchen',
+            'latitude' => $lat,
+            'longitude' => null === $lat ? null : 10.78,
+            'operatorOrganisation' => $organisation,
+            'operatorName' => $organisation ? 'Fiktiv Wärme GmbH' : null,
+        ];
+        // Organisation with coordinates: points. Private units (even with coordinates) and 506 (decommissioned): none.
+        $payload['generationUnits'] = [
+            $generation('SEE900000000501', 'biomass', 50.0, true, 48.181),
+            $generation('SEE900000000502', 'natural_gas', 600.0, true, 48.182),
+            $generation('SEE900000000503', 'natural_gas', 4.7, false, null),
+            $generation('SEE900000000504', 'natural_gas', 35.0, false, 48.183),
+            $generation('SEE900000000505', 'other_gas', 48.0, false, null),
+            $generation('SEE900000000506', 'natural_gas', 900.0, true, 48.184, 'decommissioned'),
+            $generation('SEE900000000601', 'wind', 2000.0, true, 48.185),
+        ];
+
         $importer = static::getContainer()->get(MastrImporter::class);
         static::assertInstanceOf(MastrImporter::class, $importer);
         static::assertTrue(MastrImporter::isSuccess($importer->import($payload, skipPlausibilityCheck: true)));
@@ -99,7 +132,16 @@ final class PlantsApiTest extends WebTestCase
         $ids = array_keys($byId);
         sort($ids);
         static::assertSame(
-            ['SEE900000000003', 'SEE900000000102', 'SEE900000000201', 'SEE900000000301', 'SEE900000000303'],
+            [
+                'SEE900000000003',
+                'SEE900000000102',
+                'SEE900000000201',
+                'SEE900000000301',
+                'SEE900000000303',
+                'SEE900000000501',
+                'SEE900000000502',
+                'SEE900000000601',
+            ],
             $ids,
         );
     }
@@ -134,8 +176,24 @@ final class PlantsApiTest extends WebTestCase
         static::assertSame('hydro', $byId['SEE900000000201']['properties']['kind']);
         static::assertSame('Stadt Musterstadt', $byId['SEE900000000201']['properties']['name']);
 
+        static::assertSame(
+            [
+                'kind' => 'biomass',
+                'kw' => 50.0,
+                'kwh' => null,
+                'commissioned' => '2015-03',
+                'name' => 'Fiktiv Wärme GmbH',
+                'municipal' => false,
+            ],
+            $byId['SEE900000000501']['properties'],
+        );
+        static::assertSame('thermal', $byId['SEE900000000502']['properties']['kind']);
+        static::assertSame('wind', $byId['SEE900000000601']['properties']['kind']);
+
         $body = (string) $this->client->getResponse()->getContent();
         static::assertStringNotContainsString('postalCode', $body);
+        static::assertStringNotContainsString('SEE900000000504', $body);
+        static::assertStringNotContainsString('carrier', $body);
         static::assertStringNotContainsString('SEE900000000302', $body);
     }
 
@@ -150,8 +208,36 @@ final class PlantsApiTest extends WebTestCase
                 'pv' => ['units' => 6, 'kw' => 86.3],
                 'storage' => ['units' => 2, 'kw' => 8.0, 'kwh' => 9.6],
                 'hydro' => ['units' => 1, 'kw' => 12.0],
+                // 503 (4.7), 504 (35), 505 (48): private combined heat and power units
+                'generation' => ['units' => 3, 'kw' => 87.7],
             ],
             $aggregate,
         );
+    }
+
+    public function testFewOtherGenerationUnitsAreCountedWithoutCapacity(): void
+    {
+        $this->world();
+        $payload = json_decode(
+            (string) file_get_contents(__DIR__ . '/../../Fixtures/mastr/mastr-schwabmuenchen.json'),
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        );
+        static::assertIsArray($payload);
+        $payload['generationUnits'] = [[
+            'mastrNumber' => 'SEE900000000504',
+            'carrier' => 'natural_gas',
+            'grossKw' => 35.0,
+            'netKw' => 35.0,
+            'status' => 'operating',
+            'latitude' => 48.183,
+            'longitude' => 10.78,
+        ]];
+        $importer = static::getContainer()->get(MastrImporter::class);
+        static::assertInstanceOf(MastrImporter::class, $importer);
+        static::assertTrue(MastrImporter::isSuccess($importer->import($payload, skipPlausibilityCheck: true)));
+
+        // One private unit: its capacity alone would describe a single household
+        static::assertSame(['units' => 1, 'kw' => null], $this->plants()['aggregate']['generation']);
     }
 }

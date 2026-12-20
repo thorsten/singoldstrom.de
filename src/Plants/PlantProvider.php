@@ -4,19 +4,23 @@ declare(strict_types=1);
 
 namespace App\Plants;
 
+use App\Entity\GenerationUnit;
 use App\Entity\HydroUnit;
 use App\Entity\PvUnit;
 use App\Entity\StorageUnit;
 use App\Enum\PvLocation;
 use App\Enum\UnitStatus;
+use App\Repository\GenerationUnitRepository;
 use App\Repository\HydroUnitRepository;
 use App\Repository\PvUnitRepository;
 use App\Repository\StorageUnitRepository;
 use DateTimeImmutable;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Plants for the map as GeoJSON. PlantVisibility decides per unit; only the fields allowed for a point leave the
- * backend, everything else in operation only adds to the city-wide aggregate.
+ * backend, everything else in operation only adds to the city-wide aggregate. Biomass, combined heat and power and wind
+ * are points only for organisations; the rest of them is one aggregate, without capacity below the minimum group size.
  *
  * @phpstan-type Plant array{
  *     id: string,
@@ -29,7 +33,7 @@ use DateTimeImmutable;
  *     name: ?string,
  *     municipal: bool
  * }
- * @phpstan-type Aggregate array{pv: array{units: int, kw: float}, storage: array{units: int, kw: float, kwh: float}, hydro: array{units: int, kw: float}}
+ * @phpstan-type Aggregate array{pv: array{units: int, kw: float}, storage: array{units: int, kw: float, kwh: float}, hydro: array{units: int, kw: float}, generation: array{units: int, kw: ?float}}
  */
 final readonly class PlantProvider
 {
@@ -38,6 +42,9 @@ final readonly class PlantProvider
         private StorageUnitRepository $storageUnits,
         private HydroUnitRepository $hydroUnits,
         private PlantVisibility $visibility,
+        private GenerationUnitRepository $generationUnits,
+        #[Autowire('%app.mastr.ticker_min_group%')]
+        private int $minGroup,
     ) {}
 
     /**
@@ -82,7 +89,12 @@ final readonly class PlantProvider
     private function collect(): array
     {
         $points = [];
-        $totals = ['pv' => [0, 0.0, 0.0], 'storage' => [0, 0.0, 0.0], 'hydro' => [0, 0.0, 0.0]];
+        $totals = [
+            'pv' => [0, 0.0, 0.0],
+            'storage' => [0, 0.0, 0.0],
+            'hydro' => [0, 0.0, 0.0],
+            'generation' => [0, 0.0, 0.0],
+        ];
         foreach ($this->units() as [$unit, $kind, $kw, $kwh, $municipal]) {
             $decision = $this->decide($unit, $kind);
             if ($decision->point) {
@@ -96,6 +108,7 @@ final readonly class PlantProvider
                 PlantKind::PvRoof, PlantKind::PvGround => 'pv',
                 PlantKind::Storage => 'storage',
                 PlantKind::Hydro => 'hydro',
+                PlantKind::Biomass, PlantKind::Thermal, PlantKind::Wind => 'generation',
             };
             $totals[$group] = [$totals[$group][0] + 1, $totals[$group][1] + $kw, $totals[$group][2] + ($kwh ?? 0.0)];
         }
@@ -111,12 +124,16 @@ final readonly class PlantProvider
                     'kwh' => round($totals['storage'][2], 1),
                 ],
                 'hydro' => ['units' => $totals['hydro'][0], 'kw' => round($totals['hydro'][1], 1)],
+                'generation' => [
+                    'units' => $totals['generation'][0],
+                    'kw' => $totals['generation'][0] < $this->minGroup ? null : round($totals['generation'][1], 1),
+                ],
             ],
         ];
     }
 
     /**
-     * @return list<array{PvUnit|StorageUnit|HydroUnit, PlantKind, float, ?float, bool}>
+     * @return list<array{PvUnit|StorageUnit|HydroUnit|GenerationUnit, PlantKind, float, ?float, bool}>
      */
     private function units(): array
     {
@@ -142,6 +159,13 @@ final readonly class PlantProvider
                 null,
                 false,
             ], $this->hydroUnits->findAll()),
+            ...array_map(static fn(GenerationUnit $unit): array => [
+                $unit,
+                PlantKind::ofCarrier($unit->carrier),
+                $unit->grossKw,
+                null,
+                false,
+            ], $this->generationUnits->findAll()),
         ];
     }
 
@@ -149,7 +173,7 @@ final readonly class PlantProvider
      * @return Plant
      */
     private function plant(
-        PvUnit|StorageUnit|HydroUnit $unit,
+        PvUnit|StorageUnit|HydroUnit|GenerationUnit $unit,
         PlantKind $kind,
         float $kw,
         ?float $kwh,
@@ -169,7 +193,7 @@ final readonly class PlantProvider
         ];
     }
 
-    private function decide(PvUnit|StorageUnit|HydroUnit $unit, PlantKind $kind): PlantDecision
+    private function decide(PvUnit|StorageUnit|HydroUnit|GenerationUnit $unit, PlantKind $kind): PlantDecision
     {
         return $this->visibility->decide(
             $kind,
