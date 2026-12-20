@@ -151,6 +151,11 @@ export interface Meta {
         ratedMs: number;
         cutOutMs: number;
         lossFactor: number;
+        /** Volllaststunden, die das Modell für das Referenzjahr ergibt; null ohne Wind im Referenzjahr */
+        fullLoadHours: number | null;
+        referenceYear: number | null;
+        /** Einordnung des Werts aus der Config */
+        note: string | null;
       };
     };
   };

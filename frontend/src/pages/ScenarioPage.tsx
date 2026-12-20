@@ -57,6 +57,7 @@ function ScenarioSliders({ data }: { data: Scenario }) {
   // Ohne Windreihe im Wetterjahr gibt es keinen Wind-Regler
   const wind = data.windPerKw === null ? null : data.assumptions.wind;
   const windMw = ((wind?.turbineKw ?? 0) * turbines) / 1000;
+  const windFullLoadHours = useMemo(() => (data.windPerKw ?? []).reduce((sum, value) => sum + value, 0), [data.windPerKw]);
   const deferredTurbines = useDeferredValue(turbines);
   const deferredPv = useDeferredValue(pvPercent);
   const deferredStorage = useDeferredValue(storageMwh);
@@ -197,8 +198,9 @@ function ScenarioSliders({ data }: { data: Scenario }) {
             <li>
               Ein gedachtes Windrad hat {formatNumber(wind.turbineKw / 1000, 1)} MW Nennleistung und {formatNumber(wind.hubHeightM)} m
               Nabenhöhe. Sein Ertrag folgt der stündlichen Windgeschwindigkeit aus dem Open-Meteo-Archiv und einer allgemeinen Kennlinie
-              einer Schwachwindanlage, abzüglich {formatPercent(1 - wind.lossFactor)} für Stillstand, Verluste und Abschaltungen. Das
-              Wettermodell kennt keine einzelnen Standorte; der Ertrag ist nur grob richtig. Mehr dazu in der{' '}
+              einer Schwachwindanlage, abzüglich {formatPercent(1 - wind.lossFactor)} für Stillstand, Verluste und Abschaltungen. Für{' '}
+              {data.year} ergibt das rund {formatNumber(windFullLoadHours)} Volllaststunden. Das Wettermodell kennt keine einzelnen
+              Standorte; der Ertrag ist nur grob richtig und eher vorsichtig. Mehr dazu in der{' '}
               <a href="/methodik">Methodik</a>.
             </li>
           ) : null}

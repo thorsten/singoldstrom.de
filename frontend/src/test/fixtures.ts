@@ -143,7 +143,19 @@ export const meta: Meta = {
     scenario: {
       roundTripEfficiency: 0.9,
       fallbackSpecificYield: 950,
-      wind: { turbineKw: 5500, hubHeightM: 160, maxTurbines: 5, shearExponent: 0.2, cutInMs: 3, ratedMs: 11, cutOutMs: 25, lossFactor: 0.85 },
+      wind: {
+        turbineKw: 5500,
+        hubHeightM: 160,
+        maxTurbines: 5,
+        shearExponent: 0.2,
+        cutInMs: 3,
+        ratedMs: 11,
+        cutOutMs: 25,
+        lossFactor: 0.85,
+        fullLoadHours: 1292,
+        referenceYear: 2025,
+        note: 'Das ist vorsichtig gerechnet.',
+      },
     },
   },
 };

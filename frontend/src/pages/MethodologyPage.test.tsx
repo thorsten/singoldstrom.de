@@ -95,6 +95,7 @@ describe('MethodologyPage', () => {
     expect(list).toHaveTextContent('Gedachtes Windrad: 5,5 MW Nennleistung, 160 m Nabenhöhe');
     expect(list).toHaveTextContent('Leistung ab 3 m/s, Nennleistung ab 11 m/s, Abschaltung ab 25 m/s');
     expect(list).toHaveTextContent('Pauschaler Abschlag: 15 %');
+    expect(list).toHaveTextContent('Für das Wetterjahr 2025 ergibt das Modell rund 1.292 Volllaststunden je Windrad. Das ist vorsichtig gerechnet.');
     expect(screen.getByText(/In Schwabmünchen steht kein Windrad/)).toBeInTheDocument();
     expect(screen.getByText(/keine Planungsgrundlage/)).toBeInTheDocument();
   });

@@ -134,6 +134,9 @@ parameters:
     app.scenario.wind.rated_ms: 11.0
     app.scenario.wind.cut_out_ms: 25.0
     app.scenario.wind.loss_factor: 0.85
+    # Einordnung der Volllaststunden, die das Modell für das Referenzjahr ergibt (steht auf /methodik hinter der Zahl).
+    # Gehört zum Referenzjahr: nach einem Neubau mit anderem Jahr anpassen oder auf null setzen
+    app.scenario.wind.note: 'Das ist vorsichtig gerechnet: Der Energie-Atlas Bayern nennt für moderne Anlagen in Bayern rund 2.000 Volllaststunden im Jahr, und 2025 war ein windschwaches Jahr. Gegen Messungen am Ort ist der Wert nicht geprüft.'
 
     # Umrechnungen unter der Live-Zahl: Energie je Einheit (kWh) mit Quelle; Texte im Frontend (lib/equivalents.ts)
     app.equivalents:
@@ -208,6 +211,7 @@ when@test:
     parameters:
         app.mastr.municipal_operators: ['ABR900000000777', 'ABR900000000888']
         app.scenario.reference_file: '%kernel.project_dir%/tests/Fixtures/scenario/missing.json'
+        app.scenario.wind.note: 'Testhinweis zum Windertrag.'
         app.review.directory: '%kernel.project_dir%/tests/Fixtures/review'
         app.review.generated_directory: '%kernel.cache_dir%/review'
         app.co2.factor_g_per_kwh: 400.0

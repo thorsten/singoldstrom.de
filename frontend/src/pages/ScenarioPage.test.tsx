@@ -48,7 +48,8 @@ describe('ScenarioPage', () => {
     expect(screen.getByTestId('scenario-covered').textContent).not.toBe(before);
     // 2 × 5.500 kW × 0,3 × 48 h = 158,4 MWh
     expect(screen.getByTestId('scenario-wind-yield')).toHaveTextContent('158 MWh');
-    expect(screen.getByText(/allgemeinen Kennlinie einer Schwachwindanlage/)).toBeInTheDocument();
+    // 48 Stunden × 0,3
+    expect(screen.getByText(/allgemeinen Kennlinie einer Schwachwindanlage/)).toHaveTextContent('rund 14 Volllaststunden');
   });
 
   it('has a preset for one wind turbine and resets it with today', async () => {

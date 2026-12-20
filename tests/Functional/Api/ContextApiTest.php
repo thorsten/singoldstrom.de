@@ -136,6 +136,32 @@ final class ContextApiTest extends ApiTestCase
         );
     }
 
+    public function testMetaNamesTheModelledFullLoadHoursOfTheReferenceYear(): void
+    {
+        $this->world(withEstimates: false);
+        $file = (string) tempnam(sys_get_temp_dir(), 'ref');
+        file_put_contents($file, json_encode([
+            'year' => 2025,
+            'pvPerKwp' => [0.0, 0.5, 0.1],
+            'consumptionKw' => [10.0, 12.0, 11.0],
+            'windPerKw' => [0.85, 0.0, 0.45],
+        ]));
+        static::getContainer()->set(ReferenceYear::class, new ReferenceYear($file));
+
+        try {
+            $data = $this->get('/api/meta');
+        } finally {
+            unlink($file);
+        }
+
+        static::assertIsArray($data['assumptions']);
+        static::assertIsArray($data['assumptions']['scenario']);
+        static::assertIsArray($data['assumptions']['scenario']['wind']);
+        static::assertSame(1.3, $data['assumptions']['scenario']['wind']['fullLoadHours']);
+        static::assertSame(2025, $data['assumptions']['scenario']['wind']['referenceYear']);
+        static::assertSame('Testhinweis zum Windertrag.', $data['assumptions']['scenario']['wind']['note']);
+    }
+
     public function testEvShareListsEveryConfiguredMunicipalityInOrder(): void
     {
         $this->world(withEstimates: false);
@@ -187,6 +213,10 @@ final class ContextApiTest extends ApiTestCase
                     'ratedMs' => 11.0,
                     'cutOutMs' => 25.0,
                     'lossFactor' => 0.85,
+                    // No reference year in the test world: nothing to say about the modelled yield
+                    'fullLoadHours' => null,
+                    'referenceYear' => null,
+                    'note' => null,
                 ],
             ],
             $data['assumptions']['scenario'],

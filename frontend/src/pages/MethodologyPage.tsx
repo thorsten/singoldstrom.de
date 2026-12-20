@@ -173,6 +173,13 @@ export function MethodologyPage() {
             {formatNumber(meta.data.assumptions.scenario.wind.cutOutMs)} m/s
           </li>
           <li>Pauschaler Abschlag: {formatPercent(1 - meta.data.assumptions.scenario.wind.lossFactor)}</li>
+          {meta.data.assumptions.scenario.wind.fullLoadHours !== null ? (
+            <li>
+              Für das Wetterjahr {meta.data.assumptions.scenario.wind.referenceYear} ergibt das Modell rund{' '}
+              {formatNumber(meta.data.assumptions.scenario.wind.fullLoadHours)} Volllaststunden je Windrad.
+              {meta.data.assumptions.scenario.wind.note ? ` ${meta.data.assumptions.scenario.wind.note}` : ''}
+            </li>
+          ) : null}
         </ul>
       ) : null}
 
