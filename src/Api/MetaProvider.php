@@ -7,6 +7,7 @@ namespace App\Api;
 use App\Entity\ImportRun;
 use App\Enum\ImportType;
 use App\Estimation\OrientationMapper;
+use App\Hydro\HydroConfig;
 use App\Repository\ImportRunRepository;
 use App\Repository\PvUnitRepository;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -22,6 +23,7 @@ final readonly class MetaProvider
         private OrientationMapper $mapper,
         private LocalTime $time,
         private ConsumptionMeta $consumption,
+        private HydroConfig $hydro,
         #[Autowire('%app.estimation.performance_ratio%')]
         private float $performanceRatio,
         #[Autowire('%app.estimation.fallback_azimuth%')]
@@ -116,6 +118,13 @@ final readonly class MetaProvider
                     'url' => 'https://www.kba.de',
                     'license' => 'Datenlizenz Deutschland – Namensnennung – Version 2.0',
                 ],
+                [
+                    'key' => 'hnd',
+                    'name' => 'Abfluss an Wertach und Singold (Pegel Türkheim und Langerringen)',
+                    'publisher' => 'Bayerisches Landesamt für Umwelt',
+                    'url' => 'https://www.hnd.bayern.de',
+                    'license' => $this->hydro->license,
+                ],
                 ...$this->consumption->sources(),
             ],
             'imports' => [
@@ -134,6 +143,7 @@ final readonly class MetaProvider
                 'fallbackShare' => $total > 0 ? round($fallback / $total, 4) : 0.0,
                 'location' => ['latitude' => $this->latitude, 'longitude' => $this->longitude],
                 'consumption' => $this->consumption->assumptions(),
+                'hydro' => $this->hydro->assumptions(),
                 'bestTimes' => [
                     'weightRenewable' => $this->bestTimesWeightRenewable,
                     'weightPrice' => $this->bestTimesWeightPrice,

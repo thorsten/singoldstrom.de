@@ -8,6 +8,7 @@ use App\Api\LocalTime;
 use App\Entity\ImportRun;
 use App\Enum\ImportStatus;
 use App\Enum\ImportType;
+use App\Hydro\HydroProvider;
 use App\Repository\GridMixRepository;
 use App\Repository\GridSignalRepository;
 use App\Repository\ImportRunRepository;
@@ -45,10 +46,15 @@ final readonly class SourceStatus
         private GridMixRepository $gridMixes,
         #[Autowire('%app.grid.mix_max_age_hours%')]
         private int $mixMaxAgeHours,
+        #[Autowire('%app.status.hydro_warn_minutes%')]
+        private int $hydroWarnMinutes,
+        #[Autowire('%app.status.hydro_error_minutes%')]
+        private int $hydroErrorMinutes,
+        private HydroProvider $hydro,
     ) {}
 
     /**
-     * @return list<array{key: string, label: string, level: string, lastSuccessAt: ?string, lastRunAt: ?string, lastRunOk: ?bool, dataUntil: ?string}>
+     * @return list<array{key: string, label: string, level: string, lastSuccessAt: ?string, lastRunAt: ?string, lastRunOk: ?bool, dataUntil: ?string, note?: ?string}>
      */
     public function sources(): array
     {
@@ -87,6 +93,7 @@ final readonly class SourceStatus
                 $this->weatherErrorMinutes * 60,
                 false,
             ),
+            $this->hydro(),
             $this->prices(),
             $this->powerMix(),
             $this->import(
@@ -136,6 +143,33 @@ final readonly class SourceStatus
             'lastRunAt' => null === $latest ? null : $this->time->format(self::at($latest) ?? $latest->startedAt),
             'lastRunOk' => $lastRunOk,
             'dataUntil' => null,
+        ];
+    }
+
+    /**
+     * A failed fetch is only a warning while the last success is recent: the card itself says when its data is too
+     * old. The note names operating hydropower units no gauge is assigned to.
+     *
+     * @return array{key: string, label: string, level: string, lastSuccessAt: ?string, lastRunAt: ?string, lastRunOk: ?bool, dataUntil: ?string, note: ?string}
+     */
+    private function hydro(): array
+    {
+        $unassigned = $this->hydro->unassignedUnits();
+
+        return [
+            ...$this->import(
+                'hydro',
+                'Abfluss (HND Bayern)',
+                ImportType::Hydro,
+                $this->hydroWarnMinutes * 60,
+                $this->hydroErrorMinutes * 60,
+                false,
+            ),
+            'note' => match (true) {
+                0 === $unassigned => null,
+                1 === $unassigned => '1 Wasserkraftanlage ist keinem Pegel zugeordnet und zählt nicht mit.',
+                default => $unassigned . ' Wasserkraftanlagen sind keinem Pegel zugeordnet und zählen nicht mit.',
+            },
         ];
     }
 

@@ -444,7 +444,7 @@
     "/api/mix": {
       "get": {
         "summary": "Strommix der Stadt: installierte Leistung nach Art der Erzeugung",
-        "description": "Gruppen mit weniger Anlagen als minGroup tragen nur ihre Anzahl (kw und share sind null). Brennstoffe werden nur gezählt. Nur die Sonne hat einen Live-Wert (solarNowKw).",
+        "description": "Gruppen mit weniger Anlagen als minGroup tragen nur ihre Anzahl (kw und share sind null). Brennstoffe werden nur gezählt. Sonne (solarNowKw) und Wasserkraft (hydroNowKw) haben einen Live-Wert.",
         "responses": {
           "200": {
             "description": "Erfolg",
@@ -460,6 +460,9 @@
                       "type": "array"
                     },
                     "solarNowKw": {
+                      "type": "number"
+                    },
+                    "hydroNowKw": {
                       "type": "number"
                     },
                     "solarNowShareOfCapacity": {
@@ -511,6 +514,7 @@
                     }
                   ],
                   "solarNowKw": 261.21,
+                  "hydroNowKw": 1840.0,
                   "solarNowShareOfCapacity": 0.335,
                   "minGroup": 3,
                   "asOf": "2026-12-17T12:07:00+01:00"

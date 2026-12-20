@@ -238,7 +238,7 @@ final class DashboardApiTest extends ApiTestCase
         static::assertSame('success', $data['imports']['mastr']['lastStatus']);
         static::assertSame('success', $data['imports']['irradiance']['lastStatus']);
         static::assertNull($data['imports']['charging']['lastRunAt']);
-        static::assertCount(9, $data['sources']);
+        static::assertCount(10, $data['sources']);
         static::assertContains('kba', array_column($data['sources'], 'key'));
         static::assertNull($data['imports']['evShare']['lastRunAt']);
         static::assertContains('energy-charts', array_column($data['sources'], 'key'));

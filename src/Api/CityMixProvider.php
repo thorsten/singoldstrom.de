@@ -9,6 +9,7 @@ use App\Entity\HydroUnit;
 use App\Entity\PvUnit;
 use App\Enum\EnergyCarrier;
 use App\Enum\ImportType;
+use App\Hydro\HydroProvider;
 use App\Plants\PlantKind;
 use App\Plants\PlantProvider;
 use App\Repository\GenerationEstimateRepository;
@@ -19,8 +20,8 @@ use App\Repository\PvUnitRepository;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Installed generation capacity of the city by kind (MaStR). Only solar has a live value; hydropower, wind and
- * combined heat and power are shown with their installed capacity. A kind with fewer units than the minimum group
+ * Installed generation capacity of the city by kind (MaStR). Solar and hydropower have a live value (hydropower:
+ * estimate from river gauges); wind and combined heat and power are shown with their installed capacity. A kind with fewer units than the minimum group
  * size shows its count only, so the capacity never points at a single operator. The same holds when the plant map
  * (/api/plants) shows so many units of a kind as single points that the total minus those points would leave fewer
  * units than the minimum group. Fuels are counted, never weighted.
@@ -45,13 +46,14 @@ final readonly class CityMixProvider
         private GenerationEstimateRepository $estimates,
         private ImportRunRepository $importRuns,
         private PlantProvider $plants,
+        private HydroProvider $hydro,
         private LocalTime $time,
         #[Autowire('%app.mastr.ticker_min_group%')]
         private int $minGroup,
     ) {}
 
     /**
-     * @return array{totalKw: float, groups: list<Group>, solarNowKw: ?float, solarNowShareOfCapacity: ?float, minGroup: int, asOf: ?string}
+     * @return array{totalKw: float, groups: list<Group>, solarNowKw: ?float, hydroNowKw: ?float, solarNowShareOfCapacity: ?float, minGroup: int, asOf: ?string}
      */
     public function mix(): array
     {
@@ -118,6 +120,7 @@ final readonly class CityMixProvider
             'totalKw' => round($totalKw, 1),
             'groups' => $groups,
             'solarNowKw' => $solarNowKw,
+            'hydroNowKw' => $this->hydro->nowKw(),
             'solarNowShareOfCapacity' =>
                 null === $solarNowKw || $solarKw <= 0.0 ? null : round($solarNowKw / $solarKw, 3),
             'minGroup' => $this->minGroup,
