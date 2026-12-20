@@ -10,7 +10,7 @@ describe('StatusPage', () => {
     expect(document.title).toBe('Status – Singoldstrom');
     const list = await screen.findByRole('list', { name: 'Datenquellen' });
     const items = within(list).getAllByRole('listitem');
-    expect(items).toHaveLength(4);
+    expect(items).toHaveLength(5);
     expect(within(items[0]!).getByText('Aktuell')).toBeInTheDocument();
     expect(within(items[1]!).getByText('Verzögert')).toBeInTheDocument();
     expect(within(items[1]!).getByText(/letzter Lauf fehlgeschlagen/)).toBeInTheDocument();

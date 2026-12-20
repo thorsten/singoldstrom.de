@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { CityMix, Now, OpenApiDocument, GridFrequency, GridMix, GridPrices, Balcony, PlantFeature, Plants, HeatPump, Review, ReviewYears, BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, StatusResponse, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
+import type { CityMix, Hydro, Now, OpenApiDocument, GridFrequency, GridMix, GridPrices, Balcony, PlantFeature, Plants, HeatPump, Review, ReviewYears, BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, StatusResponse, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
 
 const quarter = (day: string, index: number): string => {
   const minutes = index * 15;
@@ -79,6 +79,41 @@ export const segments: Segments = {
   ],
 };
 
+const hydroAssumptions: Hydro['assumptions'] = {
+  fullLoadHours: 4132,
+  source: 'Energienutzungsplan (bifa, 27.03.2025), Tabelle 29: 21.361 MWh/a bei 5.170 kW',
+  calibrationYears: 10,
+  maxAgeMinutes: 180,
+  gauges: [
+    { key: 'tuerkheim', name: 'Türkheim', river: 'Wertach', designFlowM3s: 12 },
+    { key: 'langerringen', name: 'Langerringen', river: 'Singold', designFlowM3s: 1.1 },
+  ],
+};
+
+export const hydro: Hydro = {
+  calibrated: true,
+  nowKw: 1840,
+  shareOfCapacity: 0.667,
+  consumptionShare: 0.21,
+  asOf: '2026-12-17T11:45:00+01:00',
+  capacityKw: 2760,
+  units: 6,
+  gauges: [
+    { key: 'tuerkheim', name: 'Türkheim', river: 'Wertach', flowM3s: 8.33, asOf: '2026-12-17T11:45:00+01:00' },
+    { key: 'langerringen', name: 'Langerringen', river: 'Singold', flowM3s: 0.862, asOf: '2026-12-17T11:45:00+01:00' },
+  ],
+  day: {
+    date: '2026-12-17',
+    points: [
+      { time: '2026-12-17T00:00:00+01:00', kw: 2100 },
+      { time: '2026-12-17T06:00:00+01:00', kw: 2000 },
+      { time: '2026-12-17T11:45:00+01:00', kw: 1840 },
+    ],
+    kwhSoFar: 22400,
+  },
+  assumptions: hydroAssumptions,
+};
+
 export const meta: Meta = {
   co2: { gramsPerKwh: 400, year: 2024, source: 'Umweltbundesamt, Strommix', url: 'https://www.umweltbundesamt.de' },
   equivalents: [
@@ -129,6 +164,7 @@ export const meta: Meta = {
     greenThreshold: 0.6,
     fallbackShare: 0.028,
     location: { latitude: 48.1789, longitude: 10.7578 },
+    hydro: hydroAssumptions,
     consumption: {
       householdsMwh: 17_300,
       commercialMwh: 56_800,
@@ -313,6 +349,16 @@ export const status: StatusResponse = {
     { key: 'irradiance', label: 'Einstrahlung (Open-Meteo)', level: 'yellow', lastSuccessAt: '2026-12-17T11:20:00+01:00', lastRunAt: '2026-12-17T11:45:00+01:00', lastRunOk: false, dataUntil: null },
     { key: 'evShare', label: 'E-Auto-Anteil (Kraftfahrt-Bundesamt)', level: 'red', lastSuccessAt: null, lastRunAt: '2026-12-05T04:37:00+01:00', lastRunOk: false, dataUntil: null },
     { key: 'prices', label: 'Strompreise und Erneuerbaren-Anteil (Energy-Charts)', level: 'unknown', lastSuccessAt: null, lastRunAt: null, lastRunOk: null, dataUntil: null },
+    {
+      key: 'hydro',
+      label: 'Abfluss (HND Bayern)',
+      level: 'green',
+      lastSuccessAt: '2026-12-17T11:46:00+01:00',
+      lastRunAt: '2026-12-17T11:46:00+01:00',
+      lastRunOk: true,
+      dataUntil: null,
+      note: '1 Wasserkraftanlage ist keinem Pegel zugeordnet und zählt nicht mit.',
+    },
   ],
 };
 
@@ -423,6 +469,7 @@ export const cityMix: CityMix = {
   ],
   solarNowKw: 3525,
   solarNowShareOfCapacity: 0.15,
+  hydroNowKw: 1840,
   minGroup: 3,
   asOf: '2026-12-17T20:56:00+01:00',
 };
@@ -484,6 +531,7 @@ export const API: Record<string, unknown> = {
   '/api/now': now,
   '/api/openapi.json': openApi,
   '/api/heat-pump': heatPump,
+  '/api/hydro': hydro,
   '/api/review': reviewYears,
   '/api/review/2025': review,
   '/api/review/2024': { ...review, year: 2024, previousYear: null, co2: null, evShare: null },
