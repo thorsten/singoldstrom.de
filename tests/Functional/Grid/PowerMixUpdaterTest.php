@@ -68,6 +68,19 @@ final class PowerMixUpdaterTest extends EstimationTestCase
         static::assertEquals(new DateTimeImmutable(self::FETCHED), self::repository()->findLatestFetchedAt());
     }
 
+    public function testAsksForTheLastHoursAcrossMidnight(): void
+    {
+        // 00:20 in Germany: the current day has no complete step yet, the newest ones belong to yesterday
+        static::mockTime('2026-12-20 23:20:00 UTC');
+        static::bootKernel();
+        $urls = [];
+        self::mock('public_power.json', $urls);
+
+        self::updater()->updateIfDue();
+
+        static::assertStringContainsString('start=2026-12-20T17:20Z&end=2026-12-20T23:20Z', $urls[0]);
+    }
+
     public function testSkipsStepsWithMissingSeries(): void
     {
         static::mockTime(self::FETCHED);

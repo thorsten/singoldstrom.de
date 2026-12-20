@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Grid;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use RuntimeException;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
@@ -22,14 +24,20 @@ final readonly class EnergyChartsGridClient
     ) {}
 
     /**
-     * Net public electricity generation of Germany for the current day in 15-minute steps (MW). Besides the
-     * production types the answer carries load, trading and shares; the newest steps may be null.
+     * Net public electricity generation of Germany in 15-minute steps (MW). Besides the production types the
+     * answer carries load, trading and shares; the newest steps may be null. Without start and end the API answers
+     * with the current day only, which has no complete step in the first hours after midnight.
      *
      * @return array{times: list<int>, series: array<string, list<?float>>}
      */
-    public function publicPower(): array
+    public function publicPower(DateTimeImmutable $from, DateTimeImmutable $to): array
     {
-        $data = new EnergyChartsRequest($this->httpClient)->get(self::POWER_PATH, ['country' => 'de']);
+        $utc = new DateTimeZone('UTC');
+        $data = new EnergyChartsRequest($this->httpClient)->get(self::POWER_PATH, [
+            'country' => 'de',
+            'start' => $from->setTimezone($utc)->format('Y-m-d\TH:i\Z'),
+            'end' => $to->setTimezone($utc)->format('Y-m-d\TH:i\Z'),
+        ]);
         $times = $data[self::TIME_KEY] ?? null;
         $types = $data[self::POWER_KEY] ?? null;
         if (!is_array($times) || !is_array($types) || [] === $times) {

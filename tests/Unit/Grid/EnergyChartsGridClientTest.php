@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Grid;
 
 use App\Grid\EnergyChartsGridClient;
+use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -25,9 +26,16 @@ final class EnergyChartsGridClientTest extends TestCase
             return new MockResponse((string) file_get_contents(self::FIXTURES . 'public_power.json'));
         });
 
-        $power = new EnergyChartsGridClient($client)->publicPower();
+        $power = new EnergyChartsGridClient($client)->publicPower(
+            new DateTimeImmutable('2026-12-20 23:20 UTC'),
+            new DateTimeImmutable('2026-12-21 05:20 UTC'),
+        );
 
-        static::assertStringContainsString('/public_power?country=de', $urls[0]);
+        // An explicit window: without it the API answers with the current day only, which is empty after midnight
+        static::assertStringContainsString(
+            '/public_power?country=de&start=2026-12-20T23:20Z&end=2026-12-21T05:20Z',
+            $urls[0],
+        );
         static::assertCount(31, $power['times']);
         static::assertCount(21, $power['series']);
         static::assertSame(10813.6, $power['series']['Wind onshore'][30]);
@@ -39,7 +47,10 @@ final class EnergyChartsGridClientTest extends TestCase
         $client = new MockHttpClient(new MockResponse((string) file_get_contents(self::FIXTURES
         . 'public_power_trailing_nulls.json')));
 
-        $power = new EnergyChartsGridClient($client)->publicPower();
+        $power = new EnergyChartsGridClient($client)->publicPower(
+            new DateTimeImmutable('2026-12-20 23:20 UTC'),
+            new DateTimeImmutable('2026-12-21 05:20 UTC'),
+        );
 
         static::assertNull($power['series']['Solar'][30]);
         static::assertNull($power['series']['Fossil gas'][29]);
@@ -50,7 +61,10 @@ final class EnergyChartsGridClientTest extends TestCase
         $client = new MockHttpClient(new JsonMockResponse([EnergyChartsGridClient::TIME_KEY => [1_766_052_000]]));
 
         $this->expectException(RuntimeException::class);
-        new EnergyChartsGridClient($client)->publicPower();
+        new EnergyChartsGridClient($client)->publicPower(
+            new DateTimeImmutable('2026-12-20 23:20 UTC'),
+            new DateTimeImmutable('2026-12-21 05:20 UTC'),
+        );
     }
 
     public function testRejectsPublicPowerSeriesOfTheWrongLength(): void
@@ -61,6 +75,9 @@ final class EnergyChartsGridClientTest extends TestCase
         ]));
 
         $this->expectException(RuntimeException::class);
-        new EnergyChartsGridClient($client)->publicPower();
+        new EnergyChartsGridClient($client)->publicPower(
+            new DateTimeImmutable('2026-12-20 23:20 UTC'),
+            new DateTimeImmutable('2026-12-21 05:20 UTC'),
+        );
     }
 }

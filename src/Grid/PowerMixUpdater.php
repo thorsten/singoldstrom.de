@@ -23,6 +23,9 @@ final readonly class PowerMixUpdater
     private const string LOAD = 'Load';
     private const int RETENTION_DAYS = 2;
 
+    /** The newest complete step is one to two hours old; the window has to reach across midnight */
+    private const int WINDOW_HOURS = 6;
+
     public function __construct(
         private GridMixRepository $mixes,
         private EnergyChartsGridClient $client,
@@ -55,7 +58,11 @@ final readonly class PowerMixUpdater
 
     private function update(): void
     {
-        $power = $this->client->publicPower();
+        $requestedAt = $this->time->now();
+        $power = $this->client->publicPower(
+            $requestedAt->modify(sprintf('-%d hours', self::WINDOW_HOURS)),
+            $requestedAt,
+        );
         $times = $power['times'];
         // Stored like every other timestamp: UTC wall time in a zone-less DATETIME column
         $now = $this->time->now()->setTimezone(new DateTimeZone('UTC'));
