@@ -28,8 +28,6 @@ parameters:
     # Betreiber, die im MaStR als Organisation geführt sind, deren Name aber Namen von Personen enthält: Ihre Einheiten
     # erscheinen nie als Punkt, nur im Aggregat. Teilstrings des Namens, ohne Groß-/Kleinschreibung (Prüfung am 19.12.2026)
     app.plants.excluded_operator_names: ['Herr Mustermann', 'Erika Muster und Max Beispiel', 'Erika & Max Mustermann', 'Muster und Beispiel']
-    # Link auf die Einheit: öffentliche Einheitenübersicht, gefiltert nach der MaStR-Nummer ({number}); einmal im Browser prüfen
-    app.plants.mastr_unit_url: 'https://www.marktstammdatenregister.de/MaStR/Einheit/Einheiten/ErweiterteOeffentlicheEinheitenuebersicht?filter=MaStR-Nr.~eq~%%27{number}%%27'
 
     # Ertragsschätzung
     app.estimation.performance_ratio: 0.80

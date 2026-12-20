@@ -132,6 +132,7 @@ Geprüft am 19.12.2026 am Gesamtdatenexport vom 17.12.2026 (Gemeindeschlüssel `
   Freifläche erscheint erst nach ihrer Inbetriebnahme.
 - **Wasserkraft:** Im MaStR stehen 6 Einheiten. Der Energienutzungsplan nennt 8 (Stand 2022). 2 der 6 gehören
   natürlichen Personen und haben keine Koordinaten.
-- **Link zur Einheit:** Der Export enthält keine interne Einheiten-ID für die Detailseite. Der Link geht deshalb
-  auf die öffentliche Einheitenübersicht, gefiltert nach der MaStR-Nummer. Die URL-Vorlage steht in der Config
-  und muss einmal im Browser geprüft werden, denn die Sandbox erreicht marktstammdatenregister.de nicht.
+- **Kein Link zur Einheit:** Die Detailseite im MaStR (`/MaStR/Einheit/Detail/IndexOeffentlich/{id}`) braucht eine
+  interne ID, die der Export nicht enthält. Ein Filter der öffentlichen Einheitenübersicht nach der MaStR-Nummer
+  liefert eine leere Liste, auch von Hand im Browser (geprüft am 20.12.2026). Das Popup zeigt deshalb nur die
+  MaStR-Nummer als Text, ohne Link (Entscheidung des Betreibers).

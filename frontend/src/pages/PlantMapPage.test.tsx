@@ -55,10 +55,8 @@ describe('PlantMapPage', () => {
     expect(storage).toHaveTextContent('Batteriespeicher');
     expect(storage).toHaveTextContent('500 kWh nutzbar');
     expect(storage).toHaveTextContent('250 kW');
-    const unitLink = within(storage).getByRole('link', { name: /Marktstammdatenregister/ });
-    expect(unitLink).toHaveAttribute('href', plants.features[3]?.properties.unitUrl);
-    expect(unitLink).toHaveAttribute('target', '_blank');
-    expect(unitLink).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(storage).toHaveTextContent(`MaStR-Nr. ${plants.features[3]?.id}`);
+    expect(within(storage).queryByRole('link')).toBeNull();
   });
 
   it('switches layers on and off', async () => {

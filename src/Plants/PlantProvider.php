@@ -13,7 +13,6 @@ use App\Repository\HydroUnitRepository;
 use App\Repository\PvUnitRepository;
 use App\Repository\StorageUnitRepository;
 use DateTimeImmutable;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Plants for the map as GeoJSON. PlantVisibility decides per unit; only the fields allowed for a point leave the
@@ -39,12 +38,10 @@ final readonly class PlantProvider
         private StorageUnitRepository $storageUnits,
         private HydroUnitRepository $hydroUnits,
         private PlantVisibility $visibility,
-        #[Autowire('%app.plants.mastr_unit_url%')]
-        private string $unitUrl,
     ) {}
 
     /**
-     * @return array{type: string, features: list<array{type: string, id: string, geometry: array{type: string, coordinates: array{float, float}}, properties: array{kind: string, kw: float, kwh: ?float, commissioned: ?string, name: ?string, municipal: bool, unitUrl: string}}>, aggregate: Aggregate}
+     * @return array{type: string, features: list<array{type: string, id: string, geometry: array{type: string, coordinates: array{float, float}}, properties: array{kind: string, kw: float, kwh: ?float, commissioned: ?string, name: ?string, municipal: bool}}>, aggregate: Aggregate}
      */
     public function featureCollection(): array
     {
@@ -63,7 +60,6 @@ final readonly class PlantProvider
                     'commissioned' => $plant['commissioned'],
                     'name' => $plant['name'],
                     'municipal' => $plant['municipal'],
-                    'unitUrl' => str_replace('{number}', rawurlencode($plant['id']), $this->unitUrl),
                 ],
             ], $points),
             'aggregate' => $aggregate,

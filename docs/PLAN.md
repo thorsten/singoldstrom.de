@@ -339,13 +339,13 @@ Grundlage: Art. 20 AFIR (VO (EU) 2023/1804). Betreiber öffentlich zugänglicher
     - alle PV-Freiflächenanlagen, Wasserkraftanlagen und Batteriespeicher mit öffentlichen Koordinaten.
     - Private Anlagen über 30 kW werden trotz öffentlicher Koordinaten **nicht** einzeln gezeigt, sondern nur aggregiert je Ortsteil. Die Regel steht in der Config und wird mit Tests abgesichert (u. a. Testfall: private 35-kW-Anlage erscheint nicht als Punkt)
   - Ebenen zum Ein- und Ausschalten: PV-Dach (Gewerbe/Kommune), PV-Freifläche, Wasserkraft, Batteriespeicher, Ladesäulen; Farben nach `docs/DESIGN.md`, Kreisgröße nach Leistung (kW) bzw. Kapazität (kWh)
-  - Popup: Typ, Leistung, Inbetriebnahme, bei Speichern nutzbare Kapazität und Leistung, Betreibername nur bei nicht natürlichen Personen, Link zur Einheit im MaStR
+  - Popup: Typ, Leistung, Inbetriebnahme, bei Speichern nutzbare Kapazität und Leistung, Betreibername nur bei nicht natürlichen Personen, MaStR-Nummer (ohne Link, siehe `docs/DECISIONS.md`)
   - Hinweis unter der Karte: „Kleinere und private Anlagen werden aus Datenschutzgründen nur zusammengefasst je Ortsteil gezeigt.“
   - Verknüpfung: „Was macht die Stadt selbst?“ (Phase 7) und Wasserkraft (Phase 9) nutzen dieselbe Ebene bzw. denselben Datenbestand
   - Kartenkacheln wie bei den Ladesäulen datenschutzkonform einbinden; Quellenvermerk MaStR im Footer der Karte
 - [ ] Schritte des Betreibers zu Phase 11:
   - Nach dem Deploy einmal den MaStR-Import laufen lassen (GitHub Action), damit Betreibertyp, Koordinaten der Speicher und die Wasserkraft-Einheiten in der Datenbank stehen (erledigt am 20.12.2026)
-  - Den Link „Im Marktstammdatenregister ansehen“ einmal im Browser prüfen (`app.plants.mastr_unit_url`; die Sandbox erreicht das MaStR nicht)
+  - ~~Den Link „Im Marktstammdatenregister ansehen“ im Browser prüfen~~: entfällt, der Link führte nicht zur Einheit und wurde entfernt (20.12.2026)
   - Nach jedem neuen MaStR-Export lokal `app:plants:list` gegen die importierten Daten ansehen und neue Firmennamen mit Personennamen in `app.plants.excluded_operator_names` eintragen
   - Die vier städtischen Einheiten haben keine Koordinaten (≤ 30 kW) und erscheinen deshalb nicht auf der Karte
 

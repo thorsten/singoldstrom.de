@@ -397,7 +397,6 @@ export interface PlantFeature {
     /** nur bei Organisationen, nie bei natürlichen Personen */
     name: string | null;
     municipal: boolean;
-    unitUrl: string;
   };
 }
 

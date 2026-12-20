@@ -324,11 +324,11 @@ export const heatPump: HeatPump = {
   assumptions: { carnotEfficiency: 0.45, flowTempFloor: 35, flowTempRadiator: 55, maxCop: 7, indoorTemp: 20, heatingLimit: 15 },
 };
 
-const plant = (id: string, coordinates: [number, number], properties: Omit<PlantFeature['properties'], 'unitUrl'>): PlantFeature => ({
+const plant = (id: string, coordinates: [number, number], properties: PlantFeature['properties']): PlantFeature => ({
   type: 'Feature',
   id,
   geometry: { type: 'Point', coordinates },
-  properties: { ...properties, unitUrl: `https://www.marktstammdatenregister.de/MaStR/Einheit/Einheiten/ErweiterteOeffentlicheEinheitenuebersicht?filter=MaStR-Nr.~eq~%27${id}%27` },
+  properties,
 });
 
 export const plants: Plants = {

@@ -120,7 +120,6 @@ final class PlantsApiTest extends WebTestCase
                 'commissioned' => '2022-05',
                 'name' => 'Fiktiv Logistik GmbH',
                 'municipal' => false,
-                'unitUrl' => 'https://www.marktstammdatenregister.de/MaStR/Einheit/Einheiten/ErweiterteOeffentlicheEinheitenuebersicht?filter=MaStR-Nr.~eq~%27SEE900000000301%27',
             ],
             $roof['properties'],
         );
