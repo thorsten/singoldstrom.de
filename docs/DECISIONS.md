@@ -265,6 +265,74 @@ Folgen:
 - **Quellenangaben** in Footer, `/methodik`, `/ueber`, `/status` und `GET /api/meta` (Schlüssel `gkd` statt `hnd`)
   nennen den GKD und den Pflicht-Quellenvermerk.
 
+## Wasserkraft: Zugang zu den GKD-Daten geprüft (20.12.2026)
+
+Geprüft wurde, wie sich der Abfluss der Pegel Türkheim (12406008, Wertach) und Langerringen (12483009, Singold) aus
+dem Gewässerkundlichen Dienst Bayern beziehen lässt.
+
+**Grundlage der Prüfung.** Die Sandbox, in der die Prüfung lief, erreicht `gkd.bayern.de` nicht (der Proxy lehnt die
+Verbindung ab). Geprüft wurde deshalb an dem, was der Betreiber am 20.12.2026 selbst im Browser geholt hat: an der
+gespeicherten Download-Seite des Pegels Türkheim (`var/hydro-probe/gkd-tuerkheim-download.html`, 11:20 Uhr) und an
+den beiden heruntergeladenen ZIP-Dateien in `var/hydro/` (Abfrage 13:30 Uhr). Nicht live geprüft sind: die
+`robots.txt` von `gkd.bayern.de`, die Download-Seite des Pegels Langerringen und der Download der Einzelwerte.
+
+### Download-Varianten
+
+| | Befund |
+|---|---|
+| Zeitraum | „Aktueller Monat“, „Aktuelles Jahr“, „Gesamtzeitraum“ oder „Individueller Zeitraum“ (höchstens 5 Jahre) |
+| Werteart | „Tageswerte“ (Tagesmittel mit Maximum und Minimum) oder „Einzelwerte“ („in der Regel“ 15-Minuten-Werte) |
+| Datenbestand | Türkheim ab 01.11.1950, Langerringen ab 01.11.1955 |
+| Prüfstatus | „Geprueft“ bis Anfang 2021, danach „Rohdaten“ (können Ausreißer und Fehler enthalten) |
+| Lizenz | CC BY 4.0, auf der Download-Seite genannt; Quelle in der Datei: „Bayerisches Landesamt für Umwelt, www.gkd.bayern.de“ |
+| Format | ZIP mit CSV je Zeitabschnitt, UTF-8 mit BOM (die Seite nennt ISO 8859-1), Semikolon, Dezimalkomma, Datum `JJJJ-MM-TT`, Zeitbezug MEZ |
+
+Der Download „Gesamtzeitraum, Tageswerte“ liefert je Pegel vier Dateien: Beginn bis 31.12.2025, 01.01. bis
+30.11.2026, 01.12. bis 19.12.2026 und den 20.12.2026.
+
+### Aktualität
+
+- Der Tageswert des Vortags (19.12.2026) lag am 20.12.2026 vollständig vor.
+- Der laufende Tag ist ebenfalls enthalten, aber nur als Zwischenstand: Der Wert für den 20.12.2026 stammt aus der
+  Abfrage um 13:30 Uhr und ist das Mittel bis dahin.
+- Belastbar ist also **der Vortag**. Wie aktuell die Einzelwerte sind, ist nicht geprüft.
+
+### Technischer Ablauf
+
+Eine direkte Download-URL gibt es nicht:
+
+1. Formular auf der Seite `…/abfluss/iller_lech/<pegel>/download` (Zeitraum, Werteart), Knopf „Download“.
+2. Dialog mit der Wahl „In den Download-Korb“ oder „Direkter Download“. Der direkte Download verlangt zwei Haken:
+   „Ich habe die Nutzungsbedingungen gelesen und bin mit diesen einverstanden“ und „Ich habe die
+   Datenschutzerklärung zur Kenntnis genommen“.
+3. Das Skript der Seite schickt die Auswahl per `POST` an `/de/downloadcenter/enqueue_download`. Die Antwort enthält
+   eine Meldung und einen Link (`deeplink`) auf die fertige ZIP-Datei.
+4. Für die vorgegebenen Zeiträume kommt der Download laut Seite „unmittelbar und ohne Angabe einer Email-Adresse“.
+   Für einen individuellen Zeitraum ist eine E-Mail-Adresse Pflicht; die Bereitstellung dauert dann.
+
+Der Download-Korb (`/de/downloadcenter`) sammelt mehrere Pegel und führt zum selben Ablauf.
+
+### robots.txt
+
+Nicht geprüft, siehe oben. Für das Ergebnis ist sie nicht mehr ausschlaggebend, weil schon der Ablauf einen
+automatischen Abruf ausschließt. Der Betreiber kann sie unter `https://www.gkd.bayern.de/robots.txt` nachlesen.
+
+### Ergebnis
+
+- **Kein automatischer Abruf.** Die Bedingung dafür war eine direkte Download-URL ohne Formular. Der GKD verlangt
+  ein Formular mit ausdrücklicher Zustimmung zu den Nutzungsbedingungen; ein Skript, das diese Haken selbst setzt
+  und den Link aus der Antwort abholt, würde genau das umgehen.
+- **Die Aktualisierung wird ein Schritt des Betreibers:** ZIP je Pegel im Browser laden („Aktueller Monat“ oder
+  „Aktuelles Jahr“, Tageswerte, direkter Download) und einspielen. Da all-inkl kein SSH hat, braucht es dafür einen
+  Weg ohne Konsole auf dem Server, zum Beispiel einen Import-Command lokal, der an einen internen Endpoint mit Token
+  schickt, wie beim MaStR.
+- **Auflösung: Tageswerte.** Sie sind für die Kalibrierung ohnehin die Grundlage, die Dateien sind klein, und der
+  Vortag liegt vollständig vor. 15-Minuten-Werte brächten bei einem Upload von Hand keinen Gewinn.
+- **Die Seite zeigt deshalb keinen Live-Wert mehr,** sondern das Tagesmittel mit Datum („Wasserkraft am
+  19.12.2026“) und den Verlauf der letzten Tage. Wie alt die Werte werden, hängt davon ab, wie oft der Betreiber
+  lädt. Vorschlag: einmal je Woche; `/status` gelb, wenn der letzte Tageswert älter als 10 Tage ist, rot nach
+  21 Tagen. Der Rhythmus ist offen und entscheidet der Betreiber.
+
 ## BHKW und KWK: Bestandsaufnahme (20.12.2026)
 
 Stand vor der Regel „Energieträger entscheidet“. Quelle: MaStR-Gesamtdatenexport vom 17.12.2026, AGS `09772200`,
