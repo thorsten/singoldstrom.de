@@ -34,7 +34,7 @@ export function HydroCard({ data }: { data: Hydro }) {
           <p className="mt-2 font-display text-3xl font-semibold tabular-nums">{formatPower(data.nowKw)}</p>
           <p className="mt-1">
             {data.consumptionShare === null ? null : <>Das sind rund {formatPercent(data.consumptionShare)} des geschätzten Verbrauchs der Stadt. </>}
-            {formatNumber(data.units)} Anlagen mit zusammen {formatPower(data.capacityKw)}.
+            {formatNumber(data.units)} {data.units === 1 ? 'Anlage' : 'Anlagen'} mit zusammen {formatPower(data.capacityKw)}.
           </p>
           <p className="mt-1 text-sm text-muted">
             {data.asOf === null ? null : <>Stand {clockTime(data.asOf)} Uhr. </>}

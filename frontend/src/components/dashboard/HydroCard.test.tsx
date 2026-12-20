@@ -10,9 +10,16 @@ describe('HydroCard', () => {
     expect(screen.getByRole('heading', { name: 'Wasserkraft jetzt' })).toBeInTheDocument();
     expect(screen.getByText('1.840 kW')).toBeInTheDocument();
     expect(screen.getByText(/rund 21 % des geschätzten Verbrauchs/)).toBeInTheDocument();
+    expect(screen.getByText(/6 Anlagen mit zusammen 2\.760 kW/)).toBeInTheDocument();
     expect(screen.getByText(/Stand 11:45 Uhr/)).toBeInTheDocument();
     expect(screen.getByText(/Wertach 8,33 m³\/s, Singold 0,86 m³\/s/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Schätzung aus Abflusspegeln' })).toHaveAttribute('href', '/methodik#wasserkraft');
+  });
+
+  it('uses the singular for exactly one unit', () => {
+    render(<HydroCard data={{ ...hydro, units: 1 }} />);
+
+    expect(screen.getByText(/1 Anlage mit zusammen/)).toBeInTheDocument();
   });
 
   it('says so when the gauge data is too old', () => {

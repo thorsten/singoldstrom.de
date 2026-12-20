@@ -304,7 +304,7 @@ export function MethodologyPage() {
       ) : null}
       <p>
         Das Marktstammdatenregister führt für Schwabmünchen weniger Anlagen und weniger Leistung
-        {hydro.status === 'ok' ? ` (${formatNumber(hydro.data.units)} Anlagen, ${formatNumber(hydro.data.capacityKw)} kW)` : ''} als der
+        {hydro.status === 'ok' ? ` (${formatNumber(hydro.data.units)} ${hydro.data.units === 1 ? 'Anlage' : 'Anlagen'}, ${formatNumber(hydro.data.capacityKw)} kW)` : ''} als der
         Energienutzungsplan (8 Anlagen, 5.170 kW, 21.361 MWh im Jahr). Wir rechnen mit den Anlagen aus dem Register und übernehmen aus
         dem Energienutzungsplan nur das Verhältnis von Erzeugung zu Leistung.
       </p>
@@ -319,8 +319,9 @@ export function MethodologyPage() {
         Die Karte „Strommix der Stadt“ auf der Startseite zeigt alle Erzeugungsanlagen in Betrieb, die das Marktstammdatenregister
         für Schwabmünchen führt: Sonne, Wasserkraft, Wind und Blockheizkraftwerke (Erdgas, Biogas, Klärgas und andere Gase). Die
         Balken zeigen die installierte Leistung, nicht die Erzeugung: Ein Blockheizkraftwerk läuft, wenn Wärme gebraucht wird, eine
-        Solaranlage, wenn die Sonne scheint. Wie viel die anderen Anlagen gerade liefern, wissen wir nicht. Nur für die Sonne
-        und, geschätzt aus Abflusspegeln, die Wasserkraft steht daneben unsere Schätzung der aktuellen Leistung.
+        Solaranlage, wenn die Sonne scheint. Wie viel die anderen Anlagen gerade liefern, wissen wir nicht. Für die Sonne
+        steht daneben unsere Schätzung der aktuellen Leistung, für die Wasserkraft ebenfalls, sobald die Schätzung aus den
+        Abflusspegeln kalibriert ist.
       </p>
       <p>
         Gibt es von einer Art weniger als drei Anlagen, nennen wir nur die Anzahl und keine Leistung, damit sich nichts auf eine

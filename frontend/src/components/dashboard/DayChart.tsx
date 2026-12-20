@@ -114,7 +114,7 @@ export function DayChart({ generation, hydro = [] }: { generation: Generation; h
               isAnimationActive={false}
             />
             {withHydro ? (
-              <Line type="monotone" dataKey="hydro" stroke={colors.hydro} strokeWidth={2} dot={false} isAnimationActive={false} connectNulls />
+              <Line type="monotone" dataKey="hydro" stroke={colors.hydro} strokeWidth={2} dot={false} isAnimationActive={false} />
             ) : null}
             {now ? (
               <ReferenceLine

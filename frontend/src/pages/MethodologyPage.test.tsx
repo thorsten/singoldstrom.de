@@ -66,6 +66,15 @@ describe('MethodologyPage', () => {
     expect(screen.getByText(/durch Kraftwerksbetrieb beeinflusst/)).toBeInTheDocument();
   });
 
+  it('says "1 Anlage" for a single register unit and names the uncalibrated hydropower estimate', async () => {
+    const { hydro } = await import('../test/fixtures');
+    mockApi({ '/api/hydro': { ...hydro, units: 1 } });
+    render(<MethodologyPage />);
+
+    expect(await screen.findByText(/weniger Anlagen und weniger Leistung \(1 Anlage, 2\.760 kW\)/)).toBeInTheDocument();
+    expect(screen.getByText(/für die Wasserkraft ebenfalls, sobald die Schätzung aus den Abflusspegeln kalibriert ist/)).toBeInTheDocument();
+  });
+
   it('labels other fallback azimuths and handles errors', async () => {
     const { meta } = await import('../test/fixtures');
     mockApi({ '/api/meta': { ...meta, assumptions: { ...meta.assumptions, fallbackAzimuth: 45 } } });
