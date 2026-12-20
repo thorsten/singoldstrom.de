@@ -107,8 +107,8 @@ function SolarShareLine({ share }: { share: SolarShare | null }) {
 
   return (
     <p className="mt-2 text-hero-muted" data-testid="solar-share">
-      Sonne deckt <strong className="text-white">{formatPercent(share.city.share)}</strong> des Verbrauchs in Schwabmünchen, in
-      Deutschland <strong className="text-white">{formatPercent(share.germany.share)}</strong> (Stand {clockTime(share.timestamp)} Uhr).
+      Sonne deckt <strong className="whitespace-nowrap text-white">{formatPercent(share.city.share)}</strong> des Verbrauchs in Schwabmünchen, in
+      Deutschland <strong className="whitespace-nowrap text-white">{formatPercent(share.germany.share)}</strong> (Stand {clockTime(share.timestamp)} Uhr).
     </p>
   );
 }

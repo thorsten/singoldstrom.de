@@ -19,7 +19,7 @@ parameters:
     # Einwohner: Stand 31.12.2025. VORLÄUFIG, vom Betreiber gegen den Bericht A1210C 202500 zu prüfen: Schwabmünchen aus
     # einem Suchtreffer auf den Bericht, die anderen drei aus dem Wikipedia-Artikel „Landkreis Augsburg“ (20.12.2026)
     app.comparison.population_date: '2025-12-31'
-    app.comparison.population_source: 'Bayerisches Landesamt für Statistik, Einwohnerzahlen am 31. Dezember 2025 (A1210C 202500)'
+    app.comparison.population_source: 'Bayerisches Landesamt für Statistik'
     app.comparison.areas:
         - { key: '09772200', name: 'Schwabmünchen', population: 15512, own: true }
         - { key: '09772125', name: 'Bobingen', population: 18108 }

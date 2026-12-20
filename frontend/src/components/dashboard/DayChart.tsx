@@ -129,7 +129,7 @@ export function DayChart({ generation, forecast = null }: { generation: Generati
                 tickFormatter={(value: number) => `${formatNumber(value * 100)} %`}
                 axisLine={false}
                 tickLine={false}
-                width={44}
+                width={52}
               />
             ) : null}
             <Tooltip content={<ChartTooltip />} cursor={{ stroke: colors.heroMuted, strokeWidth: 1 }} />

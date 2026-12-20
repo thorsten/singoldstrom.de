@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { meta, solarShare, summary } from '../../test/fixtures';
 import { LiveTile } from './LiveTile';
@@ -68,6 +68,14 @@ describe('LiveTile', () => {
     expect(screen.getByTestId('solar-share')).toHaveTextContent(
       'Sonne deckt 38 % des Verbrauchs in Schwabmünchen, in Deutschland 24 % (Stand 13:45 Uhr).',
     );
+  });
+
+  it('never breaks the line between a share and its percent sign', () => {
+    render(<LiveTile live={summary.live} solarShare={solarShare} />);
+
+    const line = screen.getByTestId('solar-share');
+    expect(within(line).getByText('38 %')).toHaveClass('whitespace-nowrap');
+    expect(within(line).getByText('24 %')).toHaveClass('whitespace-nowrap');
   });
 
   it('shows a share above 100 % as it is', () => {
