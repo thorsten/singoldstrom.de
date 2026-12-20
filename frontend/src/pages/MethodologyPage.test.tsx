@@ -84,5 +84,6 @@ describe('MethodologyPage', () => {
     expect(screen.getByText(/installierte Leistung, nicht die Erzeugung/)).toBeInTheDocument();
     expect(screen.getByText(/Gibt es von einer Art weniger als drei Anlagen/)).toBeInTheDocument();
     expect(screen.getByText(/Brennstoffe werden nur gezählt/)).toBeInTheDocument();
+    expect(screen.getByText(/Summe abzüglich der Punkte auf der Anlagenkarte/)).toBeInTheDocument();
   });
 });

@@ -257,7 +257,8 @@ export function MethodologyPage() {
       </p>
       <p>
         Gibt es von einer Art weniger als drei Anlagen, nennen wir nur die Anzahl und keine Leistung, damit sich nichts auf eine
-        einzelne Anlage zurückrechnen lässt. Brennstoffe werden nur gezählt, nicht nach Leistung aufgeschlüsselt.
+        einzelne Anlage zurückrechnen lässt. Dasselbe gilt, wenn die Summe abzüglich der Punkte auf der Anlagenkarte nur eine oder zwei
+        Anlagen übrig ließe. Brennstoffe werden nur gezählt, nicht nach Leistung aufgeschlüsselt.
       </p>
       <h2 id="anlagenkarte">Anlagenkarte</h2>
       <p>
