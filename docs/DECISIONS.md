@@ -273,8 +273,9 @@ dem Gewässerkundlichen Dienst Bayern beziehen lässt.
 **Grundlage der Prüfung.** Die Sandbox, in der die Prüfung lief, erreicht `gkd.bayern.de` nicht (der Proxy lehnt die
 Verbindung ab). Geprüft wurde deshalb an dem, was der Betreiber am 20.12.2026 selbst im Browser geholt hat: an der
 gespeicherten Download-Seite des Pegels Türkheim (`var/hydro-probe/gkd-tuerkheim-download.html`, 11:20 Uhr) und an
-den beiden heruntergeladenen ZIP-Dateien in `var/hydro/` (Abfrage 13:30 Uhr). Nicht live geprüft sind: die
-`robots.txt` von `gkd.bayern.de`, die Download-Seite des Pegels Langerringen und der Download der Einzelwerte.
+den beiden heruntergeladenen ZIP-Dateien in `var/hydro/` (Abfrage 13:30 Uhr). Die `robots.txt` hat der Betreiber
+am selben Tag nachgereicht. Nicht live geprüft sind die Download-Seite des Pegels Langerringen und der Download der
+Einzelwerte.
 
 ### Download-Varianten
 
@@ -314,14 +315,26 @@ Der Download-Korb (`/de/downloadcenter`) sammelt mehrere Pegel und führt zum se
 
 ### robots.txt
 
-Nicht geprüft, siehe oben. Für das Ergebnis ist sie nicht mehr ausschlaggebend, weil schon der Ablauf einen
-automatischen Abruf ausschließt. Der Betreiber kann sie unter `https://www.gkd.bayern.de/robots.txt` nachlesen.
+Die `robots.txt` von `gkd.bayern.de` (Stand April 2026, vom Betreiber am 20.12.2026 abgerufen) sperrt für alle
+Bots (`User-agent: *`) genau die Pfade, über die der Download läuft:
+
+```
+Disallow: /webservices/
+Disallow: /de/downloadcenter/enqueue_download
+Disallow: /en/downloadcenter/enqueue_download
+Disallow: /de/downloadcenter/download
+Disallow: /en/downloadcenter/download
+```
+
+Die übrigen Seiten sind für Suchmaschinen und KI-Bots erlaubt; einige Crawler sind ganz ausgeschlossen. Ein
+automatischer Abruf müsste `enqueue_download` und `download` aufrufen und ist damit ausdrücklich untersagt.
 
 ### Ergebnis
 
-- **Kein automatischer Abruf.** Die Bedingung dafür war eine direkte Download-URL ohne Formular. Der GKD verlangt
-  ein Formular mit ausdrücklicher Zustimmung zu den Nutzungsbedingungen; ein Skript, das diese Haken selbst setzt
-  und den Link aus der Antwort abholt, würde genau das umgehen.
+- **Kein automatischer Abruf.** Beide Bedingungen dafür sind nicht erfüllt. Es gibt keine direkte Download-URL:
+  Der GKD verlangt ein Formular mit ausdrücklicher Zustimmung zu den Nutzungsbedingungen; ein Skript, das diese
+  Haken selbst setzt und den Link aus der Antwort abholt, würde genau das umgehen. Und die `robots.txt` sperrt die
+  Download-Pfade für alle Bots.
 - **Die Aktualisierung wird ein Schritt des Betreibers:** ZIP je Pegel im Browser laden („Aktueller Monat“ oder
   „Aktuelles Jahr“, Tageswerte, direkter Download) und einspielen. Da all-inkl kein SSH hat, braucht es dafür einen
   Weg ohne Konsole auf dem Server, zum Beispiel einen Import-Command lokal, der an einen internen Endpoint mit Token
