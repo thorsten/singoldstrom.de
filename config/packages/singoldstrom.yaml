@@ -123,7 +123,9 @@ parameters:
 
     # „Was macht die Stadt selbst?“: MaStR-Nummern (ABR…) der städtischen Betreiber, ermittelt mit app:mastr:operators.
     # Nur Organisationen; ein Betreiber, der im Register als natürliche Person geführt wird, wird ignoriert
-    app.mastr.municipal_operators: ['ABR979556554483'] # Stadt Schwabmünchen
+    # Die Stadt ist im Register zweimal als Betreiber geführt: ABR979556554483 (PV, Speicher, BHKW Freibad und Hallenbad)
+    # und ABR931153426761 (nur das Klärgas-BHKW der Kläranlage; geprüft am 20.12.2026 gegen den Export vom 17.12.2026)
+    app.mastr.municipal_operators: ['ABR979556554483', 'ABR931153426761']
     # Ertrag je kWp der städtischen Anlagen, solange keine Referenzdatei (app:scenario:build-reference) vorliegt
     app.municipal.fallback_specific_yield: 950
     # Referenzjahr für Szenario-Regler und Jahresertrag (eingecheckt, ohne externe Calls zur Laufzeit)
