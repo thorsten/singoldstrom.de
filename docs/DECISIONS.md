@@ -170,6 +170,18 @@ Entwurf: `docs/superpowers/specs/2026-12-20-grid-mix-widget-kiosk-api-design.md`
 - **Offene API:** `/api/now` fasst die wichtigsten Werte zusammen, `/api/openapi.json` beschreibt alle öffentlichen
   Endpoints. Öffentliche `GET`-Antworten unter `/api` tragen `Access-Control-Allow-Origin: *`, die internen nicht.
   Die Beispiele im OpenAPI-Dokument stammen aus den Testdaten, nicht aus dem Livebetrieb.
+- **Nach dem Abschluss-Review (20.12.2026):**
+  - Die Token-Prüfung für `/api/internal/*` verglich den rohen Pfad, der Router aber den dekodierten. Mit
+    `/api/%69nternal/…` ließen sich Cron, Import und Migration ohne Token aufrufen (bestand schon vor Phase 12).
+    Token-Prüfung und CORS sehen jetzt den dekodierten Pfad.
+  - `/api/mix` nennt die Leistung einer Gruppe auch dann nicht, wenn die Anlagen, die nicht als Punkt auf der
+    Anlagenkarte stehen, nur eine oder zwei sind: Summe minus Punkte ergäbe sonst die Leistung einer privaten Anlage.
+  - Vor dem Frequenz-Abruf wird der nächste Abruf reserviert; wer währenddessen kommt, bekommt den letzten Wert.
+    Zeitlimit 5 Sekunden (höchstens 10 je Abruf). `Retry-After` unter der Cache-Dauer zählt als Cache-Dauer.
+  - `/public_power` wird mit `start`/`end` für die letzten sechs Stunden abgefragt. Ohne Fenster liefert die API nur
+    den laufenden Tag, und der hat nach Mitternacht rund 100 Minuten lang keinen vollständigen Wert. **Nicht gegen
+    die echte API geprüft** (bei `/frequency` funktionieren `start`/`end` im selben Format).
+  - Der Kiosk lädt um 04:00 Uhr nur neu, wenn der Server antwortet, sonst versucht er es alle fünf Minuten wieder.
 - **Kartenfarben:** Mit acht Ebenen lassen sich nicht mehr alle Farbpaare für alle Farbsehschwächen sauber trennen.
   Die Ebenen sind deshalb zusätzlich einzeln schaltbar und im Popup benannt.
 
