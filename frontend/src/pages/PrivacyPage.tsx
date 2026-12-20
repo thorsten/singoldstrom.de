@@ -1,3 +1,4 @@
+import { EMBED_PRIVACY_NOTICE } from './EmbedPage';
 import { ProsePage } from './ProsePage';
 
 export function PrivacyPage() {
@@ -33,6 +34,16 @@ export function PrivacyPage() {
       <p>
         Die Kartenkacheln von OpenStreetMap werden über unseren eigenen Server ausgeliefert und zwischengespeichert. Ihr Browser
         baut dafür keine Verbindung zu OpenStreetMap auf, Ihre IP-Adresse wird also nicht an Dritte übertragen.
+      </p>
+      <h2>Stromnetz</h2>
+      <p>
+        Die Netzfrequenz, den Strommix und die Börsenstrompreise ruft unser Server bei Energy-Charts ab und liefert sie selbst
+        aus. Ihr Browser baut dafür keine Verbindung zu Energy-Charts auf.
+      </p>
+      <h2>Eingebettetes Widget</h2>
+      <p>
+        Andere Websites können unser Widget einbetten. {EMBED_PRIVACY_NOTICE} Das Widget und der Kiosk-Modus nutzen keinen
+        lokalen Speicher und keinen Service Worker.
       </p>
       <h2>Ihre Rechte</h2>
       <p>

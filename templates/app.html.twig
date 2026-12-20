@@ -3,6 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    {% if bare %}
+    {# Widget und Kiosk: Farbschema nur aus der Adresse (theme=hell|dunkel), sonst System. Kein lokaler Speicher: in
+       einer fremden Seite ist er oft gesperrt. Muss zu frontend/src/lib/bareTheme.ts passen. #}
+    <script>
+        (function () {
+            var theme = null;
+            try { theme = new URLSearchParams(window.location.search).get('theme'); } catch (e) {}
+            if (theme === 'hell') {
+                theme = 'light';
+            } else if (theme === 'dunkel') {
+                theme = 'dark';
+            } else {
+                theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <meta name="robots" content="noindex">
+    {% else %}
     {# Theme vor dem ersten Paint setzen, damit nichts aufblitzt. Schlüssel wie in frontend/src/theme/theme.ts #}
     <script>
         (function () {
@@ -14,16 +33,19 @@
             document.documentElement.setAttribute('data-theme', theme);
         })();
     </script>
+    {% endif %}
     <title>{{ title }}</title>
     <meta name="description" content="{{ description }}">
     <meta name="theme-color" content="#1B2A5E">
     <link rel="canonical" href="{{ canonical }}">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    {% if not bare %}
     <link rel="manifest" href="/manifest.webmanifest">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Singoldstrom">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    {% endif %}
     {% set og_image = app.request.schemeAndHttpHost ~ '/og-image.png' %}
     <meta property="og:type" content="website">
     <meta property="og:locale" content="de_DE">

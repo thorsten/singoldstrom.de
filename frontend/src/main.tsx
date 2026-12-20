@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from './App';
+import { App, isBarePath } from './App';
 import { registerServiceWorker } from './lib/serviceWorker';
 import './styles/app.css';
 
@@ -13,4 +13,5 @@ if (container) {
   );
 }
 
-registerServiceWorker(import.meta.env.PROD);
+// Widget und Kiosk laufen ohne Service Worker
+registerServiceWorker(import.meta.env.PROD && !isBarePath(window.location.pathname));

@@ -30,6 +30,7 @@ const LINK_GROUPS: { title: string; links: FooterLink[] }[] = [
       { href: '/methodik', label: 'Methodik' },
       { href: '/status', label: 'Status' },
       { href: '/entwickler', label: 'API und Home Assistant' },
+      { href: '/einbetten', label: 'Einbetten und Kiosk' },
       { href: '/meine-anlage', label: 'Meine Anlage fehlt?' },
     ],
   },

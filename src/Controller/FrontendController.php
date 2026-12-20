@@ -71,11 +71,26 @@ final class FrontendController extends AbstractController
             'title' => 'API und Home Assistant – Singoldstrom',
             'description' => 'Offene API von Singoldstrom mit OpenAPI-Beschreibung und einer Vorlage für Home Assistant.',
         ],
+        'embed' => [
+            'title' => 'Einbetten und Kiosk – Singoldstrom',
+            'description' => 'Das Singoldstrom-Widget in die eigene Website einbetten oder den Kiosk-Modus für einen Bildschirm nutzen.',
+        ],
+        'widget' => [
+            'title' => 'Sonnenstrom in Schwabmünchen – Singoldstrom',
+            'description' => 'Widget: Wie viel Sonnenstrom erzeugt Schwabmünchen gerade?',
+        ],
+        'kiosk' => [
+            'title' => 'Kiosk – Singoldstrom',
+            'description' => 'Vollbildansicht von Singoldstrom für einen Bildschirm.',
+        ],
         'privacy' => [
             'title' => 'Datenschutz – Singoldstrom',
             'description' => 'Datenschutzerklärung von Singoldstrom: keine Cookies, kein Tracking.',
         ],
     ];
+
+    /** Views without header, footer, manifest and service worker; not indexed, theme from the address only */
+    private const array BARE = ['widget', 'kiosk'];
 
     #[Route('/', name: 'home', methods: ['GET'])]
     #[Route('/ladesaeulen', name: 'charging', methods: ['GET'])]
@@ -91,6 +106,9 @@ final class FrontendController extends AbstractController
     #[Route('/rekorde', name: 'records', methods: ['GET'])]
     #[Route('/netz', name: 'grid', methods: ['GET'])]
     #[Route('/entwickler', name: 'developer', methods: ['GET'])]
+    #[Route('/einbetten', name: 'embed', methods: ['GET'])]
+    #[Route('/widget', name: 'widget', methods: ['GET'])]
+    #[Route('/kiosk', name: 'kiosk', methods: ['GET'])]
     #[Route('/rueckblick', name: 'review', methods: ['GET'])]
     #[Route('/rueckblick/{year}', name: 'review-year', requirements: ['year' => '\d{4}'], methods: ['GET'])]
     public function page(Request $request): Response
@@ -102,6 +120,7 @@ final class FrontendController extends AbstractController
             'title' => $page['title'],
             'description' => $page['description'],
             'canonical' => $request->getSchemeAndHttpHost() . $request->getPathInfo(),
+            'bare' => in_array($name, self::BARE, true),
         ]);
         $response->setPublic();
         $response->setMaxAge(300);

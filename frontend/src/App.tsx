@@ -5,6 +5,7 @@ import { AboutPage } from './pages/AboutPage';
 import { ChargingPage } from './pages/ChargingPage';
 import { DataPage } from './pages/DataPage';
 import { DeveloperPage } from './pages/DeveloperPage';
+import { EmbedPage } from './pages/EmbedPage';
 import { GridPage } from './pages/GridPage';
 import { HomePage } from './pages/HomePage';
 import { ImprintPage } from './pages/ImprintPage';
@@ -17,6 +18,7 @@ import { RecordsPage } from './pages/RecordsPage';
 import { ReviewPage } from './pages/ReviewPage';
 import { ScenarioPage } from './pages/ScenarioPage';
 import { StatusPage } from './pages/StatusPage';
+import { WidgetPage } from './pages/WidgetPage';
 
 const ROUTES: Record<string, { title: string; render: () => ReactElement }> = {
   '/': { title: 'Singoldstrom – Sonnenstrom in Schwabmünchen', render: () => <HomePage /> },
@@ -30,10 +32,15 @@ const ROUTES: Record<string, { title: string; render: () => ReactElement }> = {
   '/methodik': { title: 'Methodik – Singoldstrom', render: () => <MethodologyPage /> },
   '/daten': { title: 'Daten – Singoldstrom', render: () => <DataPage /> },
   '/entwickler': { title: 'API und Home Assistant – Singoldstrom', render: () => <DeveloperPage /> },
+  '/einbetten': { title: 'Einbetten und Kiosk – Singoldstrom', render: () => <EmbedPage /> },
+  '/widget': { title: 'Sonnenstrom in Schwabmünchen – Singoldstrom', render: () => <WidgetPage /> },
   '/status': { title: 'Status – Singoldstrom', render: () => <StatusPage /> },
   '/impressum': { title: 'Impressum – Singoldstrom', render: () => <ImprintPage /> },
   '/datenschutz': { title: 'Datenschutz – Singoldstrom', render: () => <PrivacyPage /> },
 };
+
+/** Ansichten ohne Kopf, Navigation und Footer; für sie wird auch kein Service Worker registriert */
+export const BARE_PATHS = ['/widget', '/kiosk'];
 
 /** /rueckblick und /rueckblick/JJJJ */
 const REVIEW_PATH = /^\/rueckblick(?:\/(\d{4}))?$/;
@@ -41,6 +48,10 @@ const REVIEW_PATH = /^\/rueckblick(?:\/(\d{4}))?$/;
 export function normalizePath(path: string): string {
   const trimmed = path.replace(/\/+$/, '');
   return trimmed === '' ? '/' : trimmed;
+}
+
+export function isBarePath(path: string): boolean {
+  return BARE_PATHS.includes(normalizePath(path));
 }
 
 export function App({ path }: { path: string }) {
@@ -51,6 +62,10 @@ export function App({ path }: { path: string }) {
     : ROUTES[normalized];
   if (route) {
     document.title = route.title;
+  }
+
+  if (isBarePath(normalized)) {
+    return route ? route.render() : <NotFoundPage />;
   }
 
   return (
