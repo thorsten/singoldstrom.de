@@ -213,12 +213,12 @@ parameters:
             name: 'Türkheim'
             river: 'Wertach'
             url: 'https://www.hnd.bayern.de/pegel/iller_lech/tuerkheim-12406008/tabelle?methode=abfluss&setdiskr=15'
-            design_flow: ~
+            design_flow: 27.1503
         langerringen:
             name: 'Langerringen'
             river: 'Singold'
             url: 'https://www.hnd.bayern.de/pegel/iller_lech/langerringen-12483009/tabelle?methode=abfluss&setdiskr=15'
-            design_flow: ~
+            design_flow: 4.2109
     # MaStR-Nummer => Pegel (Zuordnung vom Betreiber am 20.12.2026 bestätigt). Keine Betreibernamen
     app.hydro.units:
         SEE989743813804: tuerkheim
