@@ -360,7 +360,7 @@ export const status: StatusResponse = {
     { key: 'prices', label: 'Strompreise und Erneuerbaren-Anteil (Energy-Charts)', level: 'unknown', lastSuccessAt: null, lastRunAt: null, lastRunOk: null, dataUntil: null },
     {
       key: 'hydro',
-      label: 'Abfluss (HND Bayern)',
+      label: 'Abfluss (GKD Bayern)',
       level: 'green',
       lastSuccessAt: '2026-12-17T11:46:00+01:00',
       lastRunAt: '2026-12-17T11:46:00+01:00',

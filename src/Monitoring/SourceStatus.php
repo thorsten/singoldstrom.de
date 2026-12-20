@@ -159,7 +159,7 @@ final readonly class SourceStatus
         return [
             ...$this->import(
                 'hydro',
-                'Abfluss (HND Bayern)',
+                'Abfluss (GKD Bayern)',
                 ImportType::Hydro,
                 $this->hydroWarnMinutes * 60,
                 $this->hydroErrorMinutes * 60,

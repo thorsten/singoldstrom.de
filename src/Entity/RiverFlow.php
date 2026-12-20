@@ -10,7 +10,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * Discharge of a river gauge (HND Bayern) for the hydropower estimate. Written via DBAL by
+ * Discharge of a river gauge (GKD Bayern) for the hydropower estimate. Written via DBAL by
  * RiverFlowRepository::upsert().
  */
 #[ORM\Entity(repositoryClass: RiverFlowRepository::class)]

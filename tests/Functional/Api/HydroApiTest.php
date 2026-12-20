@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Api;
 
-use App\Hydro\RiverFlowUpdater;
 use App\Repository\RiverFlowRepository;
 use DateTimeImmutable;
-use Symfony\Component\HttpClient\MockHttpClient;
 
 /**
  * Test world: unit SEE900000000201 (150 kW) on gauge tuerkheim with a design flow of 10 m³/s; SEE900000000202
@@ -15,18 +13,10 @@ use Symfony\Component\HttpClient\MockHttpClient;
  */
 final class HydroApiTest extends ApiTestCase
 {
-    private function fetchGauges(?MockHttpClient $client = null): void
-    {
-        self::mockHnd($client);
-        $updater = static::getContainer()->get(RiverFlowUpdater::class);
-        static::assertInstanceOf(RiverFlowUpdater::class, $updater);
-        $updater->updateIfDue();
-    }
-
     public function testPowerNowAndTheDaySoFar(): void
     {
         $this->world(withEstimates: false);
-        $this->fetchGauges();
+        self::seedRiverFlow();
 
         $data = $this->get('/api/hydro');
 
@@ -63,7 +53,7 @@ final class HydroApiTest extends ApiTestCase
     public function testNoValueOncePastTheMaximumAge(): void
     {
         $this->world(withEstimates: false);
-        $this->fetchGauges();
+        self::seedRiverFlow();
         // The newest value is from 11:45 local; 180 minutes later it no longer counts as "now"
         static::mockTime('2026-12-17 13:46:00 UTC');
 
@@ -109,7 +99,7 @@ final class HydroApiTest extends ApiTestCase
     public function testOnlyTheSumIsPublished(): void
     {
         $this->world(withEstimates: false);
-        $this->fetchGauges();
+        self::seedRiverFlow();
 
         $body = json_encode($this->get('/api/hydro'), JSON_THROW_ON_ERROR);
 

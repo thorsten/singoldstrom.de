@@ -242,6 +242,29 @@ Dazu:
   Pegelausfall würde sonst die PV-Anzeige als gestört markieren; er zeigt sich auf `/status` („Abfluss (HND Bayern)“,
   gelb nach 180, rot nach 720 Minuten) und an der Kachel.
 
+## Wasserkraft: Abruf vom HND entfernt (20.12.2026)
+
+Die Lizenzprüfung vom 20.12.2026 hat ergeben:
+
+- **HND (hnd.bayern.de):** Die Webseiten dürfen nur zum privaten Gebrauch nach § 53 UrhG genutzt werden. Eine
+  Verwendung in anderen Publikationen braucht eine Einwilligung. Das automatische Auslesen der HND-Tabellen ist für
+  Singoldstrom deshalb nicht erlaubt.
+- **GKD (gkd.bayern.de):** Die Download-Daten stehen unter CC BY 4.0, auch für kommerzielle Nutzung.
+  Pflicht-Quellenvermerk: „Datenquelle: Bayerisches Landesamt für Umwelt, www.lfu.bayern.de“.
+- Eine Public-API gibt es nicht. Die LHP-PublicAPI liefert keine Abflusswerte.
+
+Folgen:
+
+- **Der Abruf von hnd.bayern.de ist vollständig entfernt:** Cron-Schritt, `HndClient`, `RiverFlowUpdater`, die URLs in
+  `app.hydro.gauges`, Tests und Fixtures. Die Entscheidung „HND-Tabelle, stündlich“ oben gilt nicht mehr.
+- **Gespeicherte HND-Werte werden gelöscht.** Die Migration `Version20261220500000` leert `river_flow` und entfernt
+  die Abrufprotokolle (`import_run` mit Typ `hydro`). Sonst stünde auf `/status` unter „Abfluss (GKD Bayern)“ ein
+  Abruf, der vom HND kam.
+- **Bis zur Umstellung auf den GKD zeigt die Seite keine Wasserkraft-Leistung.** Kachel und Strommix sagen
+  „keine aktuellen Daten“ bzw. nennen keinen Live-Wert; die Tageskurve hat keine Wasserkraft-Linie.
+- **Quellenangaben** in Footer, `/methodik`, `/ueber`, `/status` und `GET /api/meta` (Schlüssel `gkd` statt `hnd`)
+  nennen den GKD und den Pflicht-Quellenvermerk.
+
 ## BHKW und KWK: Bestandsaufnahme (20.12.2026)
 
 Stand vor der Regel „Energieträger entscheidet“. Quelle: MaStR-Gesamtdatenexport vom 17.12.2026, AGS `09772200`,

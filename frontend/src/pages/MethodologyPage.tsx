@@ -306,7 +306,13 @@ export function MethodologyPage() {
         Für die Wasserkraftanlagen im Stadtgebiet gibt es keine öffentlichen Messwerte. Wir schätzen ihre Leistung aus dem Abfluss der
         Flüsse: Je Anlage gilt Leistung = Nennleistung × min(1, Abfluss ÷ Ausbauabfluss). Führt der Fluss mindestens den
         Ausbauabfluss, läuft die Anlage mit voller Leistung, darunter entsprechend weniger. Den Abfluss messen die Pegel Türkheim
-        (Wertach) und Langerringen (Singold) des Bayerischen Landesamts für Umwelt alle 15 Minuten; wir rufen sie einmal je Stunde ab.
+        (Wertach) und Langerringen (Singold) des Bayerischen Landesamts für Umwelt.
+      </p>
+      <p data-testid="hydro-source">
+        Wir verwenden dafür ausschließlich die Download-Daten des{' '}
+        <a href="https://www.gkd.bayern.de">Gewässerkundlichen Dienstes Bayern</a> (Lizenz CC BY 4.0). Datenquelle: Bayerisches
+        Landesamt für Umwelt, <a href="https://www.lfu.bayern.de">www.lfu.bayern.de</a>. Aktuelle Abflusswerte rufen wir zurzeit
+        nicht ab; solange das so ist, zeigt die Startseite keine Leistung der Wasserkraft.
       </p>
       {meta.status === 'ok' ? (
         <ul data-testid="hydro-assumptions">

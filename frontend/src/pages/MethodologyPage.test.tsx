@@ -66,6 +66,18 @@ describe('MethodologyPage', () => {
     expect(screen.getByText(/durch Kraftwerksbetrieb beeinflusst/)).toBeInTheDocument();
   });
 
+  it('names the GKD download as the only source of the discharge, with the required attribution', async () => {
+    mockApi();
+    render(<MethodologyPage />);
+
+    const source = await screen.findByTestId('hydro-source');
+    expect(source).toHaveTextContent('Datenquelle: Bayerisches Landesamt für Umwelt, www.lfu.bayern.de');
+    expect(source).toHaveTextContent('CC BY 4.0');
+    expect(within(source).getByRole('link', { name: 'Gewässerkundlichen Dienstes Bayern' })).toHaveAttribute('href', 'https://www.gkd.bayern.de');
+    expect(document.body.innerHTML).not.toContain('hnd.bayern.de');
+    expect(screen.queryByText(/einmal je Stunde/)).not.toBeInTheDocument();
+  });
+
   it('says "1 Anlage" for a single register unit and names the uncalibrated hydropower estimate', async () => {
     const { hydro } = await import('../test/fixtures');
     mockApi({ '/api/hydro': { ...hydro, units: 1 } });

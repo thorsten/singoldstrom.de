@@ -1,6 +1,6 @@
 # Wasserkraft live – Entwurf
 
-Stand: 20.12.2026. Status: vom Betreiber freigegeben und umgesetzt am 20.12.2026.
+Stand: 20.12.2026. Status: vom Betreiber freigegeben und umgesetzt am 20.12.2026. Der Abruf über die HND-Tabelle ist am selben Tag aus Lizenzgründen wieder entfernt worden (siehe `docs/DECISIONS.md`, „Wasserkraft: Abruf vom HND entfernt“); die Abschnitte zum HND sind nur noch Historie.
 
 ## Ziel
 

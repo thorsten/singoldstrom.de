@@ -13,7 +13,6 @@ use App\Enum\ImportType;
 use App\Repository\RiverFlowRepository;
 use App\Tests\Functional\EstimationTestCase;
 use App\Tests\Functional\EvShare\EvShareUpdaterTest;
-use ArrayObject;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Clock\Clock;
@@ -93,36 +92,21 @@ final class CronTest extends EstimationTestCase
         static::assertSame('open-meteo', $noon->source);
     }
 
-    public function testCronAlsoStoresTheRiverGaugesAndSurvivesTheirFailure(): void
+    public function testCronDoesNotFetchRiverGauges(): void
     {
         static::mockTime(self::NOW);
         $client = static::createClient();
         $client->disableReboot();
         self::importMastrFixture();
-        // Services cannot be replaced once used: one HND mock whose answer switches
-        $hndDown = new ArrayObject();
-        self::mockOpenMeteo(hnd: new MockHttpClient(static fn(): MockResponse => (
-            $hndDown->count() > 0 ? new MockResponse('down', ['http_code' => 503]) : new MockResponse(self::hndDay())
-        )));
+        self::mockOpenMeteo();
 
         $client->request('GET', '/api/internal/cron/irradiance?token=test-cron-token');
+
         static::assertResponseIsSuccessful();
         $rows = static::getContainer()->get(RiverFlowRepository::class);
         static::assertInstanceOf(RiverFlowRepository::class, $rows);
-        static::assertNotNull($rows->latest('tuerkheim'));
-
-        // An hour later HND is down: the irradiance answer stays 200
-        static::mockTime('2026-12-17 12:05:00 UTC');
-        $hndDown->append(true);
-        $client->request('GET', '/api/internal/cron/irradiance?token=test-cron-token');
-        static::assertResponseIsSuccessful();
-        static::assertSame(
-            ImportStatus::Failed,
-            self::em()
-                ->getRepository(ImportRun::class)
-                ->findOneBy(['type' => ImportType::Hydro], ['id' => 'DESC'])
-                ?->status,
-        );
+        static::assertNull($rows->latest('tuerkheim'));
+        static::assertNull(self::em()->getRepository(ImportRun::class)->findOneBy(['type' => ImportType::Hydro]));
     }
 
     public function testCronReportsFailures(): void

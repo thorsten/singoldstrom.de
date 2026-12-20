@@ -23,7 +23,9 @@ export function AboutPage() {
       <h2>Daten</h2>
       <p>
         Die zusammengefassten Daten gibt es als CSV unter <a href="/daten">Daten</a>, wie aktuell die Quellen sind, zeigt der{' '}
-        <a href="/status">Status</a>. Fehlt Ihre Anlage? Unter <a href="/meine-anlage">Meine Anlage fehlt?</a> steht, wie sie ins
+        <a href="/status">Status</a>. Die Abflusswerte für die Schätzung der Wasserkraft stammen aus dem Gewässerkundlichen Dienst Bayern
+        (Datenquelle: Bayerisches Landesamt für Umwelt, <a href="https://www.lfu.bayern.de">www.lfu.bayern.de</a>, Lizenz CC BY 4.0).
+        Fehlt Ihre Anlage? Unter <a href="/meine-anlage">Meine Anlage fehlt?</a> steht, wie sie ins
         Marktstammdatenregister kommt.
       </p>
 

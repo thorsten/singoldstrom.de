@@ -16,9 +16,14 @@ describe('Footer', () => {
     expect(screen.queryByTestId('data-status')).not.toBeInTheDocument();
   });
 
-  it('credits the gauge data of the Bavarian flood information service', () => {
+  it('credits the gauge data with the attribution the Bavarian Environment Agency requires', () => {
     render(<Footer />);
-    expect(screen.getByRole('link', { name: 'Hochwassernachrichtendienst Bayern' })).toHaveAttribute('href', 'https://www.hnd.bayern.de');
+    const gauges = screen.getByText('Pegeldaten:').closest('li');
+    expect(gauges).toHaveTextContent('Datenquelle: Bayerisches Landesamt für Umwelt, www.lfu.bayern.de');
+    expect(gauges).toHaveTextContent('CC BY 4.0');
+    expect(screen.getByRole('link', { name: 'www.lfu.bayern.de' })).toHaveAttribute('href', 'https://www.lfu.bayern.de');
+    expect(screen.getByRole('link', { name: 'Gewässerkundlichen Dienst Bayern' })).toHaveAttribute('href', 'https://www.gkd.bayern.de');
+    expect(document.body.innerHTML).not.toContain('hnd.bayern.de');
   });
 
   it('credits the KBA for the electric car share', () => {

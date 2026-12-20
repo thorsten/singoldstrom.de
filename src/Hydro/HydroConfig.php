@@ -14,7 +14,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 final readonly class HydroConfig
 {
     /**
-     * @param array<string, array{name: string, river: string, url: string, design_flow: float|int|null}> $gauges
+     * @param array<string, array{name: string, river: string, design_flow: float|int|null}> $gauges
      * @param array<string, string> $units MaStR number => gauge key
      */
     public function __construct(
@@ -40,11 +40,6 @@ final readonly class HydroConfig
     public function gaugeKeys(): array
     {
         return array_keys($this->gauges);
-    }
-
-    public function url(string $gauge): string
-    {
-        return $this->gauges[$gauge]['url'];
     }
 
     public function designFlow(string $gauge): ?float

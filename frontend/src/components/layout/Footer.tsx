@@ -147,9 +147,13 @@ export function Footer({ dataStatus, extraSources }: FooterProps) {
               , eigene Darstellung
             </li>
             <li>
-              <Label>Pegeldaten:</Label> Bayerisches Landesamt für Umwelt über den{' '}
-              <a className={LINK} href="https://www.hnd.bayern.de">
-                Hochwassernachrichtendienst Bayern
+              <Label>Pegeldaten:</Label> Datenquelle: Bayerisches Landesamt für Umwelt,{' '}
+              <a className={LINK} href="https://www.lfu.bayern.de">
+                www.lfu.bayern.de
+              </a>
+              , über den{' '}
+              <a className={LINK} href="https://www.gkd.bayern.de">
+                Gewässerkundlichen Dienst Bayern
               </a>
               ,{' '}
               <a className={LINK} href="https://creativecommons.org/licenses/by/4.0/deed.de">

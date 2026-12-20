@@ -104,7 +104,7 @@ final class SourceStatusTest extends WebTestCase
         static::assertSame('green', self::levels()['hydro']);
 
         // A failed last run with a recent success is a warning, not an outage
-        self::saveRun(ImportType::Hydro, '2026-12-17 10:45:00 UTC', false, 'https://hnd.test/secret');
+        self::saveRun(ImportType::Hydro, '2026-12-17 10:45:00 UTC', false, 'https://gauge.test/secret');
         static::assertSame('yellow', self::levels()['hydro']);
 
         $status = static::getContainer()->get(SourceStatus::class);
@@ -113,7 +113,7 @@ final class SourceStatusTest extends WebTestCase
             $status->sources(),
             static fn(array $source): bool => 'hydro' === $source['key'],
         ))[0];
-        static::assertSame('Abfluss (HND Bayern)', $hydro['label']);
+        static::assertSame('Abfluss (GKD Bayern)', $hydro['label']);
         // No MaStR import in this test: nothing unassigned
         static::assertNull($hydro['note'] ?? null);
         static::assertStringNotContainsString('secret', (string) json_encode($hydro));

@@ -28,7 +28,7 @@ final class RiverFlowRepositoryTest extends KernelTestCase
         static::assertSame(0, $repository->upsert('tuerkheim', []));
         static::assertSame(2, $repository->upsert('tuerkheim', [$t0 => 8.0, $t0 + 900 => 8.5]));
         static::assertSame(1, $repository->upsert('langerringen', [$t0 => 0.9]));
-        // HND corrects raw values later: the same instant again overwrites instead of violating the unique key
+        // Raw values are corrected later: the same instant again overwrites instead of violating the unique key
         static::assertSame(2, $repository->upsert('tuerkheim', [$t0 + 900 => 9.0, $t0 + 1800 => 9.5]));
 
         static::assertSame(

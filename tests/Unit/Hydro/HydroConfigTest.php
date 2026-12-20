@@ -16,13 +16,11 @@ final class HydroConfigTest extends TestCase
                 'tuerkheim' => [
                     'name' => 'Türkheim',
                     'river' => 'Wertach',
-                    'url' => 'https://hnd.test/t',
                     'design_flow' => 12,
                 ],
                 'langerringen' => [
                     'name' => 'Langerringen',
                     'river' => 'Singold',
-                    'url' => 'https://hnd.test/l',
                     'design_flow' => null,
                 ],
             ],
@@ -40,7 +38,6 @@ final class HydroConfigTest extends TestCase
         $config = self::config();
 
         static::assertSame(['tuerkheim', 'langerringen'], $config->gaugeKeys());
-        static::assertSame('https://hnd.test/t', $config->url('tuerkheim'));
         static::assertSame(12.0, $config->designFlow('tuerkheim'));
         static::assertNull($config->designFlow('langerringen'));
         static::assertNull($config->designFlow('unknown'));

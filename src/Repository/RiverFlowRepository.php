@@ -26,7 +26,7 @@ class RiverFlowRepository extends ServiceEntityRepository
     }
 
     /**
-     * Inserts or overwrites values: HND may correct raw values later.
+     * Inserts or overwrites values: raw values may be corrected later.
      *
      * @param array<int, float> $flows unix timestamp (UTC) => m³/s
      *

@@ -231,12 +231,13 @@ final class ContextApiTest extends ApiTestCase
         $meta = $this->get('/api/meta');
 
         static::assertIsArray($meta['sources']);
-        $hnd = array_values(array_filter(
+        $gkd = array_values(array_filter(
             $meta['sources'],
-            static fn(mixed $source): bool => is_array($source) && 'hnd' === $source['key'],
+            static fn(mixed $source): bool => is_array($source) && 'gkd' === $source['key'],
         ))[0];
-        static::assertSame('Bayerisches Landesamt für Umwelt', $hnd['publisher']);
-        static::assertSame('CC BY 4.0', $hnd['license']);
+        static::assertSame('Bayerisches Landesamt für Umwelt, www.lfu.bayern.de', $gkd['publisher']);
+        static::assertSame('https://www.gkd.bayern.de', $gkd['url']);
+        static::assertSame('CC BY 4.0', $gkd['license']);
         static::assertIsArray($meta['assumptions']);
         static::assertIsArray($meta['assumptions']['hydro']);
         static::assertSame(4132, $meta['assumptions']['hydro']['fullLoadHours']);

@@ -214,27 +214,25 @@ parameters:
     # Volllaststunden aus dem Energienutzungsplan: 21.361 MWh/a ÷ 5.170 kW (Entscheidung des Betreibers, 20.12.2026)
     app.hydro.full_load_hours: 4132
     app.hydro.full_load_hours_source: 'Energienutzungsplan (bifa, 27.03.2025), Tabelle 29: 21.361 MWh/a bei 5.170 kW'
-    # Abfluss höchstens so oft abrufen (läuft im 15-Minuten-Cron der Einstrahlung mit)
-    app.hydro.interval_minutes: 60
     # Älterer Abfluss gilt nicht mehr als „jetzt“
     app.hydro.max_age_minutes: 180
     # Kalibrierung über die letzten vollen Kalenderjahre der GKD-Tageswerte (app:hydro:calibrate)
     app.hydro.calibration_years: 10
     # Zeilen in river_flow, die älter sind, werden gelöscht
     app.hydro.retention_days: 400
-    # Lizenz der Pegeldaten: laut GKD-Download CC BY 4.0; Nutzungsbedingungen des HND vom Betreiber gegenzulesen
+    # Lizenz der Pegeldaten: Download-Daten des Gewässerkundlichen Dienstes Bayern (gkd.bayern.de), CC BY 4.0, geprüft am
+    # 20.12.2026. Pflicht-Quellenvermerk: „Datenquelle: Bayerisches Landesamt für Umwelt, www.lfu.bayern.de“.
+    # Die Seiten des HND (hnd.bayern.de) sind nur zum privaten Gebrauch frei und werden nicht abgerufen
     app.hydro.license: 'CC BY 4.0'
     # design_flow (Ausbauabfluss in m³/s) kommt aus app:hydro:calibrate; ohne Wert gibt es keine Schätzung
     app.hydro.gauges:
         tuerkheim:
             name: 'Türkheim'
             river: 'Wertach'
-            url: 'https://www.hnd.bayern.de/pegel/iller_lech/tuerkheim-12406008/tabelle?methode=abfluss&setdiskr=15'
             design_flow: 27.1503
         langerringen:
             name: 'Langerringen'
             river: 'Singold'
-            url: 'https://www.hnd.bayern.de/pegel/iller_lech/langerringen-12483009/tabelle?methode=abfluss&setdiskr=15'
             design_flow: 4.2109
     # MaStR-Nummer => Pegel (Zuordnung vom Betreiber am 20.12.2026 bestätigt). Keine Betreibernamen
     app.hydro.units:
@@ -274,7 +272,7 @@ when@test:
         app.co2.source: 'Umweltbundesamt, Entwicklung der spezifischen Treibhausgas-Emissionen des deutschen Strommix'
         app.co2.url: 'https://www.umweltbundesamt.de/publikationen'
         app.hydro.gauges:
-            tuerkheim: { name: 'Türkheim', river: 'Wertach', url: 'https://hnd.test/tuerkheim', design_flow: 10.0 }
-            langerringen: { name: 'Langerringen', river: 'Singold', url: 'https://hnd.test/langerringen', design_flow: 1.0 }
+            tuerkheim: { name: 'Türkheim', river: 'Wertach', design_flow: 10.0 }
+            langerringen: { name: 'Langerringen', river: 'Singold', design_flow: 1.0 }
         app.hydro.units:
             SEE900000000201: tuerkheim
