@@ -42,6 +42,8 @@ when@test:
             public: true
         App\Scenario\ArchiveIrradianceClient:
             public: true
+        App\Scenario\ArchiveWindClient:
+            public: true
         App\Scenario\ReferenceYearBuilder:
             public: true
         App\EvShare\KbaEvShareClient:

@@ -102,9 +102,37 @@ final class ContextApiTest extends ApiTestCase
             ['pvKwp' => 780.8, 'pvUnits' => 5, 'storageKwh' => 24.6, 'storageUnits' => 3],
             $data['current'],
         );
+        // A reference year built before wind was added: no wind series, no wind assumptions, no wind slider
+        static::assertNull($data['windPerKw']);
         static::assertSame(
-            ['roundTripEfficiency' => 0.9, 'strategy' => 'greedy', 'gridCharging' => false],
+            ['roundTripEfficiency' => 0.9, 'strategy' => 'greedy', 'gridCharging' => false, 'wind' => null],
             $data['assumptions'],
+        );
+    }
+
+    public function testScenarioDeliversTheWindSeriesAndTheImaginedTurbine(): void
+    {
+        $this->world(withEstimates: false);
+        $file = (string) tempnam(sys_get_temp_dir(), 'ref');
+        file_put_contents($file, json_encode([
+            'year' => 2025,
+            'pvPerKwp' => [0.0, 0.5, 0.1],
+            'consumptionKw' => [10.0, 12.0, 11.0],
+            'windPerKw' => [0.85, 0.0, 0.3],
+        ]));
+        static::getContainer()->set(ReferenceYear::class, new ReferenceYear($file));
+
+        try {
+            $data = $this->get('/api/scenario');
+        } finally {
+            unlink($file);
+        }
+
+        static::assertSame([0.85, 0.0, 0.3], $data['windPerKw']);
+        static::assertIsArray($data['assumptions']);
+        static::assertSame(
+            ['turbineKw' => 5500.0, 'hubHeightM' => 160.0, 'maxTurbines' => 5, 'lossFactor' => 0.85],
+            $data['assumptions']['wind'],
         );
     }
 
@@ -147,7 +175,20 @@ final class ContextApiTest extends ApiTestCase
         $data = $this->get('/api/meta');
 
         static::assertSame(
-            ['roundTripEfficiency' => 0.9, 'fallbackSpecificYield' => 950.0],
+            [
+                'roundTripEfficiency' => 0.9,
+                'fallbackSpecificYield' => 950.0,
+                'wind' => [
+                    'turbineKw' => 5500.0,
+                    'hubHeightM' => 160.0,
+                    'maxTurbines' => 5,
+                    'shearExponent' => 0.2,
+                    'cutInMs' => 3.0,
+                    'ratedMs' => 11.0,
+                    'cutOutMs' => 25.0,
+                    'lossFactor' => 0.85,
+                ],
+            ],
             $data['assumptions']['scenario'],
         );
         static::assertSame(0.8, $data['assumptions']['performanceRatio']);

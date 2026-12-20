@@ -36,10 +36,45 @@ final class ReferenceYearTest extends TestCase
         $reference = new ReferenceYear($this->file);
 
         static::assertSame(
-            ['year' => 2025, 'pvPerKwp' => [0.0, 0.5, 0.25], 'consumptionKw' => [1.0, 2.0, 3.0]],
+            ['year' => 2025, 'pvPerKwp' => [0.0, 0.5, 0.25], 'consumptionKw' => [1.0, 2.0, 3.0], 'windPerKw' => null],
             $reference->load(),
         );
         static::assertSame(0.75, $reference->specificYield());
+    }
+
+    public function testLoadsTheWindSeries(): void
+    {
+        file_put_contents($this->file, json_encode([
+            'year' => 2025,
+            'pvPerKwp' => [0.0, 0.5, 0.25],
+            'consumptionKw' => [1, 2.0, 3.0],
+            'windPerKw' => [0.85, 0, 0.2],
+        ]));
+
+        static::assertSame([0.85, 0.0, 0.2], new ReferenceYear($this->file)->load()['windPerKw'] ?? null);
+    }
+
+    public function testABrokenWindSeriesLeavesSunAndConsumptionUsable(): void
+    {
+        foreach ([
+            '[0.1, 0.2]',
+            '[0.1, "x", 0.3]',
+            '"windy"',
+            'null',
+        ] as $wind) {
+            file_put_contents(
+                $this->file,
+                sprintf(
+                    '{"year": 2025, "pvPerKwp": [0.0, 0.5, 0.25], "consumptionKw": [1.0, 2.0, 3.0], "windPerKw": %s}',
+                    $wind,
+                ),
+            );
+            $data = new ReferenceYear($this->file)->load();
+
+            static::assertNotNull($data, $wind);
+            static::assertNull($data['windPerKw'], $wind);
+            static::assertSame([0.0, 0.5, 0.25], $data['pvPerKwp'], $wind);
+        }
     }
 
     public function testMissingFileYieldsNull(): void

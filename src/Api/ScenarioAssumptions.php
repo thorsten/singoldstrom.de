@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Api;
 
+use App\Scenario\WindPowerCurve;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
@@ -16,16 +17,18 @@ final readonly class ScenarioAssumptions
         private float $roundTripEfficiency,
         #[Autowire('%app.municipal.fallback_specific_yield%')]
         private float $fallbackSpecificYield,
+        private WindPowerCurve $wind,
     ) {}
 
     /**
-     * @return array{roundTripEfficiency: float, fallbackSpecificYield: float}
+     * @return array{roundTripEfficiency: float, fallbackSpecificYield: float, wind: array{turbineKw: float, hubHeightM: float, maxTurbines: int, shearExponent: float, cutInMs: float, ratedMs: float, cutOutMs: float, lossFactor: float}}
      */
     public function assumptions(): array
     {
         return [
             'roundTripEfficiency' => $this->roundTripEfficiency,
             'fallbackSpecificYield' => $this->fallbackSpecificYield,
+            'wind' => $this->wind->parameters(),
         ];
     }
 }

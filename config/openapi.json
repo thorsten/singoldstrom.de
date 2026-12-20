@@ -1555,8 +1555,8 @@
     },
     "/api/scenario": {
       "get": {
-        "summary": "Gedankenspiel: Eigenversorgung mit mehr Photovoltaik und Speicher",
-        "description": "Listen im Beispiel sind auf drei Einträge gekürzt.",
+        "summary": "Gedankenspiel: Eigenversorgung mit mehr Photovoltaik, Speicher und gedachten Windrädern",
+        "description": "Listen im Beispiel sind auf drei Einträge gekürzt. windPerKw (Ertrag je kW Windleistung und Stunde) und assumptions.wind sind null, wenn das Referenzjahr keinen Wind enthält. In Schwabmünchen steht kein Windrad; die Reihe folgt einer allgemeinen Kennlinie.",
         "responses": {
           "200": {
             "description": "Erfolg",
@@ -1573,6 +1573,12 @@
                     },
                     "consumptionKw": {
                       "type": "array"
+                    },
+                    "windPerKw": {
+                      "type": [
+                        "array",
+                        "null"
+                      ]
                     },
                     "current": {
                       "type": "object"
@@ -1594,6 +1600,11 @@
                     9000,
                     9000
                   ],
+                  "windPerKw": [
+                    0.3,
+                    0.3,
+                    0.3
+                  ],
                   "current": {
                     "pvKwp": 25100,
                     "pvUnits": 2045,
@@ -1603,7 +1614,13 @@
                   "assumptions": {
                     "roundTripEfficiency": 0.9,
                     "strategy": "greedy",
-                    "gridCharging": false
+                    "gridCharging": false,
+                    "wind": {
+                      "turbineKw": 5500,
+                      "hubHeightM": 160,
+                      "maxTurbines": 5,
+                      "lossFactor": 0.85
+                    }
                   }
                 }
               }

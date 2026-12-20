@@ -13,16 +13,27 @@ use DateTimeImmutable;
 use Psr\Clock\ClockInterface;
 use RuntimeException;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpClientException;
 
 /**
  * Builds the reference year for the scenario sliders: hourly fleet yield per kWp from the Open-Meteo archive and the
- * hourly consumption estimate of the same year. Hour i covers [1 Jan 00:00 + i h, + 1 h) in UTC.
+ * hourly consumption estimate of the same year. Hour i covers [1 Jan 00:00 + i h, + 1 h) in UTC. The yield of an
+ * imagined wind turbine is added when the wind request works; without it the year is still usable (the yearly
+ * review does not need wind) and `windError` names the reason.
+ *
+ * @phpstan-import-type Wind from WindYearBuilder
  */
 final readonly class ReferenceYearBuilder
 {
+    private const string SOURCE = 'Open-Meteo Historical Weather API (CC BY 4.0); BDEW-Standardlastprofile 2025';
+    private const string SOURCE_WITH_WIND =
+        'Open-Meteo Historical Weather API (CC BY 4.0), global_tilted_irradiance und wind_speed_100m; '
+            . 'BDEW-Standardlastprofile 2025';
+
     public function __construct(
         private OrientationBucketRepository $buckets,
         private ArchiveIrradianceClient $client,
+        private WindYearBuilder $wind,
         private ConsumptionEstimator $consumption,
         private ClockInterface $clock,
         #[Autowire('%app.estimation.performance_ratio%')]
@@ -30,7 +41,7 @@ final readonly class ReferenceYearBuilder
     ) {}
 
     /**
-     * @return array{year: int, generatedAt: string, source: string, fleetKwpAtBuild: float, pvPerKwp: list<float>, consumptionKw: list<float>}
+     * @return array{year: int, generatedAt: string, source: string, fleetKwpAtBuild: float, pvPerKwp: list<float>, consumptionKw: list<float>, windPerKw?: list<float>, wind?: Wind, windError?: string}
      */
     public function build(int $year): array
     {
@@ -62,13 +73,20 @@ final readonly class ReferenceYearBuilder
             $load[] = round($this->hourlyConsumption($end), 1);
         }
 
+        try {
+            $wind = $this->wind->build($year, $start, $hours);
+        } catch (HttpClientException|RuntimeException $exception) {
+            $wind = ['windError' => $exception->getMessage()];
+        }
+
         return [
             'year' => $year,
             'generatedAt' => $this->clock->now()->format(DATE_ATOM),
-            'source' => 'Open-Meteo Historical Weather API (CC BY 4.0); BDEW-Standardlastprofile 2025',
+            'source' => isset($wind['windPerKw']) ? self::SOURCE_WITH_WIND : self::SOURCE,
             'fleetKwpAtBuild' => round($totalKwp, 1),
             'pvPerKwp' => $pv,
             'consumptionKw' => $load,
+            ...$wind,
         ];
     }
 

@@ -8,12 +8,13 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Reference year for the scenario sliders and the annual yield of municipal units (config/scenario/*.json,
- * written by app:scenario:build-reference). Hourly fleet yield per kWp and hourly consumption of the city.
- * Returns null if the file is missing, broken or inconsistent.
+ * written by app:scenario:build-reference). Hourly fleet yield per kWp and hourly consumption of the city, plus the
+ * hourly yield per kW of an imagined wind turbine if the file has one. Returns null if the file is missing, broken
+ * or inconsistent; a missing or broken wind series only drops the wind.
  */
 final class ReferenceYear
 {
-    /** @var array{year: int, pvPerKwp: list<float>, consumptionKw: list<float>}|false|null false = checked, unusable */
+    /** @var array{year: int, pvPerKwp: list<float>, consumptionKw: list<float>, windPerKw: ?list<float>}|false|null false = checked, unusable */
     private array|false|null $data = null;
 
     public function __construct(
@@ -22,7 +23,7 @@ final class ReferenceYear
     ) {}
 
     /**
-     * @return array{year: int, pvPerKwp: list<float>, consumptionKw: list<float>}|null
+     * @return array{year: int, pvPerKwp: list<float>, consumptionKw: list<float>, windPerKw: ?list<float>}|null
      */
     public function load(): ?array
     {
@@ -40,7 +41,7 @@ final class ReferenceYear
     }
 
     /**
-     * @return array{year: int, pvPerKwp: list<float>, consumptionKw: list<float>}|null
+     * @return array{year: int, pvPerKwp: list<float>, consumptionKw: list<float>, windPerKw: ?list<float>}|null
      */
     private function read(): ?array
     {
@@ -55,7 +56,14 @@ final class ReferenceYear
             return null;
         }
 
-        return ['year' => $raw['year'], 'pvPerKwp' => $pv, 'consumptionKw' => $consumption];
+        $wind = self::numbers($raw['windPerKw'] ?? null);
+
+        return [
+            'year' => $raw['year'],
+            'pvPerKwp' => $pv,
+            'consumptionKw' => $consumption,
+            'windPerKw' => null !== $wind && count($wind) === count($pv) ? $wind : null,
+        ];
     }
 
     /**

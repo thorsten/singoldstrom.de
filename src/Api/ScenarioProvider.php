@@ -9,6 +9,7 @@ use App\Entity\StorageUnit;
 use App\Repository\PvUnitRepository;
 use App\Repository\StorageUnitRepository;
 use App\Scenario\ReferenceYear;
+use App\Scenario\WindPowerCurve;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
@@ -21,6 +22,7 @@ final readonly class ScenarioProvider
         private ReferenceYear $reference,
         private PvUnitRepository $pvUnits,
         private StorageUnitRepository $storageUnits,
+        private WindPowerCurve $wind,
         #[Autowire('%app.scenario.round_trip_efficiency%')]
         private float $roundTripEfficiency,
     ) {}
@@ -53,6 +55,8 @@ final readonly class ScenarioProvider
                 'roundTripEfficiency' => $this->roundTripEfficiency,
                 'strategy' => 'greedy',
                 'gridCharging' => false,
+                // The imagined wind turbine; null when the reference year has no wind series
+                'wind' => null === $reference['windPerKw'] ? null : $this->wind->assumptions(),
             ],
         ];
     }
