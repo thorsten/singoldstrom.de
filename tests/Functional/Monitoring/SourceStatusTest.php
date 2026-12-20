@@ -60,6 +60,7 @@ final class SourceStatusTest extends WebTestCase
                 'irradiance' => 'unknown',
                 'weather' => 'unknown',
                 'prices' => 'unknown',
+                'powerMix' => 'unknown',
                 'evShare' => 'unknown',
                 'referenceYear' => 'green',
             ],
@@ -84,6 +85,7 @@ final class SourceStatusTest extends WebTestCase
                 'irradiance' => 'yellow',
                 'weather' => 'yellow',
                 'prices' => 'unknown',
+                'powerMix' => 'unknown',
                 'evShare' => 'red',
                 'referenceYear' => 'green',
             ],
@@ -188,5 +190,23 @@ final class SourceStatusTest extends WebTestCase
         $source = self::referenceYear();
         static::assertSame('unknown', $source['level']);
         static::assertNull($source['dataUntil']);
+    }
+
+    public function testPowerMixByTheAgeOfItsNewestStep(): void
+    {
+        static::mockTime(self::NOW);
+        static::bootKernel();
+        $em = static::getContainer()->get(\Doctrine\ORM\EntityManagerInterface::class);
+        static::assertInstanceOf(\Doctrine\ORM\EntityManagerInterface::class, $em);
+        $at = new \DateTimeImmutable('2026-12-17 10:15 UTC');
+        $mix = new \App\Entity\GridMix($at, $at);
+        $mix->record(['solar' => 1.0], null, $at);
+        $em->persist($mix);
+        $em->flush();
+
+        static::assertSame('green', self::levels()['powerMix']);
+
+        static::mockTime('2026-12-17 14:00:00 UTC');
+        static::assertSame('red', self::levels()['powerMix']);
     }
 }

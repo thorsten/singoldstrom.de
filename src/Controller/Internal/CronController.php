@@ -8,6 +8,7 @@ use App\Entity\ImportRun;
 use App\Enum\ImportStatus;
 use App\Estimation\IrradianceUpdater;
 use App\EvShare\EvShareUpdater;
+use App\Grid\PowerMixUpdater;
 use App\Review\ReferenceYearUpdater;
 use App\Weather\WeatherUpdater;
 use Psr\Log\LoggerInterface;
@@ -26,6 +27,7 @@ final readonly class CronController
         private EvShareUpdater $evShare,
         private WeatherUpdater $weather,
         private ReferenceYearUpdater $referenceYear,
+        private PowerMixUpdater $powerMix,
         private LoggerInterface $logger,
     ) {}
 
@@ -45,6 +47,15 @@ final readonly class CronController
             $this->logger->error('Weather or reference year update failed: {message}', [
                 'message' => $exception->getMessage(),
             ]);
+        }
+        // The German power mix for /netz reports its own failure and must never change this response either
+        try {
+            $mix = $this->powerMix->updateIfDue();
+            if (str_starts_with($mix, 'power mix failed')) {
+                $this->logger->error($mix);
+            }
+        } catch (Throwable $exception) {
+            $this->logger->error('Power mix update failed: {message}', ['message' => $exception->getMessage()]);
         }
 
         return $response;

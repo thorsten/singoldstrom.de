@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller\Api;
 
+use App\Grid\PowerMixProvider;
 use App\Grid\PriceHistoryProvider;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Attribute\Cache;
@@ -16,6 +17,7 @@ final readonly class GridController
 {
     public function __construct(
         private PriceHistoryProvider $prices,
+        private PowerMixProvider $mix,
     ) {}
 
     #[Route('/api/grid/prices', name: 'api_grid_prices', methods: ['GET'])]
@@ -23,6 +25,13 @@ final readonly class GridController
     public function prices(): JsonResponse
     {
         return self::json($this->prices->history());
+    }
+
+    #[Route('/api/grid/mix', name: 'api_grid_mix', methods: ['GET'])]
+    #[Cache(maxage: 900, public: true)]
+    public function mix(): JsonResponse
+    {
+        return self::json($this->mix->mix());
     }
 
     /**

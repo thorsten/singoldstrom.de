@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Api;
 
+use App\Entity\GridMix;
 use App\Entity\GridSignal;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
@@ -16,6 +17,22 @@ final class GridApiTest extends ApiTestCase
         static::assertInstanceOf(EntityManagerInterface::class, $em);
 
         return $em;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private static function rows(mixed $value): array
+    {
+        static::assertIsArray($value);
+        $rows = [];
+        foreach ($value as $row) {
+            static::assertIsArray($row);
+            /** @var array<string, mixed> $row */
+            $rows[] = $row;
+        }
+
+        return $rows;
     }
 
     private static function price(string $time, float $eurMwh): void
@@ -76,5 +93,72 @@ final class GridApiTest extends ApiTestCase
         static::assertNull($data['max']);
         static::assertIsArray($data['days']);
         static::assertCount(30, $data['days']);
+    }
+
+    private static function mix(string $time): void
+    {
+        $at = new DateTimeImmutable($time);
+        $mix = new GridMix($at, $at);
+        $mix->record(
+            [
+                'solar' => 5000.0,
+                'wind' => 20000.0,
+                'hydro' => 1000.0,
+                'biomass' => 4000.0,
+                'coal' => 10000.0,
+                'gas' => 8000.0,
+                'other' => 2000.0,
+            ],
+            48000.0,
+            $at,
+        );
+        self::em()->persist($mix);
+        self::em()->flush();
+    }
+
+    public function testPowerMixOfTheNewestStep(): void
+    {
+        $this->world(withEstimates: false);
+        self::mix('2026-12-17 10:15 UTC');
+
+        $data = $this->get('/api/grid/mix');
+
+        static::assertResponseHeaderSame('Cache-Control', 'max-age=900, public');
+        static::assertSame('2026-12-17T11:15:00+01:00', $data['timestamp']);
+        static::assertSame(50000.0, $data['totalMw']);
+        static::assertSame(0.6, $data['renewableShare']);
+        $groups = self::rows($data['groups']);
+        static::assertSame(['solar', 'wind', 'hydro', 'biomass', 'coal', 'gas', 'other'], array_column($groups, 'key'));
+        static::assertSame(['key' => 'wind', 'label' => 'Wind', 'mw' => 20000.0, 'share' => 0.4], $groups[1]);
+        $shares = 0.0;
+        foreach ($groups as $group) {
+            static::assertIsFloat($group['share']);
+            $shares += $group['share'];
+        }
+        static::assertEqualsWithDelta(1.0, $shares, 0.002);
+        static::assertStringContainsString('Energy-Charts', (string) $data['attribution']);
+    }
+
+    public function testPowerMixWithoutData(): void
+    {
+        $this->world(withEstimates: false);
+
+        $data = $this->get('/api/grid/mix');
+
+        static::assertNull($data['timestamp']);
+        static::assertNull($data['totalMw']);
+        static::assertNull($data['renewableShare']);
+        static::assertSame([], $data['groups']);
+    }
+
+    public function testPowerMixOlderThanThreeHoursCountsAsNoData(): void
+    {
+        $this->world(withEstimates: false);
+        self::mix('2026-12-17 07:45 UTC'); // NOW is 11:00 UTC
+
+        $data = $this->get('/api/grid/mix');
+
+        static::assertNull($data['timestamp']);
+        static::assertSame([], $data['groups']);
     }
 }

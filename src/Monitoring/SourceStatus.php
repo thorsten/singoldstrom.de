@@ -8,6 +8,7 @@ use App\Api\LocalTime;
 use App\Entity\ImportRun;
 use App\Enum\ImportStatus;
 use App\Enum\ImportType;
+use App\Repository\GridMixRepository;
 use App\Repository\GridSignalRepository;
 use App\Repository\ImportRunRepository;
 use App\Review\ReferenceYearFiles;
@@ -41,6 +42,9 @@ final readonly class SourceStatus
         private int $evShareMaxAgeDays,
         #[Autowire('%app.best_times.stale_hour%')]
         private int $priceStaleHour,
+        private GridMixRepository $gridMixes,
+        #[Autowire('%app.grid.mix_max_age_hours%')]
+        private int $mixMaxAgeHours,
     ) {}
 
     /**
@@ -84,6 +88,7 @@ final readonly class SourceStatus
                 false,
             ),
             $this->prices(),
+            $this->powerMix(),
             $this->import(
                 'evShare',
                 'E-Auto-Anteil (Kraftfahrt-Bundesamt)',
@@ -152,6 +157,32 @@ final readonly class SourceStatus
             'level' => match (true) {
                 null === $fetchedAt => 'unknown',
                 $missingTomorrow => 'red',
+                default => 'green',
+            },
+            'lastSuccessAt' => null === $fetchedAt ? null : $this->time->format($fetchedAt),
+            'lastRunAt' => null === $fetchedAt ? null : $this->time->format($fetchedAt),
+            'lastRunOk' => null,
+            'dataUntil' => null === $until ? null : $this->time->format($until),
+        ];
+    }
+
+    /**
+     * Judged by the newest stored step: Energy-Charts publishes it with a delay of one to two hours.
+     *
+     * @return array{key: string, label: string, level: string, lastSuccessAt: ?string, lastRunAt: ?string, lastRunOk: ?bool, dataUntil: ?string}
+     */
+    private function powerMix(): array
+    {
+        $fetchedAt = $this->gridMixes->findLatestFetchedAt();
+        $until = $this->gridMixes->findLatest()?->timestamp;
+        $age = null === $until ? null : $this->time->now()->getTimestamp() - $until->getTimestamp();
+
+        return [
+            'key' => 'powerMix',
+            'label' => 'Strommix Deutschland (Energy-Charts)',
+            'level' => match (true) {
+                null === $age => 'unknown',
+                $age > ($this->mixMaxAgeHours * 3600) => 'red',
                 default => 'green',
             },
             'lastSuccessAt' => null === $fetchedAt ? null : $this->time->format($fetchedAt),

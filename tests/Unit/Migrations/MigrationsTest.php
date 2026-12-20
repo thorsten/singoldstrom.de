@@ -27,6 +27,7 @@ final class MigrationsTest extends TestCase
         yield 'hydro unit' => ['CREATE TABLE hydro_unit'];
         yield 'operator type' => ['ALTER TABLE pv_unit ADD operator_organisation'];
         yield 'storage coordinates' => ['ALTER TABLE storage_unit ADD latitude'];
+        yield 'grid mix' => ['CREATE TABLE grid_mix'];
     }
 
     #[DataProvider('statements')]

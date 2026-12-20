@@ -7,6 +7,7 @@ namespace App\Tests\Functional;
 use App\Estimation\OpenMeteoClient;
 use App\Estimation\SatelliteIrradianceClient;
 use App\Grid\EnergyChartsClient;
+use App\Grid\EnergyChartsGridClient;
 use App\Import\MastrImporter;
 use App\Weather\WeatherClient;
 use Closure;
@@ -132,6 +133,14 @@ abstract class EstimationTestCase extends WebTestCase
         }
 
         return match (true) {
+            str_contains($url, EnergyChartsGridClient::POWER_PATH) => new JsonMockResponse([
+                EnergyChartsClient::TIME_KEY => $times,
+                EnergyChartsGridClient::POWER_KEY => [
+                    ['name' => 'Solar', 'data' => array_fill(0, count($times), 1000.0)],
+                    ['name' => 'Wind onshore', 'data' => array_fill(0, count($times), 3000.0)],
+                    ['name' => 'Load', 'data' => array_fill(0, count($times), 5000.0)],
+                ],
+            ]),
             str_contains($url, EnergyChartsClient::PRICE_PATH) => new JsonMockResponse([
                 EnergyChartsClient::LICENSE_KEY => 'CC BY 4.0 from Bundesnetzagentur | SMARD.de',
                 EnergyChartsClient::TIME_KEY => $times,
@@ -157,10 +166,9 @@ abstract class EstimationTestCase extends WebTestCase
 
     protected static function mockEnergyCharts(?MockHttpClient $client = null): void
     {
-        static::getContainer()->set(
-            EnergyChartsClient::class,
-            new EnergyChartsClient($client ?? self::energyChartsResponses()),
-        );
+        $client ??= self::energyChartsResponses();
+        static::getContainer()->set(EnergyChartsClient::class, new EnergyChartsClient($client));
+        static::getContainer()->set(EnergyChartsGridClient::class, new EnergyChartsGridClient($client));
     }
 
     /** Satellite fixture: half the modelled irradiance (fog) until 10:30 UTC, the 10:45 scan is missing. */

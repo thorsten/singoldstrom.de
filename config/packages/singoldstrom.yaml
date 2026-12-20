@@ -65,6 +65,20 @@ parameters:
 
     # Stromnetz (/netz): Die Preis-Heatmap zeigt so viele Tage; fehlende Tage lädt der Cron nach
     app.grid.price_history_days: 30
+    # Strommix Deutschland: Abruf, wenn der letzte älter ist (Minuten); ältere Daten gelten als „keine Daten“ (Stunden)
+    app.grid.mix_refresh_minutes: 30
+    app.grid.mix_max_age_hours: 3
+    # Zuordnung der Reihen von Energy-Charts (/public_power) zu den Gruppen der Anzeige
+    app.grid.mix_groups:
+        solar: ['Solar']
+        wind: ['Wind onshore', 'Wind offshore']
+        hydro: ['Hydro Run-of-River', 'Hydro water reservoir']
+        biomass: ['Biomass']
+        coal: ['Fossil brown coal / lignite', 'Fossil hard coal']
+        gas: ['Fossil gas']
+        other: ['Fossil oil', 'Fossil coal-derived gas', 'Geothermal', 'Hydro pumped storage', 'Others', 'Waste']
+    # Reihen, die keine Erzeugung sind
+    app.grid.mix_ignored: ['Hydro pumped storage consumption', 'Cross border electricity trading', 'Load', 'Residual load', 'Renewable share of load', 'Renewable share of generation']
 
     # Marktwert des Sonnenstroms: Tage, deren Erzeugung zu weniger als diesem Anteil einen Preis hat, gelten als
     # unvollständig

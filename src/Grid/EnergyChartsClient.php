@@ -11,11 +11,12 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
  * Energy-Charts API (Fraunhofer ISE): day-ahead price DE-LU, the forecast renewable share of the load and the Stromampel.
+ * Power mix and grid frequency live in EnergyChartsGridClient.
  * Only API responses under CC BY 4.0 may be shown; other bidding zones are for private use only.
  */
 final readonly class EnergyChartsClient
 {
-    public const string BASE_URL = 'https://api.energy-charts.info';
+    public const string BASE_URL = EnergyChartsRequest::BASE_URL;
     public const string PRICE_PATH = '/price';
     public const string SHARE_PATH = '/ren_share_forecast';
     public const string SIGNAL_PATH = '/signal';
@@ -87,18 +88,7 @@ final readonly class EnergyChartsClient
      */
     private function get(string $path, array $query): array
     {
-        $response = $this->httpClient->request('GET', self::BASE_URL . $path, ['query' => $query, 'timeout' => 15]);
-        $status = $response->getStatusCode();
-        if (429 === $status) {
-            $retryAfter = $response->getHeaders(false)['retry-after'][0] ?? 'unknown';
-
-            throw new RuntimeException(sprintf('Energy-Charts HTTP 429 on %s, Retry-After: %s', $path, $retryAfter));
-        }
-        if ($status >= 400) {
-            throw new RuntimeException(sprintf('Energy-Charts HTTP %d on %s', $status, $path));
-        }
-
-        return $response->toArray();
+        return new EnergyChartsRequest($this->httpClient)->get($path, $query);
     }
 
     /**
