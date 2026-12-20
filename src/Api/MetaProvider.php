@@ -103,6 +103,13 @@ final readonly class MetaProvider
                     'license' => 'CC BY 4.0',
                 ],
                 [
+                    'key' => 'energy-charts-grid',
+                    'name' => 'Netzfrequenz und Strommix Deutschland',
+                    'publisher' => 'Fraunhofer ISE, über Energy-Charts',
+                    'url' => 'https://www.energy-charts.info',
+                    'license' => 'CC BY 4.0',
+                ],
+                [
                     'key' => 'kba',
                     'name' => 'Pkw mit Elektroantrieb (Gemeinden)',
                     'publisher' => 'Kraftfahrt-Bundesamt',
