@@ -7,21 +7,24 @@ export interface DayRow {
   today: number | null;
   forecast: number | null;
   yesterday: number | null;
+  /** Wasserkraft, geschätzt aus Abflusspegeln; nur Ist-Werte */
+  hydro: number | null;
 }
 
 /**
  * Baut die Chart-Zeilen über die Uhrzeit des Tages. Der Prognoseteil beginnt am letzten Ist-Wert,
  * damit die gestrichelte Linie an der Fläche anschließt. Zeitumstellungstage funktionieren, weil
- * über „HH:MM“ und nicht über den Index zusammengeführt wird.
+ * über „HH:MM“ und nicht über den Index zusammengeführt wird. Wasserkraft wird über dieselbe Uhrzeit
+ * dazugelegt und bringt eigene Zeilen mit, wo die Sonne keine hat (nachts).
  */
-export function buildDayRows(generation: Generation): DayRow[] {
+export function buildDayRows(generation: Generation, hydro: readonly { time: string; kw: number }[] = []): DayRow[] {
   const rows = new Map<string, DayRow>();
   const row = (slot: string): DayRow => {
     const existing = rows.get(slot);
     if (existing) {
       return existing;
     }
-    const created: DayRow = { slot, today: null, forecast: null, yesterday: null };
+    const created: DayRow = { slot, today: null, forecast: null, yesterday: null, hydro: null };
     rows.set(slot, created);
     return created;
   };
@@ -42,6 +45,10 @@ export function buildDayRows(generation: Generation): DayRow[] {
 
   for (const point of generation.previous) {
     row(clockTime(point.time)).yesterday = point.kw;
+  }
+
+  for (const point of hydro) {
+    row(clockTime(point.time)).hydro = point.kw;
   }
 
   return [...rows.values()].sort((a, b) => a.slot.localeCompare(b.slot));

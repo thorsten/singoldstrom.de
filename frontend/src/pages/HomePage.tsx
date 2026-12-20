@@ -52,7 +52,7 @@ export function HomePage() {
           />
           {generation.status === 'ok' ? (
             <Suspense fallback={<Placeholder state="loading" label="Tagesverlauf" dark />}>
-              <DayChart generation={generation.data} />
+              <DayChart generation={generation.data} hydro={hydro.status === 'ok' && hydro.data.calibrated ? hydro.data.day.points : undefined} />
             </Suspense>
           ) : (
             <Placeholder state={generation.status} label="Tagesverlauf" dark />
