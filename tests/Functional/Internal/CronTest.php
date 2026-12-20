@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Internal;
 
 use App\Entity\GenerationEstimate;
+use App\Entity\GridForecast;
 use App\Entity\GridSignal;
 use App\Entity\ImportRun;
 use App\Entity\OrientationBucket;
@@ -354,5 +355,41 @@ final class CronTest extends EstimationTestCase
         $weather = self::em()->getRepository(ImportRun::class)->findOneBy(['type' => ImportType::Weather]);
         static::assertInstanceOf(ImportRun::class, $weather);
         static::assertSame(ImportStatus::Failed, $weather->status);
+    }
+
+    public function testForecastIsStoredByTheCronAndItsFailureDoesNotChangeTheResponse(): void
+    {
+        static::mockTime(self::NOW);
+        $client = static::createClient();
+        $client->disableReboot();
+        self::importMastrFixture();
+        // The client can be set only once per kernel: the forecast endpoint breaks through this switch
+        $broken = false;
+        self::mockOpenMeteo(energyCharts: new MockHttpClient(static function (string $_method, string $url) use (
+            &$broken,
+        ): MockResponse {
+            return (
+                $broken && str_contains($url, '/public_power_forecast')
+                    ? new MockResponse('', ['http_code' => 503])
+                    : self::energyChartsResponse($url)
+            );
+        }));
+
+        $client->request('GET', '/api/internal/cron/irradiance?token=test-cron-token');
+
+        static::assertResponseIsSuccessful();
+        $forecasts = self::em()->getRepository(GridForecast::class);
+        $before = $forecasts->count();
+        static::assertGreaterThan(0, $before);
+
+        static::mockTime('2026-12-17 12:15:00 UTC');
+        $broken = true;
+        $client->request('GET', '/api/internal/cron/irradiance?token=test-cron-token');
+
+        static::assertResponseIsSuccessful();
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
+        static::assertIsArray($data);
+        static::assertSame('success', $data['status']);
+        static::assertSame($before, $forecasts->count());
     }
 }

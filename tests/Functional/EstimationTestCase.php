@@ -134,6 +134,11 @@ abstract class EstimationTestCase extends WebTestCase
         }
 
         return match (true) {
+            // Before POWER_PATH: '/public_power' is a prefix of the forecast path
+            str_contains($url, EnergyChartsGridClient::FORECAST_PATH) => new JsonMockResponse([
+                EnergyChartsClient::TIME_KEY => $times,
+                EnergyChartsGridClient::FORECAST_KEY => array_fill(0, count($times), 2000.0),
+            ]),
             str_contains($url, EnergyChartsGridClient::POWER_PATH) => new JsonMockResponse([
                 EnergyChartsClient::TIME_KEY => $times,
                 EnergyChartsGridClient::POWER_KEY => [

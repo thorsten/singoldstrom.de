@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Grid;
 
 use App\Grid\EnergyChartsGridClient;
 use DateTimeImmutable;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -79,5 +80,55 @@ final class EnergyChartsGridClientTest extends TestCase
             new DateTimeImmutable('2026-12-20 23:20 UTC'),
             new DateTimeImmutable('2026-12-21 05:20 UTC'),
         );
+    }
+
+    public function testForecastReadsTimesAndValues(): void
+    {
+        $urls = [];
+        $client = new MockHttpClient(static function (string $_method, string $url) use (&$urls): MockResponse {
+            $urls[] = $url;
+
+            return new MockResponse((string) file_get_contents(self::FIXTURES . 'public_power_forecast_solar.json'));
+        });
+
+        $forecast = new EnergyChartsGridClient($client)->publicPowerForecast('solar', 'current');
+
+        static::assertStringEndsWith(
+            '/public_power_forecast?country=de&production_type=solar&forecast_type=current',
+            $urls[0],
+        );
+        static::assertCount(96, $forecast['times']);
+        static::assertCount(96, $forecast['values']);
+        static::assertSame(1_797_465_600, $forecast['times'][0]);
+        static::assertSame(0.0, $forecast['values'][0]);
+        static::assertGreaterThan(10_000.0, $forecast['values'][46]);
+        // The newest steps may have no forecast yet
+        static::assertNull($forecast['values'][95]);
+    }
+
+    public function testForecastTurnsNonNumericValuesIntoNull(): void
+    {
+        $client = new MockHttpClient(new MockResponse('{"unix_seconds":[1,2,3],"forecast_values":[5,"x",2.5]}'));
+
+        static::assertSame(
+            [5.0, null, 2.5],
+            new EnergyChartsGridClient($client)->publicPowerForecast('load', 'day-ahead')['values'],
+        );
+    }
+
+    #[TestWith(['{"unix_seconds":[1,2]}', 'forecast_values'])]
+    #[TestWith(['{"forecast_values":[1,2]}', 'unix_seconds'])]
+    #[TestWith(['{"unix_seconds":[],"forecast_values":[]}', 'unix_seconds'])]
+    #[TestWith(['{"unix_seconds":"x","forecast_values":[1]}', 'unix_seconds'])]
+    #[TestWith(['{"unix_seconds":[1,2],"forecast_values":[1]}', 'length'])]
+    #[TestWith(['{"unix_seconds":[1,"b"],"forecast_values":[1,2]}', 'unix_seconds'])]
+    #[TestWith(['{"unix_seconds":[1,2],"production_types":[{"name":"Solar","data":[1,2]}]}', 'forecast_values'])]
+    public function testForecastRejectsAnotherShapeAndNamesWhatIsMissing(string $body, string $expected): void
+    {
+        $client = new MockHttpClient(new MockResponse($body));
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageMatches('/' . $expected . '/');
+        new EnergyChartsGridClient($client)->publicPowerForecast('solar', 'current');
     }
 }

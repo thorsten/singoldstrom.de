@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller\Api;
 
+use App\Grid\ForecastProvider;
 use App\Grid\FrequencyProvider;
 use App\Grid\FrequencyUnavailableException;
 use App\Grid\PowerMixProvider;
@@ -24,6 +25,7 @@ final readonly class GridController
         private PowerMixProvider $mix,
         private FrequencyProvider $frequency,
         private SolarShareProvider $solarShare,
+        private ForecastProvider $forecast,
     ) {}
 
     #[Route('/api/grid/prices', name: 'api_grid_prices', methods: ['GET'])]
@@ -43,6 +45,20 @@ final readonly class GridController
         $response = self::json($mix);
         $response->setPublic();
         $response->setMaxAge(null === $mix['timestamp'] ? 60 : 900);
+
+        return $response;
+    }
+
+    /**
+     * Germany's solar and load forecast for the day curve. Empty until the cron has fetched it.
+     */
+    #[Route('/api/grid/forecast', name: 'api_grid_forecast', methods: ['GET'])]
+    public function forecast(): JsonResponse
+    {
+        $forecast = $this->forecast->today();
+        $response = self::json($forecast);
+        $response->setPublic();
+        $response->setMaxAge([] === $forecast['points'] ? 60 : 900);
 
         return $response;
     }

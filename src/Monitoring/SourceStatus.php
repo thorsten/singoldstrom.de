@@ -8,6 +8,7 @@ use App\Api\LocalTime;
 use App\Entity\ImportRun;
 use App\Enum\ImportStatus;
 use App\Enum\ImportType;
+use App\Repository\GridForecastRepository;
 use App\Repository\GridMixRepository;
 use App\Repository\GridSignalRepository;
 use App\Repository\ImportRunRepository;
@@ -45,6 +46,9 @@ final readonly class SourceStatus
         private GridMixRepository $gridMixes,
         #[Autowire('%app.grid.mix_max_age_hours%')]
         private int $mixMaxAgeHours,
+        private GridForecastRepository $gridForecasts,
+        #[Autowire('%app.grid.forecast_max_age_hours%')]
+        private int $forecastMaxAgeHours,
     ) {}
 
     /**
@@ -89,6 +93,7 @@ final readonly class SourceStatus
             ),
             $this->prices(),
             $this->powerMix(),
+            $this->gridForecast(),
             $this->import(
                 'evShare',
                 'E-Auto-Anteil (Kraftfahrt-Bundesamt)',
@@ -183,6 +188,32 @@ final readonly class SourceStatus
             'level' => match (true) {
                 null === $age => 'unknown',
                 $age > ($this->mixMaxAgeHours * 3600) => 'red',
+                default => 'green',
+            },
+            'lastSuccessAt' => null === $fetchedAt ? null : $this->time->format($fetchedAt),
+            'lastRunAt' => null === $fetchedAt ? null : $this->time->format($fetchedAt),
+            'lastRunOk' => null,
+            'dataUntil' => null === $until ? null : $this->time->format($until),
+        ];
+    }
+
+    /**
+     * A forecast reaches into the future, so it is judged by the age of the last fetch, not by its newest step.
+     *
+     * @return array{key: string, label: string, level: string, lastSuccessAt: ?string, lastRunAt: ?string, lastRunOk: ?bool, dataUntil: ?string}
+     */
+    private function gridForecast(): array
+    {
+        $fetchedAt = $this->gridForecasts->findLatestFetchedAt();
+        $until = $this->gridForecasts->findLatest()?->timestamp;
+        $age = null === $fetchedAt ? null : $this->time->now()->getTimestamp() - $fetchedAt->getTimestamp();
+
+        return [
+            'key' => 'gridForecast',
+            'label' => 'Prognose Deutschland (Energy-Charts)',
+            'level' => match (true) {
+                null === $age => 'unknown',
+                $age > ($this->forecastMaxAgeHours * 3600) => 'red',
                 default => 'green',
             },
             'lastSuccessAt' => null === $fetchedAt ? null : $this->time->format($fetchedAt),

@@ -1486,6 +1486,63 @@
         }
       }
     },
+    "/api/grid/forecast": {
+      "get": {
+        "summary": "Prognose Deutschland: Solarerzeugung und Last für heute",
+        "description": "Prognosewerte von Energy-Charts in MW für den heutigen Tag (Europe/Berlin). Die beiden Reihen können auf verschiedenen Zeitrastern liegen, deshalb kann je Zeitpunkt ein Wert null sein. Ohne aktuellen Abruf ist points leer und fetchedAt null. Listen im Beispiel sind auf drei Einträge gekürzt.",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string"
+                    },
+                    "fetchedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "points": {
+                      "type": "array"
+                    },
+                    "source": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "date": "2026-06-20",
+                  "fetchedAt": "2026-06-20T13:02:11+02:00",
+                  "points": [
+                    {
+                      "time": "2026-06-20T12:00:00+02:00",
+                      "solarMw": 41200.0,
+                      "loadMw": 58300.0
+                    },
+                    {
+                      "time": "2026-06-20T12:15:00+02:00",
+                      "solarMw": 41900.0,
+                      "loadMw": null
+                    },
+                    {
+                      "time": "2026-06-20T12:30:00+02:00",
+                      "solarMw": 42300.0,
+                      "loadMw": null
+                    }
+                  ],
+                  "source": "Energy-Charts / Fraunhofer ISE (CC BY 4.0)"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/solar-share": {
       "get": {
         "summary": "Solaranteil am Verbrauch: Stadt und Deutschland in derselben Viertelstunde",

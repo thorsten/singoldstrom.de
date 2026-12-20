@@ -61,6 +61,7 @@ final class SourceStatusTest extends WebTestCase
                 'weather' => 'unknown',
                 'prices' => 'unknown',
                 'powerMix' => 'unknown',
+                'gridForecast' => 'unknown',
                 'evShare' => 'unknown',
                 'referenceYear' => 'green',
             ],
@@ -86,6 +87,7 @@ final class SourceStatusTest extends WebTestCase
                 'weather' => 'yellow',
                 'prices' => 'unknown',
                 'powerMix' => 'unknown',
+                'gridForecast' => 'unknown',
                 'evShare' => 'red',
                 'referenceYear' => 'green',
             ],
@@ -153,14 +155,22 @@ final class SourceStatusTest extends WebTestCase
      */
     private static function referenceYear(): array
     {
+        return self::source('referenceYear');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function source(string $key): array
+    {
         $status = static::getContainer()->get(SourceStatus::class);
         static::assertInstanceOf(SourceStatus::class, $status);
         foreach ($status->sources() as $source) {
-            if ('referenceYear' === $source['key']) {
+            if ($key === $source['key']) {
                 return $source;
             }
         }
-        static::fail('referenceYear missing');
+        static::fail($key . ' missing');
     }
 
     public function testReferenceYearFollowsTheAvailableFilesNotOnlyTheRuns(): void
@@ -208,5 +218,27 @@ final class SourceStatusTest extends WebTestCase
 
         static::mockTime('2026-12-17 14:00:00 UTC');
         static::assertSame('red', self::levels()['powerMix']);
+    }
+
+    public function testGridForecastByTheAgeOfItsLastFetch(): void
+    {
+        static::mockTime(self::NOW);
+        static::bootKernel();
+        $em = static::getContainer()->get(\Doctrine\ORM\EntityManagerInterface::class);
+        static::assertInstanceOf(\Doctrine\ORM\EntityManagerInterface::class, $em);
+        $fetched = new \DateTimeImmutable('2026-12-17 10:15 UTC');
+        $row = new \App\Entity\GridForecast(new \DateTimeImmutable('2026-12-17 22:45 UTC'), $fetched);
+        $row->record(0.0, 40000.0, $fetched);
+        $em->persist($row);
+        $em->flush();
+
+        static::assertSame('green', self::levels()['gridForecast']);
+        $source = self::source('gridForecast');
+        static::assertSame('Prognose Deutschland (Energy-Charts)', $source['label']);
+        static::assertSame('2026-12-17T23:45:00+01:00', $source['dataUntil']);
+
+        // Fetched more than 24 hours ago
+        static::mockTime('2026-12-18 10:16:00 UTC');
+        static::assertSame('red', self::levels()['gridForecast']);
     }
 }
