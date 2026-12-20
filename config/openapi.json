@@ -1,0 +1,1922 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Singoldstrom API",
+    "version": "1.0.0",
+    "summary": "Offene Daten zur Stromerzeugung in Schwabmünchen",
+    "description": "Nur lesender Zugriff, ohne Anmeldung. Die Werte sind Schätzungen. Bitte höchstens alle 5 Minuten abrufen und die Quelle wie im Feld attribution nennen. Felder können dazukommen; wird eines entfernt, steht das vorher auf https://singoldstrom.de/entwickler. Kein offizielles Angebot der Stadt."
+  },
+  "servers": [
+    {
+      "url": "https://singoldstrom.de"
+    }
+  ],
+  "paths": {
+    "/api/now": {
+      "get": {
+        "summary": "Die wichtigsten aktuellen Werte in einer flachen Antwort",
+        "description": "Für Home Assistant, das Widget und den Kiosk. Fehlende Werte sind null. Leistung in kW, Energie in kWh, Anteile von 0 bis 1, Preis in ct/kWh, trafficLight ist green, yellow, red, congestion oder null.",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "timestamp": {
+                      "type": "string"
+                    },
+                    "pvKw": {
+                      "type": "number"
+                    },
+                    "todayKwh": {
+                      "type": "number"
+                    },
+                    "todayForecastKwh": {
+                      "type": "number"
+                    },
+                    "installedKwp": {
+                      "type": "number"
+                    },
+                    "selfSufficiencyNow": {
+                      "type": "number"
+                    },
+                    "selfSufficiencyToday": {
+                      "type": "number"
+                    },
+                    "priceCtKwh": {
+                      "type": "number"
+                    },
+                    "trafficLight": {
+                      "type": "string"
+                    },
+                    "attribution": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "timestamp": "2026-12-17T12:00:00+01:00",
+                  "pvKw": 261.21,
+                  "todayKwh": 403.17,
+                  "todayForecastKwh": 1145.25,
+                  "installedKwp": 780.8,
+                  "selfSufficiencyNow": 0.0197,
+                  "selfSufficiencyToday": 0.0036,
+                  "priceCtKwh": 6.0,
+                  "trafficLight": "green",
+                  "attribution": "Singoldstrom (Schätzung aus Marktstammdatenregister und Open-Meteo). Börsenstrompreise: Bundesnetzagentur | SMARD.de (CC BY 4.0) via Energy-Charts"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/summary": {
+      "get": {
+        "summary": "Kennzahlen des Dashboards: PV, Speicher, Ladesäulen, Live-Schätzung, Verbrauch, Datenstand",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "pv": {
+                      "type": "object"
+                    },
+                    "storage": {
+                      "type": "object"
+                    },
+                    "charging": {
+                      "type": "object"
+                    },
+                    "live": {
+                      "type": "object"
+                    },
+                    "consumption": {
+                      "type": "object"
+                    },
+                    "dataStatus": {
+                      "type": "object"
+                    },
+                    "year": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "example": {
+                  "pv": {
+                    "installedKwp": 780.8,
+                    "unitCount": 5,
+                    "addedKwpThisYear": 0.0,
+                    "addedUnitsThisYear": 0
+                  },
+                  "storage": {
+                    "capacityKwh": 24.6,
+                    "unitCount": 3,
+                    "addedKwhThisYear": 0.0,
+                    "addedUnitsThisYear": 0
+                  },
+                  "charging": {
+                    "stationCount": 0,
+                    "chargePointCount": 0,
+                    "fastChargePointCount": 0,
+                    "totalPowerKw": 0.0,
+                    "addedChargePointsThisYear": 0
+                  },
+                  "live": {
+                    "currentKw": 261.21,
+                    "timestamp": "2026-12-17T12:00:00+01:00",
+                    "todayKwhSoFar": 403.17,
+                    "todayKwhForecast": 1145.25,
+                    "yesterdayKwh": 202.75,
+                    "peakKwToday": 262.34,
+                    "greenCharging": true
+                  },
+                  "consumption": {
+                    "nowKw": 13262.5,
+                    "shareNow": 0.0197,
+                    "shareToday": 0.0036
+                  },
+                  "dataStatus": {
+                    "stale": false,
+                    "problems": []
+                  },
+                  "year": 2026
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/generation": {
+      "get": {
+        "summary": "Geschätzte PV-Erzeugung eines Tages in Viertelstunden",
+        "description": "Ohne Parameter der heutige Tag. Listen im Beispiel sind auf drei Einträge gekürzt.",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "description": "Tag als JJJJ-MM-TT, Standard heute",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string"
+                    },
+                    "now": {
+                      "type": "string"
+                    },
+                    "points": {
+                      "type": "array"
+                    },
+                    "previous": {
+                      "type": "array"
+                    },
+                    "totals": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "example": {
+                  "date": "2026-12-17",
+                  "now": "2026-12-17T12:07:00+01:00",
+                  "points": [
+                    {
+                      "time": "2026-12-17T00:00:00+01:00",
+                      "kw": 0.0,
+                      "forecast": false
+                    },
+                    {
+                      "time": "2026-12-17T00:15:00+01:00",
+                      "kw": 0.0,
+                      "forecast": false
+                    },
+                    {
+                      "time": "2026-12-17T00:30:00+01:00",
+                      "kw": 0.0,
+                      "forecast": false
+                    }
+                  ],
+                  "previous": [
+                    {
+                      "time": "2026-12-16T00:00:00+01:00",
+                      "kw": 0.0
+                    },
+                    {
+                      "time": "2026-12-16T00:15:00+01:00",
+                      "kw": 0.0
+                    },
+                    {
+                      "time": "2026-12-16T00:30:00+01:00",
+                      "kw": 0.0
+                    }
+                  ],
+                  "totals": {
+                    "kwh": 1145.25,
+                    "kwhSoFar": 403.17,
+                    "previousKwh": 202.75,
+                    "peakKw": 262.34,
+                    "peakTime": "2026-12-17T12:15:00+01:00"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/buildout": {
+      "get": {
+        "summary": "Ausbau der Photovoltaik und der Speicher nach Jahren",
+        "description": "Listen im Beispiel sind auf drei Einträge gekürzt.",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "years": {
+                      "type": "array"
+                    },
+                    "latestChanges": {}
+                  }
+                },
+                "example": {
+                  "years": [
+                    {
+                      "year": 2008,
+                      "addedKwp": 4.5,
+                      "cumulativeKwp": 4.5,
+                      "addedUnits": 1,
+                      "cumulativeUnits": 1,
+                      "addedStorageKwh": 0.0,
+                      "cumulativeStorageKwh": 0.0,
+                      "addedChargingKw": 0.0,
+                      "cumulativeChargingKw": 0.0,
+                      "addedChargePoints": 0,
+                      "cumulativeChargePoints": 0
+                    },
+                    {
+                      "year": 2009,
+                      "addedKwp": 0.0,
+                      "cumulativeKwp": 4.5,
+                      "addedUnits": 0,
+                      "cumulativeUnits": 1,
+                      "addedStorageKwh": 0.0,
+                      "cumulativeStorageKwh": 0.0,
+                      "addedChargingKw": 0.0,
+                      "cumulativeChargingKw": 0.0,
+                      "addedChargePoints": 0,
+                      "cumulativeChargePoints": 0
+                    },
+                    {
+                      "year": 2010,
+                      "addedKwp": 0.0,
+                      "cumulativeKwp": 4.5,
+                      "addedUnits": 0,
+                      "cumulativeUnits": 1,
+                      "addedStorageKwh": 0.0,
+                      "cumulativeStorageKwh": 0.0,
+                      "addedChargingKw": 0.0,
+                      "cumulativeChargingKw": 0.0,
+                      "addedChargePoints": 0,
+                      "cumulativeChargePoints": 0
+                    }
+                  ],
+                  "latestChanges": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/segments": {
+      "get": {
+        "summary": "Photovoltaik nach Nutzungsbereichen",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "totalKwp": {
+                      "type": "number"
+                    },
+                    "usage": {
+                      "type": "array"
+                    },
+                    "location": {
+                      "type": "array"
+                    }
+                  }
+                },
+                "example": {
+                  "totalKwp": 780.8,
+                  "usage": [
+                    {
+                      "key": "agriculture",
+                      "kwp": 749.5,
+                      "units": 1,
+                      "share": 0.96
+                    },
+                    {
+                      "key": "household",
+                      "kwp": 30.5,
+                      "units": 3,
+                      "share": 0.039
+                    },
+                    {
+                      "key": "unknown",
+                      "kwp": 0.8,
+                      "units": 1,
+                      "share": 0.001
+                    }
+                  ],
+                  "location": [
+                    {
+                      "key": "ground",
+                      "kwp": 749.5,
+                      "units": 1,
+                      "share": 0.96
+                    },
+                    {
+                      "key": "building",
+                      "kwp": 30.5,
+                      "units": 3,
+                      "share": 0.039
+                    },
+                    {
+                      "key": "balcony",
+                      "kwp": 0.8,
+                      "units": 1,
+                      "share": 0.001
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/balcony": {
+      "get": {
+        "summary": "Balkonkraftwerke: Anzahl, Leistung, Zubau",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "units": {
+                      "type": "number"
+                    },
+                    "kwp": {},
+                    "shareOfUnits": {
+                      "type": "number"
+                    },
+                    "addedThisYear": {
+                      "type": "number"
+                    },
+                    "minGroup": {
+                      "type": "number"
+                    },
+                    "byYear": {
+                      "type": "array"
+                    }
+                  }
+                },
+                "example": {
+                  "units": 1,
+                  "kwp": null,
+                  "shareOfUnits": 0.2,
+                  "addedThisYear": 0,
+                  "minGroup": 3,
+                  "byYear": [
+                    {
+                      "year": 2024,
+                      "added": 1,
+                      "addedKwp": null
+                    },
+                    {
+                      "year": 2025,
+                      "added": 0,
+                      "addedKwp": null
+                    },
+                    {
+                      "year": 2026,
+                      "added": 0,
+                      "addedKwp": null
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mix": {
+      "get": {
+        "summary": "Strommix der Stadt: installierte Leistung nach Art der Erzeugung",
+        "description": "Gruppen mit weniger Anlagen als minGroup tragen nur ihre Anzahl (kw und share sind null). Brennstoffe werden nur gezählt. Nur die Sonne hat einen Live-Wert (solarNowKw).",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "totalKw": {
+                      "type": "number"
+                    },
+                    "groups": {
+                      "type": "array"
+                    },
+                    "solarNowKw": {
+                      "type": "number"
+                    },
+                    "solarNowShareOfCapacity": {
+                      "type": "number"
+                    },
+                    "minGroup": {
+                      "type": "number"
+                    },
+                    "asOf": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "totalKw": 1513.8,
+                  "groups": [
+                    {
+                      "key": "solar",
+                      "label": "Sonne",
+                      "units": 5,
+                      "kw": 780.8,
+                      "share": 0.516
+                    },
+                    {
+                      "key": "hydro",
+                      "label": "Wasserkraft",
+                      "units": 2,
+                      "kw": null,
+                      "share": null
+                    },
+                    {
+                      "key": "thermal",
+                      "label": "Blockheizkraftwerke",
+                      "units": 4,
+                      "kw": 733.0,
+                      "share": 0.484,
+                      "fuels": [
+                        {
+                          "key": "natural_gas",
+                          "label": "Erdgas",
+                          "units": 3
+                        },
+                        {
+                          "key": "biomass",
+                          "label": "Biomasse",
+                          "units": 1
+                        }
+                      ]
+                    }
+                  ],
+                  "solarNowKw": 261.21,
+                  "solarNowShareOfCapacity": 0.335,
+                  "minGroup": 3,
+                  "asOf": "2026-12-17T12:07:00+01:00"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/plants": {
+      "get": {
+        "summary": "Anlagenkarte als GeoJSON",
+        "description": "Einzelne Punkte nur nach der Anzeigeregel (Organisationen, PV-Freifläche, Wasserkraft, Batteriespeicher); alles andere im Aggregat für das Stadtgebiet. Listen im Beispiel sind auf drei Einträge gekürzt.",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/geo+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "features": {
+                      "type": "array"
+                    },
+                    "aggregate": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "example": {
+                  "type": "FeatureCollection",
+                  "features": [
+                    {
+                      "type": "Feature",
+                      "id": "SEE900000000003",
+                      "geometry": {
+                        "type": "Point",
+                        "coordinates": [
+                          10.721,
+                          48.162
+                        ]
+                      },
+                      "properties": {
+                        "kind": "pv-ground",
+                        "kw": 749.5,
+                        "kwh": null,
+                        "commissioned": "2021-10",
+                        "name": "Stadt Musterstadt",
+                        "municipal": true
+                      }
+                    },
+                    {
+                      "type": "Feature",
+                      "id": "SEE900000000502",
+                      "geometry": {
+                        "type": "Point",
+                        "coordinates": [
+                          10.76,
+                          48.19
+                        ]
+                      },
+                      "properties": {
+                        "kind": "thermal",
+                        "kw": 600.0,
+                        "kwh": null,
+                        "commissioned": "2015-03",
+                        "name": "Fiktiv Wärme GmbH",
+                        "municipal": false
+                      }
+                    },
+                    {
+                      "type": "Feature",
+                      "id": "SEE900000000201",
+                      "geometry": {
+                        "type": "Point",
+                        "coordinates": [
+                          10.7522,
+                          48.1801
+                        ]
+                      },
+                      "properties": {
+                        "kind": "hydro",
+                        "kw": 160.0,
+                        "kwh": null,
+                        "commissioned": "1952-06",
+                        "name": "Stadt Musterstadt",
+                        "municipal": false
+                      }
+                    }
+                  ],
+                  "aggregate": {
+                    "pv": {
+                      "units": 4,
+                      "kw": 31.3
+                    },
+                    "storage": {
+                      "units": 3,
+                      "kw": 18.0,
+                      "kwh": 24.6
+                    },
+                    "hydro": {
+                      "units": 1,
+                      "kw": 12.0
+                    },
+                    "generation": {
+                      "units": 3,
+                      "kw": 133.0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/charging-stations": {
+      "get": {
+        "summary": "Öffentliche Ladesäulen als GeoJSON",
+        "description": "Listen im Beispiel sind auf drei Einträge gekürzt.",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/geo+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "features": {
+                      "type": "array"
+                    }
+                  }
+                },
+                "example": {
+                  "type": "FeatureCollection",
+                  "features": [
+                    {
+                      "type": "Feature",
+                      "id": "900002",
+                      "geometry": {
+                        "type": "Point",
+                        "coordinates": [
+                          10.7651,
+                          48.1895
+                        ]
+                      },
+                      "properties": {
+                        "operator": "Muster Schnellladen GmbH",
+                        "street": "Musterstraße 1",
+                        "postalCode": "86830",
+                        "city": "Schwabmünchen",
+                        "powerKw": 600,
+                        "chargePoints": 4,
+                        "connectors": [
+                          "DC Kupplung Combo",
+                          "DC CHAdeMO"
+                        ],
+                        "type": "fast",
+                        "commissionedAt": "2024-07-01"
+                      }
+                    },
+                    {
+                      "type": "Feature",
+                      "id": "900003",
+                      "geometry": {
+                        "type": "Point",
+                        "coordinates": [
+                          10.7489,
+                          48.1731
+                        ]
+                      },
+                      "properties": {
+                        "operator": "Beispiel Energie GmbH",
+                        "street": "Musterstraße 1",
+                        "postalCode": "86830",
+                        "city": "Schwabmünchen",
+                        "powerKw": 44,
+                        "chargePoints": 2,
+                        "connectors": [
+                          "AC Typ 2 Steckdose"
+                        ],
+                        "type": "normal",
+                        "commissionedAt": null
+                      }
+                    },
+                    {
+                      "type": "Feature",
+                      "id": "900004",
+                      "geometry": {
+                        "type": "Point",
+                        "coordinates": [
+                          10.7081,
+                          48.1642
+                        ]
+                      },
+                      "properties": {
+                        "operator": "Dorfladen Schwabegg eG",
+                        "street": "Musterstraße 1",
+                        "postalCode": "86830",
+                        "city": "Schwabmünchen",
+                        "powerKw": 11,
+                        "chargePoints": 1,
+                        "connectors": [
+                          "AC Typ 2 Steckdose"
+                        ],
+                        "type": "normal",
+                        "commissionedAt": null
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/municipal": {
+      "get": {
+        "summary": "Anlagen der Stadt",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "units": {
+                      "type": "array"
+                    },
+                    "totals": {
+                      "type": "object"
+                    },
+                    "specificYieldKwhPerKwp": {
+                      "type": "number"
+                    },
+                    "specificYieldSource": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "units": [
+                    {
+                      "name": "PV Grundschule",
+                      "kwp": 749.5,
+                      "commissionedYear": 2021,
+                      "estimatedAnnualKwh": 712030.0
+                    }
+                  ],
+                  "totals": {
+                    "count": 1,
+                    "kwp": 749.5,
+                    "estimatedAnnualKwh": 712030.0
+                  },
+                  "specificYieldKwhPerKwp": 950.0,
+                  "specificYieldSource": "config"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/meta": {
+      "get": {
+        "summary": "Quellen, Annahmen der Schätzung und Stand der Importe",
+        "description": "Listen im Beispiel sind auf drei Einträge gekürzt.",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "sources": {
+                      "type": "array"
+                    },
+                    "imports": {
+                      "type": "object"
+                    },
+                    "assumptions": {
+                      "type": "object"
+                    },
+                    "equivalents": {
+                      "type": "array"
+                    },
+                    "co2": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "example": {
+                  "sources": [
+                    {
+                      "key": "mastr",
+                      "name": "Marktstammdatenregister",
+                      "publisher": "Bundesnetzagentur",
+                      "url": "https://www.marktstammdatenregister.de",
+                      "license": "Datenlizenz Deutschland – Namensnennung – Version 2.0"
+                    },
+                    {
+                      "key": "charging",
+                      "name": "Ladesäulenregister",
+                      "publisher": "Bundesnetzagentur",
+                      "url": "https://www.bundesnetzagentur.de/ladesaeulenregister",
+                      "license": "CC BY 4.0"
+                    },
+                    {
+                      "key": "open-meteo",
+                      "name": "Open-Meteo",
+                      "publisher": "Open-Meteo.com",
+                      "url": "https://open-meteo.com",
+                      "license": "CC BY 4.0"
+                    }
+                  ],
+                  "imports": {
+                    "mastr": {
+                      "lastSuccessAt": "2026-12-17T12:07:00+01:00",
+                      "lastRunAt": "2026-12-17T12:07:00+01:00",
+                      "lastStatus": "success"
+                    },
+                    "charging": {
+                      "lastSuccessAt": null,
+                      "lastRunAt": null,
+                      "lastStatus": null
+                    },
+                    "irradiance": {
+                      "lastSuccessAt": "2026-12-17T12:07:00+01:00",
+                      "lastRunAt": "2026-12-17T12:07:00+01:00",
+                      "lastStatus": "success"
+                    },
+                    "evShare": {
+                      "lastSuccessAt": null,
+                      "lastRunAt": null,
+                      "lastStatus": null
+                    }
+                  },
+                  "assumptions": {
+                    "performanceRatio": 0.8,
+                    "fallbackAzimuth": 0,
+                    "fallbackTilt": 30,
+                    "trackedTilt": 35,
+                    "trackedFactor": 1.2,
+                    "greenThreshold": 0.6,
+                    "fallbackShare": 0.0,
+                    "location": {
+                      "latitude": 48.1789,
+                      "longitude": 10.7578
+                    },
+                    "consumption": {
+                      "householdsMwh": 17300.0,
+                      "commercialMwh": 56800.0,
+                      "municipalMwh": 2400.0,
+                      "annualMwh": 76500.0,
+                      "commercialBandShare": 0.5,
+                      "dataYear": 2022,
+                      "reportRenewableShare": 0.44
+                    },
+                    "bestTimes": {
+                      "weightRenewable": 0.5,
+                      "weightPrice": 0.3,
+                      "weightPv": 0.2,
+                      "windowHours": 3
+                    },
+                    "market": {
+                      "minPricedShare": 0.95
+                    },
+                    "scenario": {
+                      "roundTripEfficiency": 0.9,
+                      "fallbackSpecificYield": 950.0
+                    }
+                  },
+                  "equivalents": [
+                    {
+                      "key": "household_day",
+                      "kwh": 8.2,
+                      "source": "Annahme: Durchschnittshaushalt mit 3.000 kWh im Jahr (vom Betreiber am 19.12.2026 bestätigt)"
+                    },
+                    {
+                      "key": "ev_100km",
+                      "kwh": 18.0,
+                      "source": "ADAC Ecotest, Mittelwert inkl. Ladeverluste"
+                    },
+                    {
+                      "key": "coffee",
+                      "kwh": 0.025,
+                      "source": "Annahme, Größenordnung für eine Tasse aus dem Vollautomaten"
+                    }
+                  ],
+                  "co2": {
+                    "gramsPerKwh": 400.0,
+                    "year": 2024,
+                    "source": "Umweltbundesamt, Entwicklung der spezifischen Treibhausgas-Emissionen des deutschen Strommix",
+                    "url": "https://www.umweltbundesamt.de/publikationen"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/best-times": {
+      "get": {
+        "summary": "Beste Zeit für Strom: Stunden von heute und morgen mit Bewertung, Preis und Stromampel",
+        "description": "Listen im Beispiel sind auf drei Einträge gekürzt.",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "days": {
+                      "type": "array"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "attribution": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "days": [
+                    {
+                      "date": "2026-12-17",
+                      "pending": false,
+                      "withoutGridForecast": false,
+                      "window": {
+                        "from": "13:00",
+                        "to": "16:00",
+                        "start": "2026-12-17T13:00:00+01:00",
+                        "end": "2026-12-17T16:00:00+01:00"
+                      },
+                      "trafficLight": [
+                        {
+                          "start": "2026-12-17T00:00:00+01:00",
+                          "light": "yellow"
+                        },
+                        {
+                          "start": "2026-12-17T00:15:00+01:00",
+                          "light": "yellow"
+                        },
+                        {
+                          "start": "2026-12-17T00:30:00+01:00",
+                          "light": "yellow"
+                        }
+                      ],
+                      "hours": [
+                        {
+                          "start": "2026-12-17T00:00:00+01:00",
+                          "score": 0.2,
+                          "renewableShare": 40.0,
+                          "priceEurMwh": 120.0,
+                          "pvKw": 0.0,
+                          "trafficLight": "yellow"
+                        },
+                        {
+                          "start": "2026-12-17T01:00:00+01:00",
+                          "score": 0.2,
+                          "renewableShare": 40.0,
+                          "priceEurMwh": 120.0,
+                          "pvKw": 0.0,
+                          "trafficLight": "yellow"
+                        },
+                        {
+                          "start": "2026-12-17T02:00:00+01:00",
+                          "score": 0.2,
+                          "renewableShare": 40.0,
+                          "priceEurMwh": 120.0,
+                          "pvKw": 0.0,
+                          "trafficLight": "yellow"
+                        }
+                      ]
+                    },
+                    {
+                      "date": "2026-12-18",
+                      "pending": false,
+                      "withoutGridForecast": false,
+                      "window": {
+                        "from": "11:00",
+                        "to": "14:00",
+                        "start": "2026-12-18T11:00:00+01:00",
+                        "end": "2026-12-18T14:00:00+01:00"
+                      },
+                      "trafficLight": [],
+                      "hours": [
+                        {
+                          "start": "2026-12-18T00:00:00+01:00",
+                          "score": 0.2,
+                          "renewableShare": 40.0,
+                          "priceEurMwh": 120.0,
+                          "pvKw": 0.0,
+                          "trafficLight": null
+                        },
+                        {
+                          "start": "2026-12-18T01:00:00+01:00",
+                          "score": 0.2,
+                          "renewableShare": 40.0,
+                          "priceEurMwh": 120.0,
+                          "pvKw": 0.0,
+                          "trafficLight": null
+                        },
+                        {
+                          "start": "2026-12-18T02:00:00+01:00",
+                          "score": 0.2,
+                          "renewableShare": 40.0,
+                          "priceEurMwh": 120.0,
+                          "pvKw": 0.0,
+                          "trafficLight": null
+                        }
+                      ]
+                    }
+                  ],
+                  "updatedAt": "2026-12-17T12:07:00+01:00",
+                  "attribution": "Börsenstrompreise: Bundesnetzagentur | SMARD.de (CC BY 4.0) via Energy-Charts. Erneuerbaren-Anteil: Energy-Charts / Fraunhofer ISE (CC BY 4.0)"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/best-times.ics": {
+      "get": {
+        "summary": "Die empfohlenen Zeitfenster als Kalender (iCalendar)",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "text/calendar": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Singoldstrom//Beste Zeit fuer Strom//DE\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\nX-WR-CALNAME:Singoldstrom – grüne Stunden\r\nREFRESH-INTERVAL;VALUE=DURATION:PT1H\r\nX-PUBLISHED-TTL:PT1H\r\nBEGIN:VEVENT\r\nUID:20261217-best-time@singoldstrom.de\r\nDTSTAMP:20261217T110700Z\r\nDTSTART:20261217T120000Z\r\nDTEND:20261217T150000Z\r\nSUMMARY:Gute Zeit für Strom (Singoldstrom)\r\nDESCRIPTION:Viel Sonnen- und Ökostrom bzw. günstiger Börsenpreis: gut f\r\n ür E-Auto\\, Waschmaschine\\, Spülmaschine.\\nErneuerbare im Netz: rund 67 \r\n %.\\nBörsenpreis: rund 8\\,0 ct/kWh (ohne Steuern und Netzentgelte).\\nDetai\r\n ls: http://localhost/#beste-zeit\r\nURL:http://localhost/#beste-zeit\r\nTRANSP:TRANSPARENT\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:20261218-best-time@singoldstrom.de\r\nDTSTAMP:20261217T110700Z\r\nDTSTART:20261218T100000Z\r\nDTEND:20261218T130000Z\r\nSUMMARY:Gute Zeit für Strom (Singoldstrom)\r\nDESCRIPTION:Viel Sonnen- und Ökostrom bzw. günstiger Börsenpreis: gut f\r\n ür E-Auto\\, Waschmaschine\\, Spülmaschine.\\nErneuerbare im Netz: rund 80 \r\n %.\\nBörsenpreis: rund 6\\,0 ct/kWh (ohne Steuern und Netzentgelte).\\nDetai\r\n ls: http://localhost/#beste-zeit\r\nURL:http://localhost/#beste-zeit\r\nTRANSP:TRANSPARENT\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/market": {
+      "get": {
+        "summary": "Marktwert des Sonnenstroms: Börsenpreis und geschätzter Wert der Erzeugung",
+        "description": "Listen im Beispiel sind auf drei Einträge gekürzt.",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "today": {
+                      "type": "object"
+                    },
+                    "days": {
+                      "type": "array"
+                    },
+                    "months": {
+                      "type": "array"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "attribution": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "today": {
+                    "date": "2026-12-17",
+                    "complete": false,
+                    "energyKwh": 403.2,
+                    "valueEur": 35.11,
+                    "negativeHours": 0.0,
+                    "negativeEnergyKwh": 0.0,
+                    "pricedShare": 1.0
+                  },
+                  "days": [
+                    {
+                      "date": "2026-12-17",
+                      "complete": false,
+                      "energyKwh": 403.2,
+                      "valueEur": 35.11,
+                      "negativeHours": 0.0,
+                      "negativeEnergyKwh": 0.0,
+                      "pricedShare": 1.0
+                    }
+                  ],
+                  "months": [
+                    {
+                      "month": "2026-12",
+                      "energyKwh": 403.2,
+                      "valueEur": 35.11,
+                      "negativeHours": 0.0,
+                      "negativeEnergyKwh": 0.0,
+                      "days": 1
+                    }
+                  ],
+                  "updatedAt": "2026-12-17T12:07:00+01:00",
+                  "attribution": "Börsenstrompreise: Bundesnetzagentur | SMARD.de (CC BY 4.0) via Energy-Charts"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/grid/prices": {
+      "get": {
+        "summary": "Börsenstrompreise der letzten 30 Tage in Viertelstunden",
+        "description": "Je Tag 96 Werte in ct/kWh in Ortszeit, neuester Tag zuerst; null, wo kein Preis vorliegt. Listen im Beispiel sind auf drei Einträge gekürzt.",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "unit": {
+                      "type": "string"
+                    },
+                    "from": {
+                      "type": "string"
+                    },
+                    "to": {
+                      "type": "string"
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "max": {
+                      "type": "number"
+                    },
+                    "days": {
+                      "type": "array"
+                    },
+                    "attribution": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "unit": "ct/kWh",
+                  "from": "2026-11-18",
+                  "to": "2026-12-17",
+                  "min": 6.0,
+                  "max": 12.0,
+                  "days": [
+                    {
+                      "date": "2026-12-17",
+                      "average": 11.0,
+                      "slots": [
+                        12.0,
+                        12.0,
+                        12.0
+                      ]
+                    },
+                    {
+                      "date": "2026-12-16",
+                      "average": null,
+                      "slots": [
+                        null,
+                        null,
+                        null
+                      ]
+                    },
+                    {
+                      "date": "2026-12-15",
+                      "average": null,
+                      "slots": [
+                        null,
+                        null,
+                        null
+                      ]
+                    }
+                  ],
+                  "attribution": "Börsenstrompreise: Bundesnetzagentur | SMARD.de (CC BY 4.0) via Energy-Charts"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/grid/mix": {
+      "get": {
+        "summary": "Strommix Deutschland: Erzeugung nach Energieträger",
+        "description": "Stand ist die letzte vollständige Viertelstunde von Energy-Charts. Ohne aktuelle Daten ist timestamp null.",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "timestamp": {
+                      "type": "string"
+                    },
+                    "totalMw": {
+                      "type": "number"
+                    },
+                    "renewableShare": {
+                      "type": "number"
+                    },
+                    "groups": {
+                      "type": "array"
+                    },
+                    "attribution": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "timestamp": "2026-12-18T23:45:00+01:00",
+                  "totalMw": 4000.0,
+                  "renewableShare": 1.0,
+                  "groups": [
+                    {
+                      "key": "solar",
+                      "label": "Sonne",
+                      "mw": 1000.0,
+                      "share": 0.25
+                    },
+                    {
+                      "key": "hydro",
+                      "label": "Wasser",
+                      "mw": 0.0,
+                      "share": 0.0
+                    },
+                    {
+                      "key": "wind",
+                      "label": "Wind",
+                      "mw": 3000.0,
+                      "share": 0.75
+                    }
+                  ],
+                  "attribution": "Energy-Charts / Fraunhofer ISE (CC BY 4.0)"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/grid/frequency": {
+      "get": {
+        "summary": "Netzfrequenz im europäischen Verbundnetz",
+        "description": "Letzter Messwert mit Abweichung von 50 Hz sowie Minimum und Maximum der letzten Minuten. Der Server fragt die Quelle höchstens alle 30 Sekunden.",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "timestamp": {
+                      "type": "string"
+                    },
+                    "hz": {
+                      "type": "number"
+                    },
+                    "deviationMhz": {
+                      "type": "number"
+                    },
+                    "minHz": {
+                      "type": "number"
+                    },
+                    "maxHz": {
+                      "type": "number"
+                    },
+                    "ageSeconds": {
+                      "type": "number"
+                    },
+                    "scale": {
+                      "type": "object"
+                    },
+                    "attribution": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "timestamp": "2026-12-17T12:01:07+01:00",
+                  "hz": 50.012,
+                  "deviationMhz": 12,
+                  "minHz": 49.981,
+                  "maxHz": 50.024,
+                  "ageSeconds": 150,
+                  "scale": {
+                    "minHz": 49.8,
+                    "maxHz": 50.2,
+                    "normalMhz": 20,
+                    "fullReserveMhz": 200
+                  },
+                  "attribution": "Netzfrequenz: Energy-Charts / Fraunhofer ISE (CC BY 4.0)"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Gerade kein aktueller Messwert",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/heat-pump": {
+      "get": {
+        "summary": "Wärmepumpen-Wetter: Außentemperatur und geschätzte Arbeitszahl",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "today": {
+                      "type": "object"
+                    },
+                    "tomorrow": {
+                      "type": "object"
+                    },
+                    "monthToDate": {
+                      "type": "object"
+                    },
+                    "assumptions": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "example": {
+                  "today": {
+                    "date": "2026-12-17",
+                    "meanC": 2.0,
+                    "minC": 2.0,
+                    "maxC": 2.0,
+                    "copFloor": 4.2,
+                    "copRadiator": 2.8,
+                    "degreeDays": 18.0
+                  },
+                  "tomorrow": {
+                    "date": "2026-12-18",
+                    "meanC": 2.0,
+                    "minC": 2.0,
+                    "maxC": 2.0,
+                    "copFloor": 4.2,
+                    "copRadiator": 2.8,
+                    "degreeDays": 18.0
+                  },
+                  "monthToDate": {
+                    "from": "2026-12-01",
+                    "to": "2026-12-16",
+                    "degreeDays": 256.0,
+                    "previousYear": 260.0,
+                    "changePercent": -1.5
+                  },
+                  "assumptions": {
+                    "carnotEfficiency": 0.45,
+                    "flowTempFloor": 35.0,
+                    "flowTempRadiator": 55.0,
+                    "maxCop": 7.0,
+                    "indoorTemp": 20.0,
+                    "heatingLimit": 15.0
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/records": {
+      "get": {
+        "summary": "Rekorde: bester Tag, höchste Leistung, grüne Stunden",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "bestDay": {
+                      "type": "object"
+                    },
+                    "peak": {
+                      "type": "object"
+                    },
+                    "longestGreen": {},
+                    "months": {
+                      "type": "array"
+                    },
+                    "years": {
+                      "type": "array"
+                    },
+                    "milestones": {
+                      "type": "array"
+                    },
+                    "today": {
+                      "type": "object"
+                    },
+                    "co2": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "example": {
+                  "bestDay": {
+                    "day": "2026-12-15",
+                    "energyKwh": 1283.4425,
+                    "corrected": false
+                  },
+                  "peak": {
+                    "day": "2026-12-17",
+                    "kw": 262.34,
+                    "at": "2026-12-17T12:15:00+01:00"
+                  },
+                  "longestGreen": null,
+                  "months": [
+                    {
+                      "month": "2026-12",
+                      "bestDay": "2026-12-15",
+                      "energyKwh": 1283.4425
+                    }
+                  ],
+                  "years": [
+                    {
+                      "year": 2026,
+                      "energyKwh": 1954.94,
+                      "bestDay": "2026-12-15"
+                    }
+                  ],
+                  "milestones": [
+                    {
+                      "mwh": 50,
+                      "firstDay": null
+                    },
+                    {
+                      "mwh": 100,
+                      "firstDay": null
+                    },
+                    {
+                      "mwh": 150,
+                      "firstDay": null
+                    }
+                  ],
+                  "today": {
+                    "day": "2026-12-17",
+                    "provisional": true,
+                    "records": [
+                      "peak"
+                    ]
+                  },
+                  "co2": {
+                    "yearTonnes": 0.781976
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ev-share": {
+      "get": {
+        "summary": "Anteil der Elektroautos im Landkreis",
+        "description": "Listen im Beispiel sind auf drei Einträge gekürzt.",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "series": {
+                      "type": "array"
+                    },
+                    "fetchedAt": {},
+                    "primaryAgs": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "series": [
+                    {
+                      "ags": "09772200",
+                      "name": "Schwabmünchen",
+                      "points": []
+                    },
+                    {
+                      "ags": "09772125",
+                      "name": "Bobingen",
+                      "points": []
+                    },
+                    {
+                      "ags": "09772163",
+                      "name": "Königsbrunn",
+                      "points": []
+                    }
+                  ],
+                  "fetchedAt": null,
+                  "primaryAgs": "09772200"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scenario": {
+      "get": {
+        "summary": "Gedankenspiel: Eigenversorgung mit mehr Photovoltaik und Speicher",
+        "description": "Listen im Beispiel sind auf drei Einträge gekürzt.",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "year": {
+                      "type": "number"
+                    },
+                    "pvPerKwp": {
+                      "type": "array"
+                    },
+                    "consumptionKw": {
+                      "type": "array"
+                    },
+                    "current": {
+                      "type": "object"
+                    },
+                    "assumptions": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "example": {
+                  "year": 2025,
+                  "pvPerKwp": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "consumptionKw": [
+                    9000,
+                    9000,
+                    9000
+                  ],
+                  "current": {
+                    "pvKwp": 25100,
+                    "pvUnits": 2045,
+                    "storageKwh": 26000,
+                    "storageUnits": 898
+                  },
+                  "assumptions": {
+                    "roundTripEfficiency": 0.9,
+                    "strategy": "greedy",
+                    "gridCharging": false
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Das Referenzjahr fehlt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/review": {
+      "get": {
+        "summary": "Jahre, für die ein Jahresrückblick vorliegt",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "years": {
+                      "type": "array"
+                    }
+                  }
+                },
+                "example": {
+                  "years": [
+                    2025,
+                    2024
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/review/{year}": {
+      "get": {
+        "summary": "Jahresrückblick",
+        "description": "Listen im Beispiel sind auf drei Einträge gekürzt.",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "description": "Jahr, vierstellig",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "year": {
+                      "type": "number"
+                    },
+                    "energyMwh": {
+                      "type": "number"
+                    },
+                    "previousYear": {
+                      "type": "object"
+                    },
+                    "months": {
+                      "type": "array"
+                    },
+                    "bestMonth": {
+                      "type": "object"
+                    },
+                    "worstMonth": {
+                      "type": "object"
+                    },
+                    "buildout": {
+                      "type": "object"
+                    },
+                    "co2": {
+                      "type": "object"
+                    },
+                    "evShare": {
+                      "type": "object"
+                    },
+                    "source": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "year": 2025,
+                  "energyMwh": 26570,
+                  "previousYear": {
+                    "year": 2024,
+                    "energyMwh": 24100
+                  },
+                  "months": [
+                    {
+                      "month": "2025-01",
+                      "energyMwh": 640.2
+                    },
+                    {
+                      "month": "2025-02",
+                      "energyMwh": 1210.5
+                    },
+                    {
+                      "month": "2025-03",
+                      "energyMwh": 2105
+                    }
+                  ],
+                  "bestMonth": {
+                    "month": "2025-06",
+                    "energyMwh": 3900.1
+                  },
+                  "worstMonth": {
+                    "month": "2025-12",
+                    "energyMwh": 410.7
+                  },
+                  "buildout": {
+                    "addedKwp": 3100.4,
+                    "addedUnits": 310,
+                    "addedStorageKwh": 2900,
+                    "addedChargePoints": 8,
+                    "balcony": {
+                      "added": 120,
+                      "addedKwp": 95.2
+                    }
+                  },
+                  "co2": {
+                    "tonnes": 9140.1,
+                    "factorYear": 2025
+                  },
+                  "evShare": {
+                    "from": {
+                      "period": "2025-01-01",
+                      "sharePercent": 2.9
+                    },
+                    "to": {
+                      "period": "2026-01-01",
+                      "sharePercent": 4.1
+                    }
+                  },
+                  "source": "Open-Meteo Archiv, Schätzung ohne Satellitenkorrektur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Für dieses Jahr liegt kein Rückblick vor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/data/{name}.csv": {
+      "get": {
+        "summary": "Offene Daten als CSV",
+        "description": "Die Lizenz steht im Link-Header der Antwort (rel=\"license\").",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "description": "Name der Datei",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "tagesertraege",
+                "zubau",
+                "nutzungsbereiche",
+                "e-auto-anteil"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "year,added_units,cumulative_units,added_kwp,cumulative_kwp,added_storage_kwh,cumulative_storage_kwh\r\n2008,1,1,4.5,4.5,0,0\r\n2009,0,1,0,4.5,0,0\r\n2010,0,1,0,4.5,0,0\r\n2011,0,1,0,4.5,0,0\r\n2012,0,1,0,4.5,0,0\r\n2013,0,1,0,4.5,0,0\r\n2014,0,1,0,4.5,0,0\r\n2015,0,1,0,4.5,0,0\r\n2016,0,1,0,4.5,0,0\r\n2017,0,1,0,4.5,0,0\r\n2018,0,1,0,4.5,0,0\r\n2019,1,2,9.9,14.4,9.6,9.6\r\n2020,0,2,0,14.4,0,9.6\r\n2021,1,3,749.5,763.9,0,9.6\r\n2022,1,4,14.4,778.3,0,9.6\r\n2023,1,5,6.2,784.5,15,24.6\r\n2024,1,6,0.8,785.3,0,24.6\r\n2025,0,5,0,780.8,0,24.6\r\n2026,0,5,0,780.8,0,24.6\r\n"
+              }
+            }
+          },
+          "404": {
+            "description": "Unbekannte Datei"
+          }
+        }
+      }
+    },
+    "/api/status": {
+      "get": {
+        "summary": "Zustand der Datenquellen",
+        "description": "Listen im Beispiel sind auf drei Einträge gekürzt.",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "sources": {
+                      "type": "array"
+                    },
+                    "checkedAt": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "sources": [
+                    {
+                      "key": "mastr",
+                      "label": "Anlagen (Marktstammdatenregister)",
+                      "level": "green",
+                      "lastSuccessAt": "2026-12-17T12:07:00+01:00",
+                      "lastRunAt": "2026-12-17T12:07:00+01:00",
+                      "lastRunOk": true,
+                      "dataUntil": null
+                    },
+                    {
+                      "key": "charging",
+                      "label": "Ladesäulen (Ladesäulenregister)",
+                      "level": "unknown",
+                      "lastSuccessAt": null,
+                      "lastRunAt": null,
+                      "lastRunOk": null,
+                      "dataUntil": null
+                    },
+                    {
+                      "key": "irradiance",
+                      "label": "Einstrahlung (Open-Meteo)",
+                      "level": "green",
+                      "lastSuccessAt": "2026-12-17T12:07:00+01:00",
+                      "lastRunAt": "2026-12-17T12:07:00+01:00",
+                      "lastRunOk": true,
+                      "dataUntil": null
+                    }
+                  ],
+                  "checkedAt": "2026-12-17T12:07:00+01:00"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/openapi.json": {
+      "get": {
+        "summary": "Diese Beschreibung der API",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "openapi": {
+                      "type": "string"
+                    },
+                    "info": {
+                      "type": "object"
+                    },
+                    "paths": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "example": {
+                  "openapi": "3.1.0",
+                  "info": {
+                    "title": "Singoldstrom API"
+                  },
+                  "paths": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
