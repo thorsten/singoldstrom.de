@@ -57,4 +57,31 @@ describe('useApi', () => {
     unmount();
     expect(result.current.status).toBe('loading');
   });
+
+  it('skips polls while the tab is hidden and catches up when it shows again', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const fetchMock = vi.fn(() => Promise.resolve(ok({ v: 1 })));
+    vi.stubGlobal('fetch', fetchMock);
+    let visibility: DocumentVisibilityState = 'visible';
+    vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visibility);
+
+    const { result, unmount } = renderHook(() => useApi<{ v: number }>('/api/live', 1000, { pauseWhenHidden: true }));
+    await waitFor(() => expect(result.current.status).toBe('ok'));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    visibility = 'hidden';
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3000);
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    visibility = 'visible';
+    await act(async () => {
+      document.dispatchEvent(new Event('visibilitychange'));
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    unmount();
+    vi.useRealTimers();
+  });
 });

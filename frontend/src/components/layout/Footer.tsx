@@ -18,6 +18,7 @@ const LINK_GROUPS: { title: string; links: FooterLink[] }[] = [
     title: 'Entdecken',
     links: [
       { href: '/karte', label: 'Anlagenkarte' },
+      { href: '/netz', label: 'Stromnetz' },
       { href: '/rueckblick', label: 'Jahresrückblick' },
       { href: '/daten', label: 'Daten' },
     ],

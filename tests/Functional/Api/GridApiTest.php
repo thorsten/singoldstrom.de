@@ -131,8 +131,8 @@ final class GridApiTest extends ApiTestCase
         static::assertSame(50000.0, $data['totalMw']);
         static::assertSame(0.6, $data['renewableShare']);
         $groups = self::rows($data['groups']);
-        static::assertSame(['solar', 'wind', 'hydro', 'biomass', 'coal', 'gas', 'other'], array_column($groups, 'key'));
-        static::assertSame(['key' => 'wind', 'label' => 'Wind', 'mw' => 20000.0, 'share' => 0.4], $groups[1]);
+        static::assertSame(['solar', 'hydro', 'wind', 'biomass', 'coal', 'gas', 'other'], array_column($groups, 'key'));
+        static::assertSame(['key' => 'wind', 'label' => 'Wind', 'mw' => 20000.0, 'share' => 0.4], $groups[2]);
         $shares = 0.0;
         foreach ($groups as $group) {
             static::assertIsFloat($group['share']);

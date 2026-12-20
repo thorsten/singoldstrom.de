@@ -14,6 +14,7 @@ describe('MarketCard', () => {
     expect(screen.getByTestId('market-negative')).toHaveTextContent('4 Stunden');
     expect(screen.getByText('dabei 6,2 MWh erzeugt')).toBeInTheDocument();
     expect(screen.getByText(/Nicht die tatsächliche Vergütung/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Stromnetz/ })).toHaveAttribute('href', '/netz');
   });
 
   it('says so when today has no negative prices', () => {

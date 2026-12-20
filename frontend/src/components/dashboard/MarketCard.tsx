@@ -187,6 +187,9 @@ export function MarketCard({ market }: { market: Market }) {
       <p className="mt-4 text-xs text-muted">
         Schätzung: erzeugte Energie × Day-Ahead-Börsenpreis. Nicht die tatsächliche Vergütung der Anlagenbetreiber.
       </p>
+      <a className="mt-3 inline-flex min-h-11 items-center font-semibold underline" href="/netz">
+        Mehr zum Stromnetz: Frequenz, Strommix und Preise
+      </a>
     </section>
   );
 }

@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { Balcony, PlantFeature, Plants, HeatPump, Review, ReviewYears, BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, StatusResponse, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
+import type { GridFrequency, GridMix, GridPrices, Balcony, PlantFeature, Plants, HeatPump, Review, ReviewYears, BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, StatusResponse, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
 
 const quarter = (day: string, index: number): string => {
   const minutes = index * 15;
@@ -342,7 +342,58 @@ export const plants: Plants = {
   aggregate: { pv: { units: 1980, kw: 18240.5 }, storage: { units: 902, kw: 7100, kwh: 9800.4 }, hydro: { units: 3, kw: 62 } },
 };
 
+const priceDay = (date: string, fill: number | null): GridPrices['days'][number] => ({
+  date,
+  average: fill,
+  slots: Array.from({ length: 96 }, () => fill),
+});
+
+export const gridPrices: GridPrices = {
+  unit: 'ct/kWh',
+  from: '2026-12-15',
+  to: '2026-12-17',
+  min: -4.2,
+  max: 31,
+  days: [
+    // 17.12.: 13:15 Uhr negativ, 18:00 Uhr teuer, 02:00 Uhr ohne Wert
+    { date: '2026-12-17', average: 9.4, slots: Array.from({ length: 96 }, (_, index) => (index === 53 ? -4.2 : index === 72 ? 31 : index === 8 ? null : 10)) },
+    priceDay('2026-12-16', 12.5),
+    priceDay('2026-12-15', null),
+  ],
+  attribution: 'Börsenstrompreise: Bundesnetzagentur | SMARD.de (CC BY 4.0) via Energy-Charts',
+};
+
+export const gridMix: GridMix = {
+  timestamp: '2026-12-17T11:15:00+01:00',
+  totalMw: 50000,
+  renewableShare: 0.6,
+  groups: [
+    { key: 'solar', label: 'Sonne', mw: 5000, share: 0.1 },
+    { key: 'hydro', label: 'Wasser', mw: 1000, share: 0.02 },
+    { key: 'wind', label: 'Wind', mw: 20000, share: 0.4 },
+    { key: 'biomass', label: 'Biomasse', mw: 4000, share: 0.08 },
+    { key: 'coal', label: 'Kohle', mw: 10000, share: 0.2 },
+    { key: 'gas', label: 'Erdgas', mw: 8000, share: 0.16 },
+    { key: 'other', label: 'Sonstige', mw: 2000, share: 0.04 },
+  ],
+  attribution: 'Energy-Charts / Fraunhofer ISE (CC BY 4.0)',
+};
+
+export const gridFrequency: GridFrequency = {
+  timestamp: '2026-12-17T12:01:07+01:00',
+  hz: 50.012,
+  deviationMhz: 12,
+  minHz: 49.981,
+  maxHz: 50.024,
+  ageSeconds: 150,
+  scale: { minHz: 49.8, maxHz: 50.2, normalMhz: 20, fullReserveMhz: 200 },
+  attribution: 'Netzfrequenz: Energy-Charts / Fraunhofer ISE (CC BY 4.0)',
+};
+
 export const API: Record<string, unknown> = {
+  '/api/grid/prices': gridPrices,
+  '/api/grid/mix': gridMix,
+  '/api/grid/frequency': gridFrequency,
   '/api/plants': plants,
   '/api/heat-pump': heatPump,
   '/api/review': reviewYears,

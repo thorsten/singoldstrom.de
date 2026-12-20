@@ -52,6 +52,17 @@
   --sg-map-road: #ffffff;
   --sg-map-river: #9fd0ce;
   --sg-card-shadow: 0 1px 2px rgba(18, 26, 51, 0.06), 0 8px 24px rgba(18, 26, 51, 0.07);
+  /* Strommix (/netz, Startseite): Farbe je Energieträger. In der Reihenfolge Sonne, Wasser, Wind, Biomasse, Kohle,
+     Erdgas, Sonstige auf Unterscheidbarkeit bei Farbfehlsichtigkeit geprüft; die Reihenfolge nicht ändern. */
+  --sg-mix-solar: #f2a600;
+  --sg-mix-hydro: #00b894;
+  --sg-mix-wind: #257de0;
+  --sg-mix-biomass: #008a17;
+  --sg-mix-coal: #ee7fac;
+  --sg-mix-gas: #6a4ce2;
+  --sg-mix-other: #f47230;
+  /* Preis-Heatmap: negative Preise, bewusst kein Ton der Skala --sg-score-* */
+  --sg-price-negative: #6a4ce2;
 }
 
 /* Dunkel */
@@ -93,6 +104,14 @@
   --sg-map-road: #22326a;
   --sg-map-river: #1c5560;
   --sg-card-shadow: none;
+  --sg-mix-solar: #d28e05;
+  --sg-mix-hydro: #00a888;
+  --sg-mix-wind: #338ced;
+  --sg-mix-biomass: #0aac23;
+  --sg-mix-coal: #e24d8b;
+  --sg-mix-gas: #9887ef;
+  --sg-mix-other: #e76624;
+  --sg-price-negative: #9887ef;
 }
 
 @theme inline {

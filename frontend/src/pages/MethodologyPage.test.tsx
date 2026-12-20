@@ -35,6 +35,8 @@ describe('MethodologyPage', () => {
     expect(screen.getByText(/400 g CO₂ je kWh/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Daten' })).toHaveAttribute('href', '/daten');
     expect(screen.getByRole('heading', { name: 'Gedankenspiel' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Stromnetz' })).toBeInTheDocument();
+    expect(screen.getByText(/zwei bis drei Minuten hinter der Echtzeit/)).toBeInTheDocument();
     expect(screen.getByTestId('scenario-assumptions')).toHaveTextContent('Wirkungsgrad eines vollen Lade- und Entladezyklus: 90 %');
     expect(screen.getByTestId('scenario-assumptions')).toHaveTextContent('950 kWh je kWp');
     expect(screen.getByText(/aller Anlagen in Schwabmünchen/)).toBeInTheDocument();

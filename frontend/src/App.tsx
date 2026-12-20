@@ -4,6 +4,7 @@ import { PageShell } from './components/layout/PageShell';
 import { AboutPage } from './pages/AboutPage';
 import { ChargingPage } from './pages/ChargingPage';
 import { DataPage } from './pages/DataPage';
+import { GridPage } from './pages/GridPage';
 import { HomePage } from './pages/HomePage';
 import { ImprintPage } from './pages/ImprintPage';
 import { MethodologyPage } from './pages/MethodologyPage';
@@ -22,6 +23,7 @@ const ROUTES: Record<string, { title: string; render: () => ReactElement }> = {
   '/karte': { title: 'Anlagenkarte – Singoldstrom', render: () => <PlantMapPage /> },
   '/meine-anlage': { title: 'Meine Anlage fehlt? – Singoldstrom', render: () => <MyUnitPage /> },
   '/szenario': { title: 'Gedankenspiel: mehr Sonne, mehr Speicher – Singoldstrom', render: () => <ScenarioPage /> },
+  '/netz': { title: 'Stromnetz – Singoldstrom', render: () => <GridPage /> },
   '/rekorde': { title: 'Rekorde – Singoldstrom', render: () => <RecordsPage /> },
   '/ueber': { title: 'Über das Projekt – Singoldstrom', render: () => <AboutPage /> },
   '/methodik': { title: 'Methodik – Singoldstrom', render: () => <MethodologyPage /> },

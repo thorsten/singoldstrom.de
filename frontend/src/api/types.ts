@@ -410,3 +410,48 @@ export interface Plants {
     hydro: { units: number; kw: number };
   };
 }
+
+/** GET /api/grid/prices: Viertelstundenpreise der letzten 30 Tage, neuester Tag zuerst */
+export interface GridPrices {
+  unit: string;
+  from: string;
+  to: string;
+  min: number | null;
+  max: number | null;
+  days: {
+    /** „JJJJ-MM-TT“ */
+    date: string;
+    average: number | null;
+    /** 96 Viertelstunden in Ortszeit, Index 0 = 00:00 Uhr; null = kein Wert */
+    slots: (number | null)[];
+  }[];
+  attribution: string;
+}
+
+export interface GridMixGroup {
+  key: string;
+  label: string;
+  mw: number;
+  share: number;
+}
+
+/** GET /api/grid/mix: Strommix Deutschland der jüngsten vollständigen Viertelstunde */
+export interface GridMix {
+  timestamp: string | null;
+  totalMw: number | null;
+  renewableShare: number | null;
+  groups: GridMixGroup[];
+  attribution: string;
+}
+
+/** GET /api/grid/frequency */
+export interface GridFrequency {
+  timestamp: string;
+  hz: number;
+  deviationMhz: number;
+  minHz: number;
+  maxHz: number;
+  ageSeconds: number;
+  scale: { minHz: number; maxHz: number; normalMhz: number; fullReserveMhz: number };
+  attribution: string;
+}

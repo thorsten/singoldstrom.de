@@ -87,6 +87,7 @@ describe('Footer', () => {
   it('links the plant map', () => {
     render(<Footer />);
     expect(screen.getByRole('link', { name: 'Anlagenkarte' })).toHaveAttribute('href', '/karte');
+    expect(screen.getByRole('link', { name: 'Stromnetz' })).toHaveAttribute('href', '/netz');
   });
 
   it('leaves the source code link to the about page', () => {

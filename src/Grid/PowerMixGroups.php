@@ -12,10 +12,11 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  */
 final readonly class PowerMixGroups
 {
+    /** In the order of the stacked bar on /netz: its colours are checked for this neighbourhood */
     public const array LABELS = [
         'solar' => 'Sonne',
-        'wind' => 'Wind',
         'hydro' => 'Wasser',
+        'wind' => 'Wind',
         'biomass' => 'Biomasse',
         'coal' => 'Kohle',
         'gas' => 'Erdgas',

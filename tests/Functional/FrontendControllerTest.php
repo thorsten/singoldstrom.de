@@ -28,6 +28,7 @@ final class FrontendControllerTest extends WebTestCase
         yield 'records' => ['/rekorde', 'Rekorde – Singoldstrom'];
         yield 'review' => ['/rueckblick', 'Jahresrückblick – Singoldstrom'];
         yield 'review-year' => ['/rueckblick/2025', 'Jahresrückblick – Singoldstrom'];
+        yield 'grid' => ['/netz', 'Stromnetz – Singoldstrom'];
     }
 
     #[DataProvider('pages')]

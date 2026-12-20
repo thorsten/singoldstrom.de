@@ -56,7 +56,7 @@ final class PowerMixGroupsTest extends TestCase
         ]);
 
         static::assertNotNull($mix);
-        static::assertSame(['solar', 'wind', 'hydro', 'biomass', 'coal', 'gas', 'other'], array_keys($mix));
+        static::assertSame(['solar', 'hydro', 'wind', 'biomass', 'coal', 'gas', 'other'], array_keys($mix));
         static::assertSame(0.0, $mix['solar']);
         static::assertEqualsWithDelta(12505.5, $mix['wind'], 0.01);
         static::assertEqualsWithDelta(13864.3, $mix['coal'], 0.01);

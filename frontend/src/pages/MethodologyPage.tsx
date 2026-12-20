@@ -255,6 +255,27 @@ export function MethodologyPage() {
         aber nur bei Organisationen. Betreiber, deren Firmenname Namen von Personen enthält, nehmen wir ganz aus. Alle übrigen Anlagen
         zählen nur in der Zusammenfassung für das ganze Stadtgebiet; Ortsteile kennt das Register nicht.
       </p>
+      <h2 id="stromnetz">Stromnetz</h2>
+      <p>
+        Die Seite <a href="/netz">Stromnetz</a> zeigt keine eigenen Schätzungen, sondern Daten für ganz Deutschland von Energy-Charts
+        (Fraunhofer ISE). Unser Server ruft sie ab; Ihr Browser spricht dabei nur mit singoldstrom.de.
+      </p>
+      <ul>
+        <li>
+          <strong>Netzfrequenz:</strong> Messwerte aus Freiburg, ein Wert je Sekunde. Sie liegen zwei bis drei Minuten hinter der
+          Echtzeit; der Server fragt höchstens alle 30 Sekunden nach, und nur solange jemand die Seite offen hat.
+        </li>
+        <li>
+          <strong>Strommix Deutschland:</strong> öffentliche Nettostromerzeugung in Viertelstunden, mit ein bis zwei Stunden Verzug.
+          Gezeigt wird die jüngste Viertelstunde, für die alle Energieträger einen Wert haben. Braun- und Steinkohle stehen
+          zusammen als Kohle, Wind an Land und auf See als Wind; Öl, Müll, Geothermie, Pumpspeicher und Sonstiges als Sonstige.
+          Der Stromhandel mit dem Ausland zählt nicht zur Erzeugung.
+        </li>
+        <li>
+          <strong>Börsenstrompreise:</strong> Day-Ahead-Preise für Deutschland und Luxemburg je Viertelstunde, die letzten 30
+          Tage. Das ist der Großhandelspreis ohne Steuern, Umlagen und Netzentgelte, nicht der Preis auf der Stromrechnung.
+        </li>
+      </ul>
       <h2>Grenzen</h2>
       <p>
         Schnee, Verschattung, Abregelung und Ausfälle einzelner Anlagen kennt die Schätzung nicht. Die Einstrahlung gilt für die
