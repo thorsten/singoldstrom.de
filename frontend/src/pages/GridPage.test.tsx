@@ -33,6 +33,26 @@ describe('GridPage', () => {
     expect(within(prices).getByText(/ohne Steuern, Umlagen und Netzentgelte/)).toBeInTheDocument();
   });
 
+  it('explains the colours in words that hold in the light and in the dark theme', async () => {
+    mockApi();
+    render(<App path="/netz" />);
+    const prices = await screen.findByRole('region', { name: 'Börsenstrompreise der letzten 30 Tage' });
+
+    // Die Stufen laufen im Dunkelmodus von dunkel nach hell: „hell = günstig“ wäre dort falsch
+    expect(within(prices).getByText(/Blasse Felder.*sind günstige Viertelstunden, kräftige teure/)).toBeInTheDocument();
+    expect(within(prices).queryByText(/Helle Felder/)).toBeNull();
+    const legend = within(prices).getByRole('list', { name: 'Legende' });
+    expect(within(legend).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'unter 0 ct',
+      'ab 0 ct',
+      'ab 6,2 ct',
+      'ab 12,4 ct',
+      'ab 18,6 ct',
+      'ab 24,8 ct',
+      'kein Wert',
+    ]);
+  });
+
   it('names day, time and price of the cell under the pointer', async () => {
     mockApi();
     render(<App path="/netz" />);

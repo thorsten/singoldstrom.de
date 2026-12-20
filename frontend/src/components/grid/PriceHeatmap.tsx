@@ -136,8 +136,8 @@ export function PriceHeatmap() {
         )}
       </div>
       <p className="mt-3 max-w-prose text-sm">
-        Jede Zeile ist ein Tag, jedes Feld eine Viertelstunde von Mitternacht bis Mitternacht. Helle Felder sind günstige
-        Viertelstunden, dunkle teure. Um die Mittagszeit drückt viel Sonnenstrom den Preis, an manchen Tagen unter null.
+        Jede Zeile ist ein Tag, jedes Feld eine Viertelstunde von Mitternacht bis Mitternacht. Blasse Felder, die sich kaum vom
+        Hintergrund abheben, sind günstige Viertelstunden, kräftige teure. Um die Mittagszeit drückt viel Sonnenstrom den Preis, an manchen Tagen unter null.
       </p>
       <p className="mt-2 text-xs text-muted">
         Börsenpreis (Day-Ahead) für Deutschland und Luxemburg, ohne Steuern, Umlagen und Netzentgelte. Quelle: Bundesnetzagentur |

@@ -1,4 +1,7 @@
-/** Farben der Preis-Heatmap: fünf Stufen von günstig (hell) bis teuer, dazu eigene Farben für „negativ“ und „kein Wert“ */
+/**
+ * Farben der Preis-Heatmap: fünf Stufen von günstig (nah an der Kartenfläche) bis teuer (kräftig), dazu eigene Farben für
+ * „negativ“ und „kein Wert“. Im Dunkelmodus ist die günstigste Stufe die dunkelste, deshalb nennt der Text keine Helligkeit
+ */
 export const PRICE_STEPS = ['var(--sg-score-1)', 'var(--sg-score-2)', 'var(--sg-score-3)', 'var(--sg-score-4)', 'var(--sg-score-5)'] as const;
 export const PRICE_NEGATIVE = 'var(--sg-price-negative)';
 export const PRICE_NONE = 'var(--sg-track)';
