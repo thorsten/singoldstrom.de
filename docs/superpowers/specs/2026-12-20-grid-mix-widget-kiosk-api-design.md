@@ -41,18 +41,23 @@ Eigene Festlegung: Das Widget ist ein iframe. So läuft auf fremden Seiten kein 
 - Neue Quellen stehen im Footer und in `/api/meta`.
 - Testabdeckung bleibt über 80 % in Backend und Frontend.
 
-## Unbestätigte Annahmen
+## Geprüfte und unbestätigte Annahmen
 
-Die Sandbox erreicht `api.energy-charts.info` nicht. Zwei Antwortformate sind deshalb aus der Dokumentation
-übernommen und nicht gegen echte Antworten geprüft:
+Die Sandbox erreicht `api.energy-charts.info` nicht. Der Betreiber holt deshalb echte Antworten.
 
-- `/public_power?country=de`: `unix_seconds` und `production_types` als Liste aus `name` und `data`
-- `/frequency?region=DE-Freiburg`: `unix_seconds` und `data`, Werte je Sekunde, Parameter `start` und `end`
+**Geprüft am 20.12.2026** mit einer echten Antwort von `/public_power?country=de`:
+- Schlüssel `unix_seconds`, `production_types` (Liste aus `name` und `data`) und `deprecated`
+- Viertelstundenwerte in MW ab Mitternacht Ortszeit, der jüngste Wert lag rund 40 Minuten zurück
+- 21 Reihen, darunter „Load“, „Residual load“, „Cross border electricity trading“, „Hydro pumped storage
+  consumption“ und zwei Anteile in Prozent, die nicht zur Erzeugung zählen
+- Die Antwort hat kein Lizenzfeld. Die Lizenz (CC BY 4.0 laut Dokumentation von Energy-Charts) prüft der
+  Betreiber von Hand.
 
-Offen ist auch, wie viele Minuten die Frequenzdaten hinter der Echtzeit liegen und ob beide Antworten ein
-Lizenzfeld tragen. Der Betreiber holt vor dem Bau echte Antworten (siehe „Schritte des Betreibers“). Weichen sie
-ab, wird der Entwurf an dieser Stelle angepasst. Die Parser prüfen die Struktur und werfen bei Abweichung einen
-Fehler, statt falsche Werte zu zeigen.
+**Noch unbestätigt:** `/frequency?region=DE-Freiburg` mit `unix_seconds` und `data`, Werte je Sekunde, Parameter
+`start` und `end`. Offen ist auch, wie viele Minuten die Frequenzdaten hinter der Echtzeit liegen. Weicht die
+echte Antwort ab, wird der Entwurf an dieser Stelle angepasst.
+
+Die Parser prüfen die Struktur und werfen bei Abweichung einen Fehler, statt falsche Werte zu zeigen.
 
 ## 1. Preis-Heatmap (`GET /api/grid/prices`)
 
@@ -108,9 +113,17 @@ geloggt und brechen den Cron nicht ab.
 `mix` (JSON, Gruppe zu MW), `load_mw`. Zeilen älter als 2 Tage werden gelöscht.
 
 **Gruppen** (Zuordnung der Energy-Charts-Namen in der Config `app.grid.mix_groups`):
-Sonne, Wind (an Land und auf See), Wasser, Biomasse, Kohle (Braun- und Steinkohle), Erdgas, Sonstige.
-Pumpspeicher-Verbrauch, Last, Residuallast, Handel und Anteile zählen nicht zur Erzeugung. Unbekannte Namen
-landen in „Sonstige“ und werden geloggt.
+- Sonne: „Solar“
+- Wind: „Wind onshore“, „Wind offshore“
+- Wasser: „Hydro Run-of-River“, „Hydro water reservoir“
+- Biomasse: „Biomass“
+- Kohle: „Fossil brown coal / lignite“, „Fossil hard coal“
+- Erdgas: „Fossil gas“
+- Sonstige: „Fossil oil“, „Fossil coal-derived gas“, „Geothermal“, „Hydro pumped storage“, „Others“, „Waste“
+
+Nicht zur Erzeugung zählen „Hydro pumped storage consumption“, „Cross border electricity trading“, „Load“,
+„Residual load“ und die beiden Reihen „Renewable share of …“. „Load“ wird als `load_mw` gespeichert. Unbekannte
+Namen landen in „Sonstige“ und werden geloggt.
 
 **Antwort:** die jüngste Viertelstunde, in der alle Gruppen einen Wert haben.
 
@@ -126,7 +139,7 @@ landen in „Sonstige“ und werden geloggt.
 }
 ```
 
-- `renewableShare`: Sonne, Wind, Wasser und Biomasse an der Erzeugung
+- `renewableShare`: Sonne, Wind, Wasser und Biomasse an der Erzeugung, selbst gerechnet aus den Gruppen
 - Ohne Daten oder wenn die jüngsten Daten älter als 3 Stunden sind: HTTP 200 mit `timestamp: null` und leeren
   Gruppen. Die Karte zeigt dann „gerade keine Daten“.
 - Cache 15 Minuten. `/status` bekommt die Quelle „Strommix Deutschland (Energy-Charts)“.
