@@ -297,7 +297,7 @@ Endgültig stillgelegt: andere Gase 40 kW (2009 bis 2020, Vorgänger des Klärga
 | Downloads (`DataExport`) | nein | Tageswerte, Ausbau, Segmente, E-Auto-Anteil |
 | „Was macht die Stadt selbst?“ | nein | `MunicipalProvider` kennt nur PV; Freibad, Hallenbad und Kläranlage fehlen |
 | Strommix der Stadt (`/api/mix`, Startseite, Kiosk) | **ja** | eine Gruppe `thermal` „Blockheizkraftwerke“, 20 Einheiten, 5.007,2 kW, zählt in `totalKw` und in die Anteile. Das Klärgas-BHKW steckt in derselben Gruppe wie Erdgas; Brennstoffe nur als Anzahl (18 Erdgas, 1 Biomasse, 1 andere Gase) |
-| Anlagenkarte (`/api/plants`) | **ja** | 7 Punkte in der Ebene „Blockheizkraftwerke“, 1 Punkt in „Biogas und Biomasse“ (Kläranlage); die 12 übrigen im Aggregat `generation` (70,0 kW) |
+| Anlagenkarte (`/api/plants`) | **ja** | 7 Punkte in der Ebene „Blockheizkraftwerke“, 1 Punkt in „Biogas und Biomasse“ (Kläranlage); die 12 übrigen im Aggregat `generation` (70,2 kW brutto) |
 
 Der Strommix heute: Sonne 25.137,5 kW (76,4 %), Wasserkraft 2.760 kW (8,4 %), Blockheizkraftwerke 5.007,2 kW (15,2 %).
 Fossile KWK geht also in keine Erzeugungs-, Quoten- oder CO₂-Zahl ein, drückt aber den Anteil von Sonne und Wasser am
@@ -314,3 +314,55 @@ Strommix und ist dort nicht als fossil erkennbar.
 - Ein unbekannter Energieträger wird beim Import nicht geloggt; `EinheitenVerbrennung` fällt still auf „Sonstige“.
 - Für WEG und Erbengemeinschaft speichert der Import den Betreibernamen (`operator_name`), weil das Register sie als
   Organisation führt. Angezeigt wird er nirgends, da die Einheiten unter 30 kW liegen.
+
+## BHKW und KWK: Der Energieträger entscheidet (20.12.2026)
+
+Regel des Betreibers vom 20.12.2026, umgesetzt nach der Bestandsaufnahme oben:
+
+- **Energieträger statt Anlagentyp.** Ob eine Einheit erneuerbar ist, entscheidet ihr Energieträger im MaStR. Die
+  Zuordnung steht in `app.energy.renewable_carriers` (Sonne, Wasser, Wind, Biomasse) und `app.energy.fossil_carriers`
+  (Erdgas, Mineralölprodukte, Steinkohle, Braunkohle, nicht biogener Abfall); `App\Energy\CarrierClassifier` liest sie,
+  `/api/meta` und `/methodik#erneuerbar` zeigen sie. Biogas, Klärgas und Deponiegas sind im MaStR Hauptbrennstoffe des
+  Energieträgers „Biomasse“ und damit erneuerbar.
+- **Unbekannt ist nie erneuerbar.** Ein Träger in keiner Liste, ein fehlender oder ein nicht erkannter Träger gilt als
+  unbekannt. Die Einheit wird gespeichert, zählt nicht als erneuerbar und wird geloggt: `app:mastr:extract` nennt sie
+  (`generationCarrierUnclassified`), der Import schreibt eine Warnung. „andere Gase“ steht bewusst in keiner Liste;
+  betroffen ist eine private Einheit mit 5,3 kW. Sie zählt in der Gruppe „Kraft-Wärme-Kopplung (Erdgas)“ mit.
+- **Nur erneuerbare Erzeugung in den Kennzahlen.** Live-Werte, Eigenversorgungsquote, vermiedenes CO₂ und Rekorde
+  rechnen weiter nur mit der PV-Schätzung. `RenewableRuleApiTest` hält fest, dass ein Erdgas-BHKW `/api/summary`,
+  `/api/now`, `/api/records` und `/api/generation` nicht verändert.
+- **Strommix und Anlagenkarte.** `/api/mix` teilt die bisherige Gruppe `thermal` in `chp-renewable`
+  („Kraft-Wärme-Kopplung (Biomasse, Biogas, Klärgas)“) und `chp-fossil` („Kraft-Wärme-Kopplung (Erdgas)“), jeweils mit
+  `renewable`, dazu `renewableKw` und `renewableShare`. Beide Gruppen tragen nur die installierte Leistung. Für
+  erneuerbare KWK gibt es keine belastbare Quelle für die laufende Erzeugung, also auch keinen Live-Wert. Auf der Karte
+  bleibt `kind` bei `biomass` und `thermal`, richtet sich aber nach der Einordnung; `fuel` und `renewable` kommen dazu.
+  Die Anzeigeregel für Einzelpunkte (Phase 11) ist unverändert.
+- **Hauptbrennstoff nur zur Anzeige.** Der Import nimmt `Hauptbrennstoff` als Text mit (`generation_unit.fuel`). Er
+  entscheidet nichts; gezeigt wird er nur bei Biomasse („Klärgas“), sonst der Energieträger („Erdgas“ statt „Erdgas,
+  Erdölgas“).
+- **Leistung kleiner Gruppen.** Eine Gruppe mit weniger als drei Anlagen zeigt ihre Leistung, wenn alle ihre Anlagen
+  ohnehin einzeln mit Leistung auf der Anlagenkarte stehen. Sonst bliebe die erneuerbare KWK (eine Einheit, 50 kW,
+  Stadt) ohne Zahl, obwohl die Karte sie nennt.
+- **Anlagen der Stadt.** `/api/municipal` listet die KWK-Einheiten der Stadt unter `generationUnits` mit Energieträger
+  und Leistung, ohne Ertragsschätzung. Die Stadt ist im Register unter zwei Betreibernummern geführt; die zweite
+  (`ABR931153426761`, nur das Klärgas-BHKW der Kläranlage) steht seitdem in `app.mastr.municipal_operators`.
+- **Energienutzungsplan.** Dessen Erzeugungs- und Quotenwerte (44 % bilanziell) zählen ebenfalls nur regenerative
+  Erzeugung; das steht auf `/methodik` und `/ueber`.
+
+**Vorher und nachher** (MaStR-Export vom 17.12.2026, alter und neuer Code auf demselben Datenbestand):
+
+| Größe | Vorher | Nachher |
+|---|---|---|
+| Live-Wert, Eigenversorgungsquote (jetzt, heute), vermiedenes CO₂, Rekorde | nur PV | unverändert, Antworten identisch |
+| Strommix gesamt | 32.904,7 kW | 32.904,7 kW |
+| Sonne | 25.137,5 kW (76,4 %) | unverändert |
+| Wasserkraft | 2.760 kW (8,4 %) | unverändert |
+| Blockheizkraftwerke | 20 Anlagen, 5.007,2 kW (15,2 %) | entfällt |
+| Kraft-Wärme-Kopplung (Biomasse, Biogas, Klärgas) | in „Blockheizkraftwerke“ | 1 Anlage, 50 kW (0,2 %), erneuerbar |
+| Kraft-Wärme-Kopplung (Erdgas) | in „Blockheizkraftwerke“ | 19 Anlagen, 4.957,2 kW (15,1 %), nicht erneuerbar |
+| Erneuerbarer Anteil der installierten Leistung | nicht ausgewiesen | 27.947,5 kW (84,9 %) |
+| Anlagenkarte | 7 Punkte „Blockheizkraftwerke“, 1 „Biogas und Biomasse“ | dieselben 8 Punkte, mit Energieträger |
+| „Was macht die Stadt selbst?“ | 4 Solaranlagen | dazu 3 BHKW: Freibad und Hallenbad (Erdgas), Kläranlage (Klärgas) |
+
+Der Vergleich lief ohne Docker auf SQLite mit synthetischer Einstrahlung; die Quote selbst ist deshalb kein echter
+Wert, wohl aber der Befund, dass sie sich nicht ändert.

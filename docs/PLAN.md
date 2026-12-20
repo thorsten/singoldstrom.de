@@ -166,8 +166,8 @@ Wie 5.1, mit `app:charging:extract` → `POST /api/internal/import/charging`.
 | `GET /api/districts`            | Aggregation je Ortsteil (aus Ortsangaben im MaStR abgeleitet, nicht fest kodiert) |
 | `GET /api/charging-stations`    | GeoJSON FeatureCollection                                      |
 | `GET /api/meta`                 | Quellen, Lizenzen, Zeitpunkt der letzten Importe, Annahmen (PR, Fallbacks) |
-| `GET /api/plants`               | GeoJSON der einzeln gezeigten Anlagen (PV, Wasserkraft, Speicher, Biogas/Biomasse, Blockheizkraftwerke, Wind) und Aggregat für den Rest |
-| `GET /api/mix`                  | Strommix der Stadt: installierte Leistung je Gruppe, Brennstoffe als Anzahl, Sonne mit aktueller Schätzung |
+| `GET /api/plants`               | GeoJSON der einzeln gezeigten Anlagen (PV, Wasserkraft, Speicher, Kraft-Wärme-Kopplung erneuerbar und fossil, Wind) und Aggregat für den Rest |
+| `GET /api/mix`                  | Strommix der Stadt: installierte Leistung je Gruppe (Kraft-Wärme-Kopplung nach Energieträger: erneuerbar oder Erdgas), Energieträger als Anzahl, Sonne mit aktueller Schätzung |
 | `GET /api/grid/frequency`       | Netzfrequenz (Energy-Charts, Freiburg), über den Server mit Cache |
 | `GET /api/grid/mix`             | Strommix Deutschland, jüngste vollständige Viertelstunde       |
 | `GET /api/grid/prices`          | Day-Ahead-Preise je Viertelstunde, letzte 30 Tage              |
@@ -393,6 +393,15 @@ Entscheidungen und Datenlage in `docs/DECISIONS.md`.
   - Widget auf einer fremden Testseite einbetten und den Kiosk auf dem Zielbildschirm ansehen
   - `app:plants:list` nach dem Import ansehen: neue Firmennamen mit Personennamen in `app.plants.excluded_operator_names` eintragen
   - Zur Einordnung: Im MaStR steht für Schwabmünchen keine Windkraftanlage; „Biogas“ ist eine Klärgas-Einheit (50 kW)
+- [x] **BHKW und KWK: Energieträger entscheidet** (umgesetzt am 20.12.2026, Bestandsaufnahme und Regel in `docs/DECISIONS.md`)
+  - Erneuerbar oder fossil richtet sich nach dem Energieträger aus dem MaStR, nicht nach dem Anlagentyp; Zuordnung in `app.energy.renewable_carriers` und `app.energy.fossil_carriers`, unbekannte Träger zählen nie als erneuerbar und werden bei Extraktion und Import geloggt
+  - Live-Werte, Eigenversorgungsquote, vermiedenes CO₂ und Rekorde zählen nur erneuerbare Erzeugung (derzeit PV); fossile KWK geht dort nicht ein
+  - Strommix und Anlagenkarte: eigene Kategorie „Kraft-Wärme-Kopplung (Erdgas)“ mit installierter Leistung und Hinweis, daneben „Kraft-Wärme-Kopplung (Biomasse, Biogas, Klärgas)“ als erneuerbar; beide ohne Live-Wert
+  - „Was macht die Stadt selbst?“ zeigt die BHKW der Stadt (Freibad, Hallenbad, Kläranlage) mit Energieträger; Regel auf `/methodik#erneuerbar` und `/ueber`
+- [ ] Schritte des Betreibers zu BHKW und KWK:
+  - Nach dem Deploy (Migration `Version20261220400000`: `fuel`, `municipal`, `municipal_name` in `generation_unit`) den MaStR-Import einmal laufen lassen (GitHub Action); vorher fehlen Hauptbrennstoff („Klärgas“ erscheint als „Biomasse“) und die BHKW der Stadt im Abschnitt „Was macht die Stadt selbst?“
+  - Log des Imports ansehen: Einheiten mit unbekanntem Energieträger stehen dort als Warnung (derzeit zwei Einheiten „andere Gase“, eine davon stillgelegt)
+  - Prüfen, ob die private Einheit „andere Gase“ (5,3 kW, Inbetriebnahme 2000) fossil ist; sie steht bis dahin als unbekannt in der Gruppe „Kraft-Wärme-Kopplung (Erdgas)“
 
 ## 9. Ideen für später
 
