@@ -10,8 +10,10 @@ use App\Entity\ImportRun;
 use App\Entity\OrientationBucket;
 use App\Enum\ImportStatus;
 use App\Enum\ImportType;
+use App\Repository\RiverFlowRepository;
 use App\Tests\Functional\EstimationTestCase;
 use App\Tests\Functional\EvShare\EvShareUpdaterTest;
+use ArrayObject;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Clock\Clock;
@@ -89,6 +91,38 @@ final class CronTest extends EstimationTestCase
         // ≈ 759 kWp × ~420 W/m² × 0.8 plus the small buckets
         static::assertEqualsWithDelta(262.0, $noon->estimatedKw, 15.0);
         static::assertSame('open-meteo', $noon->source);
+    }
+
+    public function testCronAlsoStoresTheRiverGaugesAndSurvivesTheirFailure(): void
+    {
+        static::mockTime(self::NOW);
+        $client = static::createClient();
+        $client->disableReboot();
+        self::importMastrFixture();
+        // Services cannot be replaced once used: one HND mock whose answer switches
+        $hndDown = new ArrayObject();
+        self::mockOpenMeteo(hnd: new MockHttpClient(static fn(): MockResponse => (
+            $hndDown->count() > 0 ? new MockResponse('down', ['http_code' => 503]) : new MockResponse(self::hndDay())
+        )));
+
+        $client->request('GET', '/api/internal/cron/irradiance?token=test-cron-token');
+        static::assertResponseIsSuccessful();
+        $rows = static::getContainer()->get(RiverFlowRepository::class);
+        static::assertInstanceOf(RiverFlowRepository::class, $rows);
+        static::assertNotNull($rows->latest('tuerkheim'));
+
+        // An hour later HND is down: the irradiance answer stays 200
+        static::mockTime('2026-12-17 12:05:00 UTC');
+        $hndDown->append(true);
+        $client->request('GET', '/api/internal/cron/irradiance?token=test-cron-token');
+        static::assertResponseIsSuccessful();
+        static::assertSame(
+            ImportStatus::Failed,
+            self::em()
+                ->getRepository(ImportRun::class)
+                ->findOneBy(['type' => ImportType::Hydro], ['id' => 'DESC'])
+                ?->status,
+        );
     }
 
     public function testCronReportsFailures(): void

@@ -9,6 +9,7 @@ use App\Estimation\SatelliteIrradianceClient;
 use App\Grid\EnergyChartsClient;
 use App\Grid\EnergyChartsFrequencyClient;
 use App\Grid\EnergyChartsGridClient;
+use App\Hydro\HndClient;
 use App\Import\MastrImporter;
 use App\Weather\WeatherClient;
 use Closure;
@@ -41,12 +42,53 @@ abstract class EstimationTestCase extends WebTestCase
         $importer->import($payload);
     }
 
+    /**
+     * @param array<string, float> $rows local time "d.m.Y H:i" => m³/s
+     */
+    protected static function hndHtml(array $rows): string
+    {
+        $html = '<table  class="tblsort"><thead><tr><th>Datum</th><th>Abfluss m³/s</th></tr></thead><tbody>';
+        foreach ($rows as $date => $flow) {
+            $html .= sprintf(
+                '<tr  class="row"><td >%s</td><td  class="center">%s</td></tr>',
+                $date,
+                str_replace('.', ',', (string) $flow),
+            );
+        }
+
+        return $html . '</tbody></table>';
+    }
+
+    /**
+     * Quarter-hour values of $flow m³/s from 17.12.2026 00:00 to 11:45 local time.
+     */
+    protected static function hndDay(float $flow = 5.0): string
+    {
+        $rows = [];
+        for (
+            $at = new DateTimeImmutable('2026-12-17 00:00');
+            $at < new DateTimeImmutable('2026-12-17 12:00');
+            $at = $at->modify('+15 minutes')
+        ) {
+            $rows[$at->format('d.m.Y H:i')] = $flow;
+        }
+
+        return self::hndHtml($rows);
+    }
+
+    protected static function mockHnd(?MockHttpClient $client = null): void
+    {
+        $client ??= new MockHttpClient(static fn(): MockResponse => new MockResponse(self::hndDay()));
+        static::getContainer()->set(HndClient::class, new HndClient($client, 'Europe/Berlin'));
+    }
+
     protected static function mockOpenMeteo(
         ?MockResponse $response = null,
         ?MockResponse $satellite = null,
         ?MockHttpClient $forecast = null,
         ?MockHttpClient $energyCharts = null,
         ?MockHttpClient $weather = null,
+        ?MockHttpClient $hnd = null,
     ): void {
         $fixture = (string) file_get_contents(__DIR__ . '/../Fixtures/open-meteo/gti.json');
         $client = $forecast ?? new MockHttpClient(static fn(): MockResponse => $response ?? new MockResponse($fixture));
@@ -55,6 +97,8 @@ abstract class EstimationTestCase extends WebTestCase
         self::mockEnergyCharts($energyCharts);
         // The irradiance cron also fetches the heat pump weather
         self::mockWeather($weather);
+        // ... and the river gauges
+        self::mockHnd($hnd);
     }
 
     /**
