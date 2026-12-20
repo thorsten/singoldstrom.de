@@ -23,6 +23,10 @@ export function AboutPage() {
         GitHub: <a href="https://github.com/thorsten/singoldstrom.de">github.com/thorsten/singoldstrom.de</a>. Fehler und Ideen gern als
         Issue oder Pull Request.
       </p>
+      <p>
+        Den Code habe ich mit Claude Code gebaut, einem KI-Assistenten von Anthropic fürs Programmieren. Was gebaut wird, welche
+        Daten und Annahmen einfließen und was veröffentlicht wird, entscheide ich selbst.
+      </p>
 
       <h2>Über mich</h2>
       <div className="flex flex-col items-start gap-5 sm:flex-row">

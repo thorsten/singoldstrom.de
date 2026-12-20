@@ -17,6 +17,7 @@ describe('AboutPage', () => {
 
     expect(screen.getByRole('link', { name: 'Methodik' })).toHaveAttribute('href', '/methodik');
     expect(screen.getByRole('heading', { name: 'Quellcode' })).toBeInTheDocument();
+    expect(screen.getByText(/mit Claude Code gebaut/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'github.com/thorsten/singoldstrom.de' })).toHaveAttribute(
       'href',
       'https://github.com/thorsten/singoldstrom.de',
