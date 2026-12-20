@@ -10,6 +10,16 @@ export function AboutPage() {
         öffentlichen Daten. Wie wir rechnen und welche Annahmen dahinterstecken, steht unter <a href="/methodik">Methodik</a>.
       </p>
 
+      <h2>Was als erneuerbar zählt</h2>
+      <p>
+        Entscheidend ist der Energieträger aus dem Marktstammdatenregister, nicht der Anlagentyp. Erneuerbar sind Sonne, Wasser, Wind
+        und Biomasse einschließlich Biogas, Klärgas und Deponiegas; fossil sind Erdgas, Heizöl und andere fossile Träger. Live-Werte,
+        Eigenversorgungsquote, vermiedenes CO₂ und Rekorde zählen nur erneuerbare Erzeugung. Blockheizkraftwerke mit Erdgas
+        (Kraft-Wärme-Kopplung) erscheinen deshalb nur im Strommix der Stadt und auf der Anlagenkarte, als eigene Kategorie mit ihrer
+        installierten Leistung. Auch die Verbrauchs- und Quotenwerte aus dem Energienutzungsplan zählen nur regenerative Erzeugung.
+        Mehr dazu: <a href="/methodik#erneuerbar">Was zählt als erneuerbar?</a>
+      </p>
+
       <h2>Daten</h2>
       <p>
         Die zusammengefassten Daten gibt es als CSV unter <a href="/daten">Daten</a>, wie aktuell die Quellen sind, zeigt der{' '}

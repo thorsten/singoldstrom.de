@@ -134,6 +134,8 @@ export interface Meta {
     trackedFactor: number;
     greenThreshold: number;
     fallbackShare: number;
+    /** Energieträger, die als erneuerbar bzw. fossil zählen; alles andere gilt als unbekannt und nicht erneuerbar */
+    energyCarriers: { renewable: string[]; fossil: string[] };
     location: { latitude: number; longitude: number };
     consumption: ConsumptionAssumptions;
     hydro: HydroAssumptions;
@@ -170,8 +172,19 @@ export interface MunicipalUnit {
   estimatedAnnualKwh: number;
 }
 
+/** Kraft-Wärme-Kopplung der Stadt: installierte Leistung und Energieträger, keine Ertragsschätzung */
+export interface MunicipalGenerationUnit {
+  name: string | null;
+  kw: number;
+  commissionedYear: number | null;
+  /** Energieträger laut MaStR, z. B. „Erdgas“ oder „Klärgas“ */
+  fuel: string;
+  renewable: boolean;
+}
+
 export interface Municipal {
   units: MunicipalUnit[];
+  generationUnits: MunicipalGenerationUnit[];
   totals: { count: number; kwp: number; estimatedAnnualKwh: number };
   specificYieldKwhPerKwp: number;
   /** „config“ oder „reference-<Jahr>“ */
@@ -427,6 +440,10 @@ export interface PlantFeature {
     /** nur bei Organisationen, nie bei natürlichen Personen */
     name: string | null;
     municipal: boolean;
+    /** Energieträger einer Anlage mit Kraft-Wärme-Kopplung („Erdgas“, „Klärgas“), sonst null */
+    fuel: string | null;
+    /** nach dem Energieträger aus dem MaStR; null bei Speichern */
+    renewable: boolean | null;
   };
 }
 
@@ -438,25 +455,31 @@ export interface Plants {
     pv: { units: number; kw: number };
     storage: { units: number; kw: number; kwh: number };
     hydro: { units: number; kw: number };
-    /** Biomasse, Blockheizkraftwerke, Wind; Leistung null, wenn es zu wenige Anlagen sind */
+    /** Kraft-Wärme-Kopplung und Wind; Leistung null, wenn es zu wenige Anlagen sind */
     generation: { units: number; kw: number | null };
   };
 }
 
 export interface CityMixGroup {
-  key: 'solar' | 'hydro' | 'wind' | 'thermal';
+  /** chp-renewable: Kraft-Wärme-Kopplung mit Biomasse, Biogas, Klärgas; chp-fossil: alle übrige, vor allem Erdgas */
+  key: 'solar' | 'hydro' | 'wind' | 'chp-renewable' | 'chp-fossil';
   label: string;
+  /** Der Energieträger aus dem MaStR entscheidet, nicht der Anlagentyp */
+  renewable: boolean;
   units: number;
-  /** null, wenn die Gruppe weniger Anlagen als minGroup hat */
+  /** null, wenn die Gruppe zu klein ist und nicht alle ihre Anlagen einzeln auf der Anlagenkarte stehen */
   kw: number | null;
   share: number | null;
-  /** nur bei thermal: Anlagen je Brennstoff, nie eine Leistung */
+  /** nur bei Kraft-Wärme-Kopplung: Anlagen je Energieträger, nie eine Leistung */
   fuels?: { key: string; label: string; units: number }[];
 }
 
 /** GET /api/mix: installierte Leistung der Stadt nach Art der Erzeugung */
 export interface CityMix {
   totalKw: number;
+  /** nur Gruppen mit erneuerbarem Energieträger */
+  renewableKw: number;
+  renewableShare: number | null;
   groups: CityMixGroup[];
   solarNowKw: number | null;
   solarNowShareOfCapacity: number | null;

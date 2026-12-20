@@ -19,8 +19,8 @@ export function PlantMapPage() {
         <div className="container-page">
           <h1 className="font-display text-4xl font-semibold sm:text-5xl">Anlagenkarte</h1>
           <p className="mt-3 max-w-2xl text-hero-muted">
-            Große Solaranlagen von Unternehmen und Stadt, Freiflächenanlagen, Wasserkraft, Biogas und Biomasse,
-            Blockheizkraftwerke, Windkraft, Batteriespeicher und Ladesäulen in Schwabmünchen.
+            Große Solaranlagen von Unternehmen und Stadt, Freiflächenanlagen, Wasserkraft, Kraft-Wärme-Kopplung
+            (erneuerbar und mit Erdgas), Windkraft, Batteriespeicher und Ladesäulen in Schwabmünchen.
           </p>
         </div>
       </div>
@@ -97,7 +97,7 @@ function PlantMapContent({ plants, stations }: { plants: Plants; stations: Charg
         {generation.units > 0 ? ', ' : ' und '}
         {formatNumber(hydro.units)} Wasserkraftanlagen mit {formatPower(hydro.kw)}
         {generation.units > 0
-          ? ` und ${formatNumber(generation.units)} weitere Blockheizkraftwerke und Biomasseanlagen${generation.kw === null ? '' : ` mit ${formatPower(generation.kw)}`}`
+          ? ` und ${formatNumber(generation.units)} weitere Anlagen mit Kraft-Wärme-Kopplung${generation.kw === null ? '' : ` mit ${formatPower(generation.kw)}`}`
           : ''}
         .
       </p>

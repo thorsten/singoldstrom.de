@@ -1,5 +1,6 @@
 import type { CityMix, CityMixGroup } from '../../api/types';
 import { useApi } from '../../hooks/useApi';
+import { FOSSIL_CHP_NOTE } from '../../lib/chp';
 import { formatDate, formatNumber, formatPercent, formatPower } from '../../lib/format';
 import { StackedBar } from '../charts/StackedBar';
 import { mixColor } from '../grid/mixColors';
@@ -7,11 +8,12 @@ import { ChartTable } from './ChartTable';
 
 const units = (count: number): string => `${formatNumber(count)} ${count === 1 ? 'Anlage' : 'Anlagen'}`;
 
-/** Balken, kleine Gruppen und Brennstoffe des Strommix der Stadt; auch im Kiosk genutzt */
+/** Balken, kleine Gruppen und Energieträger der Kraft-Wärme-Kopplung im Strommix der Stadt; auch im Kiosk genutzt */
 export function CityMixChart({ data }: { data: CityMix }) {
   const sized = data.groups.filter((group): group is CityMixGroup & { kw: number } => group.kw !== null);
   const small = data.groups.filter((group) => group.kw === null);
-  const fuels = data.groups.find((group) => group.key === 'thermal')?.fuels ?? [];
+  const withFuels = data.groups.filter((group) => (group.fuels ?? []).length > 0);
+  const fossil = data.groups.some((group) => group.key === 'chp-fossil');
 
   return (
     <>
@@ -30,16 +32,30 @@ export function CityMixChart({ data }: { data: CityMix }) {
           {group.label}: {units(group.units)}, zu wenige für eine Leistungsangabe.
         </p>
       ))}
-      {fuels.length > 0 ? (
+      {withFuels.map((group) => (
+        <p key={group.key} className="mt-2 text-sm">
+          {group.label}, Anlagen nach Energieträger:{' '}
+          {(group.fuels ?? []).map((fuel) => `${formatNumber(fuel.units)} ${fuel.label}`).join(', ')}.
+        </p>
+      ))}
+      {fossil ? (
+        <p className="mt-2 text-sm" data-testid="chp-fossil-note">
+          Kraft-Wärme-Kopplung (Erdgas): {FOSSIL_CHP_NOTE} Sie zählt nicht als erneuerbar und geht weder in die Live-Werte noch in die
+          Eigenversorgungsquote oder das vermiedene CO₂ ein.
+        </p>
+      ) : null}
+      {data.renewableShare !== null && data.renewableShare < 1 ? (
         <p className="mt-2 text-sm">
-          Blockheizkraftwerke nach Brennstoff: {fuels.map((fuel) => `${formatNumber(fuel.units)} ${fuel.label}`).join(', ')}.
+          Erneuerbar sind {formatPower(data.renewableKw)} der installierten Leistung ({formatPercent(data.renewableShare)}). Entscheidend ist
+          der Energieträger, nicht der Anlagentyp.
         </p>
       ) : null}
       <ChartTable
         caption="Installierte Leistung der Stadt nach Art der Erzeugung"
-        head={['Art', 'Anlagen', 'Leistung', 'Anteil']}
+        head={['Art', 'Einordnung', 'Anlagen', 'Leistung', 'Anteil']}
         rows={data.groups.map((group) => [
           group.label,
+          group.renewable ? 'erneuerbar' : 'fossil',
           formatNumber(group.units),
           group.kw === null ? '–' : formatPower(group.kw),
           group.share === null ? '–' : formatPercent(group.share),
@@ -51,7 +67,8 @@ export function CityMixChart({ data }: { data: CityMix }) {
 
 /**
  * Strommix der Stadt: installierte Leistung aller Erzeugungsanlagen aus dem Marktstammdatenregister. Sonne und Wasserkraft haben
- * einen Live-Wert (Wasserkraft: Schätzung aus Abflusspegeln). Lädt selbst und zeigt bei Fehler oder ohne Daten nichts.
+ * einen Live-Wert (Wasserkraft: Schätzung aus Abflusspegeln), Kraft-Wärme-Kopplung nie: Für sie gibt es keine belastbare Quelle.
+ * Fossile Kraft-Wärme-Kopplung ist eine eigene Kategorie. Lädt selbst und zeigt bei Fehler oder ohne Daten nichts.
  */
 export function CityMixCard() {
   const mix = useApi<CityMix>('/api/mix');
@@ -84,8 +101,8 @@ export function CityMixCard() {
         ) : null}
         <p className="mt-2 text-sm text-muted">
           {hydroNowKw === null
-            ? 'Für Wasserkraft und Blockheizkraftwerke gibt es keine Live-Werte.'
-            : 'Für Blockheizkraftwerke gibt es keine Live-Werte.'}{' '}
+            ? 'Für Wasserkraft und Kraft-Wärme-Kopplung gibt es keine Live-Werte.'
+            : 'Für Kraft-Wärme-Kopplung gibt es keine Live-Werte.'}{' '}
           Gezeigt ist die installierte Leistung, nicht die Erzeugung.
           {asOf === null ? null : <> Stand des Marktstammdatenregisters: {formatDate(asOf)}.</>}
         </p>

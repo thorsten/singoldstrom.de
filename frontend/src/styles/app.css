@@ -61,7 +61,7 @@
   --sg-mix-coal: #ee7fac;
   --sg-mix-gas: #6a4ce2;
   --sg-mix-other: #f47230;
-  /* Anlagenkarte: Biomasse, Blockheizkraftwerke, Wind (von den übrigen Ebenen möglichst weit entfernt) */
+  /* Anlagenkarte: Kraft-Wärme-Kopplung erneuerbar und fossil, Wind (von den übrigen Ebenen möglichst weit entfernt) */
   --sg-map-biomass: #d6337f;
   --sg-map-thermal: #f47230;
   --sg-map-wind: #6a4ce2;

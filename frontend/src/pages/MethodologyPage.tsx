@@ -120,21 +120,47 @@ export function MethodologyPage() {
           <li>Sonntage und Feiertage in Bayern rechnen wir wie im Profil vorgesehen, Heiligabend und Silvester wie Samstage.</li>
           <li>
             Wir zählen nur Solarstrom. Laut Energienutzungsplan decken alle erneuerbaren Quellen zusammen, also auch Wasserkraft
-            und Biogas, bilanziell {formatPercent(meta.data.assumptions.consumption.reportRenewableShare)} des Verbrauchs.
+            und Biogas, bilanziell {formatPercent(meta.data.assumptions.consumption.reportRenewableShare)} des Verbrauchs. Auch
+            diese Quote und die Erzeugungswerte des Energienutzungsplans zählen nur regenerative Erzeugung; Strom aus
+            Erdgas-Blockheizkraftwerken ist darin nicht enthalten.
           </li>
         </ul>
       ) : null}
 
+      <h2 id="erneuerbar">Was zählt als erneuerbar?</h2>
+      <p>
+        Ob eine Anlage als erneuerbar zählt, entscheidet ihr Energieträger im Marktstammdatenregister, nicht der Anlagentyp. Ein
+        Blockheizkraftwerk (Kraft-Wärme-Kopplung) erzeugt Strom und Wärme zugleich und ist damit effizient, aber nur dann
+        erneuerbar, wenn es Biomasse, Biogas, Klärgas oder Deponiegas verbrennt. Mit Erdgas ist es fossil.
+      </p>
+      {meta.status === 'ok' ? (
+        <ul data-testid="energy-carriers">
+          <li>Erneuerbar: {meta.data.assumptions.energyCarriers.renewable.join(', ')}. Biogas, Klärgas und Deponiegas führt das Register unter Biomasse.</li>
+          <li>Fossil: {meta.data.assumptions.energyCarriers.fossil.join(', ')}.</li>
+          <li>
+            Alles andere, auch ein fehlender Energieträger oder „andere Gase“, gilt als unbekannt und zählt nicht als erneuerbar.
+          </li>
+        </ul>
+      ) : null}
+      <p>
+        Live-Werte, Eigenversorgungsquote, vermiedenes CO₂ und Rekorde zählen nur erneuerbare Erzeugung, derzeit Solarstrom. Fossile
+        Kraft-Wärme-Kopplung geht dort nicht ein. Sie erscheint im Strommix der Stadt und auf der Anlagenkarte als eigene Kategorie
+        „Kraft-Wärme-Kopplung (Erdgas)“ mit ihrer installierten Leistung. Für Kraft-Wärme-Kopplung mit erneuerbarem Energieträger
+        gibt es keine belastbare Quelle für die laufende Erzeugung; auch sie zeigen wir deshalb nur mit der installierten Leistung,
+        ohne Live-Wert. Die Verbrauchs- und Quotenwerte aus dem Energienutzungsplan zählen ebenfalls nur regenerative Erzeugung.
+      </p>
+
       <h2>Anlagen der Stadt</h2>
       <p>
-        Der Abschnitt „Was macht die Stadt selbst?“ zeigt Solaranlagen, deren Betreiber im Marktstammdatenregister die Stadt
+        Der Abschnitt „Was macht die Stadt selbst?“ zeigt Solaranlagen und Blockheizkraftwerke, deren Betreiber im Marktstammdatenregister die Stadt
         Schwabmünchen oder einer ihrer Eigenbetriebe ist. Welche Betreiber dazugehören, legen wir anhand ihrer Registernummer
         fest. Es sind immer Organisationen, nie natürliche Personen; nur bei diesen Anlagen zeigen wir den Namen aus dem Register.
       </p>
       <p>
         Der Jahresertrag ist geschätzt: installierte Leistung × durchschnittlicher Ertrag je kWp aller Anlagen in Schwabmünchen im
         Referenzjahr (bzw. ein pauschaler Wert, solange das Referenzjahr fehlt). Ausrichtung und Verschattung der einzelnen Anlage
-        bleiben unberücksichtigt.
+        bleiben unberücksichtigt. Blockheizkraftwerke der Stadt stehen mit Energieträger und installierter Leistung in einer
+        eigenen Liste, ohne Ertragsschätzung: Ein Blockheizkraftwerk mit Klärgas zählt als erneuerbar, eines mit Erdgas nicht.
       </p>
 
       <h2>Gedankenspiel</h2>
@@ -317,7 +343,10 @@ export function MethodologyPage() {
       <h2 id="strommix">Strommix der Stadt</h2>
       <p>
         Die Karte „Strommix der Stadt“ auf der Startseite zeigt alle Erzeugungsanlagen in Betrieb, die das Marktstammdatenregister
-        für Schwabmünchen führt: Sonne, Wasserkraft, Wind und Blockheizkraftwerke (Erdgas, Biogas, Klärgas und andere Gase). Die
+        für Schwabmünchen führt: Sonne, Wasserkraft, Wind und Kraft-Wärme-Kopplung. Letztere teilen wir nach dem Energieträger:
+        „Kraft-Wärme-Kopplung (Biomasse, Biogas, Klärgas)“ ist erneuerbar, „Kraft-Wärme-Kopplung (Erdgas)“ ist fossil und erzeugt
+        vor allem Strom und Wärme für den Eigenbedarf von Betrieben und Einrichtungen (siehe{' '}
+        <a href="#erneuerbar">Was zählt als erneuerbar?</a>). Anlagen mit unbekanntem Energieträger stehen in der fossilen Gruppe. Die
         Balken zeigen die installierte Leistung, nicht die Erzeugung: Ein Blockheizkraftwerk läuft, wenn Wärme gebraucht wird, eine
         Solaranlage, wenn die Sonne scheint. Wie viel die anderen Anlagen gerade liefern, wissen wir nicht. Für die Sonne
         steht daneben unsere Schätzung der aktuellen Leistung, für die Wasserkraft ebenfalls, sobald die Schätzung aus den
@@ -326,13 +355,14 @@ export function MethodologyPage() {
       <p>
         Gibt es von einer Art weniger als drei Anlagen, nennen wir nur die Anzahl und keine Leistung, damit sich nichts auf eine
         einzelne Anlage zurückrechnen lässt. Dasselbe gilt, wenn die Summe abzüglich der Punkte auf der Anlagenkarte nur eine oder zwei
-        Anlagen übrig ließe. Brennstoffe werden nur gezählt, nicht nach Leistung aufgeschlüsselt.
+        Anlagen übrig ließe. Stehen alle Anlagen einer Art ohnehin einzeln mit ihrer Leistung auf der Anlagenkarte, nennen wir die
+        Leistung auch bei weniger als drei Anlagen. Energieträger werden nur gezählt, nicht nach Leistung aufgeschlüsselt.
       </p>
       <h2 id="anlagenkarte">Anlagenkarte</h2>
       <p>
         Auf der <a href="/karte">Anlagenkarte</a> erscheinen einzeln nur Anlagen in Betrieb, für die das Marktstammdatenregister
         Koordinaten veröffentlicht (über 30 kW) und die einem Unternehmen, der Stadt oder einer anderen Organisation ohne Personenbezug
-        gehören. Das gilt auch für Biogas- und Biomasseanlagen, Blockheizkraftwerke und Windkraft. PV-Freiflächen, Wasserkraftanlagen
+        gehören. Das gilt auch für Kraft-Wärme-Kopplung (erneuerbar wie fossil) und Windkraft; im Popup steht der Energieträger. PV-Freiflächen, Wasserkraftanlagen
         und Batteriespeicher mit Koordinaten zeigen wir unabhängig vom Betreiber, den Namen aber nur bei Organisationen. Betreiber, deren Firmenname Namen von Personen enthält, nehmen wir ganz aus. Alle übrigen Anlagen
         zählen nur in der Zusammenfassung für das ganze Stadtgebiet; Ortsteile kennt das Register nicht.
       </p>

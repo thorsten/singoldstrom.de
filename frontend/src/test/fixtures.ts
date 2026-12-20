@@ -163,6 +163,10 @@ export const meta: Meta = {
     trackedFactor: 1.2,
     greenThreshold: 0.6,
     fallbackShare: 0.028,
+    energyCarriers: {
+      renewable: ['Sonne', 'Wasser', 'Wind', 'Biomasse'],
+      fossil: ['Erdgas', 'Heizöl und andere Mineralölprodukte', 'Steinkohle', 'Braunkohle', 'nicht biogener Abfall'],
+    },
     location: { latitude: 48.1789, longitude: 10.7578 },
     hydro: hydroAssumptions,
     consumption: {
@@ -279,6 +283,11 @@ export const market: Market = {
 
 export const municipal: Municipal = {
   units: [{ name: 'PV Grundschule', kwp: 49.5, commissionedYear: 2012, estimatedAnnualKwh: 47_030 }],
+  generationUnits: [
+    { name: 'BHKW Kläranlage', kw: 50, commissionedYear: 2020, fuel: 'Klärgas', renewable: true },
+    { name: 'BHKW Hallenbad', kw: 49.2, commissionedYear: 2026, fuel: 'Erdgas', renewable: false },
+    { name: null, kw: 100, commissionedYear: null, fuel: 'Erdgas', renewable: false },
+  ],
   totals: { count: 1, kwp: 49.5, estimatedAnnualKwh: 47_030 },
   specificYieldKwhPerKwp: 950,
   specificYieldSource: 'config',
@@ -410,12 +419,12 @@ const plant = (id: string, coordinates: [number, number], properties: PlantFeatu
 export const plants: Plants = {
   type: 'FeatureCollection',
   features: [
-    plant('SEE900000000303', [10.7612, 48.1731], { kind: 'pv-ground', kw: 400, kwh: null, commissioned: '2022-05', name: null, municipal: false }),
-    plant('SEE900000000301', [10.7601, 48.1711], { kind: 'pv-roof', kw: 120, kwh: null, commissioned: '2021-03', name: 'Stadt Schwabmünchen', municipal: true }),
-    plant('SEE900000000201', [10.7522, 48.1801], { kind: 'hydro', kw: 160, kwh: null, commissioned: '1952-06', name: 'Fiktive Wasserkraft GmbH', municipal: false }),
-    plant('SEE900000000105', [10.76, 48.1755], { kind: 'storage', kw: 250, kwh: 500, commissioned: '2025-05', name: null, municipal: false }),
-    plant('SEE900000000502', [10.78, 48.182], { kind: 'thermal', kw: 600, kwh: null, commissioned: '2015-03', name: 'Fiktiv Wärme GmbH', municipal: false }),
-    plant('SEE900000000501', [10.781, 48.181], { kind: 'biomass', kw: 50, kwh: null, commissioned: '2008-11', name: 'Fiktiv Wärme GmbH', municipal: false }),
+    plant('SEE900000000303', [10.7612, 48.1731], { kind: 'pv-ground', kw: 400, kwh: null, commissioned: '2022-05', name: null, municipal: false, fuel: null, renewable: true }),
+    plant('SEE900000000301', [10.7601, 48.1711], { kind: 'pv-roof', kw: 120, kwh: null, commissioned: '2021-03', name: 'Stadt Schwabmünchen', municipal: true, fuel: null, renewable: true }),
+    plant('SEE900000000201', [10.7522, 48.1801], { kind: 'hydro', kw: 160, kwh: null, commissioned: '1952-06', name: 'Fiktive Wasserkraft GmbH', municipal: false, fuel: null, renewable: true }),
+    plant('SEE900000000105', [10.76, 48.1755], { kind: 'storage', kw: 250, kwh: 500, commissioned: '2025-05', name: null, municipal: false, fuel: null, renewable: null }),
+    plant('SEE900000000502', [10.78, 48.182], { kind: 'thermal', kw: 600, kwh: null, commissioned: '2015-03', name: 'Fiktiv Wärme GmbH', municipal: false, fuel: 'Erdgas', renewable: false }),
+    plant('SEE900000000501', [10.781, 48.181], { kind: 'biomass', kw: 50, kwh: null, commissioned: '2008-11', name: 'Fiktiv Wärme GmbH', municipal: false, fuel: 'Klärgas', renewable: true }),
   ],
   aggregate: {
     pv: { units: 1980, kw: 18240.5 },
@@ -452,18 +461,30 @@ export const openApi: OpenApiDocument = {
 
 export const cityMix: CityMix = {
   totalKw: 28550,
+  renewableKw: 23550,
+  renewableShare: 0.825,
   groups: [
-    { key: 'solar', label: 'Sonne', units: 2100, kw: 23500, share: 0.823 },
-    { key: 'hydro', label: 'Wasserkraft', units: 2, kw: null, share: null },
+    { key: 'solar', label: 'Sonne', renewable: true, units: 2100, kw: 23500, share: 0.823 },
+    { key: 'hydro', label: 'Wasserkraft', renewable: true, units: 2, kw: null, share: null },
     {
-      key: 'thermal',
-      label: 'Blockheizkraftwerke',
-      units: 20,
-      kw: 5050,
-      share: 0.177,
+      key: 'chp-renewable',
+      label: 'Kraft-Wärme-Kopplung (Biomasse, Biogas, Klärgas)',
+      renewable: true,
+      units: 1,
+      kw: 50,
+      share: 0.002,
+      fuels: [{ key: 'biomass', label: 'Klärgas', units: 1 }],
+    },
+    {
+      key: 'chp-fossil',
+      label: 'Kraft-Wärme-Kopplung (Erdgas)',
+      renewable: false,
+      units: 19,
+      kw: 5000,
+      share: 0.175,
       fuels: [
-        { key: 'natural_gas', label: 'Erdgas', units: 19 },
-        { key: 'biomass', label: 'Biomasse', units: 1 },
+        { key: 'natural_gas', label: 'Erdgas', units: 18 },
+        { key: 'other_gas', label: 'andere Gase', units: 1 },
       ],
     },
   ],

@@ -7,8 +7,8 @@ export const LAYERS: { key: Layer; label: string }[] = [
   { key: 'pv-roof', label: 'PV-Dach (Gewerbe und Stadt)' },
   { key: 'pv-ground', label: 'PV-Freifläche' },
   { key: 'hydro', label: 'Wasserkraft' },
-  { key: 'biomass', label: 'Biogas und Biomasse' },
-  { key: 'thermal', label: 'Blockheizkraftwerke' },
+  { key: 'biomass', label: 'Kraft-Wärme-Kopplung (Biomasse, Biogas, Klärgas)' },
+  { key: 'thermal', label: 'Kraft-Wärme-Kopplung (Erdgas)' },
   { key: 'wind', label: 'Windkraft' },
   { key: 'storage', label: 'Batteriespeicher' },
   { key: 'charging', label: 'Ladesäulen' },
@@ -19,14 +19,14 @@ export const KIND_LABELS: Record<PlantKind, string> = {
   'pv-ground': 'PV-Freifläche',
   hydro: 'Wasserkraft',
   storage: 'Batteriespeicher',
-  biomass: 'Biogas/Biomasse',
-  thermal: 'Blockheizkraftwerk',
+  biomass: 'Kraft-Wärme-Kopplung (erneuerbar)',
+  thermal: 'Kraft-Wärme-Kopplung (Erdgas)',
   wind: 'Windkraft',
 };
 
 /**
  * Farben aus DESIGN.md: Dach Königsblau, Freifläche Hellgrün, Wasser Petrol, Speicher Blau, Ladesäulen gedämpft;
- * Biomasse Pink, Blockheizkraftwerke Orange, Wind Violett. Acht Ebenen sind mehr, als Farbe allein trägt: Liste, Popup
+ * Kraft-Wärme-Kopplung erneuerbar Pink, fossil Orange, Wind Violett. Acht Ebenen sind mehr, als Farbe allein trägt: Liste, Popup
  * und Ebenenschalter nennen die Art immer mit
  */
 export function layerColor(layer: Layer, colors: ThemeColors): string {

@@ -98,6 +98,21 @@ describe('MethodologyPage', () => {
     expect(screen.getByText(/Ausrichtung der Anlagen zu dem Zeitpunkt, an dem die Datei erstellt wurde/)).toBeInTheDocument();
   });
 
+  it('explains that the energy carrier decides what counts as renewable', async () => {
+    mockApi();
+    render(<MethodologyPage />);
+
+    expect(screen.getByRole('heading', { name: 'Was zählt als erneuerbar?' })).toHaveAttribute('id', 'erneuerbar');
+    expect(screen.getByText(/entscheidet ihr Energieträger im Marktstammdatenregister, nicht der Anlagentyp/)).toBeInTheDocument();
+    const carriers = await screen.findByTestId('energy-carriers');
+    expect(carriers).toHaveTextContent('Erneuerbar: Sonne, Wasser, Wind, Biomasse. Biogas, Klärgas und Deponiegas führt das Register unter Biomasse.');
+    expect(carriers).toHaveTextContent('Fossil: Erdgas, Heizöl und andere Mineralölprodukte, Steinkohle, Braunkohle, nicht biogener Abfall.');
+    expect(carriers).toHaveTextContent('gilt als unbekannt und zählt nicht als erneuerbar');
+    expect(screen.getByText(/Fossile\s+Kraft-Wärme-Kopplung geht dort nicht ein/)).toBeInTheDocument();
+    expect(screen.getByText(/Die Verbrauchs- und Quotenwerte aus dem Energienutzungsplan zählen ebenfalls nur regenerative Erzeugung/)).toBeInTheDocument();
+    expect(await screen.findByText(/Strom aus\s+Erdgas-Blockheizkraftwerken ist darin nicht enthalten/)).toBeInTheDocument();
+  });
+
   it('explains the city mix and its protection rule', async () => {
     mockApi();
     render(<MethodologyPage />);
@@ -105,7 +120,7 @@ describe('MethodologyPage', () => {
     expect(screen.getByRole('heading', { name: 'Strommix der Stadt' })).toBeInTheDocument();
     expect(screen.getByText(/installierte Leistung, nicht die Erzeugung/)).toBeInTheDocument();
     expect(screen.getByText(/Gibt es von einer Art weniger als drei Anlagen/)).toBeInTheDocument();
-    expect(screen.getByText(/Brennstoffe werden nur gezählt/)).toBeInTheDocument();
+    expect(screen.getByText(/Energieträger werden nur gezählt/)).toBeInTheDocument();
     expect(screen.getByText(/Summe abzüglich der Punkte auf der Anlagenkarte/)).toBeInTheDocument();
   });
 

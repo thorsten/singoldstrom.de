@@ -37,8 +37,8 @@ describe('PlantMapPage', () => {
       'PV-Dach (Gewerbe und Stadt)',
       'PV-Freifläche',
       'Wasserkraft',
-      'Biogas und Biomasse',
-      'Blockheizkraftwerke',
+      'Kraft-Wärme-Kopplung (Biomasse, Biogas, Klärgas)',
+      'Kraft-Wärme-Kopplung (Erdgas)',
       'Windkraft',
       'Batteriespeicher',
       'Ladesäulen',
@@ -53,15 +53,22 @@ describe('PlantMapPage', () => {
     render(<App path="/karte" />);
     const items = within(await screen.findByRole('list', { name: 'Einzeln gezeigte Anlagen' })).getAllByRole('listitem');
 
-    expect(items[4]).toHaveTextContent('Blockheizkraftwerk');
+    expect(items[4]).toHaveTextContent('Kraft-Wärme-Kopplung (Erdgas)');
     expect(items[4]).toHaveTextContent('600 kW');
+    expect(items[4]).toHaveTextContent('Energieträger: Erdgas, nicht erneuerbar');
+    expect(items[4]).toHaveTextContent(
+      'Installierte Leistung, kein Live-Wert. Erzeugt vor allem Strom und Wärme für den Eigenbedarf von Betrieben und Einrichtungen.',
+    );
     expect(items[4]).toHaveTextContent('Betreiber: Fiktiv Wärme GmbH');
-    expect(items[5]).toHaveTextContent('Biogas/Biomasse');
+    expect(items[5]).toHaveTextContent('Kraft-Wärme-Kopplung (erneuerbar)');
     expect(items[5]).toHaveTextContent('50 kW');
-    expect(screen.getByRole('checkbox', { name: /Biogas und Biomasse \(1\)/ })).toBeChecked();
+    expect(items[5]).toHaveTextContent('Energieträger: Klärgas, erneuerbar');
+    expect(items[5]).not.toHaveTextContent('Eigenbedarf');
+    expect(items[0]).not.toHaveTextContent('Energieträger');
+    expect(screen.getByRole('checkbox', { name: /Kraft-Wärme-Kopplung \(Biomasse, Biogas, Klärgas\) \(1\)/ })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: /Windkraft \(0\)/ })).toBeChecked();
 
-    await userEvent.click(screen.getByRole('checkbox', { name: /Blockheizkraftwerke/ }));
+    await userEvent.click(screen.getByRole('checkbox', { name: /Kraft-Wärme-Kopplung \(Erdgas\)/ }));
     expect(within(list()).getAllByRole('listitem')).toHaveLength(5);
   });
 
@@ -115,7 +122,7 @@ describe('PlantMapPage', () => {
     render(<App path="/karte" />);
 
     expect(await screen.findByText(/Zusammengefasst für das ganze Stadtgebiet/)).toHaveTextContent(
-      '1.980 weitere Solaranlagen mit 18,2 MWp, 902 Batteriespeicher mit 9,8 MWh, 3 Wasserkraftanlagen mit 62 kW und 18 weitere Blockheizkraftwerke und Biomasseanlagen mit 4.330 kW',
+      '1.980 weitere Solaranlagen mit 18,2 MWp, 902 Batteriespeicher mit 9,8 MWh, 3 Wasserkraftanlagen mit 62 kW und 18 weitere Anlagen mit Kraft-Wärme-Kopplung mit 4.330 kW',
     );
     expect(screen.getByText('Kleinere und private Anlagen werden aus Datenschutzgründen nur zusammengefasst für das ganze Stadtgebiet gezeigt.')).toBeInTheDocument();
     expect(screen.getByText(/Marktstammdatenregister, Bundesnetzagentur/)).toBeInTheDocument();
@@ -126,7 +133,7 @@ describe('PlantMapPage', () => {
     render(<App path="/karte" />);
 
     const text = await screen.findByText(/Zusammengefasst für das ganze Stadtgebiet/);
-    expect(text).toHaveTextContent('und 2 weitere Blockheizkraftwerke und Biomasseanlagen.');
+    expect(text).toHaveTextContent('und 2 weitere Anlagen mit Kraft-Wärme-Kopplung.');
     expect(text).not.toHaveTextContent('Biomasseanlagen mit');
   });
 

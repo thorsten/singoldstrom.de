@@ -7,7 +7,9 @@ export const MIX_COLORS: Record<string, string> = {
   coal: 'var(--sg-mix-coal)',
   gas: 'var(--sg-mix-gas)',
   other: 'var(--sg-mix-other)',
-  thermal: 'var(--sg-mix-other)',
+  // Strommix der Stadt: Kraft-Wärme-Kopplung nach Energieträger
+  'chp-renewable': 'var(--sg-mix-biomass)',
+  'chp-fossil': 'var(--sg-mix-gas)',
 };
 
 export function mixColor(key: string): string {
