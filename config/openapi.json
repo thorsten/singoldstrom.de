@@ -1486,6 +1486,57 @@
         }
       }
     },
+    "/api/solar-share": {
+      "get": {
+        "summary": "Solaranteil am Verbrauch: Stadt und Deutschland in derselben Viertelstunde",
+        "description": "Deutschland: Solarerzeugung ÷ Last aus dem Strommix von Energy-Charts (letzte vollständige Viertelstunde, rund eine Stunde alt). Stadt: geschätzte PV-Leistung ÷ geschätzter Verbrauch derselben Viertelstunde. Werte über 1 sind möglich. Ohne aktuelle Daten sind timestamp, city und germany null.",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "timestamp": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "city": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "germany": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "source": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "timestamp": "2026-06-20T13:45:00+02:00",
+                  "city": {
+                    "share": 0.38
+                  },
+                  "germany": {
+                    "share": 0.24
+                  },
+                  "source": "Energy-Charts / Fraunhofer ISE (CC BY 4.0), eigene Schätzung"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/heat-pump": {
       "get": {
         "summary": "Wärmepumpen-Wetter: Außentemperatur und geschätzte Arbeitszahl",

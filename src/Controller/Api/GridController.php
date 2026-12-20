@@ -8,6 +8,7 @@ use App\Grid\FrequencyProvider;
 use App\Grid\FrequencyUnavailableException;
 use App\Grid\PowerMixProvider;
 use App\Grid\PriceHistoryProvider;
+use App\Grid\SolarShareProvider;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\Cache;
@@ -22,6 +23,7 @@ final readonly class GridController
         private PriceHistoryProvider $prices,
         private PowerMixProvider $mix,
         private FrequencyProvider $frequency,
+        private SolarShareProvider $solarShare,
     ) {}
 
     #[Route('/api/grid/prices', name: 'api_grid_prices', methods: ['GET'])]
@@ -41,6 +43,20 @@ final readonly class GridController
         $response = self::json($mix);
         $response->setPublic();
         $response->setMaxAge(null === $mix['timestamp'] ? 60 : 900);
+
+        return $response;
+    }
+
+    /**
+     * Like the power mix it rests on: an answer without data is cached for a minute only.
+     */
+    #[Route('/api/solar-share', name: 'api_solar_share', methods: ['GET'])]
+    public function solarShare(): JsonResponse
+    {
+        $share = $this->solarShare->share();
+        $response = self::json($share);
+        $response->setPublic();
+        $response->setMaxAge(null === $share['timestamp'] ? 60 : 300);
 
         return $response;
     }
