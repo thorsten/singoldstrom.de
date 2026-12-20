@@ -344,7 +344,7 @@ Grundlage: Art. 20 AFIR (VO (EU) 2023/1804). Betreiber öffentlich zugänglicher
   - Verknüpfung: „Was macht die Stadt selbst?“ (Phase 7) und Wasserkraft (Phase 9) nutzen dieselbe Ebene bzw. denselben Datenbestand
   - Kartenkacheln wie bei den Ladesäulen datenschutzkonform einbinden; Quellenvermerk MaStR im Footer der Karte
 - [ ] Schritte des Betreibers zu Phase 11:
-  - Nach dem Deploy einmal den MaStR-Import laufen lassen (GitHub Action), damit Betreibertyp, Koordinaten der Speicher und die Wasserkraft-Einheiten in der Datenbank stehen
+  - Nach dem Deploy einmal den MaStR-Import laufen lassen (GitHub Action), damit Betreibertyp, Koordinaten der Speicher und die Wasserkraft-Einheiten in der Datenbank stehen (erledigt am 20.12.2026)
   - Den Link „Im Marktstammdatenregister ansehen“ einmal im Browser prüfen (`app.plants.mastr_unit_url`; die Sandbox erreicht das MaStR nicht)
   - Nach jedem neuen MaStR-Export lokal `app:plants:list` gegen die importierten Daten ansehen und neue Firmennamen mit Personennamen in `app.plants.excluded_operator_names` eintragen
   - Die vier städtischen Einheiten haben keine Koordinaten (≤ 30 kW) und erscheinen deshalb nicht auf der Karte
