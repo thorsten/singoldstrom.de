@@ -28,5 +28,7 @@
   <Katalogwert><Id>2493</Id><Wert>Biomasse</Wert><KatalogKategorieId>19</KatalogKategorieId></Katalogwert>
   <Katalogwert><Id>2410</Id><Wert>Erdgas</Wert><KatalogKategorieId>19</KatalogKategorieId></Katalogwert>
   <Katalogwert><Id>2411</Id><Wert>andere Gase</Wert><KatalogKategorieId>19</KatalogKategorieId></Katalogwert>
+  <Katalogwert><Id>1490</Id><Wert>Klärgas</Wert><KatalogKategorieId>78</KatalogKategorieId></Katalogwert>
+  <Katalogwert><Id>1518</Id><Wert>Erdgas, Erdölgas</Wert><KatalogKategorieId>78</KatalogKategorieId></Katalogwert>
   <Katalogwert><Id>999</Id><KatalogKategorieId>1</KatalogKategorieId></Katalogwert>
 </Katalogwerte>

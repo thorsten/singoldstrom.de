@@ -13,6 +13,7 @@
     <EinheitBetriebsstatus>35</EinheitBetriebsstatus>
     <NameStromerzeugungseinheit>Fiktives BHKW</NameStromerzeugungseinheit>
     <Energietraeger>2493</Energietraeger>
+    <Hauptbrennstoff>1490</Hauptbrennstoff>
     <Bruttoleistung>50</Bruttoleistung>
     <Nettonennleistung>50</Nettonennleistung>
   </EinheitBiomasse>

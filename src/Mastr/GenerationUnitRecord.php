@@ -10,8 +10,8 @@ use DateTimeImmutable;
 
 /**
  * One generation unit that is neither solar nor hydropower (biomass, combustion, wind, geothermal) as written by
- * app:mastr:extract. No unit name, no street; of the operator only the organisation flag and, only then,
- * its name.
+ * app:mastr:extract. No street; of the operator only the organisation flag and, only then, its name. A unit name is
+ * only kept for municipal operators, which are organisations (see app.mastr.municipal_operators).
  */
 final readonly class GenerationUnitRecord
 {
@@ -28,6 +28,9 @@ final readonly class GenerationUnitRecord
         public ?float $latitude,
         public ?float $longitude,
         public Operator $operator = new Operator(),
+        /** Main fuel as the register names it („Klärgas“, „Erdgas, Erdölgas“); the carrier decides, this only explains */
+        public ?string $fuel = null,
+        public ?MunicipalUnit $municipal = null,
     ) {}
 
     public function withOperator(Operator $operator): self
@@ -57,6 +60,8 @@ final readonly class GenerationUnitRecord
             latitude: $reader->float('latitude'),
             longitude: $reader->float('longitude'),
             operator: Operator::fromReader($reader),
+            fuel: $reader->string('fuel'),
+            municipal: $reader->bool('municipal') ? new MunicipalUnit($reader->string('municipalName')) : null,
         );
     }
 
@@ -78,6 +83,9 @@ final readonly class GenerationUnitRecord
             'latitude' => $this->latitude,
             'longitude' => $this->longitude,
             ...$this->operator->toArray(),
+            'fuel' => $this->fuel,
+            'municipal' => null !== $this->municipal,
+            'municipalName' => $this->municipal?->name,
         ];
     }
 }

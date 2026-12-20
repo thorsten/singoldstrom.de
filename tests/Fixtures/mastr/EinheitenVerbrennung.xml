@@ -13,6 +13,7 @@
     <EinheitBetriebsstatus>35</EinheitBetriebsstatus>
     <NameStromerzeugungseinheit>Fiktives BHKW</NameStromerzeugungseinheit>
     <Energietraeger>2410</Energietraeger>
+    <Hauptbrennstoff>1518</Hauptbrennstoff>
     <Bruttoleistung>600</Bruttoleistung>
     <Nettonennleistung>600</Nettonennleistung>
   </EinheitVerbrennung>
@@ -45,6 +46,7 @@
     <EinheitBetriebsstatus>35</EinheitBetriebsstatus>
     <NameStromerzeugungseinheit>Fiktives BHKW</NameStromerzeugungseinheit>
     <Energietraeger>2410</Energietraeger>
+    <Hauptbrennstoff>9999</Hauptbrennstoff>
     <Bruttoleistung>35</Bruttoleistung>
     <Nettonennleistung>35</Nettonennleistung>
   </EinheitVerbrennung>

@@ -235,6 +235,19 @@ final class DashboardApiTest extends ApiTestCase
         static::assertSame(0.8, $data['assumptions']['performanceRatio']);
         static::assertSame(30, $data['assumptions']['fallbackTilt']);
         static::assertSame(0.0, $data['assumptions']['fallbackShare']);
+        static::assertSame(
+            [
+                'renewable' => ['Sonne', 'Wasser', 'Wind', 'Biomasse'],
+                'fossil' => [
+                    'Erdgas',
+                    'Heizöl und andere Mineralölprodukte',
+                    'Steinkohle',
+                    'Braunkohle',
+                    'nicht biogener Abfall',
+                ],
+            ],
+            $data['assumptions']['energyCarriers'],
+        );
         static::assertSame('success', $data['imports']['mastr']['lastStatus']);
         static::assertSame('success', $data['imports']['irradiance']['lastStatus']);
         static::assertNull($data['imports']['charging']['lastRunAt']);

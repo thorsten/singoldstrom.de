@@ -20,6 +20,14 @@ parameters:
     # „Neu seit dem letzten Import“: Gruppen mit weniger Anlagen zeigen keine Leistung (keine Einzelanlagen erkennbar)
     app.mastr.ticker_min_group: 3
 
+    # Erneuerbar oder fossil: Entscheidend ist der Energieträger aus dem MaStR, nicht der Anlagentyp (BHKW, KWK).
+    # Werte von App\Enum\EnergyCarrier. „biomass“ schließt Biogas, Klärgas und Deponiegas ein (im MaStR Hauptbrennstoffe
+    # des Energieträgers Biomasse). Was in keiner Liste steht („other_gas“, „other“), gilt als unbekannt: Es zählt nie
+    # als erneuerbar und wird beim Import geloggt. Live-Werte, Eigenversorgungsquote, vermiedenes CO₂ und Rekorde
+    # zählen nur erneuerbare Erzeugung; die Zuordnung steht auf /methodik
+    app.energy.renewable_carriers: ['solar', 'hydro', 'wind', 'biomass']
+    app.energy.fossil_carriers: ['natural_gas', 'mineral_oil', 'hard_coal', 'lignite', 'non_biogenic_waste']
+
     # Anlagenkarte (Phase 11, verbindlich): einzeln gezeigt werden nur Einheiten in Betrieb mit öffentlichen Koordinaten
     # (MaStR: über 30 kW), die einer Organisation ohne Personenbezug gehören oder einer der folgenden Arten angehören.
     # Betreibernamen nur bei Organisationen. Alles andere nur im Aggregat für das ganze Stadtgebiet

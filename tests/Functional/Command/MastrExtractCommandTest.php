@@ -55,7 +55,12 @@ final class MastrExtractCommandTest extends KernelTestCase
         static::assertStringContainsString('Operating kWp', $tester->getDisplay());
         // The test config lists ABR900000000888, which the fixture registers as a natural person
         static::assertStringContainsString('natural person', $tester->getDisplay());
-        static::assertSame(1, $data['meta']['stats']['municipalUnits']);
+        // One solar unit and three combined heat and power units of the municipal operator
+        static::assertSame(4, $data['meta']['stats']['municipalUnits']);
+        // SEE…505 burns „andere Gase“: neither renewable nor fossil by the config
+        static::assertSame(1, $data['meta']['stats']['generationCarrierUnclassified']);
+        static::assertStringContainsString('SEE900000000505', $tester->getDisplay());
+        static::assertStringContainsString('does not count as renewable', $tester->getDisplay());
     }
 
     public function testDownloadsExportFirst(): void

@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Plants;
 
+use App\Energy\CarrierClassifier;
 use App\Entity\GenerationUnit;
 use App\Entity\HydroUnit;
 use App\Entity\PvUnit;
 use App\Entity\StorageUnit;
+use App\Enum\EnergyCarrier;
 use App\Enum\PvLocation;
 use App\Enum\UnitStatus;
 use App\Repository\GenerationUnitRepository;
@@ -19,8 +21,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Plants for the map as GeoJSON. PlantVisibility decides per unit; only the fields allowed for a point leave the
- * backend, everything else in operation only adds to the city-wide aggregate. Biomass, combined heat and power and wind
- * are points only for organisations; the rest of them is one aggregate, without capacity below the minimum group size.
+ * backend, everything else in operation only adds to the city-wide aggregate. Combined heat and power (renewable:
+ * „biomass“, everything else: „thermal“, decided by the energy carrier) and wind are points only for organisations; the
+ * rest of them is one aggregate, without capacity below the minimum group size.
  *
  * @phpstan-type Plant array{
  *     id: string,
@@ -31,7 +34,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  *     kwh: ?float,
  *     commissioned: ?string,
  *     name: ?string,
- *     municipal: bool
+ *     municipal: bool,
+ *     fuel: ?string,
+ *     renewable: ?bool
  * }
  * @phpstan-type Aggregate array{pv: array{units: int, kw: float}, storage: array{units: int, kw: float, kwh: float}, hydro: array{units: int, kw: float}, generation: array{units: int, kw: ?float}}
  */
@@ -43,12 +48,13 @@ final readonly class PlantProvider
         private HydroUnitRepository $hydroUnits,
         private PlantVisibility $visibility,
         private GenerationUnitRepository $generationUnits,
+        private CarrierClassifier $classifier,
         #[Autowire('%app.mastr.ticker_min_group%')]
         private int $minGroup,
     ) {}
 
     /**
-     * @return array{type: string, features: list<array{type: string, id: string, geometry: array{type: string, coordinates: array{float, float}}, properties: array{kind: string, kw: float, kwh: ?float, commissioned: ?string, name: ?string, municipal: bool}}>, aggregate: Aggregate}
+     * @return array{type: string, features: list<array{type: string, id: string, geometry: array{type: string, coordinates: array{float, float}}, properties: array{kind: string, kw: float, kwh: ?float, commissioned: ?string, name: ?string, municipal: bool, fuel: ?string, renewable: ?bool}}>, aggregate: Aggregate}
      */
     public function featureCollection(): array
     {
@@ -67,6 +73,8 @@ final readonly class PlantProvider
                     'commissioned' => $plant['commissioned'],
                     'name' => $plant['name'],
                     'municipal' => $plant['municipal'],
+                    'fuel' => $plant['fuel'],
+                    'renewable' => $plant['renewable'],
                 ],
             ], $points),
             'aggregate' => $aggregate,
@@ -159,12 +167,12 @@ final readonly class PlantProvider
                 null,
                 false,
             ], $this->hydroUnits->findAll()),
-            ...array_map(static fn(GenerationUnit $unit): array => [
+            ...array_map(fn(GenerationUnit $unit): array => [
                 $unit,
-                PlantKind::ofCarrier($unit->carrier),
+                PlantKind::ofCarrier($unit->carrier, $this->classifier->renewable($unit->carrier)),
                 $unit->grossKw,
                 null,
-                false,
+                $unit->municipal,
             ], $this->generationUnits->findAll()),
         ];
     }
@@ -190,6 +198,14 @@ final readonly class PlantProvider
             'commissioned' => self::month($unit->commissionedAt),
             'name' => $showName ? $unit->operatorName : null,
             'municipal' => $municipal,
+            // Energy carrier of a combined heat and power unit; storage is neither renewable nor fossil
+            'fuel' => $unit instanceof GenerationUnit ? $unit->fuelLabel() : null,
+            'renewable' => match (true) {
+                $unit instanceof GenerationUnit => $this->classifier->renewable($unit->carrier),
+                $unit instanceof StorageUnit => null,
+                $unit instanceof HydroUnit => $this->classifier->renewable(EnergyCarrier::Hydro),
+                $unit instanceof PvUnit => $this->classifier->renewable(EnergyCarrier::Solar),
+            },
         ];
     }
 

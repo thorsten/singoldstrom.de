@@ -44,7 +44,7 @@ final readonly class MastrExtractor
         $locationToPv = $this->extractSolar($directory, $mapper, $result, $municipal);
         $this->storageExtractor->extract($directory, $mapper, $result, $locationToPv);
         $this->hydroExtractor->extract($directory, $mapper, $result);
-        $this->generationExtractor->extract($directory, $mapper, $result);
+        $this->generationExtractor->extract($directory, $mapper, $result, $municipal);
         $this->operatorAssigner->assign($directory, $catalog, $result);
 
         return $result;

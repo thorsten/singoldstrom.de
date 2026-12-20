@@ -68,6 +68,18 @@ class GenerationUnit
     #[ORM\Column(length: 200, nullable: true)]
     public private(set) ?string $operatorName = null;
 
+    /** Main fuel as the register names it („Klärgas“); the carrier decides about renewable or fossil */
+    #[ORM\Column(length: 64, nullable: true)]
+    public private(set) ?string $fuel = null;
+
+    /** Operated by the city or one of its municipal companies (app.mastr.municipal_operators) */
+    #[ORM\Column(options: ['default' => false])]
+    public private(set) bool $municipal = false;
+
+    /** Unit name from the register, only for municipal units */
+    #[ORM\Column(length: 120, nullable: true)]
+    public private(set) ?string $municipalName = null;
+
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     public private(set) DateTimeImmutable $importedAt;
 
@@ -85,6 +97,17 @@ class GenerationUnit
         return $unit;
     }
 
+    /**
+     * What burns, for the UI: the main fuel for biomass units („Klärgas“, „Biogas“), the carrier for everything else
+     * („Erdgas“ rather than the register's „Erdgas, Erdölgas“).
+     */
+    public function fuelLabel(): string
+    {
+        return EnergyCarrier::Biomass === $this->carrier && null !== $this->fuel
+            ? $this->fuel
+            : $this->carrier->label();
+    }
+
     public function apply(GenerationUnitRecord $record, DateTimeImmutable $importedAt): void
     {
         $this->carrier = $record->carrier;
@@ -99,6 +122,9 @@ class GenerationUnit
         $this->longitude = $record->longitude;
         $this->operatorOrganisation = $record->operator->organisation;
         $this->operatorName = $record->operator->name;
+        $this->fuel = $record->fuel;
+        $this->municipal = null !== $record->municipal;
+        $this->municipalName = $record->municipal?->name;
         $this->importedAt = $importedAt;
     }
 }

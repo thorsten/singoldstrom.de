@@ -4,16 +4,20 @@ declare(strict_types=1);
 
 namespace App\Import;
 
+use App\Energy\CarrierClassifier;
 use App\Entity\GenerationUnit;
+use App\Enum\EnergyClass;
 use App\Mastr\GenerationUnitRecord;
 use App\Mastr\InvalidRecordException;
 use App\Repository\GenerationUnitRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Clock\ClockInterface;
 
 /**
  * Part of the MaStR import: generation units besides solar and hydropower. Stored units are only replaced when the
- * payload has the "generationUnits" key at all (older extracts lack it).
+ * payload has the "generationUnits" key at all (older extracts lack it). A unit whose energy carrier is neither
+ * renewable nor fossil by the config (app.energy.*) is stored, never counts as renewable, and is logged.
  */
 final readonly class GenerationUnitImporter
 {
@@ -22,6 +26,8 @@ final readonly class GenerationUnitImporter
         private GenerationUnitRepository $units,
         private EntitySynchronizer $synchronizer,
         private ClockInterface $clock,
+        private CarrierClassifier $classifier,
+        private LoggerInterface $logger,
     ) {}
 
     /**
@@ -60,6 +66,14 @@ final readonly class GenerationUnitImporter
     {
         if (null === $records) {
             return;
+        }
+        foreach ($records as $record) {
+            if (EnergyClass::Unknown === $this->classifier->classOf($record->carrier)) {
+                $this->logger->warning(
+                    'MaStR import: energy carrier of unit {unit} is neither renewable nor fossil by the config ({carrier}); it does not count as renewable.',
+                    ['unit' => $record->mastrNumber, 'carrier' => $record->carrier->value],
+                );
+            }
         }
         $now = $this->clock->now();
         $this->entityManager->wrapInTransaction(function () use ($records, $now): void {

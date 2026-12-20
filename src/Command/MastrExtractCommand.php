@@ -108,6 +108,13 @@ final readonly class MastrExtractCommand
                 'Some entries of app.mastr.municipal_operators were ignored: unknown in Marktakteure or registered as natural person.',
             );
         }
+        foreach ($result->unclassifiedCarriers as $number => $carrier) {
+            $io->warning(sprintf(
+                'Unit %s: energy carrier "%s" is neither renewable nor fossil by app.energy.*; it does not count as renewable.',
+                $number,
+                $carrier,
+            ));
+        }
         $io->success(sprintf('Written %s', $output));
 
         return Command::SUCCESS;

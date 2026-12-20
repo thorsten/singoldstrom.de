@@ -95,16 +95,19 @@ final class CityMixApiTest extends ApiTestCase
 
         static::assertResponseHeaderSame('Cache-Control', 'max-age=900, public');
         $groups = self::byKey($mix);
-        static::assertSame(['solar', 'hydro', 'thermal'], array_keys($groups));
+        static::assertSame(['solar', 'hydro', 'chp-renewable', 'chp-fossil'], array_keys($groups));
         static::assertSame('Sonne', $groups['solar']['label']);
         static::assertSame(5, $groups['solar']['units']);
         static::assertSame(780.8, $groups['solar']['kw']);
-        static::assertSame('Blockheizkraftwerke', $groups['thermal']['label']);
-        static::assertSame(669.7, $groups['thermal']['kw']);
-        // 780.76 kW solar + 669.7 kW thermal; hydropower has too few units to count
-        static::assertSame(1450.5, $mix['totalKw']);
-        static::assertSame(0.538, $groups['solar']['share']);
-        static::assertSame(0.462, $groups['thermal']['share']);
+        static::assertSame('Kraft-Wärme-Kopplung (Erdgas)', $groups['chp-fossil']['label']);
+        static::assertSame(619.7, $groups['chp-fossil']['kw']);
+        static::assertSame('Kraft-Wärme-Kopplung (Biomasse, Biogas, Klärgas)', $groups['chp-renewable']['label']);
+        // One private biomass unit: its capacity would point at a single operator
+        static::assertNull($groups['chp-renewable']['kw']);
+        // 780.76 kW solar + 619.7 kW natural gas; hydropower has too few units to count
+        static::assertSame(1400.5, $mix['totalKw']);
+        static::assertSame(0.558, $groups['solar']['share']);
+        static::assertSame(0.442, $groups['chp-fossil']['share']);
         static::assertSame(3, $mix['minGroup']);
         static::assertSame('2026-12-17T12:00:00+01:00', $mix['asOf']);
     }
@@ -120,7 +123,7 @@ final class CityMixApiTest extends ApiTestCase
         ]);
         $groups = self::byKey($this->get('/api/mix'));
 
-        static::assertSame(['solar', 'hydro', 'wind', 'thermal'], array_keys($groups));
+        static::assertSame(['solar', 'hydro', 'wind', 'chp-renewable', 'chp-fossil'], array_keys($groups));
         static::assertSame('Wind', $groups['wind']['label']);
         static::assertSame(7000.0, $groups['wind']['kw']);
         $sum = 0.0;
@@ -139,11 +142,18 @@ final class CityMixApiTest extends ApiTestCase
 
         // Two hydropower units and one wind turbine: the capacity would point at single operators
         static::assertSame(
-            ['key' => 'hydro', 'label' => 'Wasserkraft', 'units' => 2, 'kw' => null, 'share' => null],
+            [
+                'key' => 'hydro',
+                'label' => 'Wasserkraft',
+                'renewable' => true,
+                'units' => 2,
+                'kw' => null,
+                'share' => null,
+            ],
             $groups['hydro'],
         );
         static::assertSame(
-            ['key' => 'wind', 'label' => 'Wind', 'units' => 1, 'kw' => null, 'share' => null],
+            ['key' => 'wind', 'label' => 'Wind', 'renewable' => true, 'units' => 1, 'kw' => null, 'share' => null],
             $groups['wind'],
         );
         static::assertSame(780.8, $mix['totalKw']);
@@ -178,7 +188,7 @@ final class CityMixApiTest extends ApiTestCase
             self::unit('SEE900000000704', 'natural_gas', 77.0),
         ]);
         $mix = $this->get('/api/mix');
-        $thermal = self::byKey($mix)['thermal'];
+        $thermal = self::byKey($mix)['chp-fossil'];
         $shown = 0.0;
         $features = $this->get('/api/plants')['features'];
         static::assertIsArray($features);
@@ -206,22 +216,43 @@ final class CityMixApiTest extends ApiTestCase
             self::shownUnit('SEE900000000703', 300.0),
         ]);
 
-        static::assertSame(600.0, self::byKey($this->get('/api/mix'))['thermal']['kw']);
+        static::assertSame(600.0, self::byKey($this->get('/api/mix'))['chp-fossil']['kw']);
+    }
+
+    public function testCapacityOfASmallGroupIsShownWhenEveryUnitIsOnTheMap(): void
+    {
+        $this->world();
+        self::importGeneration([[
+            ...self::shownUnit('SEE900000000701', 50.0),
+            'carrier' => 'biomass',
+            'fuel' => 'Klärgas',
+        ]]);
+        $mix = $this->get('/api/mix');
+        $group = self::byKey($mix)['chp-renewable'];
+
+        // A single unit, but a point on the plant map with its capacity anyway
+        static::assertSame(1, $group['units']);
+        static::assertSame(50.0, $group['kw']);
+        static::assertSame([['key' => 'biomass', 'label' => 'Klärgas', 'units' => 1]], $group['fuels']);
+        static::assertSame(830.8, $mix['totalKw']);
     }
 
     public function testFuelsNeverCarryPower(): void
     {
         $this->world();
         self::importGeneration([...self::thermalUnits(), self::unit('SEE900000000507', 'other', 20.0)]);
-        $thermal = self::byKey($this->get('/api/mix'))['thermal'];
+        $groups = self::byKey($this->get('/api/mix'));
 
         static::assertSame(
             [
                 ['key' => 'natural_gas', 'label' => 'Erdgas', 'units' => 3],
-                ['key' => 'biomass', 'label' => 'Biomasse', 'units' => 1],
                 ['key' => 'other', 'label' => 'Sonstige', 'units' => 1],
             ],
-            $thermal['fuels'],
+            $groups['chp-fossil']['fuels'],
+        );
+        static::assertSame(
+            [['key' => 'biomass', 'label' => 'Biomasse', 'units' => 1]],
+            $groups['chp-renewable']['fuels'],
         );
     }
 
@@ -229,9 +260,10 @@ final class CityMixApiTest extends ApiTestCase
     {
         $this->world();
         self::importGeneration(self::thermalUnits());
-        $thermal = self::byKey($this->get('/api/mix'))['thermal'];
+        $groups = self::byKey($this->get('/api/mix'));
 
-        static::assertSame(4, $thermal['units']);
+        static::assertSame(3, $groups['chp-fossil']['units']);
+        static::assertSame(1, $groups['chp-renewable']['units']);
         static::assertStringNotContainsString('other_gas', (string) $this->client->getResponse()->getContent());
     }
 

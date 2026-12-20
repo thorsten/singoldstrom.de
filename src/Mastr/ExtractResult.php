@@ -22,6 +22,14 @@ final class ExtractResult
     public array $generationUnits = [];
 
     /**
+     * Units whose energy carrier is neither renewable nor fossil by the config: unit number => carrier as the register
+     * names it. They never count as renewable; app:mastr:extract prints them.
+     *
+     * @var array<string, string>
+     */
+    public array $unclassifiedCarriers = [];
+
+    /**
      * Internal while extracting, never serialised: unit number => operator MaStR number.
      *
      * @var array<string, string>
@@ -43,6 +51,7 @@ final class ExtractResult
         'municipalOperatorUnknown' => 0,
         'hydroMatched' => 0,
         'generationMatched' => 0,
+        'generationCarrierUnclassified' => 0,
         'operatorsOrganisation' => 0,
         'operatorsPersonOrUnknown' => 0,
     ];

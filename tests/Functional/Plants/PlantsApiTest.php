@@ -162,6 +162,8 @@ final class PlantsApiTest extends WebTestCase
                 'commissioned' => '2022-05',
                 'name' => 'Fiktiv Logistik GmbH',
                 'municipal' => false,
+                'fuel' => null,
+                'renewable' => true,
             ],
             $roof['properties'],
         );
@@ -184,6 +186,8 @@ final class PlantsApiTest extends WebTestCase
                 'commissioned' => '2015-03',
                 'name' => 'Fiktiv Wärme GmbH',
                 'municipal' => false,
+                'fuel' => 'Biomasse',
+                'renewable' => true,
             ],
             $byId['SEE900000000501']['properties'],
         );

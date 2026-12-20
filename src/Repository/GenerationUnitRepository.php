@@ -35,4 +35,14 @@ class GenerationUnitRepository extends ServiceEntityRepository
     {
         return $this->findBy(['status' => UnitStatus::Operating]);
     }
+
+    /**
+     * Operating units of municipal operators, largest first.
+     *
+     * @return list<GenerationUnit>
+     */
+    public function findMunicipalOperating(): array
+    {
+        return $this->findBy(['status' => UnitStatus::Operating, 'municipal' => true], ['netKw' => 'DESC']);
+    }
 }

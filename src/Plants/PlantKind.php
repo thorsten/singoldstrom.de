@@ -7,7 +7,8 @@ namespace App\Plants;
 use App\Enum\EnergyCarrier;
 
 /**
- * Kinds of plants on the plant map; the values are used in the config and the API.
+ * Kinds of plants on the plant map; the values are used in the config and the API. „biomass“ is combined heat and
+ * power with a renewable carrier (biomass, biogas, sewage gas), „thermal“ everything else that burns a fuel.
  */
 enum PlantKind: string
 {
@@ -19,12 +20,13 @@ enum PlantKind: string
     case Thermal = 'thermal';
     case Wind = 'wind';
 
-    public static function ofCarrier(EnergyCarrier $carrier): self
+    /** The carrier decides, not the kind of plant: a unit that is not renewable is never „biomass“ */
+    public static function ofCarrier(EnergyCarrier $carrier, bool $renewable): self
     {
-        return match ($carrier) {
-            EnergyCarrier::Biomass => self::Biomass,
-            EnergyCarrier::Wind => self::Wind,
-            EnergyCarrier::NaturalGas, EnergyCarrier::OtherGas, EnergyCarrier::Other => self::Thermal,
+        return match (true) {
+            !$renewable => self::Thermal,
+            EnergyCarrier::Wind === $carrier => self::Wind,
+            default => self::Biomass,
         };
     }
 }

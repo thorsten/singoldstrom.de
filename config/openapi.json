@@ -444,7 +444,7 @@
     "/api/mix": {
       "get": {
         "summary": "Strommix der Stadt: installierte Leistung nach Art der Erzeugung",
-        "description": "Gruppen mit weniger Anlagen als minGroup tragen nur ihre Anzahl (kw und share sind null). Brennstoffe werden nur gezählt. Sonne (solarNowKw) und Wasserkraft (hydroNowKw) haben einen Live-Wert.",
+        "description": "Erneuerbar oder fossil entscheidet der Energieträger aus dem MaStR, nicht der Anlagentyp (renewable je Gruppe). Kraft-Wärme-Kopplung mit Biomasse, Biogas oder Klärgas ist die Gruppe chp-renewable, alle übrige (Erdgas, unbekannte Träger) chp-fossil; für beide gibt es nur die installierte Leistung, keinen Live-Wert. renewableKw und renewableShare zählen nur erneuerbare Gruppen. Gruppen mit weniger Anlagen als minGroup tragen nur ihre Anzahl (kw und share sind null), außer alle ihre Anlagen stehen ohnehin einzeln auf der Anlagenkarte. Brennstoffe werden nur gezählt. Sonne (solarNowKw) und Wasserkraft (hydroNowKw) haben einen Live-Wert.",
         "responses": {
           "200": {
             "description": "Erfolg",
@@ -454,6 +454,12 @@
                   "type": "object",
                   "properties": {
                     "totalKw": {
+                      "type": "number"
+                    },
+                    "renewableKw": {
+                      "type": "number"
+                    },
+                    "renewableShare": {
                       "type": "number"
                     },
                     "groups": {
@@ -477,38 +483,53 @@
                   }
                 },
                 "example": {
-                  "totalKw": 1513.8,
+                  "totalKw": 1400.5,
+                  "renewableKw": 780.8,
+                  "renewableShare": 0.558,
                   "groups": [
                     {
                       "key": "solar",
                       "label": "Sonne",
+                      "renewable": true,
                       "units": 5,
                       "kw": 780.8,
-                      "share": 0.516
+                      "share": 0.558
                     },
                     {
                       "key": "hydro",
                       "label": "Wasserkraft",
+                      "renewable": true,
                       "units": 2,
                       "kw": null,
                       "share": null
                     },
                     {
-                      "key": "thermal",
-                      "label": "Blockheizkraftwerke",
-                      "units": 4,
-                      "kw": 733.0,
-                      "share": 0.484,
+                      "key": "chp-renewable",
+                      "label": "Kraft-Wärme-Kopplung (Biomasse, Biogas, Klärgas)",
+                      "renewable": true,
+                      "units": 1,
+                      "kw": null,
+                      "share": null,
+                      "fuels": [
+                        {
+                          "key": "biomass",
+                          "label": "Klärgas",
+                          "units": 1
+                        }
+                      ]
+                    },
+                    {
+                      "key": "chp-fossil",
+                      "label": "Kraft-Wärme-Kopplung (Erdgas)",
+                      "renewable": false,
+                      "units": 3,
+                      "kw": 619.7,
+                      "share": 0.442,
                       "fuels": [
                         {
                           "key": "natural_gas",
                           "label": "Erdgas",
                           "units": 3
-                        },
-                        {
-                          "key": "biomass",
-                          "label": "Biomasse",
-                          "units": 1
                         }
                       ]
                     }
@@ -528,7 +549,7 @@
     "/api/plants": {
       "get": {
         "summary": "Anlagenkarte als GeoJSON",
-        "description": "Einzelne Punkte nur nach der Anzeigeregel (Organisationen, PV-Freifläche, Wasserkraft, Batteriespeicher); alles andere im Aggregat für das Stadtgebiet. Listen im Beispiel sind auf drei Einträge gekürzt.",
+        "description": "Einzelne Punkte nur nach der Anzeigeregel (Organisationen, PV-Freifläche, Wasserkraft, Batteriespeicher); alles andere im Aggregat für das Stadtgebiet. Kraft-Wärme-Kopplung: kind biomass bei erneuerbarem Energieträger (Biomasse, Biogas, Klärgas), sonst thermal; fuel nennt den Energieträger, renewable die Einordnung (null bei Speichern). Listen im Beispiel sind auf drei Einträge gekürzt.",
         "responses": {
           "200": {
             "description": "Erfolg",
@@ -567,7 +588,9 @@
                         "kwh": null,
                         "commissioned": "2021-10",
                         "name": "Stadt Musterstadt",
-                        "municipal": true
+                        "municipal": true,
+                        "fuel": null,
+                        "renewable": true
                       }
                     },
                     {
@@ -586,7 +609,9 @@
                         "kwh": null,
                         "commissioned": "2015-03",
                         "name": "Fiktiv Wärme GmbH",
-                        "municipal": false
+                        "municipal": false,
+                        "fuel": "Erdgas",
+                        "renewable": false
                       }
                     },
                     {
@@ -605,7 +630,9 @@
                         "kwh": null,
                         "commissioned": "1952-06",
                         "name": "Stadt Musterstadt",
-                        "municipal": false
+                        "municipal": false,
+                        "fuel": null,
+                        "renewable": true
                       }
                     }
                   ],
@@ -742,6 +769,7 @@
     "/api/municipal": {
       "get": {
         "summary": "Anlagen der Stadt",
+        "description": "units: Solaranlagen mit geschätztem Jahresertrag. generationUnits: Kraft-Wärme-Kopplung der Stadt mit Energieträger (fuel) und installierter Leistung, ohne Ertragsschätzung; renewable richtet sich nach dem Energieträger.",
         "responses": {
           "200": {
             "description": "Erfolg",
@@ -751,6 +779,9 @@
                   "type": "object",
                   "properties": {
                     "units": {
+                      "type": "array"
+                    },
+                    "generationUnits": {
                       "type": "array"
                     },
                     "totals": {
@@ -771,6 +802,22 @@
                       "kwp": 749.5,
                       "commissionedYear": 2021,
                       "estimatedAnnualKwh": 712030.0
+                    }
+                  ],
+                  "generationUnits": [
+                    {
+                      "name": "BHKW Kläranlage",
+                      "kw": 50.0,
+                      "commissionedYear": 2020,
+                      "fuel": "Klärgas",
+                      "renewable": true
+                    },
+                    {
+                      "name": "BHKW Freibad",
+                      "kw": 100.0,
+                      "commissionedYear": 2019,
+                      "fuel": "Erdgas",
+                      "renewable": false
                     }
                   ],
                   "totals": {

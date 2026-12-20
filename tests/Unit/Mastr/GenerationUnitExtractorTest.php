@@ -84,6 +84,52 @@ final class GenerationUnitExtractorTest extends TestCase
         static::assertEquals($unit, GenerationUnitRecord::fromArray($unit->toArray()));
     }
 
+    public function testMunicipalRecordSurvivesTheRoundTripThroughJson(): void
+    {
+        $units = MastrExtractorTest::extractor(['ABR900000000777'])->extract(self::FIXTURES)->generationUnits;
+        $unit = array_find($units, static fn(GenerationUnitRecord $u): bool => 'SEE900000000501' === $u->mastrNumber);
+
+        static::assertInstanceOf(GenerationUnitRecord::class, $unit);
+        static::assertSame('Klärgas', $unit->fuel);
+        static::assertEquals($unit, GenerationUnitRecord::fromArray($unit->toArray()));
+    }
+
+    public function testKeepsTheMainFuelAsTheRegisterNamesIt(): void
+    {
+        $units = self::units();
+
+        // Sewage gas is a main fuel of the carrier biomass: the carrier decides, the fuel explains
+        static::assertSame(EnergyCarrier::Biomass, $units['SEE900000000501']->carrier);
+        static::assertSame('Klärgas', $units['SEE900000000501']->fuel);
+        static::assertSame('Erdgas, Erdölgas', $units['SEE900000000502']->fuel);
+        static::assertNull($units['SEE900000000503']->fuel);
+        // An id the catalogue does not know is no label
+        static::assertNull($units['SEE900000000504']->fuel);
+    }
+
+    public function testCountsAndListsUnitsWhoseCarrierIsNeitherRenewableNorFossil(): void
+    {
+        $result = MastrExtractorTest::extractor()->extract(self::FIXTURES);
+
+        static::assertSame(1, $result->stats['generationCarrierUnclassified']);
+        static::assertSame(['SEE900000000505' => 'andere Gase'], $result->unclassifiedCarriers);
+    }
+
+    public function testUnitNameOnlyForMunicipalOperators(): void
+    {
+        $result = MastrExtractorTest::extractor(['ABR900000000777'])->extract(self::FIXTURES);
+        $units = [];
+        foreach ($result->generationUnits as $unit) {
+            $units[$unit->mastrNumber] = $unit;
+        }
+
+        static::assertSame('Fiktives BHKW', $units['SEE900000000502']->municipal?->name);
+        static::assertSame('Fiktives BHKW', $units['SEE900000000501']->municipal?->name);
+        // ABR…888 is a natural person and not configured
+        static::assertNull($units['SEE900000000503']->municipal);
+        static::assertNull(self::units()['SEE900000000502']->municipal);
+    }
+
     /**
      * @return iterable<string, array{?string, EnergyCarrier}>
      */
@@ -98,7 +144,15 @@ final class GenerationUnitExtractorTest extends TestCase
         yield 'natural gas id' => ['2410', EnergyCarrier::NaturalGas];
         yield 'other gases id' => ['2411', EnergyCarrier::OtherGas];
         yield 'wind id' => ['2497', EnergyCarrier::Wind];
-        yield 'oil' => ['Mineralölprodukte', EnergyCarrier::Other];
+        yield 'oil' => ['Mineralölprodukte', EnergyCarrier::MineralOil];
+        yield 'oil id' => ['2409', EnergyCarrier::MineralOil];
+        yield 'hard coal' => ['Steinkohle', EnergyCarrier::HardCoal];
+        yield 'lignite' => ['Braunkohle', EnergyCarrier::Lignite];
+        yield 'waste' => ['nicht biogener Abfall', EnergyCarrier::NonBiogenicWaste];
+        yield 'solar' => ['Solare Strahlungsenergie', EnergyCarrier::Solar];
+        yield 'water' => ['Wasser', EnergyCarrier::Hydro];
+        yield 'hydrogen is not water' => ['Wasserstoff', EnergyCarrier::Other];
+        yield 'heat' => ['Wärme', EnergyCarrier::Other];
         yield 'unknown id' => ['12345', EnergyCarrier::Other];
         yield 'missing' => [null, EnergyCarrier::Other];
     }
