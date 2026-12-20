@@ -53,9 +53,15 @@ Die Sandbox erreicht `api.energy-charts.info` nicht. Der Betreiber holt deshalb 
 - Die Antwort hat kein Lizenzfeld. Die Lizenz (CC BY 4.0 laut Dokumentation von Energy-Charts) prüft der
   Betreiber von Hand.
 
-**Noch unbestätigt:** `/frequency?region=DE-Freiburg` mit `unix_seconds` und `data`, Werte je Sekunde, Parameter
-`start` und `end`. Offen ist auch, wie viele Minuten die Frequenzdaten hinter der Echtzeit liegen. Weicht die
-echte Antwort ab, wird der Entwurf an dieser Stelle angepasst.
+**Geprüft am 20.12.2026** mit einer echten Antwort von `/frequency?region=DE-Freiburg`:
+- Schlüssel `unix_seconds`, `data` (Hz) und `deprecated`, ein Wert je Sekunde ab 00:00 Uhr UTC
+- Der jüngste Wert lag beim Abruf rund 155 Sekunden zurück. Die Anzeige ist also nie echt live, sondern
+  zwei bis drei Minuten verzögert.
+- Ohne Parameter kommt der ganze Tag (um 08:06 Uhr UTC rund 550 kB, abends etwa das Dreifache). Kein Lizenzfeld.
+
+**Noch unbestätigt:** ob `/frequency` die Parameter `start` und `end` annimmt und damit nur die letzten Minuten
+liefert. Nimmt die API sie nicht an, steigt `app.grid.frequency_cache_seconds` auf 120, damit nicht alle
+30 Sekunden der ganze Tag geladen wird.
 
 Die Parser prüfen die Struktur und werfen bei Abweichung einen Fehler, statt falsche Werte zu zeigen.
 
@@ -183,7 +189,8 @@ eigenen Cache-Pool `cache.grid` ab (Dateisystem). Es gibt keinen Cron und keine 
 **Darstellung auf `/netz`:** Halbkreis-Tacho von 49,80 bis 50,20 Hz als SVG. Markiert sind der Normalbereich
 (±20 mHz, Totband der Regelung) und ±200 mHz (volle Primärregelleistung). Grenzen in der Config
 `app.grid.frequency_*`. Darunter der Zahlenwert mit drei Nachkommastellen und „Stand HH:MM:SS Uhr“. Ist der Wert
-älter als 2 Minuten, steht dort statt „live“ der Hinweis „verzögert“. Die Seite fragt alle 30 Sekunden neu, aber
+älter als 5 Minuten, steht dort zusätzlich „Daten verzögert“. Die Karte heißt „Netzfrequenz“ ohne das Wort
+„live“ und nennt den üblichen Verzug von zwei bis drei Minuten. Die Seite fragt alle 30 Sekunden neu, aber
 nur solange der Tab sichtbar ist. Der Tacho hat einen Textersatz für Screenreader. Die Erklärung sagt in drei
 Sätzen, was die Frequenz über Erzeugung und Verbrauch aussagt.
 
