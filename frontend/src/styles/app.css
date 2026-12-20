@@ -343,6 +343,11 @@
   }
 }
 
+/* Tageskurve: die Höhe der Karte durch die Höhe des Bildschirms ersetzen */
+.kiosk-chart [role='img'] {
+  height: 58vh;
+}
+
 .kiosk-fade {
   animation: kiosk-fade 600ms ease-out;
 }

@@ -10,7 +10,8 @@ export const CURVE_TITLE = 'Sonnenstrom heute';
 export function CurveSlide({ generation }: { generation: Generation }) {
   return (
     <Slide title={CURVE_TITLE}>
-      <div className="kiosk-zoom">
+      {/* Kein zoom: Recharts misst seine Breite selbst und liefe sonst rechts aus dem Bild */}
+      <div className="kiosk-chart">
         <Suspense fallback={null}>
           <DayChart generation={generation} />
         </Suspense>
