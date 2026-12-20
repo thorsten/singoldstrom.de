@@ -9,6 +9,8 @@ use App\Entity\HydroUnit;
 use App\Entity\PvUnit;
 use App\Enum\EnergyCarrier;
 use App\Enum\ImportType;
+use App\Plants\PlantKind;
+use App\Plants\PlantProvider;
 use App\Repository\GenerationEstimateRepository;
 use App\Repository\GenerationUnitRepository;
 use App\Repository\HydroUnitRepository;
@@ -19,7 +21,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 /**
  * Installed generation capacity of the city by kind (MaStR). Only solar has a live value; hydropower, wind and
  * combined heat and power are shown with their installed capacity. A kind with fewer units than the minimum group
- * size shows its count only, so the capacity never points at a single operator. Fuels are counted, never weighted.
+ * size shows its count only, so the capacity never points at a single operator. The same holds when the plant map
+ * (/api/plants) shows so many units of a kind as single points that the total minus those points would leave fewer
+ * units than the minimum group. Fuels are counted, never weighted.
  *
  * @phpstan-type Fuel array{key: string, label: string, units: int}
  * @phpstan-type Group array{key: string, label: string, units: int, kw: ?float, share: ?float, fuels?: list<Fuel>}
@@ -40,6 +44,7 @@ final readonly class CityMixProvider
         private GenerationUnitRepository $generationUnits,
         private GenerationEstimateRepository $estimates,
         private ImportRunRepository $importRuns,
+        private PlantProvider $plants,
         private LocalTime $time,
         #[Autowire('%app.mastr.ticker_min_group%')]
         private int $minGroup,
@@ -59,37 +64,42 @@ final readonly class CityMixProvider
             GenerationUnit $unit,
         ): bool => $unit->carrier->thermal()));
 
-        /** @var list<array{string, string, list<float>}> $kinds */
+        $shown = $this->shownOnMap();
+
+        /** @var list<array{string, string, list<float>, int}> $kinds */
         $kinds = [
             [
                 'solar',
                 'Sonne',
                 array_map(static fn(PvUnit $unit): float => $unit->grossKwp, $this->pvUnits->findOperating()),
+                0,
             ],
             [
                 'hydro',
                 'Wasserkraft',
                 array_map(static fn(HydroUnit $unit): float => $unit->netKw, $this->hydroUnits->findOperating()),
+                0,
             ],
-            ['wind', 'Wind', array_map(static fn(GenerationUnit $unit): float => $unit->netKw, $wind)],
+            ['wind', 'Wind', array_map(static fn(GenerationUnit $unit): float => $unit->netKw, $wind), $shown['wind']],
             [
                 'thermal',
                 'Blockheizkraftwerke',
                 array_map(static fn(GenerationUnit $unit): float => $unit->netKw, $thermal),
+                $shown['thermal'],
             ],
         ];
 
         $totalKw = 0.0;
-        foreach ($kinds as [, , $capacities]) {
-            $totalKw += $this->counts($capacities) ? array_sum($capacities) : 0.0;
+        foreach ($kinds as [, , $capacities, $onMap]) {
+            $totalKw += $this->counts($capacities, $onMap) ? array_sum($capacities) : 0.0;
         }
 
         $groups = [];
-        foreach ($kinds as [$key, $label, $capacities]) {
+        foreach ($kinds as [$key, $label, $capacities, $onMap]) {
             if ([] === $capacities) {
                 continue;
             }
-            $kw = $this->counts($capacities) ? array_sum($capacities) : null;
+            $kw = $this->counts($capacities, $onMap) ? array_sum($capacities) : null;
             $group = [
                 'key' => $key,
                 'label' => $label,
@@ -116,11 +126,36 @@ final readonly class CityMixProvider
     }
 
     /**
+     * The capacity of a group is published when the group is large enough and when the units that are not single
+     * points on the plant map are either none or at least a minimum group. Otherwise the total minus the points
+     * would be the capacity of one or two private units.
+     *
      * @param list<float> $capacities
      */
-    private function counts(array $capacities): bool
+    private function counts(array $capacities, int $onMap): bool
     {
-        return count($capacities) >= $this->minGroup;
+        $hidden = count($capacities) - $onMap;
+
+        return count($capacities) >= $this->minGroup && ($hidden <= 0 || $hidden >= $this->minGroup);
+    }
+
+    /**
+     * Number of generation units the plant map shows as single points, per group of the mix.
+     *
+     * @return array{wind: int, thermal: int}
+     */
+    private function shownOnMap(): array
+    {
+        $shown = ['wind' => 0, 'thermal' => 0];
+        foreach ($this->plants->points() as $plant) {
+            match ($plant['kind']) {
+                PlantKind::Wind => $shown['wind']++,
+                PlantKind::Biomass, PlantKind::Thermal => $shown['thermal']++,
+                default => null,
+            };
+        }
+
+        return $shown;
     }
 
     /**

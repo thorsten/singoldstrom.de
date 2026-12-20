@@ -150,6 +150,59 @@ final class CityMixApiTest extends ApiTestCase
         static::assertStringNotContainsString('2000', (string) $this->client->getResponse()->getContent());
     }
 
+    /**
+     * A unit of an organisation with coordinates is a point on the plant map with its capacity.
+     *
+     * @return array<string, scalar|null>
+     */
+    private static function shownUnit(string $number, float $netKw): array
+    {
+        return [
+            ...self::unit($number, 'natural_gas', $netKw),
+            'grossKw' => $netKw,
+            'latitude' => 48.18,
+            'longitude' => 10.76,
+            'operatorOrganisation' => true,
+            'operatorName' => 'Wärme GmbH',
+        ];
+    }
+
+    public function testCapacityIsHiddenWhenTheMapWouldRevealTheRest(): void
+    {
+        $this->world();
+        self::importGeneration([
+            self::shownUnit('SEE900000000701', 100.0),
+            self::shownUnit('SEE900000000702', 200.0),
+            self::shownUnit('SEE900000000703', 300.0),
+            self::unit('SEE900000000704', 'natural_gas', 77.0),
+        ]);
+        $mix = $this->get('/api/mix');
+        $thermal = self::byKey($mix)['thermal'];
+        $shown = 0.0;
+        foreach ($this->get('/api/plants')['features'] as $feature) {
+            $shown += 'thermal' === $feature['properties']['kind'] ? $feature['properties']['kw'] : 0.0;
+        }
+
+        // Total minus the three points on the map would be the capacity of the one private unit
+        static::assertSame(600.0, $shown);
+        static::assertSame(4, $thermal['units']);
+        static::assertNull($thermal['kw']);
+        static::assertNull($thermal['share']);
+        static::assertSame(780.8, $mix['totalKw']);
+    }
+
+    public function testCapacityIsShownWhenEveryUnitIsOnTheMap(): void
+    {
+        $this->world();
+        self::importGeneration([
+            self::shownUnit('SEE900000000701', 100.0),
+            self::shownUnit('SEE900000000702', 200.0),
+            self::shownUnit('SEE900000000703', 300.0),
+        ]);
+
+        static::assertSame(600.0, self::byKey($this->get('/api/mix'))['thermal']['kw']);
+    }
+
     public function testFuelsNeverCarryPower(): void
     {
         $this->world();
