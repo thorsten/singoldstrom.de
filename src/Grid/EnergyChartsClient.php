@@ -26,6 +26,9 @@ final readonly class EnergyChartsClient
     public const string SHARE_KEY = 'ren_share';
     public const string SIGNAL_KEY = 'signal';
     public const string REQUIRED_LICENSE = 'CC BY 4.0';
+    public const string UNIT_KEY = 'unit';
+    /** The price history divides by 10 to get ct/kWh; any other unit would show wrong numbers */
+    public const string PRICE_UNIT = 'EUR / MWh';
 
     public function __construct(
         private HttpClientInterface $httpClient,
@@ -47,6 +50,14 @@ final readonly class EnergyChartsClient
                 'Energy-Charts price licence is not %s: %s',
                 self::REQUIRED_LICENSE,
                 is_string($license) ? $license : 'missing',
+            ));
+        }
+        $unit = $data[self::UNIT_KEY] ?? null;
+        if (!is_string($unit) || !self::isPriceUnit($unit)) {
+            throw new RuntimeException(sprintf(
+                'Energy-Charts price unit is not %s: %s',
+                self::PRICE_UNIT,
+                is_string($unit) ? $unit : 'missing',
             ));
         }
 
@@ -79,6 +90,16 @@ final readonly class EnergyChartsClient
         }
 
         return $lights;
+    }
+
+    /**
+     * Spaces and case do not matter: "EUR / MWh" and "eur/mwh" are the same unit.
+     */
+    private static function isPriceUnit(string $unit): bool
+    {
+        $normalise = static fn(string $value): string => strtolower(str_replace(' ', '', $value));
+
+        return $normalise($unit) === $normalise(self::PRICE_UNIT);
     }
 
     /**

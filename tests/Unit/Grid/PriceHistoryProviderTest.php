@@ -7,10 +7,30 @@ namespace App\Tests\Unit\Grid;
 use App\Grid\PriceHistoryProvider;
 use DateTimeImmutable;
 use DateTimeZone;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class PriceHistoryProviderTest extends TestCase
 {
+    #[DataProvider('conversions')]
+    public function testConvertsEuroPerMegawattHourToCentsPerKilowattHour(float $eurPerMwh, float $centsPerKwh): void
+    {
+        static::assertSame($centsPerKwh, PriceHistoryProvider::centsPerKwh($eurPerMwh));
+    }
+
+    /**
+     * @return iterable<string, array{float, float}>
+     */
+    public static function conversions(): iterable
+    {
+        yield 'one tenth' => [100.0, 10.0];
+        yield 'zero' => [0.0, 0.0];
+        yield 'negative' => [-42.0, -4.2];
+        yield 'rounded to one decimal' => [161.65, 16.2];
+        yield 'technical price cap of the day-ahead auction' => [4000.0, 400.0];
+        yield 'a legend up to 79.5 ct needs 994 €/MWh' => [994.0, 99.4];
+    }
+
     public function testNormalDayHas96Slots(): void
     {
         $zone = new DateTimeZone('Europe/Berlin');

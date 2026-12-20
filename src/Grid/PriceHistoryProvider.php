@@ -90,6 +90,14 @@ final readonly class PriceHistoryProvider
 
         return array_map(static fn(array $values): ?float => [] === $values
             ? null
-            : round((array_sum($values) / count($values)) / 10, 1), $buckets);
+            : self::centsPerKwh(array_sum($values) / count($values)), $buckets);
+    }
+
+    /**
+     * Energy-Charts delivers €/MWh: 1 €/MWh = 100 ct / 1000 kWh = 0.1 ct/kWh.
+     */
+    public static function centsPerKwh(float $eurPerMwh): float
+    {
+        return round($eurPerMwh / 10, 1);
     }
 }

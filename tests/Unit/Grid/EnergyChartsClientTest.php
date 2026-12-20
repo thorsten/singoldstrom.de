@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Grid;
 
 use App\Grid\EnergyChartsClient;
+use App\Grid\PriceHistoryProvider;
 use DateTimeImmutable;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -33,6 +35,11 @@ final class EnergyChartsClientTest extends TestCase
 
         static::assertCount(96, $prices);
         static::assertContainsOnlyFloat($prices);
+        // The real response of 18.12.2026 is in €/MWh: 122.86 to 186.95, that is 12.3 to 18.7 ct/kWh
+        static::assertSame(122.86, min($prices));
+        static::assertSame(186.95, max($prices));
+        static::assertSame(12.3, PriceHistoryProvider::centsPerKwh(min($prices)));
+        static::assertSame(18.7, PriceHistoryProvider::centsPerKwh(max($prices)));
         static::assertStringContainsString('bzn=DE-LU', $urls[0]);
         static::assertStringContainsString('start=2026-12-18', $urls[0]);
         static::assertStringContainsString('end=2026-12-19', $urls[0]);
@@ -66,6 +73,7 @@ final class EnergyChartsClientTest extends TestCase
     {
         $client = new MockHttpClient(new JsonMockResponse([
             EnergyChartsClient::LICENSE_KEY => 'Only for private and internal use',
+            EnergyChartsClient::UNIT_KEY => EnergyChartsClient::PRICE_UNIT,
             EnergyChartsClient::TIME_KEY => [1_766_052_000],
             EnergyChartsClient::PRICE_KEY => [80.0],
         ]));
@@ -79,6 +87,43 @@ final class EnergyChartsClientTest extends TestCase
             new DateTimeImmutable('2026-12-18'),
             new DateTimeImmutable('2026-12-19'),
         );
+    }
+
+    #[DataProvider('units')]
+    public function testAcceptsOnlyPricesInEuroPerMegawattHour(?string $unit, bool $accepted): void
+    {
+        $client = new MockHttpClient(new JsonMockResponse(array_filter(
+            [
+                EnergyChartsClient::LICENSE_KEY => 'CC BY 4.0',
+                EnergyChartsClient::UNIT_KEY => $unit,
+                EnergyChartsClient::TIME_KEY => [1_766_052_000],
+                EnergyChartsClient::PRICE_KEY => [80.0],
+            ],
+            static fn(mixed $value): bool => null !== $value,
+        )));
+
+        if (!$accepted) {
+            $this->expectException(RuntimeException::class);
+            $this->expectExceptionMessageIs('Energy-Charts price unit is not EUR / MWh: ' . ($unit ?? 'missing'));
+        }
+
+        $prices = new EnergyChartsClient($client)->prices(
+            new DateTimeImmutable('2026-12-18'),
+            new DateTimeImmutable('2026-12-19'),
+        );
+
+        static::assertSame([1_766_052_000 => 80.0], $prices);
+    }
+
+    /**
+     * @return iterable<string, array{?string, bool}>
+     */
+    public static function units(): iterable
+    {
+        yield 'as delivered' => ['EUR / MWh', true];
+        yield 'without spaces, lower case' => ['eur/mwh', true];
+        yield 'already in ct/kWh' => ['ct / kWh', false];
+        yield 'missing' => [null, false];
     }
 
     public function testRateLimitNamesRetryAfter(): void

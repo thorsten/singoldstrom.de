@@ -69,6 +69,7 @@ final class GridSignalUpdaterTest extends EstimationTestCase
 
             return new JsonMockResponse([
                 EnergyChartsClient::LICENSE_KEY => 'CC BY 4.0',
+                EnergyChartsClient::UNIT_KEY => EnergyChartsClient::PRICE_UNIT,
                 EnergyChartsClient::TIME_KEY => [1_766_052_000],
                 EnergyChartsClient::PRICE_KEY => [80.0],
                 EnergyChartsClient::SHARE_KEY => [50.0],
@@ -237,6 +238,7 @@ final class GridSignalUpdaterTest extends EstimationTestCase
 
             return new JsonMockResponse([
                 EnergyChartsClient::LICENSE_KEY => 'CC BY 4.0',
+                EnergyChartsClient::UNIT_KEY => EnergyChartsClient::PRICE_UNIT,
                 EnergyChartsClient::TIME_KEY => $times,
                 EnergyChartsClient::PRICE_KEY => $prices,
             ]);

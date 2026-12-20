@@ -188,6 +188,7 @@ abstract class EstimationTestCase extends WebTestCase
             ]),
             str_contains($url, EnergyChartsClient::PRICE_PATH) => new JsonMockResponse([
                 EnergyChartsClient::LICENSE_KEY => 'CC BY 4.0 from Bundesnetzagentur | SMARD.de',
+                EnergyChartsClient::UNIT_KEY => EnergyChartsClient::PRICE_UNIT,
                 EnergyChartsClient::TIME_KEY => $times,
                 EnergyChartsClient::PRICE_KEY => $prices,
             ]),
