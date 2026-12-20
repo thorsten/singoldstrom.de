@@ -317,12 +317,19 @@ Wie 5.1, mit `app:charging:extract` → `POST /api/internal/import/charging`.
   - Desktop-Navigation mit fünf Einträgen und den Seitenkopf mit „Leichte Sprache“ bei 320 px prüfen (erledigt am 19.12.2026)
 
 ### Phase 9 – Winter: Wasserkraft und Wärmepumpen
-- [ ] **Wasserkraft live:** geschätzte aktuelle Leistung der Wasserkraftanlagen im Stadtgebiet, analog zur PV-Schätzung
-  - Anlagen: aus dem MaStR (Energieträger Wasser, AGS `09772200`) mit Leistung, Inbetriebnahme, Standort und, falls angegeben, Gewässer. Laut Energienutzungsplan (Tabelle 29, Stand 2022): 8 Anlagen, 5.170 kW, 21.361 MWh/a. Abweichungen beim Import prüfen
-  - Abfluss: Daten des Gewässerkundlichen Dienstes Bayern (gkd.bayern.de). Je Anlage den passenden Abflusspegel am selben Gewässer zuordnen (Zuordnung in der Config, nicht automatisch raten). Lizenz CC BY 4.0, Quellenvermerk „Gewässerkundlicher Dienst Bayern“. Vor dem Bau klären: maschineller Zugriff (Download-Formate, Aktualisierungsintervall, Abrufregeln), welche Pegel für die betroffenen Gewässer existieren
-  - Modell (bewusst einfach, auf `/ueber` erklärt): Leistung je Anlage = Nennleistung × min(1, Q / Q_Ausbau). Q_Ausbau unbekannt, daher pro Anlage einen Kalibrierfaktor ansetzen, sodass die Jahressumme über alle Anlagen zur Erzeugung aus dem Energienutzungsplan passt (21.361 MWh/a). Mindestabfluss bzw. Restwasser vereinfacht als Abschlag. Klar als Schätzung kennzeichnen
-  - Darstellung: eigene Kachel und Linie in der Tageskurve, Anteil an der Eigenversorgungsquote, im Strommix. Keine Betreibernamen natürlicher Personen
-  - Cron: Abfluss stündlich (bzw. im Takt der Pegeldaten), Cache in der DB
+- [x] **Wasserkraft live:** geschätzte aktuelle Leistung der Wasserkraftanlagen im Stadtgebiet, analog zur PV-Schätzung (umgesetzt am 20.12.2026, Entwurf: `docs/superpowers/specs/2026-12-20-hydro-live-design.md`; als eigene Größe neben der Sonne, noch nicht in der Eigenversorgungsquote)
+  - Anlagen: aus dem MaStR (Energieträger Wasser, AGS `09772200`), gerechnet wird mit der Nettoleistung: 6 Einheiten in Betrieb, zusammen 2.760 kW. Der Energienutzungsplan (Tabelle 29, Stand 2022) nennt 8 Anlagen, 5.170 kW, 21.361 MWh/a; die Abweichung steht auf `/methodik`
+  - Abfluss: Messwerte des HND Bayern (hnd.bayern.de), stündlich abgerufen im Cron der Einstrahlung und in der Tabelle `river_flow` zwischengespeichert. Die Zuordnung der Einheiten zu den Pegeln Türkheim (Wertach) und Langerringen (Singold) steht von Hand in `app.hydro.units`
+  - Modell (auf `/methodik` erklärt): Leistung je Einheit = Nennleistung netto × min(1, Q / Q_Ausbau). Q_Ausbau (`design_flow`) je Pegel kommt aus `app:hydro:calibrate`, das auf 4.132 Volllaststunden je Jahr (21.361 MWh/a ÷ 5.170 kW) kalibriert. Ein eigener Abschlag für Restwasser entfällt, die Kalibrierung deckt ihn mit ab. Fehlt ein Pegel oder `design_flow`, gibt es keine Zahl
+  - Darstellung: eigene Kachel, eigene Linie in der Tageskurve und Anteil im Strommix der Stadt, jeweils klar als Schätzung gekennzeichnet; `GET /api/hydro`, Eintrag auf `/status`. Keine Betreibernamen natürlicher Personen
+  - Der Parser für den GKD-Tageswerte-Download (`src/Hydro/GkdDailyParser.php`) entstand ohne echte Datei; sein Test gegen die echte Datei ist übersprungen. Er ist ungeprüft, bis die Dateien des Betreibers in `var/hydro/` liegen
+- [ ] Schritte des Betreibers zu „Wasserkraft live“:
+  - GKD-Tageswerte beider Pegel (Gesamtzeitraum, Tageswerte) nach `var/hydro/` laden, `app:hydro:calibrate tuerkheim <datei>` und `app:hydro:calibrate langerringen <datei>` ausführen, `design_flow` in `config/packages/singoldstrom.yaml` eintragen und committen. Vorher zeigt die Seite keine Wasserkraft
+  - Nutzungsbedingungen des HND gegenlesen (Lizenz der Messwerte, Regeln für automatische Abrufe); bei Abweichung `app.hydro.license` und den Footer anpassen
+  - Nach dem Deploy auf `/status` prüfen, dass „Abfluss (HND Bayern)“ grün ist
+  - Nach der Zeitumstellung Ende März die Zeitstempel der HND-Tabelle gegen die Uhr prüfen (MESZ oder MEZ)
+  - Nach jedem neuen MaStR-Export: Meldet `/status` eine nicht zugeordnete Wasserkraftanlage, sie in `app.hydro.units` einem Pegel zuordnen
+- [ ] Wasserkraft in Eigenversorgungsquote, Rekorde, Rückblick, Gedankenspiel, CO₂, „Beste Zeit“, Widget, Kiosk und `/api/now` aufnehmen (eigene Runde, sobald die Schätzung ein paar Wochen gelaufen ist)
 - [x] **Wärmepumpen-Wetter:** „Heute arbeiten Wärmepumpen mit rund 3,4 kWh Wärme pro kWh Strom“ (umgesetzt am 19.12.2026, Entwurf: `docs/superpowers/specs/2026-12-19-review-balcony-heat-pump-design.md`)
   - Außentemperatur aus Open-Meteo (bereits angebunden), stündlich und Prognose für morgen
   - Modell: COP-Schätzung für Luft-Wasser-Wärmepumpen über den Carnot-Ansatz (COP ≈ η × T_Vorlauf / (T_Vorlauf − T_Außen), Temperaturen in Kelvin, Gütegrad η ≈ 0,45) oder über eine typische Herstellerkurve, getrennt für Fußbodenheizung (Vorlauf 35 °C) und Heizkörper (Vorlauf 55 °C). Parameter in der Config, Methodik auf `/ueber`, klar als Richtwert kennzeichnen

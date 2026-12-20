@@ -216,3 +216,28 @@ Entwurf: `docs/superpowers/specs/2026-12-20-scenario-wind-design.md`.
   Wind-Abruf beim Bau fehl, entsteht die Datei ohne Wind; der Jahresrückblick hängt nicht am Wind.
 - **Nur im Gedankenspiel:** kein Wind in Live-Kachel, Tageskurve, Strommix der Stadt oder Jahresrückblick.
 
+## Wasserkraft live (20.12.2026)
+
+Vier Entscheidungen des Betreibers vom 20.12.2026 (Entwurf: `docs/superpowers/specs/2026-12-20-hydro-live-design.md`):
+
+- **Kalibrierung über 4.132 Volllaststunden statt über die volle Jahressumme.** Der Energienutzungsplan nennt
+  21.361 MWh/a bei 5.170 kW, das sind 4.132 Volllaststunden. Diese gelten für die 2.760 kW netto, die das MaStR
+  kennt. Die volle Jahressumme würde auf weniger Leistung verteilt und den Ertrag der verbliebenen Anlagen
+  überschätzen, denn das MaStR kennt zwei Anlagen und rund 2.400 kW weniger als der Plan.
+- **Zuordnung der Anlagen zu Pegeln von Hand.** `app.hydro.units` nennt je Einheit den Pegel. Eine neue Einheit
+  im MaStR zählt erst, wenn sie zugeordnet ist; `/status` weist darauf hin. Automatisch zu raten wäre bei nur zwei
+  Pegeln fehleranfälliger als eine Zeile Config.
+- **HND-Tabelle, stündlich.** Der Abruf läuft im bestehenden Cron der Einstrahlung. Die GKD-Tageswerte taugen nur für
+  die einmalige Kalibrierung, nicht für einen Cron.
+- **Wasserkraft als eigene Größe neben der Sonne.** Eigenversorgungsquote, Rekorde, Rückblick, Gedankenspiel und
+  die übrigen PV-Zahlen ändern sich in dieser Runde nicht.
+
+Dazu:
+
+- **Kein eigener Abschlag für Restwasser.** Die Kalibrierung auf die Volllaststunden deckt ihn mit ab. Das steht so
+  auf `/methodik`.
+- **Fehlt ein Pegel, gibt es keine Zahl.** Die Summe wäre sonst zu klein und sähe wie ein echter Messwert aus. Gleiches
+  gilt, solange `design_flow` fehlt (API: `calibrated: false`) oder die Werte älter als 180 Minuten sind.
+- **`DataHealth` ignoriert Ausfälle des HND.** Die Datenlage der Seite hängt an Einstrahlung und Netzdaten. Ein
+  Pegelausfall würde sonst die PV-Anzeige als gestört markieren; er zeigt sich auf `/status` („Abfluss (HND Bayern)“,
+  gelb nach 180, rot nach 720 Minuten) und an der Kachel.

@@ -1,6 +1,6 @@
 # Wasserkraft live – Entwurf
 
-Stand: 20.12.2026. Status: Entwurf im Gespräch vom Betreiber freigegeben, Spec zur Durchsicht.
+Stand: 20.12.2026. Status: vom Betreiber freigegeben und umgesetzt am 20.12.2026.
 
 ## Ziel
 
@@ -201,6 +201,7 @@ Das steht auf `/methodik`.
 - `day.points`: 15-Minuten-Raster des lokalen Tages bis jetzt, ohne Prognose. Ein Punkt entsteht nur, wenn für jeden
   Pegel ein Wert zu diesem Zeitpunkt vorliegt.
 - Cache wie die übrigen öffentlichen Endpoints, Eintrag in `config/openapi.json`.
+- Zusätzlich zum Beispiel liefert die Antwort `calibrated` (bool), damit die Kachel „nicht kalibriert“ von „Daten zu alt“ unterscheiden kann.
 
 ### `GET /api/mix`
 
