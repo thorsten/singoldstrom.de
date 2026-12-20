@@ -206,7 +206,8 @@ Gemeindeschlüssels). Eine leere Liste schaltet den Vergleich ab.
 - Das Export-JSON bekommt `comparison: [{ key, kwp, units }]`. Ein älteres JSON ohne das Feld bleibt importierbar;
   dann ändert sich `comparison_capacity` nicht.
 - Entity `ComparisonCapacity` (Tabelle `comparison_capacity`): `areaKey` (eindeutig), `kwp`, `units`, `importedAt`.
-  Der Import ersetzt alle Zeilen in derselben Transaktion wie den übrigen Bestand.
+  Der Import ersetzt alle Zeilen in einer eigenen Transaktion, wie bei Wasserkraft und den übrigen
+  Erzeugungsanlagen; ein fehlerhaftes Feld `comparison` weist den ganzen Import ab, bevor etwas gespeichert wird.
 - Es werden keine Einheiten, Betreiber oder Adressen anderer Gemeinden gespeichert.
 
 ### API und Anzeige
