@@ -6,6 +6,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "test": "vitest",
+    "build:e2e": "vite build --outDir e2e/.build --emptyOutDir",
+    "e2e": "npm run build:e2e && playwright test",
+    "lighthouse": "npm run build:e2e && lhci autorun",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -20,6 +23,8 @@
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
+    "@lhci/cli": "^0.18.0",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
