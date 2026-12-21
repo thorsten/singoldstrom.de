@@ -624,4 +624,13 @@ Entscheidung:
   21.12.2026)
 - Die OCPI-3.0-Endpunkte filtern nach Umkreis (`lat`, `lon`, `radius` in Metern) und `postal_code`: ohne Filter
   110.707 Standorte, mit `postal_code=86830` 25, im Umkreis von 5 km 33 (21.12.2026)
-- Offen vor dem Bau: was die „OCPDB Abfragestrategien“ zum Intervall sagen, und die Nutzungsbedingungen von MobiData BW
+- Nutzungsbedingungen (geprüft vom Betreiber am 21.12.2026): MobiData BW regelt sie je Datensatz. Der Datensatz
+  „Gebündelte Daten E-Ladesäulen Baden-Württemberg“ steht laut Katalogeintrag in der Mobilithek (übernommen von
+  `https://www.mobidata-bw.de/dataset/e-ladesaulen`) unter der Datenlizenz Deutschland – Namensnennung 2.0
+  (dl-by-de/2.0): frei nutzbar, auch kommerziell, mit Quellenangabe. Zusätzlich gelten die Lizenzen der Quellen
+  (Eco-Movement CC BY 4.0, EWE CC0). Quellenvermerk: „Ladesäulen-Status: MobiData BW (OCPDB), Datenlizenz Deutschland –
+  Namensnennung 2.0; Eco-Movement, CC BY 4.0; EWE, CC0“; den genauen Wortlaut auf der Seite von MobiData BW nachsehen
+- Eine ältere Nutzungsvereinbarung für Schnittstellen von MobiData BW verbietet Serienabfragen, also den systematischen
+  Abruf der Daten oder wesentlicher Teile davon; ob sie für die OCPDB noch gilt, ist nicht geprüft. Unser Abruf holt nur
+  die rund 33 Standorte im Umkreis von 5 km, nicht den Datenbestand
+- Abrufintervall: 10 Minuten (Entscheidung des Betreibers am 21.12.2026)
