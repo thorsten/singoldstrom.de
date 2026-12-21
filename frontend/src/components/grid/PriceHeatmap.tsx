@@ -332,7 +332,8 @@ export function PriceHeatmap() {
         ) : history.status === 'error' ? (
           <p role="alert">Die Börsenstrompreise sind gerade nicht verfügbar.</p>
         ) : (
-          <p role="status" className="text-muted">
+          // Mindesthöhe: Der Kalender ist hoch; ohne sie rutscht der Seitenfuß beim Eintreffen der Preise aus dem Bild
+          <p role="status" className="min-h-[36rem] text-muted">
             Börsenstrompreise werden geladen …
           </p>
         )}

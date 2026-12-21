@@ -106,4 +106,48 @@ describe('LiveTile', () => {
 
     expect(screen.queryByTestId('solar-share')).not.toBeInTheDocument();
   });
+
+  it('reserves the lines that come with the data while it loads', () => {
+    const { container } = render(<LiveTile live={null} solarSharePending metaPending />);
+
+    // Eigenversorgung, Solaranteil, Umrechnung, CO₂
+    expect(container.querySelectorAll('p[data-reserved]')).toHaveLength(4);
+    for (const line of container.querySelectorAll('p[data-reserved]')) {
+      expect(line).toHaveAttribute('aria-hidden', 'true');
+      expect(line).toHaveClass('invisible');
+    }
+    // Kacheln: Beispielwerte und die Zeile „zu gestern“ halten Breite und Höhe frei
+    expect(screen.getAllByText('00,0 MWh')).toHaveLength(3);
+    expect(screen.getByText('+00 % zu gestern')).toHaveClass('invisible');
+    expect(screen.getByTestId('live-kw')).toHaveTextContent('–');
+  });
+
+  it('drops the reserved lines once the data is there or the request failed', () => {
+    const loaded = render(
+      <LiveTile live={summary.live} consumption={summary.consumption} equivalents={meta.equivalents} co2={meta.co2} solarShare={solarShare} />,
+    );
+    expect(loaded.container.querySelector('[data-reserved]')).toBeNull();
+    expect(screen.queryByText('00,0 MWh')).toBeNull();
+    loaded.unmount();
+
+    const failed = render(<LiveTile live={null} error />);
+    expect(failed.container.querySelector('[data-reserved]')).toBeNull();
+    expect(screen.queryByText('00,0 MWh')).toBeNull();
+  });
+
+  it('keeps the place of the conversions until the meta data is there', () => {
+    const { container } = render(<LiveTile live={summary.live} consumption={summary.consumption} metaPending />);
+
+    // Umrechnung und CO₂; Eigenversorgung steht schon da
+    expect(container.querySelectorAll('p[data-reserved]')).toHaveLength(2);
+    expect(screen.getByTestId('self-sufficiency')).toBeInTheDocument();
+  });
+
+  it('puts the green charging button after the tiles, where it moves nothing inside the tile', () => {
+    render(<LiveTile live={summary.live} />);
+
+    const button = screen.getByRole('link', { name: 'Jetzt grün laden' });
+    const tiles = screen.getByText('Heute bisher').closest('dl');
+    expect(tiles?.compareDocumentPosition(button)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
 });

@@ -60,3 +60,12 @@ export function FrequencyGauge({ hz, deviationMhz, scale }: { hz: number; deviat
     </svg>
   );
 }
+
+/** Leerer Tacho in derselben Größe, solange der Messwert lädt */
+export function FrequencyGaugeSkeleton() {
+  return (
+    <svg viewBox="0 0 200 122" aria-hidden="true" className="mx-auto w-full max-w-xs">
+      <path d={arc(-90, 90)} fill="none" stroke="var(--sg-track)" strokeWidth="14" strokeLinecap="round" />
+    </svg>
+  );
+}

@@ -22,6 +22,24 @@ export function PowerMixChart({ data }: { data: GridMix }) {
   );
 }
 
+/** So viele Gruppen liefert `/api/grid/mix` (`app.grid.mix_groups`); bestimmt die Zeilen der Legende im Platzhalter */
+const SKELETON_GROUPS = 7;
+
+/** Balken, Legende und Standzeile in Endgröße, solange der Strommix lädt */
+function PowerMixSkeleton() {
+  return (
+    <div role="status">
+      <div className="h-7 w-full rounded-md bg-track" />
+      <ul aria-hidden="true" className="invisible mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-3">
+        {Array.from({ length: SKELETON_GROUPS }, (_, index) => (
+          <li key={index}>Energieträger 00 %</li>
+        ))}
+      </ul>
+      <p className="mt-3 text-sm text-muted">Strommix wird geladen …</p>
+    </div>
+  );
+}
+
 export function PowerMixCard() {
   const mix = useApi<GridMix>('/api/grid/mix');
   const summary = useApi<Summary>('/api/summary');
@@ -53,15 +71,19 @@ export function PowerMixCard() {
         ) : mix.status === 'error' ? (
           <p role="alert">Der Strommix ist gerade nicht verfügbar.</p>
         ) : (
-          <p role="status" className="text-muted">
-            Strommix wird geladen …
-          </p>
+          <PowerMixSkeleton />
         )}
       </div>
       {localShare !== null && localShare > 0 ? (
         <p className="mt-4 rounded-card bg-hint px-4 py-3 text-sm text-hint-text">
           Zum Vergleich: Schwabmünchen deckt gerade rund {formatPercent(localShare)} seines Bedarfs aus Sonne (geschätzt). Das ist
           ein Anteil am Verbrauch der Stadt; der Balken oben zeigt Anteile an der Erzeugung in ganz Deutschland.
+        </p>
+      ) : summary.status === 'loading' ? (
+        // Hält den Platz des Vergleichs frei, bis feststeht, ob er erscheint (nachts entfällt er)
+        <p aria-hidden="true" className="invisible mt-4 px-4 py-3 text-sm">
+          Zum Vergleich: Schwabmünchen deckt gerade rund 00 % seines Bedarfs aus Sonne (geschätzt). Das ist ein Anteil am
+          Verbrauch der Stadt; der Balken oben zeigt Anteile an der Erzeugung in ganz Deutschland.
         </p>
       ) : null}
       <p className="mt-3 text-xs text-muted">

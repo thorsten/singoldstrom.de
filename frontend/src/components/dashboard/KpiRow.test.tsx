@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { summary } from '../../test/fixtures';
-import { KpiRow, summaryKpis } from './KpiRow';
+import { KpiRow, placeholderKpis, SUMMARY_KPI_LABELS, summaryKpis } from './KpiRow';
 
 describe('KpiRow', () => {
   it('shows installed capacity, units and storage with this year’s additions', () => {
@@ -13,5 +13,12 @@ describe('KpiRow', () => {
     expect(screen.getByText('26,0 MWh')).toBeInTheDocument();
     expect(screen.getByText('Öffentliche Ladepunkte')).toBeInTheDocument();
     expect(screen.getByText('+2 in 2026, davon 4 schnell')).toBeInTheDocument();
+  });
+
+  it('keeps the same tiles with a dash while the figures load, so nothing below moves later', () => {
+    render(<KpiRow kpis={placeholderKpis(SUMMARY_KPI_LABELS)} />);
+
+    expect(screen.getAllByRole('term').map((term) => term.textContent)).toEqual(summaryKpis(summary).map((kpi) => kpi.label));
+    expect(screen.getAllByText('–')).toHaveLength(4);
   });
 });

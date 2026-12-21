@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
+import { GridPage } from './GridPage';
 import { gridFrequency, gridMix, mockApi, summary } from '../test/fixtures';
 
 describe('GridPage', () => {
@@ -72,6 +73,39 @@ describe('GridPage', () => {
 
     fireEvent.pointerOver(prices.querySelector('[data-day="0"][data-slot="8"]') as Element);
     expect(within(prices).getByText('Heute, Do., 17.12., 02:00 Uhr: kein Wert')).toBeInTheDocument();
+  });
+
+  it('shows gauge, bar and legend at their final size while the data loads', () => {
+    // Antworten, die nie kommen: Der Ladezustand bleibt stehen
+    vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => undefined)));
+    render(<GridPage />);
+
+    const frequency = screen.getByRole('region', { name: 'Netzfrequenz' });
+    expect(within(frequency).getByText('Netzfrequenz wird geladen …')).toBeInTheDocument();
+    // Tacho ohne Nadel in derselben Größe wie der spätere
+    expect(frequency.querySelector('svg[viewBox="0 0 200 122"]')).not.toBeNull();
+    expect(within(frequency).getByText('–')).toBeInTheDocument();
+
+    const mix = screen.getByRole('region', { name: 'Strommix Deutschland' });
+    expect(within(mix).getByText('Strommix wird geladen …')).toBeInTheDocument();
+    expect(mix.querySelectorAll('ul.invisible li')).toHaveLength(7);
+    // Platz für den Vergleich mit der Stadt, bis feststeht, ob er erscheint
+    expect(mix.querySelector('p.invisible')).toHaveTextContent(/Zum Vergleich/);
+
+    const prices = screen.getByRole('region', { name: 'Börsenstrompreise der letzten 30 Tage' });
+    expect(within(prices).getByRole('status')).toHaveClass('min-h-[36rem]');
+  });
+
+  it('drops the placeholders once the data is there', async () => {
+    mockApi();
+    render(<GridPage />);
+
+    const mix = screen.getByRole('region', { name: 'Strommix Deutschland' });
+    expect(await within(mix).findByText(/Stand 11:15 Uhr/)).toBeInTheDocument();
+    expect(await within(mix).findByText(/Schwabmünchen deckt gerade rund 82 %/)).toBeInTheDocument();
+    expect(mix.querySelector('.invisible')).toBeNull();
+    expect(await screen.findByText('50,012')).toBeInTheDocument();
+    expect(screen.queryByText('Netzfrequenz wird geladen …')).toBeNull();
   });
 
   it('keeps the other cards when the frequency fails', async () => {

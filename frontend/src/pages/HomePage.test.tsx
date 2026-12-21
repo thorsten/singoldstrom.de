@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { mockApi } from '../test/fixtures';
 import { HomePage } from './HomePage';
@@ -123,6 +123,18 @@ describe('HomePage', () => {
     expect(await screen.findByText('Tagesverlauf konnte nicht geladen werden.')).toBeInTheDocument();
     expect(await screen.findByText('Nutzungsbereiche konnte nicht geladen werden.')).toBeInTheDocument();
     expect(await screen.findByText('Ausbau konnte nicht geladen werden.')).toBeInTheDocument();
+  });
+
+  it('shows the key figures as placeholders until the summary is there', async () => {
+    mockApi();
+    render(<HomePage />);
+
+    const figures = screen.getByRole('region', { name: 'Kennzahlen' });
+    expect(within(figures).getAllByText('–')).toHaveLength(4);
+    expect(document.querySelectorAll('p[data-reserved]')).toHaveLength(4);
+    expect(await within(figures).findByText('25,1 MWp')).toBeInTheDocument();
+    expect(within(figures).queryByText('–')).toBeNull();
+    await waitFor(() => expect(document.querySelector('[data-reserved]')).toBeNull());
   });
 
   it('shows the best times card', async () => {

@@ -7,18 +7,29 @@ export interface Kpi {
   delta: string;
 }
 
+/** Beschriftungen der Kennzahlen auf der Startseite, auch für die Platzhalter, solange die Daten laden */
+export const SUMMARY_KPI_LABELS = ['Installierte PV-Leistung', 'Solaranlagen', 'Batteriespeicher', 'Öffentliche Ladepunkte'] as const;
+
 export function summaryKpis(summary: Summary): Kpi[] {
   const { pv, storage, charging, year } = summary;
   return [
-    { label: 'Installierte PV-Leistung', value: formatPeak(pv.installedKwp), delta: `+${formatPeak(pv.addedKwpThisYear)} in ${year}` },
-    { label: 'Solaranlagen', value: formatNumber(pv.unitCount), delta: `+${formatNumber(pv.addedUnitsThisYear)} in ${year}` },
-    { label: 'Batteriespeicher', value: formatEnergy(storage.capacityKwh), delta: `+${formatEnergy(storage.addedKwhThisYear)} in ${year}` },
+    { label: SUMMARY_KPI_LABELS[0], value: formatPeak(pv.installedKwp), delta: `+${formatPeak(pv.addedKwpThisYear)} in ${year}` },
+    { label: SUMMARY_KPI_LABELS[1], value: formatNumber(pv.unitCount), delta: `+${formatNumber(pv.addedUnitsThisYear)} in ${year}` },
+    { label: SUMMARY_KPI_LABELS[2], value: formatEnergy(storage.capacityKwh), delta: `+${formatEnergy(storage.addedKwhThisYear)} in ${year}` },
     {
-      label: 'Öffentliche Ladepunkte',
+      label: SUMMARY_KPI_LABELS[3],
       value: formatNumber(charging.chargePointCount),
       delta: `+${formatNumber(charging.addedChargePointsThisYear)} in ${year}, davon ${formatNumber(charging.fastChargePointCount)} schnell`,
     },
   ];
+}
+
+/**
+ * Kacheln in Endgröße, solange die Daten laden: Die Reihe steht sofort und schiebt beim Eintreffen der Zahlen
+ * nichts nach unten (Layout-Verschiebung).
+ */
+export function placeholderKpis(labels: readonly string[]): Kpi[] {
+  return labels.map((label) => ({ label, value: '–', delta: '\u00a0' }));
 }
 
 /** KPI-Reihe; überlappt die dunkle Kopfzone um 40 px (DESIGN.md) */
