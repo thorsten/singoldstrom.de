@@ -246,7 +246,7 @@
     "/api/buildout": {
       "get": {
         "summary": "Ausbau der Photovoltaik und der Speicher nach Jahren",
-        "description": "Listen im Beispiel sind auf drei Einträge gekürzt. addedStorageKwh und cumulativeStorageKwh sind null, wo der Wert die Kapazität eines einzelnen Speichers verraten würde: der Zubau bei weniger als drei neuen Speichern im Jahr, die Summe, bis seit dem letzten genannten Wert mindestens drei Speicher dazu- oder weggekommen sind.",
+        "description": "Listen im Beispiel sind auf drei Einträge gekürzt. Anzahlen stehen immer da. Leistung und Kapazität (addedKwp, cumulativeKwp, addedStorageKwh, cumulativeStorageKwh) sind null, wo der Wert eine einzelne Anlage verraten würde: der Zubau bei weniger als drei neuen Anlagen im Jahr, die Summe, bis seit dem letzten genannten Wert mindestens drei Anlagen dazu- oder weggekommen sind.",
         "responses": {
           "200": {
             "description": "Erfolg",
@@ -2160,7 +2160,7 @@
     "/api/review/{year}": {
       "get": {
         "summary": "Jahresrückblick",
-        "description": "Listen im Beispiel sind auf drei Einträge gekürzt. hydro ist der erwartete Jahresertrag der Wasserkraftanlagen, die am 31.12. des Jahres in Betrieb waren (null ohne Anlagen); energyMwh und months zählen nur Sonnenstrom. co2.hydroTonnes ist der Anteil der Wasserkraft. buildout.addedStorageKwh ist null, wenn der Wert einen einzelnen Speicher verraten würde.",
+        "description": "Listen im Beispiel sind auf drei Einträge gekürzt. hydro ist der erwartete Jahresertrag der Wasserkraftanlagen, die am 31.12. des Jahres in Betrieb waren (null ohne Anlagen); energyMwh und months zählen nur Sonnenstrom. co2.hydroTonnes ist der Anteil der Wasserkraft. buildout.addedKwp und buildout.addedStorageKwh sind null, wenn der Wert eine einzelne Anlage verraten würde.",
         "parameters": [
           {
             "name": "year",

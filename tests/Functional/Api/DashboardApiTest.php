@@ -141,13 +141,20 @@ final class DashboardApiTest extends ApiTestCase
         $byYear = array_column($years, null, 'year');
         static::assertSame(2008, $years[0]['year']);
         static::assertSame(2026, $years[count($years) - 1]['year']);
-        static::assertSame(4.5, $byYear[2008]['cumulativeKwp']);
-        static::assertSame(749.5, $byYear[2021]['addedKwp']);
+        // One new unit per year in the fixture: counts are given, a capacity only once three units have come together
+        static::assertNull($byYear[2008]['addedKwp']);
+        static::assertNull($byYear[2008]['cumulativeKwp']);
+        static::assertSame(0.0, $byYear[2009]['addedKwp']);
+        static::assertNull($byYear[2019]['cumulativeKwp']);
         static::assertSame(1, $byYear[2021]['addedUnits']);
-        // Unit from 2008 was decommissioned in 2025
-        static::assertSame(780.8, $byYear[2025]['cumulativeKwp']);
-        static::assertSame(5, $byYear[2025]['cumulativeUnits']);
+        static::assertNull($byYear[2021]['addedKwp']);
+        // Units from 2008, 2019 and 2021
+        static::assertSame(763.9, $byYear[2021]['cumulativeKwp']);
+        static::assertNull($byYear[2022]['cumulativeKwp']);
         static::assertSame(785.3, $byYear[2024]['cumulativeKwp']);
+        // Unit from 2008 was decommissioned in 2025: the count shows it, the total would give its capacity away
+        static::assertSame(5, $byYear[2025]['cumulativeUnits']);
+        static::assertNull($byYear[2025]['cumulativeKwp']);
         static::assertSame(24.6, $byYear[2026]['cumulativeStorageKwh']);
         // A single storage unit in 2019: its capacity stays hidden, and so does the total until three have come together
         static::assertNull($byYear[2019]['addedStorageKwh']);

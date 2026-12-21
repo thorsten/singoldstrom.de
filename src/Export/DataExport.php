@@ -65,9 +65,9 @@ final readonly class DataExport
                 $year['year'],
                 $year['addedUnits'],
                 $year['cumulativeUnits'],
-                round($year['addedKwp'], 1),
-                round($year['cumulativeKwp'], 1),
-                // Empty where the value would give away a single storage unit
+                // Capacities are empty where the value would give away a single unit
+                $year['addedKwp'],
+                $year['cumulativeKwp'],
                 $year['addedStorageKwh'],
                 $year['cumulativeStorageKwh'],
             ],
