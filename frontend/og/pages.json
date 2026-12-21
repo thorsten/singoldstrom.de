@@ -1,0 +1,17 @@
+{
+  "charging": { "title": "Ladesäulen in und um Schwabmünchen", "text": "Karte, Ladeleistung, Belegung und Preise" },
+  "plants": { "title": "Anlagenkarte", "text": "Große Solaranlagen, Wasserkraft, Speicher und Ladesäulen" },
+  "about": { "title": "Über das Projekt", "text": "Wer hinter Singoldstrom steckt und warum" },
+  "methodology": { "title": "So rechnen wir", "text": "Datenquellen, Annahmen und Grenzen der Schätzung" },
+  "imprint": { "title": "Impressum", "text": "Kein offizielles Angebot der Stadt Schwabmünchen" },
+  "privacy": { "title": "Datenschutz", "text": "Keine Cookies, kein Tracking" },
+  "my-unit": { "title": "Meine Anlage fehlt?", "text": "So kommt sie ins Marktstammdatenregister" },
+  "scenario": { "title": "Gedankenspiel: mehr Sonne, mehr Speicher", "text": "Wie viel Strombedarf könnte Schwabmünchen selbst decken?" },
+  "data": { "title": "Offene Daten", "text": "Zusammengefasste Zahlen als CSV, mit Quellen und Lizenzen" },
+  "status": { "title": "Status der Datenquellen", "text": "Wie aktuell sind die Zahlen?" },
+  "records": { "title": "Sonnenstrom-Rekorde", "text": "Ertragsreichster Tag, höchste Leistung, längste grüne Phase" },
+  "grid": { "title": "Stromnetz", "text": "Netzfrequenz, Strommix und Börsenstrompreise" },
+  "developer": { "title": "API und Home Assistant", "text": "Offene Schnittstelle mit OpenAPI-Beschreibung" },
+  "embed": { "title": "Einbetten und Kiosk", "text": "Widget für die eigene Website, Vollbild für den Bildschirm" },
+  "review": { "title": "Jahresrückblick", "text": "Ein Jahr Sonnenstrom in Schwabmünchen" }
+}

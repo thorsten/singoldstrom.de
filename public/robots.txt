@@ -1,2 +1,4 @@
 User-agent: *
 Disallow: /api/internal/
+
+Sitemap: https://singoldstrom.de/sitemap.xml
