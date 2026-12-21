@@ -1,4 +1,4 @@
-# Ladesäulen: Auslastung und Verfügbarkeit aus der Statushistorie – Entwurf
+# Ladesäulen: Auslastung, Verfügbarkeit und Ad-hoc-Preis – Entwurf
 
 Stand: 21.12.2026. Phase 10, Schritt 5 aus `docs/PLAN.md`, dazu die kleineren Punkte aus dem Review vom 21.12.2026.
 Grundlage ist der Live-Status aus `docs/superpowers/specs/2026-12-21-charging-live-status-design.md`. Der Betreiber
@@ -7,12 +7,11 @@ hat den Entwurf am 21.12.2026 im Chat freigegeben.
 Umfang:
 1. Tägliche Verdichtung der Statushistorie zu Stundenwerten je Register-Standort
 2. `GET /api/charging-usage` und Anzeige auf `/ladesaeulen`: Auslastung je Tageszeit, Verfügbarkeit
-3. Fünf Punkte aus dem Review (Abschnitt 6)
+3. Sechs Punkte aus dem Review (Abschnitt 6)
+4. Ad-hoc-Preis je Ladepunkt aus den Tarifen der OCPDB (Abschnitt 8)
 
-Nicht im Umfang: Ad-hoc-Preise. Die Sandbox erreicht `api.mobidata-bw.de` nicht; die Prüfung von
-`/ocpdb/api/ocpi/3.0/tariffs` und `/tariff-associations` wartet auf eine Ausgabe vom Rechner des Betreibers und bleibt
-in `docs/PLAN.md` offen. Ebenfalls nicht im Umfang: Auswertungen je Wochentag, Auslastung in Widget, Kiosk oder
-`/api/now`.
+Nicht im Umfang: Auswertungen je Wochentag, Auslastung in Widget, Kiosk oder `/api/now`, Beträge von Zeit- und
+Blockiergebühren.
 
 ## Rahmen
 
@@ -22,7 +21,7 @@ in `docs/PLAN.md` offen. Ebenfalls nicht im Umfang: Auswertungen je Wochentag, A
   private Wallbox stehen, und ihr Nutzungsmuster wäre personenbezogen.
 - Rohdaten (`charge_point_status_change`) bleiben wie bisher `app.charging.live_history_days` (90) Tage, danach gibt
   es nur noch die Stundenwerte.
-- Kein neuer externer Abruf, kein neuer Cronjob.
+- Kein neuer Cronjob bei all-inkl. Der einzige neue externe Abruf (Tarife) läuft in GitHub Actions.
 
 ## 1. Datenmodell
 
@@ -171,4 +170,84 @@ für Standorte nur aus den Live-Daten). `docs/DECISIONS.md` bekommt den Abschnit
 - Review-Punkte: je ein Test für Statuszeit, Entdoppeln, Datenbankfehler, Obergrenze im Matcher, Hausnummern.
 - Frontend: Karte in allen drei Zuständen, Zeile in den Standort-Details, Listen-Button ohne Blockelemente.
 
+- Ad-hoc-Preis: Extraktion mit gemocktem HTTP (Blättern, 429 mit Wiederholung, Tarif ohne Steuer, Zeitgebühr 0 und
+  über 0, beide Schreibweisen der Mehrwertsteuer), Import (ersetzen, leere Lieferung, kaputte Einträge), Anzeige in
+  allen Varianten samt Altersgrenze.
+
 Nicht prüfbar in der Sandbox: die Migration gegen MariaDB (nur Vergleich mit dem von Doctrine erzeugten SQL).
+
+## 8. Ad-hoc-Preis
+
+### Befund (Prüfung durch den Betreiber am 21.12.2026)
+
+- `GET /ocpdb/api/ocpi/3.0/tariffs` liefert 1.643 Tarife, `GET /ocpdb/api/ocpi/3.0/tariff-associations` verknüpft
+  `tariff_id` mit `evse_uid` (das Feld `uid` der EVSE in `/api/public/v1/locations`), `audience: AD_HOC_PAYMENT`.
+  Einzelabruf `GET /ocpdb/api/ocpi/3.0/tariffs/<id>` funktioniert.
+- Für 22 der 31 Live-Ladepunkte im Umkreis gibt es einen Tarif: BayWa (4 Punkte, 1,01 €/kWh netto), Würth (1, 0,44 €),
+  TotalEnergies (2, 0,66 €), reev (6, 0,8403 €, Stand 13.01.2025), Präg (7 Punkte 0,56 €, 2 Punkte 0,57 €).
+- Eco-Movement liefert den Energiepreis netto (`tax_included: false`) mit `taxes: [{name: VAT, percentage}]`; die
+  Prozentangabe kommt als `"19"` und als `"0.19…"`. chargecloud (Präg) liefert keine Steuerangabe.
+- chargecloud liefert zusätzlich `TIME`-Bestandteile, doppelt und teils ohne Bedingung (33,60 €/h ohne
+  `restrictions`). Daraus lässt sich kein verlässlicher Betrag ableiten.
+- Die Zuordnungen haben keinen Filter: 17 Seiten je 100, und MobiData BW drosselt (HTTP 429 trotz 3 s Pause, fünfmal
+  30 s Wartezeit). Das passt nicht in einen Cron bei all-inkl.
+
+### Abruf
+
+Konsolenbefehl `app:charging:tariffs:extract --output <datei>` (`App\Command\ChargingTariffExtractCommand`,
+Rechnung in `App\Charging\Tariff\ChargingTariffExtractor`), läuft nur in GitHub Actions:
+
+1. Standorte im Umkreis wie der Live-Abruf (`/api/public/v1/locations`, Quellen aus `app.charging.live_sources`):
+   Zuordnung `uid` → `evse_id`.
+2. Alle Seiten von `/ocpi/3.0/tariff-associations?limit=100`, nur `audience: AD_HOC_PAYMENT`; behalten wird, was eine
+   unserer `uid` nennt. Bei mehreren Tarifen für einen Ladepunkt gewinnt der mit dem jüngsten `last_updated`.
+3. Je gefundenem Tarif `GET /ocpi/3.0/tariffs/<id>`.
+4. Zwischen zwei Abrufen `app.charging.tariff_pause_seconds` (3) Pause; bei HTTP 429 warten (`Retry-After`, sonst
+   30 s) und wiederholen, höchstens sechsmal je Abruf, danach bricht der Befehl mit Fehler ab.
+
+Aus einem Tarif wird je Ladepunkt:
+- `energyPrice`: der erste Bestandteil `ENERGY` (EUR je kWh, wie geliefert). Ohne `ENERGY` oder mit anderer Währung
+  als EUR entsteht kein Eintrag.
+- `vatPercent`: aus `taxes` mit `name: VAT`. Werte zwischen 0 und 1 werden mit 100 multipliziert (`"0.19…"` → 19),
+  das Ergebnis auf eine Stelle gerundet; nur 7 und 19 gelten, alles andere und fehlende Angaben ergeben `null`.
+  Steht `tax_included: true`, ist der Preis brutto (`taxIncluded: true`).
+- `timeFee`: `true`, wenn irgendein Bestandteil `TIME` einen Preis über 0 hat.
+- `updatedAt`: `last_updated` des Tarifs.
+
+Ausgabe: `{"fetchedAt": "<ISO>", "tariffs": [{"evseId", "energyPrice", "vatPercent", "taxIncluded", "timeFee",
+"updatedAt"}]}`.
+
+Workflow `.github/workflows/import-ladetarife.yml`: sonntags 03:30 UTC und von Hand, Aufbau wie
+`import-ladesaeulen.yml`, sendet die Datei mit `IMPORT_TOKEN` an `POST /api/internal/import/charging-tariffs`.
+
+### Speicherung
+
+Tabelle `charge_point_tariff` (Entity `App\Entity\ChargePointTariff`, in derselben Migration
+`Version20261221200000`): `id`, `evse_id` VARCHAR(64) eindeutig, `energy_price` DOUBLE, `vat_percent` DOUBLE NULL,
+`tax_included` BOOL, `time_fee` BOOL, `updated_at` DATETIME, `fetched_at` DATETIME.
+
+`App\Import\ChargingTariffImporter`: ersetzt den Bestand durch die Lieferung, schreibt einen `ImportRun` mit neuem
+`ImportType::ChargingTariff` (`charging-tariff`). Eine Lieferung ohne gültigen Eintrag bei vorhandenem Bestand wird
+abgelehnt (HTTP 422, Bestand bleibt). Einträge mit fehlender `evseId`, Preis ≤ 0 oder Preis über 5 €/kWh werden
+übersprungen und gezählt.
+
+### API und Anzeige
+
+`/api/charging-stations`: jeder Eintrag in `live.points` bekommt `price`:
+`{"energy": 0.66, "vatPercent": 19, "taxIncluded": false, "timeFee": false, "updatedAt": "2026-11-18"}` oder `null`.
+Tarife mit `updated_at` älter als `app.charging.tariff_max_age_months` (12) liefert die API nicht aus. Standorte nur
+aus den Live-Daten bekommen keinen Preis.
+
+Standort-Details, je Preis einmal (Ladepunkte mit gleichem Preis zusammengefasst), unter dem Live-Status:
+- netto mit Steuer: „Ad-hoc: 0,79 €/kWh (0,66 € netto + 19 % MwSt.)“
+- brutto geliefert: „Ad-hoc: 0,79 €/kWh“
+- ohne Steuerangabe: „Ad-hoc: 0,56 €/kWh (Steuer nicht angegeben)“
+- mit `timeFee`: Zusatz „zuzüglich Zeitgebühr laut Betreiber“
+- darunter klein: „Stand TT.MM.JJJJ, Quelle: MobiData BW, ohne Gewähr“
+
+Der Preis steht auch bei veraltetem Live-Status, weil er nicht vom 10-Minuten-Abruf abhängt.
+
+`/status` bekommt den Eintrag „Ladetarife (MobiData BW)“ (Gelb nach 8, Rot nach 14 Tagen, wie die Wochenimporte).
+`/methodik#ladesaeulen` und `docs/DECISIONS.md` beschreiben Herkunft, Netto/Brutto-Regel, Altersgrenze und dass
+Zeitgebühren nur als Hinweis erscheinen. `docs/DEPLOYMENT.md` nennt den neuen Workflow. Der Quellenvermerk im Footer
+bleibt, die Tarife stammen aus denselben Quellen.
