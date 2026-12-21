@@ -446,11 +446,30 @@ Umgesetzt am 21.12.2026. Auswahl, Quellen und echte Zahlen in `docs/DECISIONS.md
   - Einwohnerzahlen prüfen: Die neun neuen Werte (Stand 31.12.2025, aus citypopulation.de und gemeindeverzeichnis.de) sind vorläufig wie die vier aus Phase 13. Gegen den Bericht A1210C 202500 lesen (Schlüssel 772149, 772209, 772162, 772160, 772186, 772151, 772170, 772157, 772197) und korrigieren
   - Karte auf der Startseite ansehen: Rangliste, Aufklappen, Landkreis unter der Trennlinie, hell und dunkel, bei 320 px
 
+### Phase 15 – Auswertungen, Auffindbarkeit und Prüfungen im Browser
+Umgesetzt am 21.12.2026. Rechenwege, Grenzen und Messwerte in `docs/DECISIONS.md`, Abschnitt „Phase 15“.
+- [x] **Sitemap und Vorschaubilder:** `/sitemap.xml` listet alle Seiten der Hülle außer `/widget` und `/kiosk`; `public/robots.txt` nennt sie. Jede Seite hat ein eigenes Open-Graph-Bild unter `public/og/` (Texte in `frontend/og/pages.json`, Rendern mit `node frontend/og/render.mjs`)
+- [x] **Prognosegüte:** Die Satellitenkorrektur überschrieb bisher den Modellwert. Jetzt bleibt er erhalten (`generation_estimate.model_kw`, je Tag `daily_generation.model_energy_kwh`, Migration `Version20261221300000`). `GET /api/accuracy` vergleicht je Tag Wettermodell und Satellit; `/methodik` zeigt Zusammenfassung und Tabelle. Die Auswertung beginnt mit dem Deploy, ältere Tage haben keinen Modellwert
+- [x] **Ende der EEG-Förderung:** `GET /api/eeg-expiry` und Karte auf der Startseite: Leistung je Jahr, in dem die Förderung endet (Inbetriebnahmejahr + 20), ohne Balkonkraftwerke. Annahmen in `app.eeg.*`
+- [x] **Ausrichtung der Anlagen:** `GET /api/orientation` und Karte auf der Startseite: Anteile nach Hauptausrichtung und die Tageskurve der tatsächlichen Mischung gegen reine Südausrichtung an einem wolkenlosen 21. Juni (Klarhimmel-Modell, `app.orientation.reference_day`)
+- [x] **E2E-Tests mit Playwright:** `make e2e`, in `make check` und in der CI. 25 Tests je für Desktop und Mobil gegen den Vite-Build mit festen API-Daten (`frontend/e2e/server.mjs`); jeder Test scheitert an Skriptfehlern, `console.error` und Antworten ab 400
+- [x] **Lighthouse-Budget:** `make lighthouse`, in `make check` und in der CI (`frontend/lighthouserc.json`): Barrierefreiheit und Best Practices mindestens 95, LCP höchstens 2,5 s, Seitengewicht höchstens 1,4 MB, Layout-Verschiebung (CLS) je Seite auf dem heutigen Stand gedeckelt
+- [x] **Dependabot:** war schon eingerichtet (`.github/dependabot.yml`: Composer, npm, GitHub Actions, Docker); Playwright und Lighthouse CI fallen in die Gruppe `dev-tools`
+- [ ] **Layout-Verschiebungen senken:** Lighthouse misst mobil einen CLS von 0,28 (Startseite), 0,73 (`/ladesaeulen`) und 0,45 (`/netz`); gut wäre unter 0,1. Ursache: Kennzahlenzeile und Textzeilen der Live-Kachel erscheinen erst mit den Daten und schieben den Rest nach unten. Abhilfe: Platz vorab reservieren (Platzhalter in Endgröße). Danach die CLS-Grenzen in `frontend/lighthouserc.json` auf 0,1 senken
+- [ ] Schritte des Betreibers zu Phase 15:
+  - Einmal `make build` und `make up` (Chromium im node-Image), dann `make npm-install`; danach laufen `make e2e` und `make lighthouse` lokal. In der Sandbox liefen beide ohne Docker mit dem Chromium des Systems; das Alpine-Image selbst ist ungeprüft
+  - Nach dem Deploy: Migration `Version20261221300000` läuft mit; sie wurde nicht gegen MariaDB ausgeführt. `/status` ansehen
+  - Zwei bis drei Tage nach dem Deploy `/methodik` ansehen: Der Abschnitt „Wie gut trifft das Wettermodell?“ füllt sich erst, wenn Tage korrigiert sind, deren Modellwert schon aufbewahrt wurde
+  - Startseite ansehen: Karten „Ausrichtung der Anlagen“ und „Ende der EEG-Förderung“, hell und dunkel, bei 320 px
+  - `https://singoldstrom.de/sitemap.xml` aufrufen und bei Bedarf in der Google Search Console einreichen; ein geteilter Link (z. B. `/netz`) sollte das neue Vorschaubild zeigen
+  - Erste CI-Läufe beobachten: Schwankt das Lighthouse-Budget auf den GitHub-Runnern, die Grenze `categories:performance` anpassen
+
 ## 9. Ideen für später
 
 - Umgesetzt in Phase 12 (20.12.2026) und hier gestrichen: Widget zum Einbetten, Strommix der Stadt, offene API und Home-Assistant-Sensor, Kiosk-Modus, Strommix Deutschland jetzt, Preis-Heatmap, Netzfrequenz live
 - Umgesetzt am 20.12.2026 (Phase 13) und hier gestrichen: Vergleich kWp pro Einwohner mit Bobingen, Königsbrunn und dem Landkreis Augsburg, Solaranteil der Stadt neben dem deutschen, Solar- und Lastprognose Deutschland hinter der Tageskurve
 - Umgesetzt am 21.12.2026 (Phase 14) und hier gestrichen: Nachbargemeinden (Lechfeld-Region) im Vergleich
+- Umgesetzt am 21.12.2026 (Phase 15) und hier gestrichen: Sitemap und Vorschaubilder je Seite, Prognosegüte, Ende der EEG-Förderung, Ausrichtungs-Verteilung, E2E-Tests mit Playwright, Lighthouse-Budget
 - Verworfen am 21.12.2026 (Entscheidung des Betreibers) und hier gestrichen: Großanlagen-Porträts, Dach-Rechner, Ausschöpfung des Dachpotenzials, Ziele-Fortschrittsbalken, eigene Messwerte von Freiwilligen, Stromimporte/-exporte und Ländervergleich
 
 ---
