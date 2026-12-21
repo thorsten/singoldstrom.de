@@ -40,11 +40,22 @@ describe('Footer', () => {
 
   it('links the licences and marks the register data as changed', () => {
     render(<Footer />);
-    expect(screen.getByRole('link', { name: 'dl-de/by-2-0' })).toHaveAttribute('href', 'https://www.govdata.de/dl-de/by-2-0');
+    for (const link of screen.getAllByRole('link', { name: 'dl-de/by-2-0' })) {
+      expect(link).toHaveAttribute('href', 'https://www.govdata.de/dl-de/by-2-0');
+    }
     expect(screen.getByRole('link', { name: 'Marktstammdatenregister' }).closest('li')).toHaveTextContent('Daten verändert');
     const charging = screen.getByRole('link', { name: 'Ladesäulenregister' }).closest('li');
     expect(charging).toHaveTextContent('Daten verändert');
     expect(charging?.querySelector('a[href="https://creativecommons.org/licenses/by/4.0/deed.de"]')).toHaveTextContent('CC BY 4.0');
+  });
+
+  it('names the live charging source with all licences', () => {
+    render(<Footer />);
+    const item = screen.getByText('Ladesäulen-Status:').closest('li');
+    expect(item?.querySelector('a[href="https://www.mobidata-bw.de/dataset/e-ladesaulen"]')).toHaveTextContent('MobiData BW');
+    expect(item?.querySelector('a[href="https://www.govdata.de/dl-de/by-2-0"]')).toHaveTextContent('dl-de/by-2-0');
+    expect(item).toHaveTextContent('Eco-Movement, CC BY 4.0');
+    expect(item).toHaveTextContent('EWE, CC0');
   });
 
   it('lists extra sources when given', () => {
