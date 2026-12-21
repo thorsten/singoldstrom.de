@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { mockApi } from '../test/fixtures';
 import { ChargingPage } from './ChargingPage';
@@ -30,5 +30,20 @@ describe('ChargingPage', () => {
     expect(screen.getByRole('status')).toBeInTheDocument();
     expect(await screen.findByText('Ladesäulen konnte nicht geladen werden.')).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Kennzahlen' })).not.toBeInTheDocument();
+  });
+
+  it('reloads the charging stations every five minutes so an open tab does not keep an old live status', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const fetchMock = mockApi();
+    render(<ChargingPage />);
+    await screen.findByTestId('map');
+    const stationCalls = (): number => fetchMock.mock.calls.filter(([url]) => String(url).startsWith('/api/charging-stations')).length;
+    expect(stationCalls()).toBe(1);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5 * 60 * 1000);
+    });
+    expect(stationCalls()).toBe(2);
+    vi.useRealTimers();
   });
 });

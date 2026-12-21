@@ -15,7 +15,8 @@ const ChargePointsCard = lazy(() =>
 
 /** Eigene Seite für die öffentlichen Ladesäulen im Umkreis, mit Live-Status, wo die Betreiber ihn liefern */
 export function ChargingPage() {
-  const stations = useApi<ChargingStations>('/api/charging-stations');
+  // Alle 5 Minuten neu laden: sonst zeigt ein offener Tab den Live-Status vom Öffnen weiter an
+  const stations = useApi<ChargingStations>('/api/charging-stations', 5 * 60_000, { pauseWhenHidden: true });
   const figures = stations.status === 'ok' ? chargingFigures(stations.data) : null;
   const evShare = useApi<EvShare>('/api/ev-share');
   const buildout = useApi<Buildout>('/api/buildout');

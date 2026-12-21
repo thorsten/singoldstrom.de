@@ -2,7 +2,7 @@ import 'leaflet/dist/leaflet.css';
 import { CircleMarker, MapContainer, Popup, TileLayer } from 'react-leaflet';
 import type { ChargingStationFeature } from '../../api/types';
 import { useThemeColors } from '../../hooks/useThemeColors';
-import { liveLevel } from './liveStatus';
+import { isStationStale, liveLevel } from './liveStatus';
 import { StationDetails } from './StationDetails';
 
 const CENTER: [number, number] = [48.1789, 10.7578];
@@ -16,17 +16,20 @@ export default function StationMap({
   selected,
   onSelect,
   stale,
+  now,
 }: {
   stations: ChargingStationFeature[];
   selected: string | null;
   onSelect: (id: string) => void;
   stale: boolean;
+  now: Date;
 }) {
   const colors = useThemeColors();
   // Der Rand zeigt den Live-Status: grün frei, gelb belegt, grau außer Betrieb, unbekannt oder veraltet
   const ring = (station: ChargingStationFeature): string => {
     if (station.properties.live === null) return colors.surface;
-    const level = stale ? null : liveLevel(station.properties.live);
+    const { live } = station.properties;
+    const level = stale || isStationStale(live, now) ? null : liveLevel(live);
     return level === 'available' ? colors.signalGreen : level === 'occupied' ? colors.signalYellow : colors.muted;
   };
 
@@ -62,7 +65,7 @@ export default function StationMap({
             eventHandlers={{ click: () => onSelect(station.id) }}
           >
             <Popup>
-              <StationDetails station={station} live={{ stale, now: new Date() }} />
+              <StationDetails station={station} live={{ stale, now }} />
             </Popup>
           </CircleMarker>
         );

@@ -1,6 +1,6 @@
 import type { ChargingStationFeature } from '../../api/types';
 import { formatDate, formatNumber } from '../../lib/format';
-import { minutesSince, sinceText } from './liveStatus';
+import { isStationStale, minutesSince, sinceText } from './liveStatus';
 
 export function PowerBadge({ station }: { station: ChargingStationFeature }) {
   const fast = station.properties.type === 'fast';
@@ -21,6 +21,9 @@ function LiveDetails({ station, stale, now }: { station: ChargingStationFeature;
   }
   if (stale) {
     return null;
+  }
+  if (isStationStale(live, now)) {
+    return <p className="text-muted">Live-Status veraltet</p>;
   }
   return (
     <>

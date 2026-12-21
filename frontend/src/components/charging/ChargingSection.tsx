@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
-import type { ChargingStations, ChargingType } from '../../api/types';
+import type { ChargingLive, ChargingStations, ChargingType } from '../../api/types';
 import { formatNumber } from '../../lib/format';
-import { isLiveStale, livePointCount } from './liveStatus';
+import { isLiveStale, isStationStale, livePointCount } from './liveStatus';
 import { PowerBadge, StationDetails } from './StationDetails';
 
 const StationMap = lazy(() => import('./StationMap'));
@@ -14,6 +14,11 @@ const FILTERS: { key: Filter; label: string }[] = [
   { key: 'fast', label: 'Schnell' },
 ];
 
+/** Mindestens ein Ladepunkt frei, und der Standort war im letzten halbstündigen Abruf noch dabei */
+function isFreeNow(live: ChargingLive | null, now: Date): boolean {
+  return live !== null && !isStationStale(live, now) && live.available > 0;
+}
+
 export function ChargingSection({ stations, now = new Date() }: { stations: ChargingStations; now?: Date }) {
   const [filter, setFilter] = useState<Filter>('all');
   const [freeOnly, setFreeOnly] = useState(false);
@@ -23,7 +28,7 @@ export function ChargingSection({ stations, now = new Date() }: { stations: Char
   const onlyFree = freeOnly && !stale;
   const visible = stations.features.filter(
     (station) =>
-      (filter === 'all' || station.properties.type === filter) && (!onlyFree || (station.properties.live?.available ?? 0) > 0),
+      (filter === 'all' || station.properties.type === filter) && (!onlyFree || isFreeNow(station.properties.live, now)),
   );
   const coverage = livePointCount(stations);
   const points = visible.reduce((sum, station) => sum + station.properties.chargePoints, 0);
@@ -72,7 +77,7 @@ export function ChargingSection({ stations, now = new Date() }: { stations: Char
       <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="h-96 lg:h-[36rem]">
           <Suspense fallback={<div className="h-full rounded-tile bg-track" role="status">Karte wird geladen …</div>}>
-            <StationMap stations={visible} selected={selected} onSelect={setSelected} stale={stale} />
+            <StationMap stations={visible} selected={selected} onSelect={setSelected} stale={stale} now={now} />
           </Suspense>
         </div>
         <ul className="max-h-[36rem] space-y-2 overflow-y-auto pr-1" aria-label="Liste der Ladestandorte">
