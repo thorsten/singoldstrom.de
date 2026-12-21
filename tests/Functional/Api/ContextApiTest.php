@@ -233,6 +233,19 @@ final class ContextApiTest extends ApiTestCase
         static::assertSame([], $data['series'][2]['points']);
     }
 
+    public function testMetaNamesTheLiveChargingSource(): void
+    {
+        $this->world(withEstimates: false);
+        $data = $this->get('/api/meta');
+
+        $sources = array_column($data['sources'], null, 'key');
+        static::assertSame('MobiData BW', $sources['charging-live']['publisher'] ?? null);
+        static::assertSame(
+            'Datenlizenz Deutschland – Namensnennung 2.0; Eco-Movement, CC BY 4.0; EWE, CC0',
+            $sources['charging-live']['license'],
+        );
+    }
+
     public function testMetaListsTheScenarioAssumptions(): void
     {
         $this->world(withEstimates: false);

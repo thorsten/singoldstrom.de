@@ -84,6 +84,13 @@ final readonly class MetaProvider
                     'license' => 'CC BY 4.0',
                 ],
                 [
+                    'key' => 'charging-live',
+                    'name' => 'Ladesäulen-Status (OCPDB)',
+                    'publisher' => 'MobiData BW',
+                    'url' => 'https://www.mobidata-bw.de/dataset/e-ladesaulen',
+                    'license' => 'Datenlizenz Deutschland – Namensnennung 2.0; Eco-Movement, CC BY 4.0; EWE, CC0',
+                ],
+                [
                     'key' => 'open-meteo',
                     'name' => 'Open-Meteo',
                     'publisher' => 'Open-Meteo.com',
