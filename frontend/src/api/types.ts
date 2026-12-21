@@ -80,8 +80,10 @@ export interface GridForecast {
 
 export interface BuildoutYear {
   year: number;
-  addedKwp: number;
-  cumulativeKwp: number;
+  /** null, wenn der Wert eine einzelne Anlage verraten würde (weniger als drei neue Anlagen) */
+  addedKwp: number | null;
+  /** null, bis seit dem letzten genannten Wert mindestens drei Anlagen dazu- oder weggekommen sind */
+  cumulativeKwp: number | null;
   addedUnits: number;
   cumulativeUnits: number;
   /** null, wenn der Wert einen einzelnen Speicher verraten würde (weniger als drei Speicher) */
@@ -513,7 +515,8 @@ export interface Review {
   bestMonth: ReviewMonth;
   worstMonth: ReviewMonth;
   buildout: {
-    addedKwp: number;
+    /** null, wenn der Wert eine einzelne Anlage verraten würde */
+    addedKwp: number | null;
     addedUnits: number;
     /** null, wenn der Wert einen einzelnen Speicher verraten würde */
     addedStorageKwh: number | null;

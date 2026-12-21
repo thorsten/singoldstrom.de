@@ -31,6 +31,18 @@ describe('BuildoutChart', () => {
     expect(table).not.toHaveTextContent('1.210');
   });
 
+  it('copes with withheld solar capacity: a dash in the table, the last known total in the description', async () => {
+    const last = buildout.years.length - 1;
+    const years = buildout.years.map((year, index) => (index === last ? { ...year, addedKwp: null, cumulativeKwp: null } : year));
+    render(<BuildoutChart years={years} currentYear={2026} />);
+
+    const rows = screen.getByRole('table', { name: 'PV-Ausbau je Jahr' }).querySelectorAll('tbody tr');
+    expect(Array.from(rows).filter((row) => row.textContent.includes('––'))).toHaveLength(1);
+    await userEvent.click(screen.getByRole('button', { name: 'Gesamt' }));
+    const before = buildout.years[last - 1]?.cumulativeKwp ?? 0;
+    expect(screen.getByRole('img', { name: new RegExp(`zuletzt ${(before / 1000).toFixed(1).replace('.', ',')} MWp`) })).toBeInTheDocument();
+  });
+
   it('copes with no data', () => {
     render(<BuildoutChart years={[]} currentYear={2026} />);
     expect(screen.getByRole('img', { name: /Stärkstes Jahr –/ })).toBeInTheDocument();
