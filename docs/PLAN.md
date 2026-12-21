@@ -361,10 +361,10 @@ Grundlage: Art. 20 AFIR (VO (EU) 2023/1804). Betreiber öffentlich zugänglicher
   - Bei all-inkl einen Cronjob anlegen: `https://singoldstrom.de/api/internal/cron/charging?token=<CRON_TOKEN>`, alle 10 Minuten (siehe `docs/DEPLOYMENT.md`)
   - Nach dem Deploy läuft die Migration `Version20261221100000` (`charge_point_live`, `charge_point_status_change`); sie ließ sich in der Sandbox nicht gegen MariaDB ausführen, nur mit dem von Doctrine erzeugten SQL vergleichen
   - Auf `/status` prüfen, dass „Ladesäulen-Status (MobiData BW)“ grün ist
-  - Auf `/ladesaeulen` die Zuordnung prüfen: reev bei KreuterMedeleSchäfer, TotalEnergies bei Müller & Klöck, EWE bei EWE Go; eCarUp und BayWa als eigene Marker
+  - Auf `/ladesaeulen` die Zuordnung prüfen: reev bei KreuterMedeleSchäfer (2 schnelle Punkte am Schnellladestandort, je 2 an den beiden Normalstandorten), TotalEnergies bei Müller & Klöck, EWE bei EWE Go, chargecloud bei Präg; eCarUp, BayWa und Würth als eigene Marker
   - Im Log die Ladepunkte ohne Register-Standort ansehen („Live charge point without register station“)
   - Den Quellenvermerk gegen `https://www.mobidata-bw.de/dataset/e-ladesaulen` lesen
-- [ ] Optional, später: LEW Natur (vaylens), Kaes (Virta), Haas und Bunz (Volkswagen Group Charging) und Präg (chargecloud) über eigene Mobilithek-Abos mit Maschinenzertifikat. Nur wenn MobiData BW diese Angebote bis dahin nicht selbst einbindet; vorher `/ocpdb/api/public/v1/sources` erneut ansehen
+- [ ] Optional, später: LEW Natur (vaylens), Kaes (Virta), Haas und Bunz (Volkswagen Group Charging) über eigene Mobilithek-Abos mit Maschinenzertifikat. Nur wenn MobiData BW diese Angebote bis dahin nicht selbst einbindet; vorher `/ocpdb/api/public/v1/sources` erneut ansehen
 
 ### Phase 11 – Anlagenkarte
 - [x] **Karte der großen Anlagen und Speicher** (eigene Seite `/karte` oder Ebene auf der bestehenden Karte) – umgesetzt am 19.12.2026 als eigene Seite `/karte` mit `GET /api/plants`; Datenlage und Entscheidungen in `docs/DECISIONS.md` (Aggregat für das ganze Stadtgebiet statt je Ortsteil, weil das MaStR keine Ortsteile kennt; nur Einheiten in Betrieb; nur Personenart „Organisation“ ohne Personenbezug; Ausschlussliste `app.plants.excluded_operator_names` für Firmennamen mit Personennamen)

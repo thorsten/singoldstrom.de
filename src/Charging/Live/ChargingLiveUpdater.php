@@ -41,6 +41,8 @@ final readonly class ChargingLiveUpdater
         private float $matchMeters,
         #[Autowire('%app.charging.live_address_match_m%')]
         private float $addressMatchMeters,
+        #[Autowire('%app.charging.live_fast_kw%')]
+        private float $fastKw,
         #[Autowire('%app.charging.live_stale_hours%')]
         private int $staleHours,
         #[Autowire('%app.charging.live_drop_days%')]
@@ -99,6 +101,9 @@ final readonly class ChargingLiveUpdater
         $stations = $this->stations->findAll();
         $existing = $this->points->findAllIndexedByEvseId();
         $unmatched = 0;
+        // Same order in every run: points of one location spread over several register stations the same way
+        usort($points, static fn(LiveChargePoint $a, LiveChargePoint $b): int => strcmp($a->evseId, $b->evseId));
+        $assigned = [];
         foreach ($points as $point) {
             $row = $existing[$point->evseId] ?? null;
             if (null === $row || $row->status !== $point->status) {
@@ -111,9 +116,18 @@ final readonly class ChargingLiveUpdater
                 $this->entityManager->persist($row);
                 $existing[$point->evseId] = $row;
             }
-            $stationId = StationMatcher::match($point, $stations, $this->matchMeters, $this->addressMatchMeters);
+            $stationId = StationMatcher::match(
+                $point,
+                $stations,
+                $this->matchMeters,
+                $this->addressMatchMeters,
+                $this->fastKw,
+                $assigned,
+            );
             $row->record($point, $stationId, $now);
             if (null !== $stationId) {
+                $assigned[$stationId] = ($assigned[$stationId] ?? 0) + 1;
+
                 continue;
             }
             $unmatched++;
