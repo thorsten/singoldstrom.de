@@ -40,6 +40,24 @@ class DailyGenerationRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    /**
+     * Days with a satellite correction whose model energy is known, both ends inclusive.
+     *
+     * @return list<DailyGeneration> ordered by day
+     */
+    public function findComparableBetween(DateTimeImmutable $from, DateTimeImmutable $to): array
+    {
+        /** @var list<DailyGeneration> */
+        return $this
+            ->createQueryBuilder('d')
+            ->where('d.day >= :from AND d.day <= :to AND d.corrected = true AND d.modelEnergyKwh IS NOT NULL')
+            ->setParameter('from', self::date($from), Types::DATE_IMMUTABLE)
+            ->setParameter('to', self::date($to), Types::DATE_IMMUTABLE)
+            ->orderBy('d.day', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
     /** DATE columns have no zone: compare the local calendar date */
     private static function date(DateTimeImmutable $localDay): DateTimeImmutable
     {

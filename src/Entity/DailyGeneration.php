@@ -44,6 +44,10 @@ class DailyGeneration
     #[ORM\Column]
     public private(set) bool $corrected = false;
 
+    /** Energy from the weather model alone, before the satellite correction; null if unknown (see DailyCalculator) */
+    #[ORM\Column(type: Types::FLOAT, nullable: true)]
+    public private(set) ?float $modelEnergyKwh = null;
+
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     public private(set) DateTimeImmutable $updatedAt;
 
@@ -64,6 +68,7 @@ class DailyGeneration
         $this->greenFrom = self::time($figures->greenFrom);
         $this->greenTo = self::time($figures->greenTo);
         $this->corrected = $figures->corrected;
+        $this->modelEnergyKwh = $figures->modelEnergyKwh;
         $this->updatedAt = $updatedAt;
     }
 

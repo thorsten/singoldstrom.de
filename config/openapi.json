@@ -2432,6 +2432,115 @@
           }
         }
       }
+    },
+    "/api/accuracy": {
+      "get": {
+        "summary": "Prognosegüte: Wettermodell gegen Satellitenkorrektur je Tag",
+        "description": "Je Tag die Erzeugung, die sich allein aus dem Wettermodell ergeben hätte (modelKwh), neben dem Wert nach der Korrektur mit Satellitendaten (satelliteKwh). deviation = modelKwh ÷ satelliteKwh − 1, positiv = das Modell lag zu hoch; null, wenn der Satellit keine Erzeugung sah. „Modell“ ist der letzte Wert vor der Korrektur, also die Prognose desselben Tages. Die Zusammenfassung ist nach Ertrag gewichtet: bias = Σ(Modell − Satellit) ÷ Σ Satellit, meanAbsoluteDeviation = Σ|Modell − Satellit| ÷ Σ Satellit. Die letzten zwei Tage fehlen, weil ihre Korrektur noch läuft. Der Satellitenwert ist der Maßstab, keine Messung an den Anlagen. summary ist null, solange kein Tag vergleichbar ist.",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "windowDays": {
+                      "type": "integer",
+                      "description": "So viele Tage reicht die Auswertung höchstens zurück"
+                    },
+                    "days": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "date": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "modelKwh": {
+                            "type": "number"
+                          },
+                          "satelliteKwh": {
+                            "type": "number"
+                          },
+                          "deviation": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "summary": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "from": {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        "to": {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        "days": {
+                          "type": "integer"
+                        },
+                        "modelKwh": {
+                          "type": "number"
+                        },
+                        "satelliteKwh": {
+                          "type": "number"
+                        },
+                        "bias": {
+                          "type": "number"
+                        },
+                        "meanAbsoluteDeviation": {
+                          "type": "number"
+                        },
+                        "overestimatedDays": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "windowDays": 30,
+                  "days": [
+                    {
+                      "date": "2026-12-13",
+                      "modelKwh": 2000.0,
+                      "satelliteKwh": 1000.0,
+                      "deviation": 1.0
+                    },
+                    {
+                      "date": "2026-12-14",
+                      "modelKwh": 2700.0,
+                      "satelliteKwh": 3000.0,
+                      "deviation": -0.1
+                    }
+                  ],
+                  "summary": {
+                    "from": "2026-12-13",
+                    "to": "2026-12-14",
+                    "days": 2,
+                    "modelKwh": 4700.0,
+                    "satelliteKwh": 4000.0,
+                    "bias": 0.175,
+                    "meanAbsoluteDeviation": 0.325,
+                    "overestimatedDays": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

@@ -22,6 +22,13 @@ class GenerationEstimate
     #[ORM\Column]
     public private(set) ?int $id = null;
 
+    /**
+     * What the weather model said before the satellite correction replaced it; null for rows that were never corrected
+     * and for rows the satellite created. Kept for the forecast accuracy on /methodik.
+     */
+    #[ORM\Column(type: Types::FLOAT, nullable: true)]
+    public private(set) ?float $modelKw = null;
+
     public function __construct(
         #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
         public private(set) DateTimeImmutable $timestamp,
@@ -34,6 +41,12 @@ class GenerationEstimate
         #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
         public private(set) DateTimeImmutable $createdAt,
     ) {}
+
+    /** Call before a satellite value replaces a model value; a later correction keeps the first model value */
+    public function keepModel(): void
+    {
+        $this->modelKw ??= $this->estimatedKw;
+    }
 
     public function update(
         float $estimatedKw,

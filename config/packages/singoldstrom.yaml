@@ -153,6 +153,10 @@ parameters:
     app.daily.recompute_days: 2
     # Höchstens so viele Tage je Aufruf von /api/internal/daily/rebuild (Zeitlimit beim Shared Hosting)
     app.daily.max_rebuild_days: 62
+    # Prognosegüte auf /methodik: Wettermodell gegen Satellitenkorrektur je Tag, über so viele Tage zurück. Tage, die
+    # jünger sind als settle_days, fehlen: Ihre Korrektur läuft noch (die Satellitendaten reichen zwei Tage zurück)
+    app.accuracy.window_days: 30
+    app.accuracy.settle_days: 2
     # Rekorde: Meilensteine „erster Tag über X MWh“
     app.records.milestones_mwh: [50, 100, 150]
 

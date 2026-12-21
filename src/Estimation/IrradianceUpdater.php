@@ -211,6 +211,9 @@ final readonly class IrradianceUpdater
                 if (self::SOURCE === $source && self::SOURCE_SATELLITE === $estimate->source) {
                     continue;
                 }
+                if (self::SOURCE_SATELLITE === $source && self::SOURCE === $estimate->source) {
+                    $estimate->keepModel();
+                }
                 $estimate->update($value['kw'], $value['irradiance'], $source, $now);
                 continue;
             }

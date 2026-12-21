@@ -37,6 +37,8 @@ final class MigrationsTest extends TestCase
         yield 'charge point status change' => ['CREATE TABLE charge_point_status_change'];
         yield 'charging usage hour' => ['CREATE TABLE charging_usage_hour'];
         yield 'charge point tariff' => ['CREATE TABLE charge_point_tariff'];
+        yield 'model value of an estimate' => ['ALTER TABLE generation_estimate ADD model_kw'];
+        yield 'model energy of a day' => ['ALTER TABLE daily_generation ADD model_energy_kwh'];
     }
 
     #[DataProvider('statements')]

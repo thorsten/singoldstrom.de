@@ -17,5 +17,7 @@ final readonly class DailyFigures
         public ?int $greenFrom,
         public ?int $greenTo,
         public bool $corrected,
+        /** Energy the weather model alone would have given; null without a correction or without its model values */
+        public ?float $modelEnergyKwh = null,
     ) {}
 }

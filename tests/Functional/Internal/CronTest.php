@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Internal;
 
+use App\Entity\DailyGeneration;
 use App\Entity\GenerationEstimate;
 use App\Entity\GridForecast;
 use App\Entity\GridSignal;
@@ -140,6 +141,11 @@ final class CronTest extends EstimationTestCase
         static::assertSame('open-meteo', $missing->source);
         // The fixture halves the irradiance, so the corrected value is about half the model value
         static::assertEqualsWithDelta($missing->estimatedKw / 2, $correctedKw, $missing->estimatedKw * 0.15);
+        // The model value is kept next to the correction; an uncorrected row has none
+        static::assertNotNull($corrected->modelKw);
+        static::assertGreaterThan($correctedKw * 1.5, $corrected->modelKw);
+        static::assertNull($missing->modelKw);
+        $modelKw = $corrected->modelKw;
 
         // A quarter past: forecast only (no satellite message), and it must not overwrite the correction
         static::mockTime('2026-12-17 11:15:00 UTC');
@@ -152,6 +158,25 @@ final class CronTest extends EstimationTestCase
         static::assertInstanceOf(GenerationEstimate::class, $again);
         static::assertSame('satellite', $again->source);
         static::assertSame($correctedKw, $again->estimatedKw);
+
+        // The next correction replaces a satellite value: the first model value stays
+        static::mockTime('2026-12-17 12:00:00 UTC');
+        $client->request('GET', '/api/internal/cron/irradiance?token=test-cron-token');
+        static::assertResponseIsSuccessful();
+        static::assertStringContainsString('corrected by satellite', (string) self::latestRun()->message);
+        self::em()->clear();
+        $later = $repository->findOneBy(['timestamp' => new DateTimeImmutable('2026-12-17 10:00:00')]);
+        static::assertInstanceOf(GenerationEstimate::class, $later);
+        static::assertSame($modelKw, $later->modelKw);
+
+        // The day carries both sums: the model alone would have given more than the corrected day
+        $day = self::em()
+            ->getRepository(DailyGeneration::class)
+            ->findOneBy(['day' => new DateTimeImmutable('2026-12-17')]);
+        static::assertInstanceOf(DailyGeneration::class, $day);
+        static::assertTrue($day->corrected);
+        static::assertNotNull($day->modelEnergyKwh);
+        static::assertGreaterThan($day->energyKwh, $day->modelEnergyKwh);
     }
 
     public function testSatelliteFailureDoesNotFailTheRun(): void
