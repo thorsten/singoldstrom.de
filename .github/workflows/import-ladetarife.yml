@@ -1,0 +1,56 @@
+name: Import Ladetarife
+
+# Wöchentlich: Ad-hoc-Tarife der Ladepunkte mit Live-Status aus der OCPDB von MobiData BW lesen, an die Produktion senden.
+# Läuft hier und nicht im Cron bei all-inkl: Die Tarif-Zuordnungen haben keinen Filter (rund 17 Seiten), MobiData BW
+# drosselt mit HTTP 429, der Abruf dauert deshalb einige Minuten.
+on:
+  schedule:
+    - cron: '30 3 * * 0' # Sonntag 03:30 UTC, nach dem Ladesäulenregister
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: import-ladetarife
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    env:
+      APP_ENV: prod
+      APP_DEBUG: '0'
+      APP_SECRET: ci-only
+      DATABASE_URL: mysql://ci:ci@127.0.0.1:3306/ci?serverVersion=11.8.2-MariaDB&charset=utf8mb4
+      APP_URL: ${{ vars.APP_URL || 'https://singoldstrom.de' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: intl, mbstring
+          coverage: none
+          tools: composer:v2
+
+      - run: composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+
+      - name: Tarife lesen
+        run: php bin/console app:charging:tariffs:extract --output charging-tariffs.json
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: charging-tariffs
+          path: charging-tariffs.json
+          retention-days: 30
+
+      - name: An die Produktion senden
+        run: |
+          curl --fail-with-body -sS -X POST \
+            -H "Authorization: Bearer ${{ secrets.IMPORT_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            --data-binary @charging-tariffs.json \
+            "${APP_URL}/api/internal/import/charging-tariffs"
