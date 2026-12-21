@@ -1,4 +1,5 @@
 import type { Balcony, Comparison, HeatPump, Hydro, Meta } from '../api/types';
+import { AccuracySection } from '../components/methodology/AccuracySection';
 import { useApi } from '../hooks/useApi';
 import { formatDate, formatDateTime, formatNumber, formatPercent } from '../lib/format';
 import { ProsePage } from './ProsePage';
@@ -50,6 +51,8 @@ export function MethodologyPage() {
           fasst Verluste durch Wechselrichter, Temperatur, Verschmutzung und Verschattung pauschal zusammen.
         </li>
       </ol>
+
+      <AccuracySection />
 
       <h2>Annahmen</h2>
       {meta.status === 'ok' ? (

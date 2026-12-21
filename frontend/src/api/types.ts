@@ -703,3 +703,33 @@ export interface Hydro {
   co2Tonnes: number | null;
   assumptions: HydroAssumptions;
 }
+
+/** Ein Tag der Prognosegüte: Erzeugung laut Wettermodell allein und nach der Satellitenkorrektur */
+export interface AccuracyDay {
+  /** YYYY-MM-DD */
+  date: string;
+  modelKwh: number;
+  satelliteKwh: number;
+  /** modelKwh ÷ satelliteKwh − 1 (positiv = Modell zu hoch); null, wenn der Satellit keine Erzeugung sah */
+  deviation: number | null;
+}
+
+/** GET /api/accuracy: Wettermodell gegen Satellitenkorrektur je Tag; die letzten zwei Tage fehlen (Korrektur läuft noch) */
+export interface Accuracy {
+  /** So viele Tage reicht die Auswertung höchstens zurück */
+  windowDays: number;
+  days: AccuracyDay[];
+  /** Nach Ertrag gewichtet; null, solange kein Tag vergleichbar ist */
+  summary: {
+    from: string;
+    to: string;
+    days: number;
+    modelKwh: number;
+    satelliteKwh: number;
+    /** Σ(Modell − Satellit) ÷ Σ Satellit */
+    bias: number;
+    /** Σ|Modell − Satellit| ÷ Σ Satellit */
+    meanAbsoluteDeviation: number;
+    overestimatedDays: number;
+  } | null;
+}

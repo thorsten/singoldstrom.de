@@ -13,6 +13,8 @@ describe('MethodologyPage', () => {
     expect(screen.getByText(/vergleicht zwei wöchentliche Abzüge des Marktstammdatenregisters/)).toBeInTheDocument();
     expect(list).toHaveTextContent('Performance Ratio: 0,80');
     expect(screen.getByRole('heading', { name: 'Jahresrückblick' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Wie gut trifft das Wettermodell?' })).toBeInTheDocument();
+    expect(await screen.findByTestId('accuracy-summary')).toHaveTextContent('18 % über dem Satellitenwert');
     expect(screen.getByRole('heading', { name: 'Anlagenkarte' })).toBeInTheDocument();
     expect(screen.getByText(/Betreiber, deren Firmenname Namen von Personen enthält/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Wärmepumpen-Wetter' })).toBeInTheDocument();
