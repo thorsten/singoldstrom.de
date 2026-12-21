@@ -908,3 +908,23 @@ kommt ohne Daten. `<` und `&` sind im JSON als `\u003C` und `\u0026` kodiert, da
 Messung (Lighthouse mobil, Testserver mit festen Daten): LCP 1,05 s statt 4,8 s, CLS unverändert 0,01. Die Grenze
 steht wieder für alle Seiten bei 2,5 s. Preis: Die Hülle der Startseite fragt jetzt die Datenbank ab; die Antwortzeit
 auf all-inkl ist nicht gemessen.
+
+## Phase 16: Speicher im Detail und Monatsbericht
+
+### Batteriespeicher im Detail (21.12.2026)
+
+Geprüft am gefilterten Export vom 17.12.2026 (908 Speicher, 2.071 Solaranlagen):
+
+- **Kein Anteil „Anlagen mit Speicher“.** Nur 487 von 908 Speichern tragen im MaStR die Nummer ihrer Solaranlage. Ein
+  Anteil aus dieser Verknüpfung läge deutlich zu niedrig. Die Karte zeigt stattdessen **neue Speicher je 100 neue
+  Solaranlagen** desselben Inbetriebnahmejahrs und nennt den Anteil der verknüpften Speicher im Erklärtext.
+- **Der Wert liegt über 100**, wenn Speicher nachgerüstet werden: 2023 80, 2024 88, 2025 132, 2026 112. Das ist richtig
+  gerechnet und steht so im Erklärtext.
+- **Balkonkraftwerke** zählen bei den Solaranlagen nicht mit; sie kommen selten mit Speicher und würden das Verhältnis
+  seit 2023 stark drücken.
+- **Median statt Mittelwert** für die typische Größe. 2022 ergibt der Mittelwert 263,9 kWh, weil ein Großspeicher den
+  Schnitt zieht; der Median bleibt beim Hausspeicher.
+- **Gruppengröße:** Der Median erscheint erst ab `app.mastr.ticker_min_group` (3) Speichern mit Kapazitätsangabe, wie
+  die Leistung der Balkonkraftwerke. Speicher ohne Kapazität zählen als Speicher, aber nicht in den Median.
+- **Offen:** `GET /api/buildout` nennt `addedStorageKwh` je Jahr ohne diese Grenze. In Jahren mit einem einzigen
+  Speicher (2004, 2013) ist das dessen Kapazität. Das bestand schon vorher und ist hier nicht geändert.
