@@ -8,6 +8,7 @@ enum ImportType: string
 {
     case Mastr = 'mastr';
     case Charging = 'charging';
+    case ChargingLive = 'charging-live';
     case Irradiance = 'irradiance';
     case EvShare = 'ev-share';
     case Weather = 'weather';

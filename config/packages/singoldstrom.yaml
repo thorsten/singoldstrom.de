@@ -197,6 +197,19 @@ parameters:
     app.charging.radius_km: 5.0
     # Seite mit dem Link auf die aktuelle CSV des Ladesäulenregisters (Link wird ausgelesen, nicht fest verdrahtet)
     app.charging.download_page: 'https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/start.html'
+    # Live-Status der Ladepunkte aus der offenen Ladesäulen-Datenbank (OCPDB) von MobiData BW, ohne Konto und Token.
+    # Nur Quellen mit Echtzeitdaten; bnetza_api ist das Ladesäulenregister und hat keinen Status. Siehe docs/DECISIONS.md
+    app.charging.live_url: 'https://api.mobidata-bw.de/ocpdb'
+    app.charging.live_sources: ['datex2_ecomovement', 'datex2_ewe']
+    # Live-Punkt gehört zum Register-Standort, wenn er höchstens so weit entfernt liegt
+    app.charging.live_match_m: 50.0
+    # Ohne Abruf seit so vielen Stunden gilt ein Ladepunkt als „unbekannt“, nach so vielen Tagen wird er gelöscht
+    app.charging.live_stale_hours: 24
+    app.charging.live_drop_days: 30
+    # Statushistorie (für spätere Auswertungen, nicht veröffentlicht)
+    app.charging.live_history_days: 90
+    # Schnellladen über dieser Leistung, wie im Ladesäulenregister
+    app.charging.live_fast_kw: 22.0
 
     # E-Auto-Anteil (KBA, Pkw mit Elektroantrieb je Gemeinde). Erste Gemeinde = Schwabmünchen; die AGS der Nachbarn beim
     # ersten Abruf über das Feld „Gemeinde“ prüfen (app:ev-share:fetch warnt bei Abweichungen); alle vier am 19.12.2026 geprüft
