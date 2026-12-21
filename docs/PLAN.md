@@ -357,7 +357,7 @@ Grundlage: Art. 20 AFIR (VO (EU) 2023/1804). Betreiber öffentlich zugänglicher
   - Datenbankfehler in `ChargingLiveUpdater::store()`/`cleanUp()` werden nicht abgefangen (HTTP 500, kein `ImportRun`); `timeout` begrenzt nur die Wartezeit je Antwort, nicht die Gesamtdauer (`max_duration` setzen)
   - „Live-Status für X von Y Ladepunkten“ kann X > Y zeigen, wenn eine Wallbox im 50-m-Umkreis einem Register-Standort zugeordnet wird
   - `<ul>`/`<p>` im Listen-Button (Muster bestand schon) und leere Adresszeile, wenn die Adresse aus der OCPDB mit einer Ziffer beginnt
-- [ ] Schritte des Betreibers zu Phase 10:
+- [x] Schritte des Betreibers zu Phase 10 (erledigt am 21.12.2026):
   - Bei all-inkl einen Cronjob anlegen: `https://singoldstrom.de/api/internal/cron/charging?token=<CRON_TOKEN>`, alle 10 Minuten (siehe `docs/DEPLOYMENT.md`)
   - Nach dem Deploy läuft die Migration `Version20261221100000` (`charge_point_live`, `charge_point_status_change`); sie ließ sich in der Sandbox nicht gegen MariaDB ausführen, nur mit dem von Doctrine erzeugten SQL vergleichen
   - Auf `/status` prüfen, dass „Ladesäulen-Status (MobiData BW)“ grün ist
