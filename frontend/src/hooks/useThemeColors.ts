@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-export type ThemeColors = Record<'sun' | 'bar' | 'teal' | 'heroMuted' | 'heroLine' | 'heroChart' | 'muted' | 'line' | 'text' | 'surface' | 'normal' | 'mapBiomass' | 'mapThermal' | 'mapWind' | 'heroGermanySolar' | 'heroGermanyLoad', string>;
+export type ThemeColors = Record<'sun' | 'bar' | 'teal' | 'heroMuted' | 'heroLine' | 'heroChart' | 'muted' | 'line' | 'text' | 'surface' | 'normal' | 'mapBiomass' | 'mapThermal' | 'mapWind' | 'heroGermanySolar' | 'heroGermanyLoad' | 'signalGreen' | 'signalYellow', string>;
 
 const VARIABLES: Record<keyof ThemeColors, string> = {
   sun: '--sg-sun',
@@ -19,6 +19,8 @@ const VARIABLES: Record<keyof ThemeColors, string> = {
   mapWind: '--sg-map-wind',
   heroGermanySolar: '--sg-hero-de-solar',
   heroGermanyLoad: '--sg-hero-de-load',
+  signalGreen: '--sg-signal-green',
+  signalYellow: '--sg-signal-yellow',
 };
 
 // Fallback, falls CSS nicht geladen ist (Tests): helle Werte aus DESIGN.md
@@ -39,6 +41,8 @@ const FALLBACK: ThemeColors = {
   mapWind: '#6a4ce2',
   heroGermanySolar: '#f47230',
   heroGermanyLoad: '#38bdf8',
+  signalGreen: '#5e8a1a',
+  signalYellow: '#b07d00',
 };
 
 export function readThemeColors(): ThemeColors {

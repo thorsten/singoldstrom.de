@@ -152,8 +152,9 @@ Typen im Frontend (`frontend/src/api/types.ts`) entsprechend, ohne `any`.
 
 ## 5. Anzeige auf `/ladesaeulen`
 
-- **Marker:** kleiner Farbpunkt am Marker, wenn `live` gesetzt ist: grün (mindestens ein Ladepunkt frei), orange (keiner
-  frei, mindestens einer belegt), grau (sonst). Ohne `live` bleibt der Marker wie heute. Farben aus den Stadtfarben bzw.
+- **Marker:** farbiger Rand des Markers, wenn `live` gesetzt ist: grün (mindestens ein Ladepunkt frei), gelb (keiner
+  frei, mindestens einer belegt), grau (sonst). Ein zweiter Punkt neben dem Leaflet-`CircleMarker` ginge nur mit
+  eigenen Icons; die Füllfarbe bleibt die der Ladeart. Ohne `live` bleibt der Marker wie heute. Farben aus den Stadtfarben bzw.
   Tokens in `docs/DESIGN.md`, in Hell und Dunkel geprüft; die Bedeutung steht nie nur in der Farbe (Text in den Details
   und im Filter).
 - **`StationDetails`:** Liste der Ladepunkte mit Status und Zeit, z. B. „frei seit 14:05“, „belegt seit 2 Std.“,

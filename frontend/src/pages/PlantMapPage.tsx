@@ -43,9 +43,11 @@ function PlantMapContent({ plants, stations }: { plants: Plants; stations: Charg
   const colors = useThemeColors();
   const [active, setActive] = useState<Set<Layer>>(() => new Set(LAYERS.map((layer) => layer.key)));
   const visible = plants.features.filter((plant) => active.has(plant.properties.kind));
-  const visibleStations = active.has('charging') && stations ? stations.features : [];
+  // Nur das Ladesäulenregister: Standorte aus den Live-Daten gehören auf /ladesaeulen
+  const registerStations = stations ? stations.features.filter((station) => station.properties.origin === 'register') : [];
+  const visibleStations = active.has('charging') ? registerStations : [];
   const count = (layer: Layer): number =>
-    layer === 'charging' ? (stations?.features.length ?? 0) : plants.features.filter((plant) => plant.properties.kind === layer).length;
+    layer === 'charging' ? registerStations.length : plants.features.filter((plant) => plant.properties.kind === layer).length;
   const toggle = (layer: Layer): void =>
     setActive((current) => {
       const next = new Set(current);

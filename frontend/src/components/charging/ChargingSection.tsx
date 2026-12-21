@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import type { ChargingStations, ChargingType } from '../../api/types';
 import { formatNumber } from '../../lib/format';
+import { isLiveStale, livePointCount } from './liveStatus';
 import { PowerBadge, StationDetails } from './StationDetails';
 
 const StationMap = lazy(() => import('./StationMap'));
@@ -13,10 +14,18 @@ const FILTERS: { key: Filter; label: string }[] = [
   { key: 'fast', label: 'Schnell' },
 ];
 
-export function ChargingSection({ stations }: { stations: ChargingStations }) {
+export function ChargingSection({ stations, now = new Date() }: { stations: ChargingStations; now?: Date }) {
   const [filter, setFilter] = useState<Filter>('all');
+  const [freeOnly, setFreeOnly] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
-  const visible = stations.features.filter((station) => filter === 'all' || station.properties.type === filter);
+  const stale = isLiveStale(stations.liveSource, now);
+  // Ein veralteter Stand darf nicht filtern
+  const onlyFree = freeOnly && !stale;
+  const visible = stations.features.filter(
+    (station) =>
+      (filter === 'all' || station.properties.type === filter) && (!onlyFree || (station.properties.live?.available ?? 0) > 0),
+  );
+  const coverage = livePointCount(stations);
   const points = visible.reduce((sum, station) => sum + station.properties.chargePoints, 0);
 
   return (
@@ -43,12 +52,27 @@ export function ChargingSection({ stations }: { stations: ChargingStations }) {
             </button>
           ))}
         </div>
+        <button
+          type="button"
+          aria-pressed={onlyFree}
+          disabled={stale}
+          onClick={() => setFreeOnly(!freeOnly)}
+          className={`min-h-11 rounded-full px-4 py-1 text-sm leading-tight font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${onlyFree ? 'bg-btn text-btn-text' : 'bg-track text-muted hover:text-text'}`}
+        >
+          jetzt frei
+        </button>
       </div>
+
+      {stale ? (
+        <p role="status" className="mt-3 rounded-card bg-hint px-4 py-2 text-hint-text">
+          {stations.liveSource.fetchedAt === null ? 'Live-Status derzeit nicht verfügbar' : 'Live-Status veraltet'}
+        </p>
+      ) : null}
 
       <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="h-96 lg:h-[36rem]">
           <Suspense fallback={<div className="h-full rounded-tile bg-track" role="status">Karte wird geladen …</div>}>
-            <StationMap stations={visible} selected={selected} onSelect={setSelected} />
+            <StationMap stations={visible} selected={selected} onSelect={setSelected} stale={stale} />
           </Suspense>
         </div>
         <ul className="max-h-[36rem] space-y-2 overflow-y-auto pr-1" aria-label="Liste der Ladestandorte">
@@ -63,12 +87,19 @@ export function ChargingSection({ stations }: { stations: ChargingStations }) {
                 <span className="mb-1 flex items-start justify-between gap-2">
                   <PowerBadge station={station} />
                 </span>
-                <StationDetails station={station} />
+                <StationDetails station={station} live={{ stale, now }} />
               </button>
             </li>
           ))}
         </ul>
       </div>
+
+      <p className="mt-4 text-sm text-muted">
+        Live-Status für {formatNumber(coverage.live)} von {formatNumber(coverage.total)} Ladepunkten. Quelle: MobiData BW.{' '}
+        <a href="/methodik#ladesaeulen" className="underline">
+          Wie der Live-Status entsteht
+        </a>
+      </p>
     </section>
   );
 }
