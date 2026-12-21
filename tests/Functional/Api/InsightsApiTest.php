@@ -35,6 +35,31 @@ final class InsightsApiTest extends ApiTestCase
         static::assertSame(['untilYear' => 2030, 'kwp' => 0.0, 'units' => 0], $data['outlook']);
     }
 
+    /**
+     * Fixture storage: 9.6 kWh (2019, linked), 15 kWh (2023) and one without capacity (2024); 780.76 kWp operating.
+     */
+    public function testStorageTotalsAndYears(): void
+    {
+        $this->world(withEstimates: false);
+
+        $data = $this->get('/api/storage');
+
+        static::assertResponseHeaderSame('Cache-Control', 'max-age=3600, public');
+        static::assertSame(3, $data['units']);
+        static::assertSame(24.6, $data['capacityKwh']);
+        static::assertSame(18.0, $data['powerKw']);
+        // Two units with a capacity: below the group size of three
+        static::assertNull($data['medianKwh']);
+        static::assertSame(0.03, $data['kwhPerKwp']);
+        static::assertSame(0.3333, $data['linkedShare']);
+        static::assertIsArray($data['years']);
+        static::assertSame(
+            ['year' => 2019, 'added' => 1, 'medianKwh' => null, 'addedPvUnits' => 1, 'perHundredPvUnits' => 100.0],
+            $data['years'][0],
+        );
+        static::assertSame(2026, $data['years'][count($data['years']) - 1]['year']);
+    }
+
     public function testOrientationGroupsOfTheOperatingUnits(): void
     {
         $this->world(withEstimates: false);

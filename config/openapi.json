@@ -2836,6 +2836,116 @@
           }
         }
       }
+    },
+    "/api/storage": {
+      "get": {
+        "summary": "Batteriespeicher im Detail: Größe, Leistung und Zubau im Verhältnis zu neuen Solaranlagen",
+        "description": "Nur Summen und Mediane. units, capacityKwh, powerKw: Speicher in Betrieb. medianKwh: Median der nutzbaren Kapazität der Speicher mit Kapazitätsangabe, erst ab minGroup Speichern, sonst null. kwhPerKwp: Speicherkapazität je kWp Solarleistung in Betrieb. linkedShare: Anteil der Speicher, die das Marktstammdatenregister mit einer Solaranlage verknüpft; die Verknüpfung ist unvollständig, deshalb gibt es keinen Anteil der Anlagen mit Speicher. years: je Inbetriebnahmejahr vom ersten Speicher bis heute; perHundredPvUnits vergleicht neue Speicher mit neuen Solaranlagen desselben Jahres (ohne Balkonkraftwerke) und ist null ohne neue Solaranlage.",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "units": {
+                      "type": "integer"
+                    },
+                    "capacityKwh": {
+                      "type": "number"
+                    },
+                    "powerKw": {
+                      "type": "number"
+                    },
+                    "medianKwh": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "kwhPerKwp": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "linkedShare": {
+                      "type": "number",
+                      "description": "0 bis 1"
+                    },
+                    "minGroup": {
+                      "type": "integer"
+                    },
+                    "currentYear": {
+                      "type": "integer"
+                    },
+                    "years": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "year": {
+                            "type": "integer",
+                            "description": "Inbetriebnahmejahr"
+                          },
+                          "added": {
+                            "type": "integer",
+                            "description": "Neue Speicher"
+                          },
+                          "medianKwh": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "addedPvUnits": {
+                            "type": "integer",
+                            "description": "Neue Solaranlagen ohne Balkonkraftwerke"
+                          },
+                          "perHundredPvUnits": {
+                            "type": [
+                              "number",
+                              "null"
+                            ],
+                            "description": "Neue Speicher je 100 neue Solaranlagen"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "units": 908,
+                  "capacityKwh": 8650.4,
+                  "powerKw": 5120.0,
+                  "medianKwh": 9.5,
+                  "kwhPerKwp": 0.21,
+                  "linkedShare": 0.5363,
+                  "minGroup": 3,
+                  "currentYear": 2026,
+                  "years": [
+                    {
+                      "year": 2025,
+                      "added": 141,
+                      "medianKwh": 10.2,
+                      "addedPvUnits": 190,
+                      "perHundredPvUnits": 74.2
+                    },
+                    {
+                      "year": 2026,
+                      "added": 163,
+                      "medianKwh": 10.8,
+                      "addedPvUnits": 205,
+                      "perHundredPvUnits": 79.5
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
