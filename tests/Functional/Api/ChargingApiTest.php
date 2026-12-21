@@ -15,6 +15,7 @@ use App\Repository\ImportRunRepository;
 use App\Tests\Functional\EstimationTestCase;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
@@ -267,5 +268,32 @@ final class ChargingApiTest extends EstimationTestCase
         static::assertSame('Betreiber laut MobiData BW', $byId['live-L3']['properties']['operator']);
         static::assertSame('Betreiber laut MobiData BW', $byId['live-L4']['properties']['operator']);
         static::assertSame('BayWa Mobility Solutions GmbH', $byId['live-L5']['properties']['operator']);
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function streets(): iterable
+    {
+        yield 'number first' => ['12 Lindenweg', 'Lindenweg'];
+        yield 'number last' => ['Lindenweg 7a', 'Lindenweg'];
+        yield 'number range' => ['Lindenweg 7-9', 'Lindenweg'];
+        yield 'number with comma' => ['Lindenweg, 7', 'Lindenweg'];
+        yield 'only a number' => ['86830', ''];
+        yield 'number inside the name' => ['Straße des 17. Juni 5', 'Straße des 17. Juni'];
+        yield 'no number' => ['Am Römergut', 'Am Römergut'];
+    }
+
+    #[DataProvider('streets')]
+    public function testLiveOnlyStationLosesHouseNumbersOnBothEnds(string $street, string $expected): void
+    {
+        static::mockTime(self::NOW);
+        $client = static::createClient();
+        $client->disableReboot();
+        self::importCharging();
+        self::live('E4', 'L2', 48.185123, 10.770456, ChargePointStatus::Available, null, street: $street);
+
+        $client->request('GET', '/api/charging-stations');
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
+
+        static::assertSame($expected, array_column($data['features'], null, 'id')['live-L2']['properties']['street']);
     }
 }
