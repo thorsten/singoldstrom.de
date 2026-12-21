@@ -546,3 +546,82 @@ Gedankenspiel ein; das entspricht rund 3.923 t vermiedenem CO₂ im Jahr.
 
 Der Lauf war ohne Docker auf SQLite mit synthetischer Einstrahlung und synthetischen Deutschland-Werten; Solaranteil
 und Prognoselinien in den Bildschirmfotos sind deshalb keine echten Werte.
+
+## Ladesäulen live: Abgleich der Betreiber mit der Mobilithek (20.12.2026)
+
+Phase 10, Schritt 1. Für jeden Betreiber aus dem Ladesäulenregister (Auszug vom 17.12.2026: 12 Betreiber, 35 Stationen,
+54 Ladepunkte, davon 10 Schnellladepunkte) hat der Betreiber der Seite in der Mobilithek nach AFIR-Angeboten gesucht.
+Die meisten Betreiber liefern nicht unter eigenem Namen, sondern über ihren Backend-Anbieter.
+
+| Betreiber | Ladepunkte (schnell) | stat-Angebot | dyn-Angebot | Bündler | Lizenz | Abo |
+|---|---|---|---|---|---|---|
+| LEW Natur GmbH | 18 (4) | `AFIR-recharging-stat-vaylens GmbH` | `AFIR-recharging-dyn-vaylens GmbH` | vaylens GmbH | CC0 | offen |
+| Georg Jos. Kaes GmbH | 10 | `Virta-AFIR-recharging-static` | `Virta-AFIR-recharging-dynamic` | Virta International GmbH | CC0 | offen |
+| KreuterMedeleSchäfer GmbH & Co. KG | 6 (2) | nicht gefunden | nicht gefunden | reev | – | – |
+| Torro GbR | 4 | unbekannt | unbekannt | unbekannt | – | – |
+| Georg Haas GmbH & Co KG Automobile | 3 | `AFIR-recharging-stat-VolkswagenGroupCharging` | `AFIR-recharging-dyn-VolkswagenGroupCharging` | Volkswagen Group Charging | CC0 | offen |
+| Autohaus Bunz e.K. | 3 | `AFIR-recharging-stat-VolkswagenGroupCharging` | `AFIR-recharging-dyn-VolkswagenGroupCharging` | Volkswagen Group Charging | CC0 | offen |
+| HomE of Mobility GmbH | 2 | unbekannt | unbekannt | unbekannt | – | – |
+| EWE Go GmbH | 2 (2) | `AFIR-recharging- stat-CPO EWE` | `AFIR-recharging- dyn-CPO EWE` | keiner (Anbieter: EWE) | CC0 | offen |
+| Müller & Klöck GmbH | 2 | nicht gefunden | nicht gefunden | TotalEnergies | – | – |
+| Präg Energiedienstleistungen GmbH & Co. KG | 2 (2) | `AFIR-recharging-stat-chargecloud-json` | `AFIR-recharging-dyn-chargecloud-json` | chargecloud GmbH | CC0 | offen |
+| EDEKA Südbayern Handels Stiftung & Co KG | 1 | unbekannt | unbekannt | unbekannt | – | – |
+| MOTOKULT – Einzelfirma | 1 | unbekannt | unbekannt | unbekannt | – | – |
+
+Ergebnis:
+
+- Mit Angebot: 6 Betreiber, 38 von 54 Ladepunkten (70 %), 8 von 10 Schnellladepunkten. Ohne Angebot bleiben
+  KreuterMedeleSchäfer (2 Schnellladepunkte), Torro, HomE of Mobility, Müller & Klöck, EDEKA und MOTOKULT, zusammen
+  16 Ladepunkte; sie bekommen „kein Live-Status“
+- Fünf Angebote mit je einer statischen und einer dynamischen Publikation, also zehn Abos. Alle gefundenen Angebote
+  stehen unter CC0; die Nutzungsbedingungen der Mobilithek selbst sind noch zu prüfen
+- Die Angebote der Bündler decken ganz Deutschland ab. Der Import muss die Ladepunkte in Schwabmünchen herausfiltern
+  (EVSE-ID bzw. Koordinaten) und mit Datenmengen rechnen, die weit über die 54 Ladepunkte hinausgehen; das ist bei der
+  Wahl zwischen all-inkl-Cron und externem Worker (Schritt 3) zu berücksichtigen
+- Ob Haas und Bunz wirklich im Angebot von Volkswagen Group Charging stecken und LEW Natur im Angebot von vaylens, zeigt
+  sich erst an den Daten, über die EVSE-IDs
+- Das Angebot von chargecloud heißt `…-json`; ob es DATEX II liefert oder ein eigenes JSON-Format, ist vor dem Bau des
+  Parsers zu klären
+
+## Ladesäulen live: MobiData BW statt eigener Mobilithek-Abos (20.12.2026)
+
+Eigene Mobilithek-Abos hätten zehn Abos, Freigaben durch die Bündler, ein Maschinenzertifikat und bis zu fünf Parser
+bedeutet, dazu bundesweite Datenmengen für 38 Ladepunkte. Die offene Ladesäulen-Datenbank OCPDB von MobiData BW
+(`https://api.mobidata-bw.de/ocpdb`) bindet AFIR-Angebote aus der Mobilithek bereits ein und gibt sie ohne Konto,
+Zertifikat und Abo heraus, für ganz Deutschland (110.684 Standorte am 20.12.2026).
+
+Abfrage vom 20.12.2026 für `postal_code=86830` (25 Standorte):
+
+| Quelle | Betreiber laut OCPDB | Ladepunkte | EVSE-IDs | im Register als |
+|---|---|---|---|---|
+| `datex2_ewe` | DE*EWE | 2 (schnell) | `DE*EWE*E012853S01*01/02` | EWE Go GmbH |
+| `datex2_ecomovement` | reev GmbH | 6 | `DE*ONE*…` | vermutlich KreuterMedeleSchäfer (Bündler reev) |
+| `datex2_ecomovement` | TotalEnergies | 2 | `DE*DES*E1004602*1/2` | vermutlich Müller & Klöck (Bündler TotalEnergies) |
+| `datex2_ecomovement` | eCarUp AG | 7 (3 Standorte) | `CH*ECU…` | nicht im Auszug vom 17.12.2026 |
+| `datex2_ecomovement` | BayWa Mobility Solutions GmbH | 4 | `DE*122*…` | nicht im Auszug vom 17.12.2026 |
+
+Alle übrigen Standorte kommen aus `bnetza_api` (Ladesäulenregister, Status `STATIC`), darunter LEW Natur, Kaes, Haas,
+Bunz, Präg, EDEKA, Torro, HomE of Mobility und MOTOKULT.
+
+Quellen laut `/ocpdb/api/public/v1/sources`:
+
+| Quelle | Lizenz | Namensnennung | Echtzeit zuletzt aktualisiert |
+|---|---|---|---|
+| `datex2_ecomovement` | CC BY 4.0 | Eco-Movement | 20.12.2026, 19:59 UTC |
+| `datex2_ewe` | CC0 | EWE | 20.12.2026, 19:58 UTC |
+| `bnetza_api` | CC BY 4.0 | Bundesnetzagentur | keine Echtzeit |
+
+Entscheidung:
+
+- MobiData BW ist die Quelle für den Live-Status. Ein offener Abruf, gefiltert auf Schwabmünchen, alle 5–15 Minuten;
+  das schafft ein all-inkl-Cron ohne Client-Zertifikat
+- Live-Status damit für 21 Ladepunkte, darunter die Schnellladepunkte von EWE und reev. LEW Natur (18 Ladepunkte, davon
+  4 schnell) und Kaes (10) bleiben vorerst ohne Live-Status, ebenso Haas, Bunz und Präg
+- `last_updated` je Ladepunkt ist der Zeitpunkt der letzten Statusänderung: Die Quellen meldeten am 20.12.2026 kurz
+  vor 20 Uhr UTC einen Echtzeit-Abgleich, während viele Ladepunkte seit dem 18.12.2026 unverändert `AVAILABLE` waren
+- Eigene Mobilithek-Abos für vaylens, Virta, Volkswagen Group Charging und chargecloud bleiben eine Option für später
+- Die von MobiData BW empfohlenen OCPI-3.0-Endpunkte gehen ohne Token (`/ocpdb/api/ocpi/3.0/evses`: HTTP 200 am
+  21.12.2026)
+- Die OCPI-3.0-Endpunkte filtern nach Umkreis (`lat`, `lon`, `radius` in Metern) und `postal_code`: ohne Filter
+  110.707 Standorte, mit `postal_code=86830` 25, im Umkreis von 5 km 33 (21.12.2026)
+- Offen vor dem Bau: was die „OCPDB Abfragestrategien“ zum Intervall sagen, und die Nutzungsbedingungen von MobiData BW
