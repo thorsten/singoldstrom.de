@@ -159,6 +159,21 @@ final class ChargingUsageAggregatorTest extends EstimationTestCase
         static::assertSame('2026-12-20', self::service(ChargingUsageHourRepository::class)->latestDay());
     }
 
+    public function testDaysWithoutDataDoNotStopTheCatchUp(): void
+    {
+        static::bootKernel();
+        self::point('A1', '900001');
+        self::change('A1', ChargePointStatus::Available, '2026-12-01 10:00:00');
+        // Unknown for more than 14 days: these days produce no rows
+        self::change('A1', ChargePointStatus::Unknown, '2026-12-02 10:00:00');
+        self::change('A1', ChargePointStatus::Available, '2026-12-20 10:00:00');
+
+        // 1., 2. and 20.–24.12. carry data
+        static::assertSame(7, self::aggregate('2026-12-25 00:10:00'));
+        static::assertSame('2026-12-24', self::service(ChargingUsageHourRepository::class)->latestDay());
+        static::assertSame(0, self::aggregate('2026-12-25 00:20:00'));
+    }
+
     public function testPointThatMovesToAnotherStationCountsThereFromThenOn(): void
     {
         static::bootKernel();

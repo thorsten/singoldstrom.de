@@ -21,7 +21,7 @@ use Doctrine\ORM\EntityManagerInterface;
  */
 final readonly class ChargingUsageAggregator
 {
-    /** A longer gap is caught up over several runs, so one cron call stays short */
+    /** A longer gap is caught up over several runs, so one cron call stays short. Days without data do not count. */
     private const int MAX_DAYS = 14;
 
     public function __construct(
@@ -33,7 +33,7 @@ final readonly class ChargingUsageAggregator
     ) {}
 
     /**
-     * @return int finished local days condensed in this run, from the day after the last condensed one
+     * @return int finished local days with data condensed in this run, from the day after the last condensed one
      */
     public function aggregatePending(DateTimeImmutable $now): int
     {
@@ -59,9 +59,10 @@ final readonly class ChargingUsageAggregator
         );
 
         $days = 0;
+        // Progress is the newest stored day. A day without data stores nothing, so it must not use up the limit:
+        // 14 empty days in a row would otherwise be condensed again in every run and never be passed.
         for ($day = $first; $day < $today && $days < self::MAX_DAYS; $day = $day->modify('+1 day')) {
-            $this->aggregateDay($day, $history, $stations, $zone);
-            $days++;
+            $days += $this->aggregateDay($day, $history, $stations, $zone) ? 1 : 0;
         }
 
         return $days;
@@ -82,8 +83,10 @@ final readonly class ChargingUsageAggregator
     /**
      * @param array<string, list<array{status: ChargePointStatus, at: DateTimeImmutable}>> $history
      * @param array<string, string> $stations register station by EVSE id
+     *
+     * @return bool whether the day has data
      */
-    private function aggregateDay(DateTimeImmutable $day, array $history, array $stations, DateTimeZone $zone): void
+    private function aggregateDay(DateTimeImmutable $day, array $history, array $stations, DateTimeZone $zone): bool
     {
         $utc = new DateTimeZone('UTC');
         $sums = [];
@@ -106,6 +109,9 @@ final readonly class ChargingUsageAggregator
             }
         }
 
+        if ([] === $sums) {
+            return false;
+        }
         $date = new DateTimeImmutable($day->format('Y-m-d'));
         $this->usage->deleteDay($date);
         foreach ($sums as $sum) {
@@ -121,5 +127,7 @@ final readonly class ChargingUsageAggregator
             );
         }
         $this->entityManager->flush();
+
+        return true;
     }
 }
