@@ -379,7 +379,7 @@ export function MethodologyPage() {
       <p>
         Ob ein Ladepunkt frei, belegt oder außer Betrieb ist, kommt aus der offenen Ladesäulen-Datenbank von MobiData BW. Der Server
         fragt sie alle 10 Minuten für den Umkreis von 5 km ab. Live-Daten gibt es nur, wo der Betreiber sie liefert: derzeit über
-        Eco-Movement (u. a. reev, TotalEnergies, eCarUp, BayWa) und EWE. Für andere Betreiber, etwa LEW Natur oder Georg Jos. Kaes,
+        Eco-Movement (u. a. reev, TotalEnergies, eCarUp, BayWa), EWE und chargecloud (Präg). Für andere Betreiber, etwa LEW Natur oder Georg Jos. Kaes,
         steht „kein Live-Status“.
       </p>
       <p>

@@ -200,7 +200,7 @@ parameters:
     # Live-Status der Ladepunkte aus der offenen Ladesäulen-Datenbank (OCPDB) von MobiData BW, ohne Konto und Token.
     # Nur Quellen mit Echtzeitdaten; bnetza_api ist das Ladesäulenregister und hat keinen Status. Siehe docs/DECISIONS.md
     app.charging.live_url: 'https://api.mobidata-bw.de/ocpdb'
-    app.charging.live_sources: ['datex2_ecomovement', 'datex2_ewe']
+    app.charging.live_sources: ['datex2_ecomovement', 'datex2_ewe', 'datex2_chargecloud']
     # Live-Punkt gehört zum Register-Standort, wenn er höchstens so weit entfernt liegt
     app.charging.live_match_m: 50.0
     # … oder bis zu so weit, wenn die Adresse gleich ist (Müller & Klöck: Register und Live-Daten 54 m auseinander)

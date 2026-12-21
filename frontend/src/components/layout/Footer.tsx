@@ -111,7 +111,7 @@ export function Footer({ dataStatus, extraSources }: FooterProps) {
               <a className={LINK} href="https://www.govdata.de/dl-de/by-2-0">
                 dl-de/by-2-0
               </a>
-              ; Eco-Movement, CC BY 4.0; EWE, CC0; Daten verändert (auf den Umkreis gefiltert)
+              ; Eco-Movement, CC BY 4.0; EWE, CC0; chargecloud, CC0; Daten verändert (auf den Umkreis gefiltert)
             </li>
             <li>
               <Label>Einstrahlung und Temperatur:</Label>{' '}

@@ -644,3 +644,12 @@ Entscheidung:
   Klöck, Siemensstr. 25, liegt in den Live-Daten 54 m neben dem Register-Standort. Einen größeren Umkreis ohne
   Adressvergleich haben wir verworfen, weil dann Live-Standorte ohne Register-Eintrag (eCarUp, BayWa) an benachbarte
   Register-Standorte geraten könnten
+- Quelle `datex2_chargecloud` dazu (21.12.2026): Der Abgleich vom 20.12.2026 lief über `postal_code=86830` und hat
+  Präg in Langerringen (86853) deshalb nur aus dem Register gesehen. Im Umkreis von 5 km liefert die OCPDB den Standort
+  „Präg Strom & Gas“, Am Römergut 2, aus `datex2_chargecloud` mit neun Ladepunkten (`DE*PSG*E00134…E00138`), auf
+  denselben Koordinaten wie der Register-Standort von Präg Energiedienstleistungen. Lizenz der Quelle laut
+  `/ocpdb/api/public/v1/sources`: CC0, keine Namensnennung verlangt. Das Register führt dort nur die zwei
+  Schnellladepunkte; die sieben 22-kW-Punkte hängen am selben Standort. Ihr `last_updated` steht auf dem 18.08.2026,
+  also seit vier Monaten keine Statusänderung: beobachten, ob die Quelle diese Punkte wirklich aktualisiert
+- Die OCPDB bindet vaylens, Virta und Volkswagen Group Charging weiterhin nicht ein (Quellenliste vom 21.12.2026);
+  LEW Natur, Kaes, Haas und Bunz bleiben ohne Live-Status
