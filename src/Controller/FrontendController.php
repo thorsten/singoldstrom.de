@@ -8,9 +8,11 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\RouterInterface;
 
 /**
  * Renders the Twig shell for the React app. Routing inside the page is done by React.
+ * Also lists the pages for search engines (/sitemap.xml).
  */
 final class FrontendController extends AbstractController
 {
@@ -114,16 +116,49 @@ final class FrontendController extends AbstractController
     public function page(Request $request): Response
     {
         $name = (string) $request->attributes->get('_route');
-        $page = self::PAGES['review-year' === $name ? 'review' : $name] ?? self::PAGES['home'];
+        $key = 'review-year' === $name ? 'review' : $name;
+        $page = self::PAGES[$key] ?? self::PAGES['home'];
+        $bare = in_array($name, self::BARE, true);
 
         $response = $this->render('app.html.twig', [
             'title' => $page['title'],
             'description' => $page['description'],
             'canonical' => $request->getSchemeAndHttpHost() . $request->getPathInfo(),
-            'bare' => in_array($name, self::BARE, true),
+            'bare' => $bare,
+            // Preview image for links: one per page in public/og (rendered from frontend/og/pages.json), the general
+            // one for the start page and the bare views
+            'og_image' =>
+                $request->getSchemeAndHttpHost()
+                    . ($bare || 'home' === $key ? '/og-image.png' : '/og/' . $key . '.png'),
         ]);
         $response->setPublic();
         $response->setMaxAge(300);
+
+        return $response;
+    }
+
+    /**
+     * Every page of the shell that may be indexed: no bare views, no routes with placeholders.
+     */
+    #[Route('/sitemap.xml', name: 'sitemap', methods: ['GET'])]
+    public function sitemap(Request $request, RouterInterface $router): Response
+    {
+        $paths = [];
+        foreach ($router->getRouteCollection() as $name => $route) {
+            $isPage = $route->getDefault('_controller') === self::class . '::page';
+            if (!$isPage || in_array($name, self::BARE, true) || str_contains($route->getPath(), '{')) {
+                continue;
+            }
+            $paths[] = $route->getPath();
+        }
+
+        $response = $this->render('sitemap.xml.twig', [
+            'base' => $request->getSchemeAndHttpHost(),
+            'paths' => $paths,
+        ]);
+        $response->headers->set('Content-Type', 'application/xml; charset=UTF-8');
+        $response->setPublic();
+        $response->setMaxAge(86_400);
 
         return $response;
     }

@@ -46,6 +46,12 @@ final class FrontendControllerTest extends WebTestCase
         // Inline script sets the theme before first paint
         static::assertStringContainsString('singoldstrom-theme', (string) $client->getResponse()->getContent());
         static::assertStringContainsString('public', (string) $client->getResponse()->headers->get('Cache-Control'));
+        // The preview image of the page exists
+        $image = (string) parse_url(
+            (string) $crawler->filter('meta[property="og:image"]')->attr('content'),
+            PHP_URL_PATH,
+        );
+        static::assertFileExists(__DIR__ . '/../../public' . $image);
     }
 
     /**
@@ -93,8 +99,12 @@ final class FrontendControllerTest extends WebTestCase
         $crawler = $client->request('GET', '/ueber');
 
         static::assertSame(
-            'http://localhost/og-image.png',
+            'http://localhost/og/about.png',
             $crawler->filter('meta[property="og:image"]')->attr('content'),
+        );
+        static::assertSame(
+            'Über das Projekt – Singoldstrom',
+            $crawler->filter('meta[property="og:image:alt"]')->attr('content'),
         );
         static::assertSame('http://localhost/ueber', $crawler->filter('meta[property="og:url"]')->attr('content'));
         static::assertSame(
@@ -105,6 +115,76 @@ final class FrontendControllerTest extends WebTestCase
         static::assertCount(1, $crawler->filter('link[rel="icon"][href="/favicon.svg"]'));
         static::assertFileExists(__DIR__ . '/../../public/og-image.png');
         static::assertFileExists(__DIR__ . '/../../public/apple-touch-icon.png');
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function generalImagePages(): iterable
+    {
+        yield 'home' => ['/', '/og-image.png'];
+        yield 'widget' => ['/widget', '/og-image.png'];
+        yield 'review year' => ['/rueckblick/2025', '/og/review.png'];
+    }
+
+    #[DataProvider('generalImagePages')]
+    public function testPreviewImageOfSpecialPages(string $path, string $image): void
+    {
+        $client = static::createClient();
+        $crawler = $client->request('GET', $path);
+
+        static::assertSame('http://localhost' . $image, $crawler->filter('meta[property="og:image"]')->attr('content'));
+    }
+
+    public function testPreviewImagesMatchTheirTemplateTexts(): void
+    {
+        /** @var array<string, array{title: string, text: string}> $texts */
+        $texts = json_decode(
+            (string) file_get_contents(__DIR__ . '/../../frontend/og/pages.json'),
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        );
+        $files = glob(__DIR__ . '/../../public/og/*.png');
+        static::assertIsArray($files);
+        $images = array_map(static fn(string $file): string => basename($file, '.png'), $files);
+        $names = array_keys($texts);
+        sort($names);
+        sort($images);
+
+        static::assertSame($names, $images);
+    }
+
+    public function testSitemapListsTheIndexablePages(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/sitemap.xml');
+        $xml = (string) $client->getResponse()->getContent();
+
+        self::assertResponseIsSuccessful();
+        static::assertResponseHeaderSame('Content-Type', 'application/xml; charset=UTF-8');
+        static::assertStringContainsString('public', (string) $client->getResponse()->headers->get('Cache-Control'));
+        $document = simplexml_load_string($xml);
+        static::assertNotFalse($document);
+        $locations = [];
+        foreach ($document->url as $url) {
+            $locations[] = (string) $url->loc;
+        }
+        static::assertContains('http://localhost/', $locations);
+        static::assertContains('http://localhost/methodik', $locations);
+        static::assertContains('http://localhost/rueckblick', $locations);
+        static::assertCount(16, $locations);
+        static::assertNotContains('http://localhost/widget', $locations);
+        static::assertNotContains('http://localhost/kiosk', $locations);
+        static::assertStringNotContainsString('{', $xml);
+        static::assertStringNotContainsString('/api', $xml);
+    }
+
+    public function testRobotsFileNamesTheSitemap(): void
+    {
+        $robots = (string) file_get_contents(__DIR__ . '/../../public/robots.txt');
+
+        static::assertStringContainsString('Sitemap: https://singoldstrom.de/sitemap.xml', $robots);
+        static::assertStringContainsString('Disallow: /api/internal/', $robots);
     }
 
     public function testDoesNotLoadExternalResources(): void
