@@ -2541,6 +2541,301 @@
           }
         }
       }
+    },
+    "/api/eeg-expiry": {
+      "get": {
+        "summary": "Ende der EEG-Förderung: Solarleistung je letztem Förderjahr",
+        "description": "Die EEG-Förderung läuft im Jahr der Inbetriebnahme plus fundingYears Kalenderjahre und endet am 31.12. des Jahres year. Anlagen von vor dem EEG zählen ab startYear. Gerechnet allein aus dem Inbetriebnahmedatum im Marktstammdatenregister; ob eine Anlage tatsächlich gefördert wird, ist nicht bekannt. Nur Anlagen in Betrieb, ohne Balkonkraftwerke, nur als Summe je Jahr. expired: Förderung vor dem laufenden Jahr beendet. outlook: Förderung endet im laufenden Jahr bis einschließlich untilYear.",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "fundingYears": {
+                      "type": "integer"
+                    },
+                    "startYear": {
+                      "type": "integer"
+                    },
+                    "currentYear": {
+                      "type": "integer"
+                    },
+                    "totalKwp": {
+                      "type": "number"
+                    },
+                    "totalUnits": {
+                      "type": "integer"
+                    },
+                    "years": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "year": {
+                            "type": "integer",
+                            "description": "Letztes Förderjahr"
+                          },
+                          "kwp": {
+                            "type": "number"
+                          },
+                          "units": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    },
+                    "expired": {
+                      "type": "object",
+                      "properties": {
+                        "kwp": {
+                          "type": "number"
+                        },
+                        "units": {
+                          "type": "integer"
+                        }
+                      }
+                    },
+                    "outlook": {
+                      "type": "object",
+                      "properties": {
+                        "untilYear": {
+                          "type": "integer"
+                        },
+                        "kwp": {
+                          "type": "number"
+                        },
+                        "units": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "fundingYears": 20,
+                  "startYear": 2000,
+                  "currentYear": 2026,
+                  "totalKwp": 154.5,
+                  "totalUnits": 7,
+                  "years": [
+                    {
+                      "year": 2025,
+                      "kwp": 5.0,
+                      "units": 1
+                    },
+                    {
+                      "year": 2026,
+                      "kwp": 14.5,
+                      "units": 2
+                    }
+                  ],
+                  "expired": {
+                    "kwp": 10.0,
+                    "units": 3
+                  },
+                  "outlook": {
+                    "untilYear": 2030,
+                    "kwp": 44.5,
+                    "units": 3
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orientation": {
+      "get": {
+        "summary": "Ausrichtung der Solaranlagen und ihre Wirkung auf die Tageskurve",
+        "description": "groups: installierte Leistung der Anlagen in Betrieb nach Hauptausrichtung laut Marktstammdatenregister. south = Süd; southEastWest = Südost und Südwest; eastWest = Ost-West, Ost und West; other = Nord, Nordost, Nordwest und nachgeführt; unknown = ohne Angabe (in der Schätzung als Süd gerechnet). profile: Tageskurve an einem wolkenlosen Vergleichstag aus einem einfachen Klarhimmel-Modell, einmal für die tatsächliche Mischung der Modulflächen (fleet) und einmal für dieselbe Leistung rein nach Süden mit southTilt Grad Neigung (south). Alle Werte sind auf die Spitze der Südausrichtung bezogen (= 1), es zählt nur die Form. energyRatio = Tagesertrag der Mischung ÷ Tagesertrag der Südausrichtung. profile ist null vor dem ersten Import.",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "totalKwp": {
+                      "type": "number"
+                    },
+                    "groups": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "enum": [
+                              "south",
+                              "southEastWest",
+                              "eastWest",
+                              "other",
+                              "unknown"
+                            ]
+                          },
+                          "kwp": {
+                            "type": "number"
+                          },
+                          "units": {
+                            "type": "integer"
+                          },
+                          "share": {
+                            "type": "number",
+                            "description": "Anteil an der Leistung (0–1)"
+                          }
+                        }
+                      }
+                    },
+                    "profile": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "date": {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        "southTilt": {
+                          "type": "integer"
+                        },
+                        "points": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "time": {
+                                "type": "string",
+                                "description": "Ortszeit HH:MM, Ende der Viertelstunde"
+                              },
+                              "fleet": {
+                                "type": "number"
+                              },
+                              "south": {
+                                "type": "number"
+                              }
+                            }
+                          }
+                        },
+                        "fleet": {
+                          "type": "object",
+                          "properties": {
+                            "peak": {
+                              "type": "number",
+                              "description": "Höchster Wert der Kurve; 1 = Spitze der Südausrichtung"
+                            },
+                            "peakTime": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "description": "Ortszeit HH:MM"
+                            },
+                            "halfPeakHours": {
+                              "type": "number",
+                              "description": "Stunden mit mindestens der Hälfte der eigenen Spitze"
+                            }
+                          }
+                        },
+                        "south": {
+                          "type": "object",
+                          "properties": {
+                            "peak": {
+                              "type": "number",
+                              "description": "Höchster Wert der Kurve; 1 = Spitze der Südausrichtung"
+                            },
+                            "peakTime": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "description": "Ortszeit HH:MM"
+                            },
+                            "halfPeakHours": {
+                              "type": "number",
+                              "description": "Stunden mit mindestens der Hälfte der eigenen Spitze"
+                            }
+                          }
+                        },
+                        "energyRatio": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "totalKwp": 780.8,
+                  "groups": [
+                    {
+                      "key": "south",
+                      "kwp": 759.4,
+                      "units": 2,
+                      "share": 0.9726
+                    },
+                    {
+                      "key": "southEastWest",
+                      "kwp": 0.8,
+                      "units": 1,
+                      "share": 0.001
+                    },
+                    {
+                      "key": "eastWest",
+                      "kwp": 20.6,
+                      "units": 2,
+                      "share": 0.0264
+                    },
+                    {
+                      "key": "other",
+                      "kwp": 0.0,
+                      "units": 0,
+                      "share": 0.0
+                    },
+                    {
+                      "key": "unknown",
+                      "kwp": 0.0,
+                      "units": 0,
+                      "share": 0.0
+                    }
+                  ],
+                  "profile": {
+                    "date": "2026-06-21",
+                    "southTilt": 30,
+                    "points": [
+                      {
+                        "time": "13:15",
+                        "fleet": 0.9,
+                        "south": 1.0
+                      },
+                      {
+                        "time": "13:30",
+                        "fleet": 0.9,
+                        "south": 0.9995
+                      }
+                    ],
+                    "fleet": {
+                      "peak": 0.9,
+                      "peakTime": "13:15",
+                      "halfPeakHours": 9.5
+                    },
+                    "south": {
+                      "peak": 1.0,
+                      "peakTime": "13:15",
+                      "halfPeakHours": 8.25
+                    },
+                    "energyRatio": 0.97
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

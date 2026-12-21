@@ -7,6 +7,7 @@ namespace App\DataFixtures;
 use App\Entity\GenerationEstimate;
 use App\Entity\ImportRun;
 use App\Enum\ImportType;
+use App\Estimation\ClearSkyIrradiance;
 use App\Estimation\GenerationEstimator;
 use App\Import\ChargingImporter;
 use App\Import\MastrImporter;

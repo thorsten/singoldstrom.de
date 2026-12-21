@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Controller\Api;
 
 use App\Api\AccuracyProvider;
+use App\Api\EegExpiryProvider;
+use App\Api\OrientationProvider;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Attribute\Cache;
 use Symfony\Component\Routing\Attribute\Route;
@@ -16,6 +18,8 @@ final readonly class InsightsController
 {
     public function __construct(
         private AccuracyProvider $accuracy,
+        private EegExpiryProvider $eegExpiry,
+        private OrientationProvider $orientation,
     ) {}
 
     /**
@@ -34,5 +38,19 @@ final readonly class InsightsController
     public function accuracy(): JsonResponse
     {
         return self::json($this->accuracy->accuracy());
+    }
+
+    #[Route('/api/eeg-expiry', name: 'api_eeg_expiry', methods: ['GET'])]
+    #[Cache(maxage: 3600, public: true)]
+    public function eegExpiry(): JsonResponse
+    {
+        return self::json($this->eegExpiry->expiry());
+    }
+
+    #[Route('/api/orientation', name: 'api_orientation', methods: ['GET'])]
+    #[Cache(maxage: 3600, public: true)]
+    public function orientation(): JsonResponse
+    {
+        return self::json($this->orientation->orientation());
     }
 }

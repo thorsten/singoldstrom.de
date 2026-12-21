@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { Accuracy, Comparison, GridForecast, SolarShare, CityMix, Hydro, Now, OpenApiDocument, GridFrequency, GridMix, GridPrices, Balcony, PlantFeature, Plants, HeatPump, Review, ReviewYears, BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, ChargingUsage, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, StatusResponse, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
+import type { Accuracy, EegExpiry, OrientationData, Comparison, GridForecast, SolarShare, CityMix, Hydro, Now, OpenApiDocument, GridFrequency, GridMix, GridPrices, Balcony, PlantFeature, Plants, HeatPump, Review, ReviewYears, BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, ChargingUsage, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, StatusResponse, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
 
 const quarter = (day: string, index: number): string => {
   const minutes = index * 15;
@@ -686,7 +686,57 @@ export const accuracy: Accuracy = {
   summary: { from: '2026-12-13', to: '2026-12-15', days: 3, modelKwh: 4700, satelliteKwh: 4000, bias: 0.175, meanAbsoluteDeviation: 0.325, overestimatedDays: 1 },
 };
 
+export const eegExpiry: EegExpiry = {
+  fundingYears: 20,
+  startYear: 2000,
+  currentYear: 2026,
+  totalKwp: 24_800,
+  totalUnits: 1630,
+  years: [
+    { year: 2024, kwp: 268, units: 14 },
+    { year: 2025, kwp: 418, units: 31 },
+    { year: 2026, kwp: 329, units: 22 },
+    { year: 2027, kwp: 1046, units: 58 },
+    { year: 2028, kwp: 689, units: 47 },
+    { year: 2029, kwp: 1349, units: 90 },
+    { year: 2030, kwp: 1896, units: 104 },
+    { year: 2031, kwp: 1987, units: 120 },
+  ],
+  expired: { kwp: 686, units: 45 },
+  outlook: { untilYear: 2030, kwp: 5309, units: 321 },
+};
+
+/** Viertelstundenwerte 05:00–21:30: Süd als Sinusbogen mit Spitze 1, die Mischung flacher und breiter */
+export const orientation: OrientationData = {
+  totalKwp: 25_137.5,
+  groups: [
+    { key: 'south', kwp: 14_780.9, units: 1100, share: 0.588 },
+    { key: 'southEastWest', kwp: 3091.9, units: 310, share: 0.123 },
+    { key: 'eastWest', kwp: 6158.7, units: 520, share: 0.245 },
+    { key: 'other', kwp: 502.7, units: 60, share: 0.02 },
+    { key: 'unknown', kwp: 603.3, units: 55, share: 0.024 },
+  ],
+  profile: {
+    date: '2026-06-21',
+    southTilt: 30,
+    points: Array.from({ length: 67 }, (_, index) => {
+      const minutes = 5 * 60 + index * 15;
+      const phase = Math.sin((Math.PI * index) / 66);
+      return {
+        time: `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`,
+        fleet: Math.round(0.92 * Math.sqrt(phase) * 1e4) / 1e4,
+        south: Math.round(phase * 1e4) / 1e4,
+      };
+    }),
+    fleet: { peak: 0.92, peakTime: '13:15', halfPeakHours: 13.75 },
+    south: { peak: 1, peakTime: '13:15', halfPeakHours: 11.25 },
+    energyRatio: 1.03,
+  },
+};
+
 export const API: Record<string, unknown> = {
+  '/api/eeg-expiry': eegExpiry,
+  '/api/orientation': orientation,
   '/api/accuracy': accuracy,
   '/api/comparison': comparison,
   '/api/grid/prices': gridPrices,

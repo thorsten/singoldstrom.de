@@ -21,6 +21,8 @@ describe('HomePage', () => {
     expect(await screen.findByRole('heading', { name: 'Was macht die Stadt selbst?' })).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Balkonkraftwerke' })).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Wasserkraft' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Ausrichtung der Anlagen' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Ende der EEG-Förderung' })).toBeInTheDocument();
     // Charging stations live on their own page; the dashboard only links there
     expect(screen.queryByRole('heading', { name: 'Ladesäulen' })).not.toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Jetzt grün laden' })).toBeInTheDocument();
@@ -163,5 +165,23 @@ describe('HomePage', () => {
 
     await screen.findByRole('heading', { name: 'Wärmepumpen-Wetter' });
     expect(screen.queryByRole('heading', { name: 'Strommix der Stadt' })).toBeNull();
+  });
+});
+
+describe('HomePage insights', () => {
+  it('leaves out the orientation and funding cards without data or when their requests fail', async () => {
+    const { eegExpiry, orientation } = await import('../test/fixtures');
+    mockApi({ '/api/eeg-expiry': { ...eegExpiry, years: [] }, '/api/orientation': { ...orientation, totalKwp: 0, profile: null } });
+    const first = render(<HomePage />);
+    expect(await screen.findByTestId('live-kw')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Ausbau' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Ausrichtung der Anlagen' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Ende der EEG-Förderung' })).not.toBeInTheDocument();
+    first.unmount();
+
+    mockApi({}, ['/api/orientation']);
+    render(<HomePage />);
+    expect(await screen.findByRole('heading', { name: 'Ende der EEG-Förderung' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Ausrichtung der Anlagen' })).not.toBeInTheDocument();
   });
 });
