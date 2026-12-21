@@ -651,5 +651,12 @@ Entscheidung:
   `/ocpdb/api/public/v1/sources`: CC0, keine Namensnennung verlangt. Das Register führt dort nur die zwei
   Schnellladepunkte; die sieben 22-kW-Punkte hängen am selben Standort. Ihr `last_updated` steht auf dem 18.08.2026,
   also seit vier Monaten keine Statusänderung: beobachten, ob die Quelle diese Punkte wirklich aktualisiert
+- Mehrere Register-Standorte an einer Adresse (21.12.2026): KreuterMedeleSchäfer steht im Register mit einem
+  Schnelllade- und zwei Normalstandorten (je zwei Ladepunkte), in den Live-Daten als ein reev-Standort mit sechs
+  Punkten. Bisher hingen alle sechs am nächsten Standort, die beiden anderen zeigten „kein Live-Status“. Jetzt geht
+  ein Live-Punkt an einen Standort gleicher Adresse und gleicher Art (schnell über `app.charging.live_fast_kw`), der
+  noch einen Ladepunkt frei hat; die Punkte werden dafür nach EVSE-ID sortiert, damit die Verteilung von Lauf zu Lauf
+  gleich bleibt. Welcher 22-kW-Punkt an welcher der beiden Normalsäulen hängt, geben die Daten nicht her; die
+  Aufteilung ist insoweit willkürlich
 - Die OCPDB bindet vaylens, Virta und Volkswagen Group Charging weiterhin nicht ein (Quellenliste vom 21.12.2026);
   LEW Natur, Kaes, Haas und Bunz bleiben ohne Live-Status
