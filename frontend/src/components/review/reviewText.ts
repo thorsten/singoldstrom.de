@@ -15,6 +15,20 @@ export function monthLabel(month: string): string {
   return MONTH.format(new Date(`${month}-01T00:00:00Z`));
 }
 
+/** „2026-11“ → „/rueckblick/2026/11“ */
+export function monthPath(month: string): string {
+  return `/rueckblick/${month.replace('-', '/')}`;
+}
+
+/** Vergleich eines vollständigen Monats mit demselben Monat des Vorjahres */
+export function monthChange(current: number, previous: number, previousMonth: string): string {
+  const percent = previous > 0 ? Math.round(((current - previous) / previous) * 100) : 0;
+  if (percent === 0) {
+    return `So viel wie im ${monthLabel(previousMonth)}`;
+  }
+  return `${formatNumber(Math.abs(percent))} % ${percent > 0 ? 'mehr' : 'weniger'} als im ${monthLabel(previousMonth)}`;
+}
+
 export function yearChange(current: number, previous: number): string {
   const percent = previous > 0 ? Math.round(((current - previous) / previous) * 100) : 0;
   if (percent === 0) {

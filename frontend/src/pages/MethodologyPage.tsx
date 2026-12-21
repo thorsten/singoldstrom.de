@@ -298,6 +298,16 @@ export function MethodologyPage() {
         Datei erstellt wurde, und multiplizieren ihn mit der Leistung, die an diesem Tag laut Marktstammdatenregister in Betrieb war. Eine Satellitenkorrektur gibt es dabei nicht. Deshalb weichen die
         Summen etwas von den Tageswerten und Rekorden ab.
       </p>
+      <h2 id="monatsbericht">Monatsbericht</h2>
+      <p>
+        Der Monatsbericht summiert die Tageswerte, die das Dashboard selbst geschätzt hat, einschließlich der Nachkorrektur mit
+        Satellitendaten. Er beginnt deshalb mit dem ersten gespeicherten Tag; der laufende Monat zählt bis gestern und ist als
+        unvollständig gekennzeichnet. Der Vergleich mit dem Vorjahresmonat stammt aus dem Referenzjahr des Jahresrückblicks, also
+        aus Wetterarchivdaten ohne Satellitenkorrektur. Beide Rechenwege weichen voneinander ab, der Vergleich ist nur ein grober
+        Anhalt. Beim Zubau zählt das Datum der Inbetriebnahme; Leistung und Speicherkapazität nennen wir erst ab drei Anlagen im
+        Monat. Marktwert und negative Preise sind die Summen der Tage, für die Börsenpreise vorliegen.
+      </p>
+
       <h2 id="waermepumpen">Wärmepumpen-Wetter</h2>
       <p>
         Der COP sagt, wie viele Kilowattstunden Wärme eine Wärmepumpe aus einer Kilowattstunde Strom macht. Wir schätzen ihn für jede

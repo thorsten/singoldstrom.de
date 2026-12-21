@@ -11,6 +11,7 @@ const PAGES: [path: string, title: string][] = [
   ['/rekorde', 'Rekorde – Singoldstrom'],
   ['/rueckblick', 'Jahresrückblick – Singoldstrom'],
   ['/rueckblick/2025', 'Jahresrückblick – Singoldstrom'],
+  ['/rueckblick/2026/11', 'Monatsbericht – Singoldstrom'],
   ['/ueber', 'Über das Projekt – Singoldstrom'],
   ['/methodik', 'Methodik – Singoldstrom'],
   ['/daten', 'Daten – Singoldstrom'],

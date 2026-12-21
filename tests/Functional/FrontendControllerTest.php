@@ -28,6 +28,7 @@ final class FrontendControllerTest extends WebTestCase
         yield 'records' => ['/rekorde', 'Rekorde – Singoldstrom'];
         yield 'review' => ['/rueckblick', 'Jahresrückblick – Singoldstrom'];
         yield 'review-year' => ['/rueckblick/2025', 'Jahresrückblick – Singoldstrom'];
+        yield 'review-month' => ['/rueckblick/2026/11', 'Monatsbericht – Singoldstrom'];
         yield 'grid' => ['/netz', 'Stromnetz – Singoldstrom'];
         yield 'developer' => ['/entwickler', 'API und Home Assistant – Singoldstrom'];
         yield 'embed' => ['/einbetten', 'Einbetten und Kiosk – Singoldstrom'];
@@ -125,6 +126,7 @@ final class FrontendControllerTest extends WebTestCase
         yield 'home' => ['/', '/og-image.png'];
         yield 'widget' => ['/widget', '/og-image.png'];
         yield 'review year' => ['/rueckblick/2025', '/og/review.png'];
+        yield 'review month' => ['/rueckblick/2026/11', '/og/review.png'];
     }
 
     #[DataProvider('generalImagePages')]

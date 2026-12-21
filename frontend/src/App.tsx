@@ -16,6 +16,7 @@ import { NotFoundPage } from './pages/NotFoundPage';
 import { PlantMapPage } from './pages/PlantMapPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { RecordsPage } from './pages/RecordsPage';
+import { MonthPage } from './pages/MonthPage';
 import { ReviewPage } from './pages/ReviewPage';
 import { ScenarioPage } from './pages/ScenarioPage';
 import { StatusPage } from './pages/StatusPage';
@@ -46,6 +47,8 @@ export const BARE_PATHS = ['/widget', '/kiosk'];
 
 /** /rueckblick und /rueckblick/JJJJ */
 const REVIEW_PATH = /^\/rueckblick(?:\/(\d{4}))?$/;
+/** /rueckblick/JJJJ/MM: Monatsbericht */
+const MONTH_PATH = /^\/rueckblick\/(\d{4})\/(0[1-9]|1[0-2])$/;
 
 export function normalizePath(path: string): string {
   const trimmed = path.replace(/\/+$/, '');
@@ -59,9 +62,12 @@ export function isBarePath(path: string): boolean {
 export function App({ path }: { path: string }) {
   const normalized = normalizePath(path);
   const review = REVIEW_PATH.exec(normalized);
+  const month = MONTH_PATH.exec(normalized);
   const route = review
     ? { title: 'Jahresrückblick – Singoldstrom', render: () => <ReviewPage year={review[1] ? Number(review[1]) : null} /> }
-    : ROUTES[normalized];
+    : month
+      ? { title: 'Monatsbericht – Singoldstrom', render: () => <MonthPage month={`${month[1]}-${month[2]}`} /> }
+      : ROUTES[normalized];
   if (route) {
     document.title = route.title;
   }
