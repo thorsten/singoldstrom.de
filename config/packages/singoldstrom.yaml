@@ -217,6 +217,10 @@ parameters:
     # Tagen mit Daten (einzelne Tage ließen einzelne Ladevorgänge erkennen)
     app.charging.usage_window_days: 90
     app.charging.usage_min_days: 14
+    # Ad-hoc-Tarife aus der OCPDB (nur in GitHub Actions, MobiData BW drosselt mit HTTP 429): Pause zwischen zwei
+    # Abrufen in Sekunden; Tarife mit älterem Stand zeigt die Seite nicht mehr an (Monate)
+    app.charging.tariff_pause_seconds: 3
+    app.charging.tariff_max_age_months: 12
 
     # E-Auto-Anteil (KBA, Pkw mit Elektroantrieb je Gemeinde). Erste Gemeinde = Schwabmünchen; die AGS der Nachbarn beim
     # ersten Abruf über das Feld „Gemeinde“ prüfen (app:ev-share:fetch warnt bei Abweichungen); alle vier am 19.12.2026 geprüft
