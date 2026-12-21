@@ -131,6 +131,7 @@ final class ChargingApiTest extends EstimationTestCase
         string $fetchedAt = '2026-12-17 10:55:00',
         string $street = 'Lindenweg 7',
         ?float $powerKw = 11.0,
+        string $operator = 'eCarUp AG',
     ): void {
         $em = static::getContainer()->get(EntityManagerInterface::class);
         static::assertInstanceOf(EntityManagerInterface::class, $em);
@@ -140,7 +141,7 @@ final class ChargingApiTest extends EstimationTestCase
                 $evseId,
                 'datex2_ecomovement',
                 $locationId,
-                'eCarUp AG',
+                $operator,
                 $street,
                 $lat,
                 $lon,
@@ -240,5 +241,31 @@ final class ChargingApiTest extends EstimationTestCase
         $client->request('GET', '/api/summary');
 
         static::assertSame($before, $client->getResponse()->getContent());
+    }
+
+    public function testLiveOnlyOperatorWithoutLegalFormIsNotNamed(): void
+    {
+        $client = static::createClient();
+        $client->disableReboot();
+        self::live('E6', 'L3', 48.18, 10.76, ChargePointStatus::Available, null, operator: 'Max Mustermann');
+        self::live('E7', 'L4', 48.19, 10.77, ChargePointStatus::Available, null, operator: 'DE*EWE');
+        self::live(
+            'E8',
+            'L5',
+            48.17,
+            10.75,
+            ChargePointStatus::Available,
+            null,
+            operator: 'BayWa Mobility Solutions GmbH',
+        );
+
+        $client->request('GET', '/api/charging-stations');
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
+        $byId = array_column($data['features'], null, 'id');
+
+        // Could be a private person behind a sharing platform: only names with a legal form are shown
+        static::assertSame('Betreiber laut MobiData BW', $byId['live-L3']['properties']['operator']);
+        static::assertSame('Betreiber laut MobiData BW', $byId['live-L4']['properties']['operator']);
+        static::assertSame('BayWa Mobility Solutions GmbH', $byId['live-L5']['properties']['operator']);
     }
 }
