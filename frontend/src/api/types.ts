@@ -260,13 +260,25 @@ export type ChargingType = 'normal' | 'fast';
 /** Live-Status eines Ladepunkts (MobiData BW); unknown auch, wenn der Ladepunkt seit 24 Stunden fehlt */
 export type ChargePointStatus = 'available' | 'occupied' | 'outOfService' | 'unknown';
 
+/** Ad-hoc-Preis eines Ladepunkts (MobiData BW); energy in €/kWh wie geliefert, netto außer bei taxIncluded */
+export interface ChargePointPrice {
+  energy: number;
+  /** 7 oder 19; null, wenn die Quelle keine Steuer nennt */
+  vatPercent: number | null;
+  taxIncluded: boolean;
+  /** Der Tarif rechnet zusätzlich nach Zeit ab (z. B. Blockiergebühr); der Betrag ist in der Quelle nicht verlässlich */
+  timeFee: boolean;
+  /** Stand des Tarifs beim Betreiber (JJJJ-MM-TT) */
+  updatedAt: string;
+}
+
 export interface ChargingLive {
   available: number;
   occupied: number;
   outOfService: number;
   unknown: number;
   /** since: letzte Statusänderung, null bei unknown */
-  points: { status: ChargePointStatus; since: string | null; powerKw: number | null }[];
+  points: { status: ChargePointStatus; since: string | null; powerKw: number | null; price: ChargePointPrice | null }[];
   /** ältester Abruf der Ladepunkte dieses Standorts */
   fetchedAt: string;
 }

@@ -399,6 +399,13 @@ export function MethodologyPage() {
         ablesen ließen. Zwischen zwei Abrufen liegen 10 Minuten, kürzere Belegungen können fehlen. Standorte, die nur aus den Live-Daten
         stammen, bekommen keine Auswertung.
       </p>
+      <p>
+        Der Ad-hoc-Preis je Kilowattstunde stammt ebenfalls von MobiData BW und wird einmal in der Woche abgerufen. Manche Betreiber
+        melden ihn netto mit Steuersatz; dann rechnen wir die Mehrwertsteuer dazu und nennen beide Werte. Fehlt die Steuerangabe,
+        steht der Preis so da, wie er geliefert wird, mit diesem Hinweis. Zeitabhängige Gebühren, etwa fürs Blockieren, nennt die
+        Quelle nicht verlässlich; wir weisen nur darauf hin, dass es sie gibt. Tarife, deren Stand älter als zwölf Monate ist,
+        zeigen wir nicht. Verbindlich ist immer der Preis an der Ladesäule.
+      </p>
       <h2 id="stromnetz">Stromnetz</h2>
       <p>
         Die Seite <a href="/netz">Stromnetz</a> zeigt keine eigenen Schätzungen, sondern Daten für ganz Deutschland von Energy-Charts

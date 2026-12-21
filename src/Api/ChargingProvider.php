@@ -24,6 +24,7 @@ final readonly class ChargingProvider
     public function __construct(
         private ChargingStationRepository $stations,
         private ChargePointLiveRepository $livePoints,
+        private ChargingPriceProvider $priceProvider,
         private ImportRunRepository $importRuns,
         private LocalTime $time,
         #[Autowire('%app.charging.live_stale_hours%')]
@@ -45,6 +46,7 @@ final readonly class ChargingProvider
             ->now()
             ->setTimezone(new DateTimeZone('UTC'))
             ->modify(sprintf('-%d hours', $this->staleHours));
+        $prices = $this->priceProvider->pricesByEvseId();
         $byStation = [];
         $byLocation = [];
         foreach ($this->livePoints->findAllOrdered() as $point) {
@@ -70,7 +72,7 @@ final readonly class ChargingProvider
                 'type' => $station->type->value,
                 'commissionedAt' => $station->commissionedAt?->format('Y-m-d'),
                 'origin' => 'register',
-                'live' => $this->live($byStation[$station->externalId] ?? [], $staleBefore),
+                'live' => $this->live($byStation[$station->externalId] ?? [], $staleBefore, $prices),
             ],
         ], $this->stations->findAllOrdered());
         ksort($byLocation);
@@ -91,10 +93,12 @@ final readonly class ChargingProvider
 
     /**
      * @param list<ChargePointLive> $points
+     * @param array<string, array{energy: float, vatPercent: ?float, taxIncluded: bool, timeFee: bool, updatedAt: string}> $prices
+     *     by EVSE id; empty for locations known only from the live data
      *
-     * @return ?array{available: int, occupied: int, outOfService: int, unknown: int, points: list<array{status: string, since: ?string, powerKw: ?float}>, fetchedAt: string}
+     * @return ?array{available: int, occupied: int, outOfService: int, unknown: int, points: list<array{status: string, since: ?string, powerKw: ?float, price: ?array{energy: float, vatPercent: ?float, taxIncluded: bool, timeFee: bool, updatedAt: string}}>, fetchedAt: string}
      */
-    private function live(array $points, DateTimeImmutable $staleBefore): ?array
+    private function live(array $points, DateTimeImmutable $staleBefore, array $prices = []): ?array
     {
         if ([] === $points) {
             return null;
@@ -110,6 +114,7 @@ final readonly class ChargingProvider
                         ? null
                         : $this->time->format($point->statusSince),
                 'powerKw' => $point->maxPowerKw,
+                'price' => $prices[$point->evseId] ?? null,
             ];
             $oldest = min($oldest, $point->fetchedAt);
         }

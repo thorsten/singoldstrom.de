@@ -185,4 +185,12 @@ describe('MethodologyPage', () => {
     expect(screen.getByText(/belegt ÷ \(frei \+ belegt\)/)).toBeInTheDocument();
     expect(screen.getByText(/mindestens 14 Tage/)).toBeInTheDocument();
   });
+
+  it('explains where the ad hoc price comes from', async () => {
+    mockApi();
+    render(<MethodologyPage />);
+    await screen.findByRole('heading', { name: 'Ladesäulen live' });
+    expect(screen.getByText(/Ad-hoc-Preis/)).toHaveTextContent('einmal in der Woche');
+    expect(screen.getByText(/Ad-hoc-Preis/)).toHaveTextContent('älter als zwölf Monate');
+  });
 });
