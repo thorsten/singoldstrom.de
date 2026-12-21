@@ -28,7 +28,7 @@ final readonly class ComparisonProvider
 
     /**
      * @return array{
-     *     areas: list<array{name: string, own: bool, kwp: float, units: int, population: int, kwpPerCapita: float}>,
+     *     areas: list<array{name: string, own: bool, district: bool, kwp: float, units: int, population: int, kwpPerCapita: float}>,
      *     populationDate: string,
      *     populationSource: string,
      *     importedAt: ?string,
@@ -52,6 +52,7 @@ final readonly class ComparisonProvider
             $areas[] = [
                 'name' => $area['name'],
                 'own' => $area['own'],
+                'district' => $area['district'],
                 'kwp' => round($row->kwp, 1),
                 'units' => $row->units,
                 'population' => $area['population'],

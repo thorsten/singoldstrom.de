@@ -38,6 +38,7 @@ final class ComparisonApiTest extends ApiTestCase
                 [
                     'name' => 'Schwabmünchen',
                     'own' => true,
+                    'district' => false,
                     'kwp' => 20000.0,
                     'units' => 1500,
                     'population' => 10000,
@@ -46,6 +47,7 @@ final class ComparisonApiTest extends ApiTestCase
                 [
                     'name' => 'Bobingen',
                     'own' => false,
+                    'district' => false,
                     'kwp' => 30000.0,
                     'units' => 2500,
                     'population' => 20000,
@@ -55,6 +57,7 @@ final class ComparisonApiTest extends ApiTestCase
                 [
                     'name' => 'Landkreis Augsburg',
                     'own' => false,
+                    'district' => true,
                     'kwp' => 400000.0,
                     'units' => 30000,
                     'population' => 250000,

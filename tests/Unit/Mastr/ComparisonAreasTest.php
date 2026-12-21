@@ -52,10 +52,17 @@ final class ComparisonAreasTest extends TestCase
 
         static::assertSame(['09772200', '09772125', '09772163', '09772'], $areas->keys());
         static::assertSame(
-            ['key' => '09772125', 'name' => 'Bobingen', 'population' => 20000, 'own' => false],
+            ['key' => '09772125', 'name' => 'Bobingen', 'population' => 20000, 'own' => false, 'district' => false],
             $areas->all()[1],
         );
         static::assertTrue($areas->all()[0]['own']);
+    }
+
+    public function testAKeyOfFiveDigitsIsADistrict(): void
+    {
+        $areas = new ComparisonAreas(self::AREAS);
+
+        static::assertSame([false, false, false, true], array_column($areas->all(), 'district'));
     }
 
     public function testWithoutAreasNothingMatches(): void

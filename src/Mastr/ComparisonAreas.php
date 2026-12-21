@@ -15,7 +15,7 @@ final readonly class ComparisonAreas
 {
     private const int MUNICIPALITY_KEY_LENGTH = 8;
 
-    /** @var list<array{key: string, name: string, population: int, own: bool}> */
+    /** @var list<array{key: string, name: string, population: int, own: bool, district: bool}> */
     private array $areas;
 
     /**
@@ -28,11 +28,12 @@ final readonly class ComparisonAreas
             'name' => $area['name'],
             'population' => $area['population'],
             'own' => $area['own'] ?? false,
+            'district' => self::MUNICIPALITY_KEY_LENGTH !== strlen($area['key']),
         ], $areas);
     }
 
     /**
-     * @return list<array{key: string, name: string, population: int, own: bool}>
+     * @return list<array{key: string, name: string, population: int, own: bool, district: bool}>
      */
     public function all(): array
     {

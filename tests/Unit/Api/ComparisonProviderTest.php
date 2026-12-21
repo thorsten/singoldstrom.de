@@ -63,6 +63,7 @@ final class ComparisonProviderTest extends TestCase
             ->comparison();
 
         static::assertSame('2026-12-17T04:00:00+01:00', $data['importedAt']);
+        static::assertSame([false, true], array_column($data['areas'], 'district'));
         static::assertSame('Quelle', $data['populationSource']);
     }
 

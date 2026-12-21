@@ -675,10 +675,10 @@ export interface OpenApiDocument {
   paths: Record<string, { get?: { summary?: string; parameters?: { name: string; in: string }[] } }>;
 }
 
-/** GET /api/comparison: installierte PV-Leistung je Einwohner für die Stadt, die Nachbarstädte und den Landkreis */
+/** GET /api/comparison: installierte PV-Leistung je Einwohner für die Stadt, die Nachbargemeinden und den Landkreis */
 export interface Comparison {
-  /** In der Reihenfolge der Config; Gebiete ohne Summe fehlen */
-  areas: { name: string; own: boolean; kwp: number; units: number; population: number; kwpPerCapita: number }[];
+  /** In der Reihenfolge der Config; Gebiete ohne Summe fehlen. district: Landkreis, also Summe über seine Gemeinden */
+  areas: { name: string; own: boolean; district: boolean; kwp: number; units: number; population: number; kwpPerCapita: number }[];
   /** Stichtag der Einwohnerzahlen (YYYY-MM-DD) */
   populationDate: string;
   populationSource: string;
