@@ -660,3 +660,67 @@ Entscheidung:
   Aufteilung ist insoweit willkürlich
 - Die OCPDB bindet vaylens, Virta und Volkswagen Group Charging weiterhin nicht ein (Quellenliste vom 21.12.2026);
   LEW Natur, Kaes, Haas und Bunz bleiben ohne Live-Status
+
+## Ladesäulen: Auslastung (21.12.2026)
+
+Schritt 5 der Phase 10. Entwurf: `docs/superpowers/specs/2026-12-21-charging-usage-design.md`.
+
+- **Formeln:** Auslastung = belegt ÷ (frei + belegt). Verfügbarkeit = (frei + belegt) ÷ (frei + belegt + außer
+  Betrieb). Zeiten mit Status „unbekannt“ zählen in keiner der beiden Formeln mit
+- **Raster:** Der Status kommt alle 10 Minuten. Ein Ladevorgang, der zwischen zwei Abrufen beginnt und endet, fehlt;
+  die Zahlen sind deshalb Näherungen und stehen so auf `/methodik`
+- **Aggregate statt Rohdaten:** Nach jedem Abruf rechnet der Import die abgeschlossenen Tage in Stundenwerte je
+  Standort um (`charging_usage_hour`: Sekunden frei, belegt, außer Betrieb je Tag und Stunde, Ortszeit, mit den
+  Tagen der Zeitumstellung). Höchstens 14 Tage je Lauf. Scheitert das Aggregieren, bleibt der Live-Status davon
+  unberührt; der Lauf vermerkt es
+- **Rohdaten:** Die Statushistorie wird nach 90 Tagen gelöscht. Die jüngste Zeile je Ladepunkt bleibt auch dann,
+  sonst wäre der Status eines Ladepunkts, der sich lange nicht ändert, für die Auswertung unbekannt
+- **Fenster:** 90 Tage bis gestern (`app.charging.usage_window_days`). Der laufende Tag fehlt
+- **Schwelle:** veröffentlicht wird erst ab 14 Tagen Daten (`app.charging.usage_min_days`); vorher nennt die Karte
+  das Datum, ab dem die Auswertung erscheint
+- **Nur aggregiert:** Die API liefert Mittelwerte je Tageszeit für Schnell- und Normalladepunkte und je Standort
+  zwei Prozentwerte. Einzelne Tage, Ladepunkte oder Ladevorgänge gibt sie nicht heraus
+- **Keine Standorte nur aus den Live-Daten:** eCarUp, BayWa und Würth stehen nicht im Ladesäulenregister, darunter
+  Wallboxen an Wohnadressen. Für sie gibt es keine Auswertung je Standort
+- **Zuordnung:** Ein Register-Standort kann mehr Live-Ladepunkte haben, als das Register nennt (Präg: 9 statt 2). Die
+  Zuordnung bleibt, wie sie ist; nur die Zählung „Live-Status für X von Y Ladepunkten“ nimmt je Standort die größere
+  Zahl
+- **Farbe:** Die Linie der Schnellladepunkte nutzt den neuen Token `usage-fast` (hell `#5e8a1a`, dunkel `#8aab35`).
+  Das Sonnengrün `#abc950` hat als Linie auf Weiß nur einen Kontrast von 1,87:1. Die Normalladepunkte sind zusätzlich
+  gestrichelt, damit die Linien nicht allein an der Farbe hängen
+
+## Ladesäulen: Ad-hoc-Preis (21.12.2026)
+
+Geprüft vom Betreiber am 21.12.2026, weil die Sandbox `api.mobidata-bw.de` nicht erreicht.
+
+- `/ocpdb/api/ocpi/3.0/tariff-associations` ordnet Tarife den Ladepunkten zu (`tariff_id`, `audience`,
+  `evses[].evse_uid`). Es gibt keinen Filter nach Ort; die Antwort hat 17 Seiten. `/ocpdb/api/ocpi/3.0/tariffs/<id>`
+  liefert den Tarif
+- Schnelle Abrufe hintereinander beantwortet die OCPDB mit HTTP 429
+- Ergebnis: 31 Live-Ladepunkte im Umkreis, 22 mit Ad-hoc-Tarif
+
+| Betreiber | Ladepunkte | Energiepreis je kWh | Steuer | Anmerkung |
+|---|---|---|---|---|
+| BayWa Mobility Solutions | 4 | 1,01 € netto | 19 % | |
+| Würth | 1 | 0,44 € netto | 19 % | |
+| TotalEnergies | 2 | 0,66 € netto | 19 % | |
+| reev | 6 | 0,8403 € netto | 19 % | Stand des Tarifs: 13.01.2025 |
+| Präg (chargecloud) | 7 und 2 | 0,56 € und 0,57 € | nicht angegeben | mit Zeitbestandteilen |
+
+Entscheidung:
+
+- **Abruf in GitHub Actions**, einmal in der Woche (`import-ladetarife.yml`, sonntags 03:30 UTC): 17 Seiten mit
+  Pausen von 3 Sekunden und Wartezeiten nach HTTP 429 passen nicht in einen Cron-Aufruf bei all-inkl. Die Action
+  schickt nur die Tarife der Live-Ladepunkte an `POST /api/internal/import/charging-tariffs` (Token)
+- **Nur `AD_HOC_PAYMENT`**, nur der Energiepreis. Preise ≤ 0 oder über 5 €/kWh verwirft der Import
+- **Netto und brutto:** Eco-Movement liefert netto mit Steuersatz (`"19"` oder `"0.19"`). Angezeigt wird der
+  Bruttopreis, dahinter Netto und Steuersatz: „Ad-hoc: 0,79 €/kWh (0,66 € netto + 19 % MwSt.)“. Fehlt die
+  Steuerangabe (chargecloud), steht der Preis wie geliefert da, mit „Steuer nicht angegeben“
+- **Zeitgebühren nur als Hinweis:** Die Zeitbestandteile bei chargecloud lassen sich nicht eindeutig lesen (Preis je
+  Stunde oder je Minute, ab wann). Es steht nur „zuzüglich Zeitgebühr laut Betreiber“ da, kein Betrag
+- **Altersgrenze:** Tarife, deren Stand älter als zwölf Monate ist (`app.charging.tariff_max_age_months`), liefert
+  die API nicht aus. Der Tarif von reev (Stand 13.01.2025) ist damit zu alt und wird nicht gezeigt; Preise stehen also an 16 der 22 Ladepunkte
+- **Leere Lieferung:** Findet die Extraktion keinen Tarif, bricht sie ab und der Bestand bleibt. Eine leere
+  Lieferung nimmt der Import nie an
+- Jede Preiszeile nennt Stand, Quelle und „ohne Gewähr“; verbindlich ist der Preis an der Ladesäule
+- Der Preis hängt nicht am 10-Minuten-Abruf und steht auch da, wenn der Live-Status veraltet ist
