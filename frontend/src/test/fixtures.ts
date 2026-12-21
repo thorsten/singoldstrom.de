@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { Comparison, GridForecast, SolarShare, CityMix, Hydro, Now, OpenApiDocument, GridFrequency, GridMix, GridPrices, Balcony, PlantFeature, Plants, HeatPump, Review, ReviewYears, BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, StatusResponse, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
+import type { Comparison, GridForecast, SolarShare, CityMix, Hydro, Now, OpenApiDocument, GridFrequency, GridMix, GridPrices, Balcony, PlantFeature, Plants, HeatPump, Review, ReviewYears, BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, ChargingUsage, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, StatusResponse, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
 
 const quarter = (day: string, index: number): string => {
   const minutes = index * 15;
@@ -644,6 +644,28 @@ export const comparison: Comparison = {
   importedAt: '2026-12-17T04:12:00+01:00',
 };
 
+export const chargingUsage: ChargingUsage = {
+  ready: true,
+  readyFrom: null,
+  from: '2026-12-21',
+  to: '2027-01-20',
+  days: 31,
+  minDays: 14,
+  groups: {
+    fast: {
+      occupancy: 0.18,
+      availability: 0.97,
+      hours: [0.02, 0.01, 0.01, null, 0.01, 0.03, 0.08, 0.14, 0.2, 0.22, 0.24, 0.27, 0.3, 0.28, 0.26, 0.29, 0.35, 0.41, 0.38, 0.3, 0.2, 0.12, 0.06, 0.03],
+    },
+    normal: {
+      occupancy: 0.09,
+      availability: 0.99,
+      hours: [0.03, 0.03, 0.03, 0.03, 0.03, 0.04, 0.06, 0.1, 0.14, 0.15, 0.14, 0.13, 0.12, 0.12, 0.11, 0.11, 0.12, 0.13, 0.12, 0.1, 0.08, 0.06, 0.04, 0.03],
+    },
+  },
+  stations: { '900002': { occupancy: 0.21, availability: 0.98, busiestHour: 17 } },
+};
+
 export const API: Record<string, unknown> = {
   '/api/comparison': comparison,
   '/api/grid/prices': gridPrices,
@@ -667,6 +689,7 @@ export const API: Record<string, unknown> = {
   '/api/market': market,
   '/api/best-times': bestTimes,
   '/api/charging-stations': chargingStations,
+  '/api/charging-usage': chargingUsage,
   '/api/summary': summary,
   '/api/solar-share': solarShare,
   '/api/generation': generation,

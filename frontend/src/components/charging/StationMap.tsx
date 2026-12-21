@@ -1,6 +1,6 @@
 import 'leaflet/dist/leaflet.css';
 import { CircleMarker, MapContainer, Popup, TileLayer } from 'react-leaflet';
-import type { ChargingStationFeature } from '../../api/types';
+import type { ChargingStationFeature, ChargingUsageStation } from '../../api/types';
 import { useThemeColors } from '../../hooks/useThemeColors';
 import { isStationStale, liveLevel } from './liveStatus';
 import { StationDetails } from './StationDetails';
@@ -13,12 +13,14 @@ const CENTER: [number, number] = [48.1789, 10.7578];
  */
 export default function StationMap({
   stations,
+  usage = {},
   selected,
   onSelect,
   stale,
   now,
 }: {
   stations: ChargingStationFeature[];
+  usage?: Record<string, ChargingUsageStation>;
   selected: string | null;
   onSelect: (id: string) => void;
   stale: boolean;
@@ -64,7 +66,7 @@ export default function StationMap({
             eventHandlers={{ click: () => onSelect(station.id) }}
           >
             <Popup>
-              <StationDetails station={station} live={{ stale, now }} />
+              <StationDetails station={station} live={{ stale, now }} usage={usage[station.id]} />
             </Popup>
           </CircleMarker>
         );

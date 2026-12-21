@@ -40,3 +40,13 @@ describe('ring colours of the live charging status', () => {
     });
   }
 });
+
+describe('line colours of the utilisation chart', () => {
+  for (const theme of ['light', 'dark'] as const) {
+    it(`reach 3:1 against the surface in ${theme} mode`, () => {
+      for (const line of ['--sg-usage-fast', '--sg-normal']) {
+        expect(contrast(token(line, theme), token('--sg-surface', theme))).toBeGreaterThanOrEqual(3);
+      }
+    });
+  }
+});

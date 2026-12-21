@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import type { Buildout, ChargingStations, EvShare } from '../api/types';
+import type { Buildout, ChargingStations, ChargingUsage, EvShare } from '../api/types';
 import { ChargingSection } from '../components/charging/ChargingSection';
 import { chargingFigures } from '../components/charging/chargingFigures';
 import { KpiRow } from '../components/dashboard/KpiRow';
@@ -13,11 +13,17 @@ const ChargePointsCard = lazy(() =>
   import('../components/charging/ChargePointsCard').then((module) => ({ default: module.ChargePointsCard })),
 );
 
+const ChargingUsageCard = lazy(() =>
+  import('../components/charging/ChargingUsageCard').then((module) => ({ default: module.ChargingUsageCard })),
+);
+
 /** Eigene Seite für die öffentlichen Ladesäulen im Umkreis, mit Live-Status, wo die Betreiber ihn liefern */
 export function ChargingPage() {
   // Alle 5 Minuten neu laden: sonst zeigt ein offener Tab den Live-Status vom Öffnen weiter an
   const stations = useApi<ChargingStations>('/api/charging-stations', 5 * 60_000, { pauseWhenHidden: true });
   const figures = stations.status === 'ok' ? chargingFigures(stations.data) : null;
+  // Ohne Auswertung (Fehler, noch am Laden) bleibt die Karte weg; Karte und Liste hängen nicht daran
+  const usage = useApi<ChargingUsage>('/api/charging-usage');
   const evShare = useApi<EvShare>('/api/ev-share');
   const buildout = useApi<Buildout>('/api/buildout');
 
@@ -48,8 +54,20 @@ export function ChargingPage() {
       ) : null}
 
       <div className={`container-page ${figures ? 'mt-8' : '-mt-10'}`}>
-        {stations.status === 'ok' ? <ChargingSection stations={stations.data} /> : <Placeholder state={stations.status} label="Ladesäulen" />}
+        {stations.status === 'ok' ? (
+          <ChargingSection stations={stations.data} usage={usage.status === 'ok' ? usage.data.stations : {}} />
+        ) : (
+          <Placeholder state={stations.status} label="Ladesäulen" />
+        )}
       </div>
+
+      {usage.status === 'ok' ? (
+        <div className="container-page mt-8">
+          <Suspense fallback={<Placeholder state="loading" label="Auslastung" />}>
+            <ChargingUsageCard usage={usage.data} />
+          </Suspense>
+        </div>
+      ) : null}
 
       {evShare.status === 'ok' || buildout.status === 'ok' ? (
         <div className="container-page mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2">

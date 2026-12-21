@@ -297,6 +297,34 @@ export interface ChargingStationFeature {
   };
 }
 
+/** Anteile zwischen 0 und 1; null, wenn im Zeitraum keine passende Zeit vorliegt */
+export interface ChargingUsageGroup {
+  occupancy: number | null;
+  availability: number | null;
+  /** Auslastung je Stunde 0–23 (Ortszeit) */
+  hours: (number | null)[];
+}
+
+export interface ChargingUsageStation {
+  occupancy: number | null;
+  availability: number | null;
+  busiestHour: number | null;
+}
+
+/** Auslastung der Ladesäulen, gemittelt über höchstens 90 Tage; unter minDays Tagen ist ready false */
+export interface ChargingUsage {
+  ready: boolean;
+  /** Datum, ab dem die Auswertung erscheint; null ohne Daten oder wenn ready */
+  readyFrom: string | null;
+  from: string | null;
+  to: string | null;
+  days: number;
+  minDays: number;
+  groups: Partial<Record<ChargingType, ChargingUsageGroup>>;
+  /** je externalId eines Register-Standorts; Standorte nur aus den Live-Daten fehlen immer */
+  stations: Record<string, ChargingUsageStation>;
+}
+
 export interface ChargingStations {
   type: 'FeatureCollection';
   features: ChargingStationFeature[];

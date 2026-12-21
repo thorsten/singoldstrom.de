@@ -177,4 +177,12 @@ describe('MethodologyPage', () => {
     expect(screen.getByText(/LEW Natur/)).toHaveTextContent('kein Live-Status');
     expect(screen.getByText(/auf rund 100 m gerundeter Lage/)).toBeInTheDocument();
   });
+
+  it('explains how utilisation and availability are calculated', async () => {
+    mockApi();
+    render(<MethodologyPage />);
+    await screen.findByRole('heading', { name: 'Ladesäulen live' });
+    expect(screen.getByText(/belegt ÷ \(frei \+ belegt\)/)).toBeInTheDocument();
+    expect(screen.getByText(/mindestens 14 Tage/)).toBeInTheDocument();
+  });
 });
