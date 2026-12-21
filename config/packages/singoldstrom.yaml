@@ -109,9 +109,9 @@ parameters:
     app.grid.mix_ignored: ['Hydro pumped storage consumption', 'Cross border electricity trading', 'Load', 'Residual load', 'Renewable share of load', 'Renewable share of generation']
 
     # Prognose Deutschland (Energy-Charts /public_power_forecast) als Hintergrund der Tageskurve: Reihen und Prognosetyp.
-    # Parameter und Antwortformat sind beim Bau nicht gegen die echte API geprüft worden (Sandbox ohne Zugriff)
+    # Geprüft am 21.12.2026: Solar mit „current“ liefert nur null, „intraday“ und „day-ahead“ liefern je 96 Werte
     app.grid.forecast_series:
-        solar: { production_type: 'solar', forecast_type: 'current' }
+        solar: { production_type: 'solar', forecast_type: 'intraday' }
         load: { production_type: 'load', forecast_type: 'day-ahead' }
     # Abruf, wenn der letzte älter ist (Minuten); ältere Daten gelten als „keine Daten“ (Stunden)
     app.grid.forecast_refresh_minutes: 60
