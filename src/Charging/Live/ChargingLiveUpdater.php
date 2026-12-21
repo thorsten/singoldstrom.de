@@ -39,6 +39,8 @@ final readonly class ChargingLiveUpdater
         private LoggerInterface $logger,
         #[Autowire('%app.charging.live_match_m%')]
         private float $matchMeters,
+        #[Autowire('%app.charging.live_address_match_m%')]
+        private float $addressMatchMeters,
         #[Autowire('%app.charging.live_stale_hours%')]
         private int $staleHours,
         #[Autowire('%app.charging.live_drop_days%')]
@@ -109,7 +111,7 @@ final readonly class ChargingLiveUpdater
                 $this->entityManager->persist($row);
                 $existing[$point->evseId] = $row;
             }
-            $stationId = StationMatcher::nearest($point->latitude, $point->longitude, $stations, $this->matchMeters);
+            $stationId = StationMatcher::match($point, $stations, $this->matchMeters, $this->addressMatchMeters);
             $row->record($point, $stationId, $now);
             if (null !== $stationId) {
                 continue;
