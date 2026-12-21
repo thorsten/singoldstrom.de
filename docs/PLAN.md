@@ -241,7 +241,7 @@ Wie 5.1, mit `app:charging:extract` → `POST /api/internal/import/charging`.
 - [x] `GenerationEstimator` als reine Funktion, vollständig getestet
 - [x] Cron-Endpoint und Command
 - [x] all-inkl-Cronjob einrichten (läuft seit 18.12.2026)
-- [ ] Plausibilisierung gegen die eigene PV-Anlage (Betreiber, braucht Live-Daten) (Home Assistant bzw. SMA): Verlauf der Kurve vergleichen, Performance Ratio ggf. justieren
+- [x] Plausibilisierung gegen die eigene PV-Anlage (Betreiber, braucht Live-Daten) (Home Assistant bzw. SMA): Verlauf der Kurve vergleichen, Performance Ratio ggf. justieren (erledigt am 21.12.2026: Monatserträge Januar bis November 2026 einer Süd-Anlage mit 38° Neigung gegen die Einstrahlung des Open-Meteo-Archivs ergeben eine Performance Ratio von 0,79, April bis September 0,80, Januar und Februar 0,68 und 0,73; der Tagesverlauf passt an einem klaren Tag, Korrelation 0,98. Die 0,80 bleiben)
 
 ### Phase 3 – Dashboard
 - [x] API-Endpoints `summary`, `generation`, `buildout` und `segments` (statt `districts`, siehe `docs/DECISIONS.md`), mit Funktionstests
