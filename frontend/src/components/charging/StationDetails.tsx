@@ -40,13 +40,30 @@ function LiveDetails({ station, stale, now }: { station: ChargingStationFeature;
   );
 }
 
-/** Inhalt von Popup und Listeneintrag; ohne live (Anlagenkarte) kein Live-Status */
-export function StationDetails({ station, live }: { station: ChargingStationFeature; live?: { stale: boolean; now: Date } }) {
+/** „Lindenweg, 86830 Schwabmünchen“; Standorte nur aus den Live-Daten haben keine Postleitzahl und manchmal keine Straße */
+function addressLine(properties: ChargingStationFeature['properties']): string {
+  if (properties.postalCode !== '') return `${properties.street}, ${properties.postalCode} ${properties.city}`;
+  return properties.street === '' ? 'ohne Straßenangabe' : properties.street;
+}
+
+/**
+ * Inhalt von Popup und Listeneintrag; ohne live (Anlagenkarte) kein Live-Status. heading="none", wenn der Betreiber
+ * schon im Button des Listeneintrags steht.
+ */
+export function StationDetails({
+  station,
+  live,
+  heading = 'text',
+}: {
+  station: ChargingStationFeature;
+  live?: { stale: boolean; now: Date };
+  heading?: 'text' | 'none';
+}) {
   const { properties } = station;
   return (
     <div className="space-y-1 text-sm">
-      <p className="font-semibold">{properties.operator}</p>
-      <p>{properties.postalCode === '' ? properties.street : `${properties.street}, ${properties.postalCode} ${properties.city}`}</p>
+      {heading === 'text' ? <p className="font-semibold">{properties.operator}</p> : null}
+      <p>{addressLine(properties)}</p>
       <p>
         {formatNumber(properties.chargePoints)} {properties.chargePoints === 1 ? 'Ladepunkt' : 'Ladepunkte'}
         {properties.connectors.length > 0 ? ` · ${properties.connectors.join(', ')}` : ''}

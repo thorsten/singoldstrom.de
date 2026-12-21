@@ -82,18 +82,21 @@ export function ChargingSection({ stations, now = new Date() }: { stations: Char
         </div>
         <ul className="max-h-[36rem] space-y-2 overflow-y-auto pr-1" aria-label="Liste der Ladestandorte">
           {visible.map((station) => (
-            <li key={station.id}>
+            <li
+              key={station.id}
+              className={`relative rounded-tile border p-3 transition-colors ${selected === station.id ? 'border-normal' : 'border-line hover:border-muted'}`}
+            >
+              {/* Nur Inline-Inhalt im Button; ::after legt die Klickfläche über den ganzen Eintrag */}
               <button
                 type="button"
                 onClick={() => setSelected(station.id)}
                 aria-pressed={selected === station.id}
-                className={`w-full rounded-tile border p-3 text-left transition-colors ${selected === station.id ? 'border-normal' : 'border-line hover:border-muted'}`}
+                className="mb-1 flex w-full flex-col items-start gap-1 text-left text-sm font-semibold after:absolute after:inset-0 after:rounded-tile"
               >
-                <span className="mb-1 flex items-start justify-between gap-2">
-                  <PowerBadge station={station} />
-                </span>
-                <StationDetails station={station} live={{ stale, now }} />
+                <PowerBadge station={station} />
+                <span>{station.properties.operator}</span>
               </button>
+              <StationDetails station={station} live={{ stale, now }} heading="none" />
             </li>
           ))}
         </ul>
