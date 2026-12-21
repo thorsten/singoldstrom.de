@@ -7,12 +7,14 @@ namespace App\Controller\Api;
 use App\Api\AccuracyProvider;
 use App\Api\EegExpiryProvider;
 use App\Api\OrientationProvider;
+use App\Api\StorageProvider;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Attribute\Cache;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * Evaluations beside the live dashboard: forecast accuracy, end of the EEG funding, orientation of the fleet.
+ * Evaluations beside the live dashboard: forecast accuracy, end of the EEG funding, orientation of the fleet,
+ * battery storage in detail.
  */
 final readonly class InsightsController
 {
@@ -20,6 +22,7 @@ final readonly class InsightsController
         private AccuracyProvider $accuracy,
         private EegExpiryProvider $eegExpiry,
         private OrientationProvider $orientation,
+        private StorageProvider $storage,
     ) {}
 
     /**
@@ -52,5 +55,12 @@ final readonly class InsightsController
     public function orientation(): JsonResponse
     {
         return self::json($this->orientation->orientation());
+    }
+
+    #[Route('/api/storage', name: 'api_storage', methods: ['GET'])]
+    #[Cache(maxage: 3600, public: true)]
+    public function storage(): JsonResponse
+    {
+        return self::json($this->storage->storage());
     }
 }
