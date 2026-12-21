@@ -13,7 +13,7 @@ const ChargePointsCard = lazy(() =>
   import('../components/charging/ChargePointsCard').then((module) => ({ default: module.ChargePointsCard })),
 );
 
-/** Eigene Seite für die öffentlichen Ladesäulen im Umkreis (ohne Live-Belegung) */
+/** Eigene Seite für die öffentlichen Ladesäulen im Umkreis, mit Live-Status, wo die Betreiber ihn liefern */
 export function ChargingPage() {
   const stations = useApi<ChargingStations>('/api/charging-stations');
   const figures = stations.status === 'ok' ? chargingFigures(stations.data) : null;
@@ -26,7 +26,8 @@ export function ChargingPage() {
         <div className="container-page">
           <h1 className="font-display text-4xl font-semibold sm:text-5xl">Ladesäulen in Schwabmünchen</h1>
           <p className="mt-3 max-w-2xl text-hero-muted">
-            Alle öffentlichen Ladepunkte im Umkreis von 5 km um die Stadtmitte, laut Ladesäulenregister der Bundesnetzagentur.
+            Alle öffentlichen Ladepunkte im Umkreis von 5 km um die Stadtmitte, laut Ladesäulenregister der Bundesnetzagentur, mit
+            Live-Status aus MobiData BW, wo die Betreiber ihn liefern.
           </p>
         </div>
       </div>

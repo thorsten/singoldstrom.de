@@ -2,19 +2,22 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { chargingStations } from '../../test/fixtures';
+import { chargingStations, LIVE_FETCHED_AT } from '../../test/fixtures';
 import { ChargingSection } from './ChargingSection';
 
 vi.mock('react-leaflet', () => ({
   MapContainer: ({ children }: { children: ReactNode }) => <div data-testid="map">{children}</div>,
   TileLayer: ({ url }: { url: string }) => <div data-testid="tiles" data-url={url} />,
-  CircleMarker: ({ children, eventHandlers }: { children: ReactNode; eventHandlers: { click: () => void } }) => (
-    <button type="button" data-testid="marker" onClick={eventHandlers.click}>
+  CircleMarker: ({ children, eventHandlers, pathOptions }: { children: ReactNode; eventHandlers: { click: () => void }; pathOptions: { color: string } }) => (
+    <button type="button" data-testid="marker" data-ring={pathOptions.color} onClick={eventHandlers.click}>
       {children}
     </button>
   ),
   Popup: ({ children }: { children: ReactNode }) => <div data-testid="popup">{children}</div>,
 }));
+
+const FRESH = new Date(new Date(LIVE_FETCHED_AT).getTime() + 5 * 60_000);
+const STALE = new Date(new Date(LIVE_FETCHED_AT).getTime() + 45 * 60_000);
 
 const list = (): HTMLElement => screen.getByRole('list', { name: 'Liste der Ladestandorte' });
 
@@ -23,9 +26,10 @@ describe('ChargingSection', () => {
     render(<ChargingSection stations={chargingStations} />);
 
     expect(await screen.findByTestId('tiles')).toHaveAttribute('data-url', '/tiles/{z}/{x}/{y}.png');
-    expect(screen.getAllByTestId('marker')).toHaveLength(3);
-    expect(within(list()).getAllByRole('listitem')).toHaveLength(3);
-    expect(screen.getByText('3 Standorte mit 7 Ladepunkten im Umkreis von 5 km')).toBeInTheDocument();
+    // Three register stations plus one location known only from the live data
+    expect(screen.getAllByTestId('marker')).toHaveLength(4);
+    expect(list().children).toHaveLength(4);
+    expect(screen.getByText('4 Standorte mit 8 Ladepunkten im Umkreis von 5 km')).toBeInTheDocument();
     expect(within(list()).getByText('600 kW · Schnell')).toBeInTheDocument();
     expect(within(list()).getAllByText('In Betrieb seit 01.07.2024')).toHaveLength(1);
     expect(within(list()).getByText(/1 Ladepunkt · AC Typ 2/)).toBeInTheDocument();
@@ -36,12 +40,13 @@ describe('ChargingSection', () => {
     await screen.findByTestId('map');
 
     await userEvent.click(screen.getByRole('button', { name: 'Schnell' }));
-    expect(within(list()).getAllByRole('listitem')).toHaveLength(1);
+    expect(list().children).toHaveLength(1);
     expect(screen.getByRole('button', { name: 'Schnell' })).toHaveAttribute('aria-pressed', 'true');
 
+    // Two register stations plus the location known only from the live data
     await userEvent.click(screen.getByRole('button', { name: 'Normal' }));
-    expect(within(list()).getAllByRole('listitem')).toHaveLength(2);
-    expect(within(list()).getAllByText(/kW · Normal/)).toHaveLength(2);
+    expect(list().children).toHaveLength(3);
+    expect(within(list()).getAllByText(/kW · Normal/)).toHaveLength(3);
   });
 
   it('selects a station from the list or the map', async () => {
@@ -55,5 +60,52 @@ describe('ChargingSection', () => {
     await userEvent.click(screen.getAllByTestId('marker')[0] as HTMLElement);
     expect(entries[0]).toHaveAttribute('aria-pressed', 'true');
     expect(entries[1]).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('shows the live status per charge point', () => {
+    render(<ChargingSection stations={chargingStations} now={FRESH} />);
+    expect(within(list()).getByText('frei seit 10:30 Uhr · 150 kW')).toBeInTheDocument();
+    expect(within(list()).getByText('belegt seit 16.12. · 150 kW')).toBeInTheDocument();
+    expect(within(list()).getAllByText('Stand vor 5 Minuten').length).toBeGreaterThan(0);
+    expect(within(list()).getAllByText('kein Live-Status')).toHaveLength(2);
+    expect(within(list()).getByText('Standort nur aus den Live-Daten, Lage gerundet')).toBeInTheDocument();
+    expect(within(list()).getByText('Lindenweg')).toBeInTheDocument();
+  });
+
+  it('filters to stations with a free charge point', async () => {
+    render(<ChargingSection stations={chargingStations} now={FRESH} />);
+    await userEvent.click(screen.getByRole('button', { name: 'jetzt frei' }));
+    expect(screen.getByRole('button', { name: 'jetzt frei' })).toHaveAttribute('aria-pressed', 'true');
+    expect(list().children).toHaveLength(1);
+  });
+
+  it('marks a stale live status and disables the filter', () => {
+    render(<ChargingSection stations={chargingStations} now={STALE} />);
+    expect(screen.getByText('Live-Status veraltet')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'jetzt frei' })).toBeDisabled();
+    expect(screen.queryByText(/frei seit/)).not.toBeInTheDocument();
+  });
+
+  it('says when no live status exists yet', () => {
+    render(<ChargingSection stations={{ ...chargingStations, liveSource: { name: 'MobiData BW', fetchedAt: null } }} now={FRESH} />);
+    expect(screen.getByText('Live-Status derzeit nicht verfügbar')).toBeInTheDocument();
+  });
+
+  it('names coverage and source below the map', () => {
+    render(<ChargingSection stations={chargingStations} now={FRESH} />);
+    expect(screen.getByText(/Live-Status für 3 von 8 Ladepunkten\. Quelle: MobiData BW\./)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Wie der Live-Status entsteht' })).toHaveAttribute('href', '/methodik#ladesaeulen');
+  });
+
+  it('colours the marker ring by live status and greys it out when stale', async () => {
+    const rings = async (now: Date): Promise<(string | null)[]> => {
+      const { unmount } = render(<ChargingSection stations={chargingStations} now={now} />);
+      const result = (await screen.findAllByTestId('marker')).map((marker) => marker.getAttribute('data-ring'));
+      unmount();
+      return result;
+    };
+    // Free point, two stations without live data, the live-only location out of service
+    expect(await rings(FRESH)).toEqual(['#5e8a1a', '#ffffff', '#ffffff', '#4a5570']);
+    expect(await rings(STALE)).toEqual(['#4a5570', '#ffffff', '#ffffff', '#4a5570']);
   });
 });

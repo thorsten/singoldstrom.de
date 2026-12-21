@@ -2,6 +2,7 @@ import 'leaflet/dist/leaflet.css';
 import { CircleMarker, MapContainer, Popup, TileLayer } from 'react-leaflet';
 import type { ChargingStationFeature } from '../../api/types';
 import { useThemeColors } from '../../hooks/useThemeColors';
+import { liveLevel } from './liveStatus';
 import { StationDetails } from './StationDetails';
 
 const CENTER: [number, number] = [48.1789, 10.7578];
@@ -10,8 +11,24 @@ const CENTER: [number, number] = [48.1789, 10.7578];
  * Leaflet-Karte. Kacheln kommen über den eigenen Server (/tiles, siehe TileProxy), der Browser
  * spricht nie direkt mit OpenStreetMap. Wird per React.lazy nachgeladen.
  */
-export default function StationMap({ stations, selected, onSelect }: { stations: ChargingStationFeature[]; selected: string | null; onSelect: (id: string) => void }) {
+export default function StationMap({
+  stations,
+  selected,
+  onSelect,
+  stale,
+}: {
+  stations: ChargingStationFeature[];
+  selected: string | null;
+  onSelect: (id: string) => void;
+  stale: boolean;
+}) {
   const colors = useThemeColors();
+  // Der Rand zeigt den Live-Status: grün frei, gelb belegt, grau außer Betrieb, unbekannt oder veraltet
+  const ring = (station: ChargingStationFeature): string => {
+    if (station.properties.live === null) return colors.surface;
+    const level = stale ? null : liveLevel(station.properties.live);
+    return level === 'available' ? colors.signalGreen : level === 'occupied' ? colors.signalYellow : colors.muted;
+  };
 
   return (
     <MapContainer
@@ -37,15 +54,15 @@ export default function StationMap({ stations, selected, onSelect }: { stations:
             center={[lat, lon]}
             radius={fast ? 11 : 8}
             pathOptions={{
-              color: colors.surface,
-              weight: selected === station.id ? 4 : 2,
+              color: ring(station),
+              weight: selected === station.id ? 4 : station.properties.live ? 3 : 2,
               fillColor: fast ? colors.sun : colors.normal,
               fillOpacity: 1,
             }}
             eventHandlers={{ click: () => onSelect(station.id) }}
           >
             <Popup>
-              <StationDetails station={station} />
+              <StationDetails station={station} live={{ stale, now: new Date() }} />
             </Popup>
           </CircleMarker>
         );

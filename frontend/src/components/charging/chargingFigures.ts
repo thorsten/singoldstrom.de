@@ -8,7 +8,10 @@ export interface ChargingFigures {
 
 /** Kennzahlen aus dem Ladesäulenregister (Standorte im Umkreis, Ladepunkte, davon Schnelllader) */
 export function chargingFigures(stations: ChargingStations): ChargingFigures {
-  return stations.features.reduce<ChargingFigures>(
+  // Standorte nur aus den Live-Daten zählen nicht: sie stehen nicht im Register
+  return stations.features
+    .filter((station) => station.properties.origin === 'register')
+    .reduce<ChargingFigures>(
     (sum, station) => ({
       stations: sum.stations + 1,
       chargePoints: sum.chargePoints + station.properties.chargePoints,
