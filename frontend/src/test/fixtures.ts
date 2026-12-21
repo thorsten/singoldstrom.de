@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { Accuracy, EegExpiry, OrientationData, Comparison, GridForecast, SolarShare, CityMix, Hydro, Now, OpenApiDocument, GridFrequency, GridMix, GridPrices, Balcony, PlantFeature, Plants, HeatPump, Review, ReviewYears, BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, ChargingUsage, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, StatusResponse, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
+import type { Accuracy, EegExpiry, StorageDetails, OrientationData, Comparison, GridForecast, SolarShare, CityMix, Hydro, Now, OpenApiDocument, GridFrequency, GridMix, GridPrices, Balcony, PlantFeature, Plants, HeatPump, Review, ReviewYears, BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, ChargingUsage, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, StatusResponse, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
 
 const quarter = (day: string, index: number): string => {
   const minutes = index * 15;
@@ -686,6 +686,25 @@ export const accuracy: Accuracy = {
   summary: { from: '2026-12-13', to: '2026-12-15', days: 3, modelKwh: 4700, satelliteKwh: 4000, bias: 0.175, meanAbsoluteDeviation: 0.325, overestimatedDays: 1 },
 };
 
+export const storageDetails: StorageDetails = {
+  units: 908,
+  capacityKwh: 8650.4,
+  powerKw: 5120,
+  medianKwh: 9.5,
+  kwhPerKwp: 0.21,
+  linkedShare: 0.5363,
+  minGroup: 3,
+  currentYear: 2026,
+  years: [
+    { year: 2021, added: 1, medianKwh: null, addedPvUnits: 0, perHundredPvUnits: null },
+    { year: 2022, added: 66, medianKwh: 8.9, addedPvUnits: 118, perHundredPvUnits: 55.9 },
+    { year: 2023, added: 218, medianKwh: 9.4, addedPvUnits: 301, perHundredPvUnits: 72.4 },
+    { year: 2024, added: 180, medianKwh: 9.8, addedPvUnits: 236, perHundredPvUnits: 76.3 },
+    { year: 2025, added: 141, medianKwh: 10.2, addedPvUnits: 190, perHundredPvUnits: 74.2 },
+    { year: 2026, added: 163, medianKwh: 10.8, addedPvUnits: 205, perHundredPvUnits: 79.5 },
+  ],
+};
+
 export const eegExpiry: EegExpiry = {
   fundingYears: 20,
   startYear: 2000,
@@ -736,6 +755,7 @@ export const orientation: OrientationData = {
 
 export const API: Record<string, unknown> = {
   '/api/eeg-expiry': eegExpiry,
+  '/api/storage': storageDetails,
   '/api/orientation': orientation,
   '/api/accuracy': accuracy,
   '/api/comparison': comparison,

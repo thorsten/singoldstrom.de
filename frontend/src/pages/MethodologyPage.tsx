@@ -172,6 +172,17 @@ export function MethodologyPage() {
         einspeisen. Gezeigt werden nur Summen je Jahr.
       </p>
 
+      <h2 id="speicher">Batteriespeicher im Detail</h2>
+      <p>
+        Wir zählen je Jahr die Batteriespeicher und die Solaranlagen, die in diesem Jahr in Betrieb gingen, und setzen beide ins
+        Verhältnis: neue Speicher je 100 neue Solaranlagen. Balkonkraftwerke zählen bei den Solaranlagen nicht mit. Das ist nicht
+        der Anteil der Anlagen mit Speicher. Dafür müsste jeder Speicher seiner Solaranlage zugeordnet sein; das
+        Marktstammdatenregister kennt diese Zuordnung nur für einen Teil der Speicher. Ein nachgerüsteter Speicher zählt im Jahr
+        seiner eigenen Inbetriebnahme, der Wert kann deshalb über 100 liegen. Die typische Größe ist der Median der nutzbaren
+        Kapazität: Die Hälfte der Speicher ist kleiner, die Hälfte größer. Ein Mittelwert wäre von einzelnen Großspeichern
+        verzerrt. Wir nennen den Median erst ab drei Speichern. Gezeigt werden nur Summen und Mediane.
+      </p>
+
       <h2>Anlagen der Stadt</h2>
       <p>
         Der Abschnitt „Was macht die Stadt selbst?“ zeigt Solaranlagen und Blockheizkraftwerke, deren Betreiber im Marktstammdatenregister die Stadt

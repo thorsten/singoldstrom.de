@@ -23,6 +23,7 @@ describe('HomePage', () => {
     expect(await screen.findByRole('heading', { name: 'Wasserkraft' })).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Ausrichtung der Anlagen' })).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Ende der EEG-Förderung' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Batteriespeicher im Detail' })).toBeInTheDocument();
     // Charging stations live on their own page; the dashboard only links there
     expect(screen.queryByRole('heading', { name: 'Ladesäulen' })).not.toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Jetzt grün laden' })).toBeInTheDocument();
@@ -182,13 +183,18 @@ describe('HomePage', () => {
 
 describe('HomePage insights', () => {
   it('leaves out the orientation and funding cards without data or when their requests fail', async () => {
-    const { eegExpiry, orientation } = await import('../test/fixtures');
-    mockApi({ '/api/eeg-expiry': { ...eegExpiry, years: [] }, '/api/orientation': { ...orientation, totalKwp: 0, profile: null } });
+    const { eegExpiry, orientation, storageDetails } = await import('../test/fixtures');
+    mockApi({
+      '/api/eeg-expiry': { ...eegExpiry, years: [] },
+      '/api/orientation': { ...orientation, totalKwp: 0, profile: null },
+      '/api/storage': { ...storageDetails, years: [] },
+    });
     const first = render(<HomePage />);
     expect(await screen.findByTestId('live-kw')).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Ausbau' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Ausrichtung der Anlagen' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Ende der EEG-Förderung' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Batteriespeicher im Detail' })).not.toBeInTheDocument();
     first.unmount();
 
     mockApi({}, ['/api/orientation']);

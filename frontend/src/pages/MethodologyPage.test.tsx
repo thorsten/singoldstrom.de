@@ -16,6 +16,7 @@ describe('MethodologyPage', () => {
     expect(screen.getByRole('heading', { name: 'Wie gut trifft das Wettermodell?' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Ausrichtung der Anlagen' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Ende der EEG-Förderung' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Batteriespeicher im Detail' })).toBeInTheDocument();
     expect(screen.getByText(/20 weitere\s+Kalenderjahre/)).toBeInTheDocument();
     expect(await screen.findByTestId('accuracy-summary')).toHaveTextContent('18 % über dem Satellitenwert');
     expect(screen.getByRole('heading', { name: 'Anlagenkarte' })).toBeInTheDocument();
