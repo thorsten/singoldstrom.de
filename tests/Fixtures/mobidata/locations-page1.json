@@ -1,0 +1,39 @@
+{
+  "items": [
+    {
+      "id": "70001", "source": "bnetza_api", "original_id": "900001", "address": "Fuggerstr. 1",
+      "postal_code": "86830", "city": "Schwabmünchen",
+      "coordinates": {"latitude": 48.17912, "longitude": 10.75803},
+      "operator": {"name": "Beispiel Energie GmbH"},
+      "evses": [{"uid": "1", "evse_id": "BNETZA*900001*1", "status": "STATIC", "last_updated": "2026-12-16T09:33:38Z",
+                 "connectors": [{"max_electric_power": 22000}]}]
+    },
+    {
+      "id": "80001", "source": "datex2_ewe", "address": "Fuggerstr. 1",
+      "postal_code": "86830", "city": "Schwabmünchen",
+      "coordinates": {"latitude": 48.1792, "longitude": 10.7581},
+      "operator": {"name": "DE*EWE"},
+      "evses": [
+        {"uid": "2", "evse_id": "DE*EWE*E012853S01*01", "status": "AVAILABLE", "last_updated": "2026-12-17T10:30:00Z",
+         "connectors": [{"max_electric_power": 150000}, {"max_electric_power": 50000}]},
+        {"uid": "3", "evse_id": "DE*EWE*E012853S01*02", "status": "CHARGING", "last_updated": "2026-12-17T10:50:00Z",
+         "connectors": [{"max_electric_power": 150000}]}
+      ]
+    },
+    {
+      "id": "80002", "source": "datex2_ecomovement", "address": "Lindenweg 7",
+      "postal_code": "86830", "city": "Schwabmünchen",
+      "coordinates": {"latitude": 48.185123, "longitude": 10.770456},
+      "operator": {"name": "eCarUp AG"},
+      "evses": [
+        {"uid": "4", "evse_id": "CH*ECUEAAA", "status": "AVAILABLE", "last_updated": "2026-12-16T08:00:00Z",
+         "connectors": [{"max_electric_power": 11000}]},
+        {"uid": "5", "evse_id": "CH*ECUEBBB", "status": "OUTOFORDER", "last_updated": "2026-12-15T08:00:00Z",
+         "connectors": [{"max_electric_power": 11000}]}
+      ]
+    }
+  ],
+  "total_count": 6,
+  "next_offset": 3,
+  "next_path": "/ocpdb/api/public/ocpi/3.0/locations?limit=3&offset=3"
+}
