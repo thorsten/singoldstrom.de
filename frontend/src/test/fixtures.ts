@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { Comparison, GridForecast, SolarShare, CityMix, Hydro, Now, OpenApiDocument, GridFrequency, GridMix, GridPrices, Balcony, PlantFeature, Plants, HeatPump, Review, ReviewYears, BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, ChargingUsage, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, StatusResponse, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
+import type { Accuracy, Comparison, GridForecast, SolarShare, CityMix, Hydro, Now, OpenApiDocument, GridFrequency, GridMix, GridPrices, Balcony, PlantFeature, Plants, HeatPump, Review, ReviewYears, BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, ChargingUsage, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, StatusResponse, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
 
 const quarter = (day: string, index: number): string => {
   const minutes = index * 15;
@@ -676,7 +676,18 @@ export const chargingUsage: ChargingUsage = {
   stations: { '900002': { occupancy: 0.21, availability: 0.98, busiestHour: 17 } },
 };
 
+export const accuracy: Accuracy = {
+  windowDays: 30,
+  days: [
+    { date: '2026-12-13', modelKwh: 2000, satelliteKwh: 1000, deviation: 1 },
+    { date: '2026-12-14', modelKwh: 2700, satelliteKwh: 3000, deviation: -0.1 },
+    { date: '2026-12-15', modelKwh: 0, satelliteKwh: 0, deviation: null },
+  ],
+  summary: { from: '2026-12-13', to: '2026-12-15', days: 3, modelKwh: 4700, satelliteKwh: 4000, bias: 0.175, meanAbsoluteDeviation: 0.325, overestimatedDays: 1 },
+};
+
 export const API: Record<string, unknown> = {
+  '/api/accuracy': accuracy,
   '/api/comparison': comparison,
   '/api/grid/prices': gridPrices,
   '/api/grid/mix': gridMix,
