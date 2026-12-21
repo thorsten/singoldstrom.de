@@ -60,15 +60,19 @@ final readonly class DataExport
 
     private function buildoutCsv(): string
     {
-        $rows = array_map(static fn(array $year): array => [
-            $year['year'],
-            $year['addedUnits'],
-            $year['cumulativeUnits'],
-            round($year['addedKwp'], 1),
-            round($year['cumulativeKwp'], 1),
-            round($year['addedStorageKwh'], 1),
-            round($year['cumulativeStorageKwh'], 1),
-        ], $this->buildout->years());
+        $rows = array_map(
+            static fn(array $year): array => [
+                $year['year'],
+                $year['addedUnits'],
+                $year['cumulativeUnits'],
+                round($year['addedKwp'], 1),
+                round($year['cumulativeKwp'], 1),
+                // Empty where the value would give away a single storage unit
+                $year['addedStorageKwh'],
+                $year['cumulativeStorageKwh'],
+            ],
+            $this->buildout->years(),
+        );
 
         return CsvWriter::write([
             'year',
