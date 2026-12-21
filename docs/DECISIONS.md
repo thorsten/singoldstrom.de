@@ -857,3 +857,44 @@ PV-Einheiten in Betrieb, zugeordnet nur über den Gemeindeschlüssel:
   eine rote CI blockiert den Deploy. Scharf sind dafür die Werte, die kaum schwanken: LCP, Seitengewicht und CLS.
 - CLS ist der schwache Punkt (0,28 / 0,73 / 0,45 / 0,05). Die Grenzen je Seite halten den heutigen Stand fest, damit
   es nicht schlechter wird; das Senken steht als offener Punkt in `docs/PLAN.md`, Phase 15.
+  Erledigt am 21.12.2026, siehe „Layout-Verschiebungen“ unten.
+
+### Layout-Verschiebungen (21.12.2026)
+
+Gemessen mit Lighthouse (Mobil) gegen den Testserver, Median aus drei Läufen:
+
+| Seite          | CLS vorher | CLS nachher |
+|----------------|-----------:|------------:|
+| `/`            |       0,28 |        0,01 |
+| `/ladesaeulen` |       0,73 |       0,002 |
+| `/netz`        |       0,45 |       0,001 |
+| `/methodik`    |       0,05 |        0,00 |
+
+Zwei Ursachen, zwei Mittel:
+
+- **Daten kommen nach dem ersten Bild.** Was mit den Daten erscheint, bekommt vorher einen Platzhalter in Endgröße:
+  die Kennzahlenreihe (Kacheln mit Strich, auch auf `/ladesaeulen`), die Textzeilen der Live-Kachel (unsichtbare
+  Beispielsätze, die umbrechen wie die echten), die Werte der kleinen Kacheln, „Karte und Liste“ (Mindesthöhe), der
+  Tacho der Netzfrequenz (ohne Nadel), Balken und Legende des Strommix, der Preiskalender (Mindesthöhe).
+- **Schriftwechsel.** Bis Prompt und Nunito Sans geladen sind, zeigt der Browser eine Ersatzschrift; war sie breiter,
+  brach der Text beim Wechsel neu um (0,07 bis 0,2 je Seite). `app.css` definiert dafür „Prompt Fallback“ und „Nunito
+  Sans Fallback“: Arial (unter Linux Liberation Sans) mit `size-adjust` je Schnitt, gemessen als Breite des Webfonts
+  durch Breite von Arial bei gleichem Text.
+
+Grenzen:
+
+- Die Platzhalter der Live-Kachel nehmen den üblichen Tag an. Nachts entfällt der Satz zum Solaranteil, frühmorgens
+  auch Umrechnung und CO₂; dann fällt die Kachel beim Eintreffen der Daten einmal um diese Zeilen zusammen.
+- Der Knopf „Jetzt grün laden“ erscheint nur ab 60 % der Spitzenleistung und bekommt keinen Platzhalter. Er steht
+  deshalb am Ende der Kachel, unter den vier Kacheln: Mobil verschiebt er nichts Sichtbares, auf Tablet und Desktop
+  rutscht der Rest einmal um 60 px (CLS rund 0,06 bis 0,07, gemessen bei 800 und 1350 px Breite).
+- Android kennt kein Arial; dort bleibt die Systemschrift ohne Anpassung, der Schriftwechsel verschiebt weiter leicht.
+- Der Platzhalter des Strommix rechnet mit sieben Gruppen (`app.grid.mix_groups`); wer dort Gruppen ändert, zieht
+  `SKELETON_GROUPS` in `PowerMixCard.tsx` nach.
+
+**LCP der Startseite:** Vorher war der feste Erklärsatz der Live-Kachel das größte Element; er steht mit dem ersten
+Bild. Jetzt ist es der Satz zum Solaranteil, der erst mit den API-Daten kommt (Textfläche 26.390 gegen 22.044 px²).
+Lighthouse rechnet dafür im simulierten langsamen Mobilnetz 4,7 bis 4,9 s statt bisher unter 2,5 s. Kein Inhalt
+erscheint später als vorher, Lighthouse misst ein anderes Element. Die LCP-Grenze steht deshalb für die Startseite bei
+5,5 s (Entscheidung des Betreibers am 21.12.2026), für die übrigen Seiten weiter bei 2,5 s. Die Abhilfe (Kerndaten in
+die HTML-Hülle einbetten) steht in `docs/PLAN.md`, Phase 15.
