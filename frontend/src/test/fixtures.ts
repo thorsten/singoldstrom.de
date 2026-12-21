@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { Accuracy, EegExpiry, StorageDetails, OrientationData, Comparison, GridForecast, SolarShare, CityMix, Hydro, Now, OpenApiDocument, GridFrequency, GridMix, GridPrices, Balcony, PlantFeature, Plants, HeatPump, Review, ReviewYears, BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, ChargingUsage, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, StatusResponse, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
+import type { Accuracy, EegExpiry, StorageDetails, MonthReport, Months, OrientationData, Comparison, GridForecast, SolarShare, CityMix, Hydro, Now, OpenApiDocument, GridFrequency, GridMix, GridPrices, Balcony, PlantFeature, Plants, HeatPump, Review, ReviewYears, BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, ChargingUsage, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, StatusResponse, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
 
 const quarter = (day: string, index: number): string => {
   const minutes = index * 15;
@@ -686,6 +686,53 @@ export const accuracy: Accuracy = {
   summary: { from: '2026-12-13', to: '2026-12-15', days: 3, modelKwh: 4700, satelliteKwh: 4000, bias: 0.175, meanAbsoluteDeviation: 0.325, overestimatedDays: 1 },
 };
 
+export const months: Months = {
+  months: [
+    { month: '2026-12', days: 16, daysInMonth: 31, complete: false, energyKwh: 148_210 },
+    { month: '2026-11', days: 30, daysInMonth: 30, complete: true, energyKwh: 612_340.5 },
+  ],
+};
+
+export const monthReport: MonthReport = {
+  month: '2026-11',
+  days: 30,
+  daysInMonth: 30,
+  complete: true,
+  energyKwh: 612_340.5,
+  previous: null,
+  next: '2026-12',
+  bestDay: { day: '2026-11-04', energyKwh: 41_250 },
+  peak: { kw: 9840.5, at: '2026-11-04T12:30:00+01:00' },
+  lastYear: { month: '2025-11', energyKwh: 548_900, source: 'Open-Meteo Archiv, Schätzung ohne Satellitenkorrektur' },
+  buildout: { addedUnits: 9, addedKwp: 88.4, addedBalconyUnits: 4, addedStorageUnits: 7, addedStorageKwh: 71.2, minGroup: 3 },
+  market: {
+    days: 30,
+    valueEur: 52_310.75,
+    energyKwh: 612_340.5,
+    negativeHours: 6.5,
+    negativeEnergyKwh: 18_400,
+    attribution: 'Börsenstrompreise: Bundesnetzagentur | SMARD.de (CC BY 4.0) via Energy-Charts',
+  },
+  co2: { tonnes: 233.3, factorYear: 2024 },
+};
+
+/** Laufender Monat: noch nicht vollständig, wenig Zubau, kein Markt und kein CO₂-Faktor */
+export const runningMonthReport: MonthReport = {
+  ...monthReport,
+  month: '2026-12',
+  days: 16,
+  daysInMonth: 31,
+  complete: false,
+  energyKwh: 148_210,
+  previous: '2026-11',
+  next: null,
+  peak: null,
+  lastYear: { month: '2025-12', energyKwh: 301_000, source: 'Open-Meteo Archiv, Schätzung ohne Satellitenkorrektur' },
+  buildout: { addedUnits: 1, addedKwp: null, addedBalconyUnits: 0, addedStorageUnits: 2, addedStorageKwh: null, minGroup: 3 },
+  market: null,
+  co2: null,
+};
+
 export const storageDetails: StorageDetails = {
   units: 908,
   capacityKwh: 8650.4,
@@ -769,6 +816,9 @@ export const API: Record<string, unknown> = {
   '/api/heat-pump': heatPump,
   '/api/hydro': hydro,
   '/api/review': reviewYears,
+  '/api/months': months,
+  '/api/months/2026-11': monthReport,
+  '/api/months/2026-12': runningMonthReport,
   '/api/review/2025': review,
   '/api/review/2024': { ...review, year: 2024, previousYear: null, co2: null, evShare: null },
   '/api/balcony': balcony,

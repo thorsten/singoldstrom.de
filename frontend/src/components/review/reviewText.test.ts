@@ -1,8 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { meta } from '../../test/fixtures';
-import { berlinMonth, monthLabel, yearChange, yearlySentences } from './reviewText';
+import { berlinMonth, monthChange, monthLabel, monthPath, yearChange, yearlySentences } from './reviewText';
 
 describe('reviewText', () => {
+  it('compares a month with the same month of the year before', () => {
+    expect(monthChange(110, 100, '2025-11')).toBe('10 % mehr als im November 2025');
+    expect(monthChange(90, 100, '2025-11')).toBe('10 % weniger als im November 2025');
+    expect(monthChange(100, 100, '2025-11')).toBe('So viel wie im November 2025');
+    expect(monthChange(100, 0, '2025-11')).toBe('So viel wie im November 2025');
+  });
+
+  it('builds the address of a monthly report', () => {
+    expect(monthPath('2026-11')).toBe('/rueckblick/2026/11');
+  });
+
   it('describes the change to the previous year', () => {
     expect(yearChange(110, 100)).toBe('10 % mehr als im Vorjahr');
     expect(yearChange(90, 100)).toBe('10 % weniger als im Vorjahr');

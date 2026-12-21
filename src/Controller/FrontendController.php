@@ -58,6 +58,10 @@ final class FrontendController extends AbstractController
             'title' => 'Jahresrückblick – Singoldstrom',
             'description' => 'Ein Jahr Sonnenstrom in Schwabmünchen: Erzeugung je Monat, Zubau, CO₂ und E-Auto-Anteil.',
         ],
+        'review-month' => [
+            'title' => 'Monatsbericht – Singoldstrom',
+            'description' => 'Ein Monat Sonnenstrom in Schwabmünchen: Erzeugung, sonnigster Tag, Zubau, Marktwert und CO₂.',
+        ],
         'status' => [
             'title' => 'Status – Singoldstrom',
             'description' => 'Aktualität der Datenquellen von Singoldstrom.',
@@ -122,11 +126,18 @@ final class FrontendController extends AbstractController
     #[Route('/kiosk', name: 'kiosk', methods: ['GET'])]
     #[Route('/rueckblick', name: 'review', methods: ['GET'])]
     #[Route('/rueckblick/{year}', name: 'review-year', requirements: ['year' => '\d{4}'], methods: ['GET'])]
+    #[Route(
+        '/rueckblick/{year}/{month}',
+        name: 'review-month',
+        requirements: ['year' => '\d{4}', 'month' => '0[1-9]|1[0-2]'],
+        methods: ['GET'],
+    )]
     public function page(Request $request): Response
     {
         $name = (string) $request->attributes->get('_route');
-        $key = 'review-year' === $name ? 'review' : $name;
-        $page = self::PAGES[$key] ?? self::PAGES['home'];
+        // Year and month share the preview image of the review; the month has its own title
+        $key = in_array($name, ['review-year', 'review-month'], true) ? 'review' : $name;
+        $page = self::PAGES[$name] ?? self::PAGES[$key] ?? self::PAGES['home'];
         $bare = in_array($name, self::BARE, true);
 
         // Start page only: the answers behind its first picture, so the live tile is complete without waiting for the API

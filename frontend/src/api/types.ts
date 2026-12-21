@@ -453,6 +453,46 @@ export interface Balcony {
   byYear: { year: number; added: number; addedKwp: number | null }[];
 }
 
+/** Eine Zeile von GET /api/months */
+export interface MonthRow {
+  /** JJJJ-MM */
+  month: string;
+  /** Abgeschlossene Tage mit Tageswert */
+  days: number;
+  daysInMonth: number;
+  /** Jeder Tag des Monats liegt vor */
+  complete: boolean;
+  energyKwh: number;
+}
+
+/** GET /api/months: Monate mit Bericht, neuester zuerst */
+export interface Months {
+  months: MonthRow[];
+}
+
+/** GET /api/months/JJJJ-MM: Monatsbericht aus den Tageswerten des Dashboards */
+export interface MonthReport extends MonthRow {
+  previous: string | null;
+  next: string | null;
+  bestDay: { day: string; energyKwh: number } | null;
+  peak: { kw: number; at: string } | null;
+  /** Derselbe Monat des Vorjahres aus dem Referenzjahr des Jahresrückblicks (anderer Rechenweg) */
+  lastYear: { month: string; energyKwh: number; source: string } | null;
+  buildout: {
+    /** Neue Solaranlagen ohne Balkonkraftwerke */
+    addedUnits: number;
+    /** null unter minGroup Anlagen */
+    addedKwp: number | null;
+    addedBalconyUnits: number;
+    addedStorageUnits: number;
+    /** null unter minGroup Speichern */
+    addedStorageKwh: number | null;
+    minGroup: number;
+  };
+  market: { days: number; valueEur: number; energyKwh: number; negativeHours: number; negativeEnergyKwh: number; attribution: string } | null;
+  co2: { tonnes: number; factorYear: number } | null;
+}
+
 export interface ReviewYears {
   /** neuestes Jahr zuerst */
   years: number[];

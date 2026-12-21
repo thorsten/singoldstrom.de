@@ -1,9 +1,9 @@
 import { lazy, Suspense } from 'react';
-import type { Meta, Review, ReviewYears } from '../api/types';
+import type { Meta, Months, Review, ReviewYears } from '../api/types';
 import { Placeholder } from '../components/dashboard/Placeholder';
-import { monthLabel, yearChange, yearlySentences } from '../components/review/reviewText';
+import { monthLabel, monthPath, yearChange, yearlySentences } from '../components/review/reviewText';
 import { useApi } from '../hooks/useApi';
-import { formatDate, formatNumber, formatPeak } from '../lib/format';
+import { formatDate, formatEnergy, formatNumber, formatPeak } from '../lib/format';
 
 // Recharts erst nachladen, damit die Jahressumme sofort steht
 const ReviewMonthsChart = lazy(() =>
@@ -69,8 +69,42 @@ export function ReviewPage({ year }: { year: number | null }) {
             </p>
           </div>
         )}
+        <MonthList />
       </div>
     </>
+  );
+}
+
+/** Monatsberichte aus den Tageswerten des Dashboards; es gibt sie auch für Monate, deren Jahr noch keinen Rückblick hat */
+function MonthList() {
+  const months = useApi<Months>('/api/months');
+  if (months.status !== 'ok' || months.data.months.length === 0) {
+    return null;
+  }
+
+  return (
+    <section id="monate" aria-labelledby="months-heading" className="card scroll-mt-6">
+      <h2 id="months-heading" className="text-h2 font-semibold">
+        Monatsberichte
+      </h2>
+      <p className="mt-2 text-muted">
+        Je Monat: Sonnenstrom aus den täglichen Schätzungen, sonnigster Tag, Zubau und Marktwert. Der laufende Monat zählt bis
+        gestern.
+      </p>
+      <ul className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+        {months.data.months.map((month) => (
+          <li key={month.month} className="border-b border-line">
+            <a href={monthPath(month.month)} className="flex min-h-11 items-center justify-between gap-4 py-2">
+              <span className="underline">{monthLabel(month.month)}</span>
+              <span className="text-sm text-muted tabular-nums">
+                {formatEnergy(month.energyKwh)}
+                {month.complete ? '' : ` · bisher ${formatNumber(month.days)} Tage`}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

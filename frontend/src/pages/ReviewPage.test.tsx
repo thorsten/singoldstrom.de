@@ -28,6 +28,21 @@ describe('ReviewPage', () => {
     expect(within(nav).getByRole('link', { name: '2024' })).toHaveAttribute('href', '/rueckblick/2024');
   });
 
+  it('lists the monthly reports below the year, the running month with its days so far', async () => {
+    mockApi();
+    render(<App path="/rueckblick" />);
+    const list = within(await screen.findByRole('region', { name: 'Monatsberichte' }));
+    expect(list.getByRole('link', { name: /November 2026.*612,3 MWh$/ })).toHaveAttribute('href', '/rueckblick/2026/11');
+    expect(list.getByRole('link', { name: /Dezember 2026.*148,2 MWh · bisher 16 Tage/ })).toHaveAttribute('href', '/rueckblick/2026/12');
+  });
+
+  it('leaves out the monthly reports without any month', async () => {
+    mockApi({ '/api/months': { months: [] } });
+    render(<App path="/rueckblick" />);
+    expect(await screen.findByText('26.570 MWh')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Monatsberichte' })).not.toBeInTheDocument();
+  });
+
   it('shows an older year without previous year, CO₂ and electric car share', async () => {
     mockApi();
     render(<App path="/rueckblick/2024" />);
