@@ -257,6 +257,26 @@ export interface EvShare {
 
 export type ChargingType = 'normal' | 'fast';
 
+/** Live-Status eines Ladepunkts (MobiData BW); unknown auch, wenn der Ladepunkt seit 24 Stunden fehlt */
+export type ChargePointStatus = 'available' | 'occupied' | 'outOfService' | 'unknown';
+
+export interface ChargingLive {
+  available: number;
+  occupied: number;
+  outOfService: number;
+  unknown: number;
+  /** since: letzte Statusänderung, null bei unknown */
+  points: { status: ChargePointStatus; since: string | null; powerKw: number | null }[];
+  /** ältester Abruf der Ladepunkte dieses Standorts */
+  fetchedAt: string;
+}
+
+export interface ChargingLiveSource {
+  name: string;
+  /** letzter erfolgreicher Abruf, null wenn es noch keinen gab */
+  fetchedAt: string | null;
+}
+
 export interface ChargingStationFeature {
   type: 'Feature';
   id: string;
@@ -271,12 +291,16 @@ export interface ChargingStationFeature {
     connectors: string[];
     type: ChargingType;
     commissionedAt: string | null;
+    /** register: aus dem Ladesäulenregister; live: nur aus den Live-Daten, ohne Hausnummer, Lage gerundet */
+    origin: 'register' | 'live';
+    live: ChargingLive | null;
   };
 }
 
 export interface ChargingStations {
   type: 'FeatureCollection';
   features: ChargingStationFeature[];
+  liveSource: ChargingLiveSource;
 }
 
 /** Stromampel von Energy-Charts; congestion = Netzengpass in der Region */

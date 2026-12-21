@@ -212,16 +212,63 @@ const station = (id: string, type: 'normal' | 'fast', powerKw: number, chargePoi
     connectors: type === 'fast' ? ['DC Kupplung Combo', 'DC CHAdeMO'] : ['AC Typ 2 Steckdose'],
     type,
     commissionedAt: type === 'fast' ? '2024-07-01' : null,
+    origin: 'register',
+    live: null,
   },
 });
+
+/** Letzter Abruf des Live-Status in den Fixtures */
+export const LIVE_FETCHED_AT = '2026-12-17T11:55:00+01:00';
 
 export const chargingStations: ChargingStations = {
   type: 'FeatureCollection',
   features: [
-    station('900002', 'fast', 600, 4, [10.7651, 48.1895], 'Muster Schnellladen GmbH'),
+    {
+      ...station('900002', 'fast', 600, 4, [10.7651, 48.1895], 'Muster Schnellladen GmbH'),
+      properties: {
+        ...station('900002', 'fast', 600, 4, [10.7651, 48.1895], 'Muster Schnellladen GmbH').properties,
+        live: {
+          available: 1,
+          occupied: 1,
+          outOfService: 0,
+          unknown: 0,
+          points: [
+            { status: 'available', since: '2026-12-17T10:30:00+01:00', powerKw: 150 },
+            { status: 'occupied', since: '2026-12-16T18:00:00+01:00', powerKw: 150 },
+          ],
+          fetchedAt: LIVE_FETCHED_AT,
+        },
+      },
+    },
     station('900003', 'normal', 44, 2, [10.7489, 48.1731], 'Beispiel Energie GmbH'),
     station('900004', 'normal', 11, 1, [10.7081, 48.1642], 'Dorfladen Schwabegg eG'),
+    {
+      type: 'Feature',
+      id: 'live-L2',
+      geometry: { type: 'Point', coordinates: [10.77, 48.185] },
+      properties: {
+        operator: 'eCarUp AG',
+        street: 'Lindenweg',
+        postalCode: '',
+        city: '',
+        powerKw: 11,
+        chargePoints: 1,
+        connectors: [],
+        type: 'normal',
+        commissionedAt: null,
+        origin: 'live',
+        live: {
+          available: 0,
+          occupied: 0,
+          outOfService: 1,
+          unknown: 0,
+          points: [{ status: 'outOfService', since: '2026-12-15T09:00:00+01:00', powerKw: 11 }],
+          fetchedAt: LIVE_FETCHED_AT,
+        },
+      },
+    },
   ],
+  liveSource: { name: 'MobiData BW', fetchedAt: LIVE_FETCHED_AT },
 };
 
 const pad = (value: number): string => String(value).padStart(2, '0');
