@@ -928,3 +928,21 @@ Geprüft am gefilterten Export vom 17.12.2026 (908 Speicher, 2.071 Solaranlagen)
   die Leistung der Balkonkraftwerke. Speicher ohne Kapazität zählen als Speicher, aber nicht in den Median.
 - **Offen:** `GET /api/buildout` nennt `addedStorageKwh` je Jahr ohne diese Grenze. In Jahren mit einem einzigen
   Speicher (2004, 2013) ist das dessen Kapazität. Das bestand schon vorher und ist hier nicht geändert.
+
+### Monatsbericht (21.12.2026)
+
+- **Quelle sind die Tageswerte des Dashboards** (`daily_generation`, mit Satellitenkorrektur), nicht das Referenzjahr.
+  Nur so gibt es einen Bericht für den laufenden und den gerade beendeten Monat; das Referenzjahr entsteht erst im
+  Januar des Folgejahres. Folge: Die Berichte beginnen mit dem ersten gespeicherten Tag (Dezember 2026).
+- **Der heutige Tag zählt nicht mit.** `daily_generation` enthält ihn schon mit dem Stand bis jetzt; ein Monat gilt als
+  vollständig, wenn jeder seiner Tage abgeschlossen vorliegt.
+- **Vorjahresmonat aus dem Referenzjahr** (`ReviewProvider::monthKwh`). Das ist ein anderer Rechenweg
+  (Wetterarchiv, ohne Satellitenkorrektur). Die Seite nennt das beim Wert. Eine Prozentzahl gibt es nur für
+  vollständige Monate; beim laufenden Monat steht der Vorjahreswert ohne Vergleich daneben.
+- **Zubau nach Inbetriebnahmedatum, Leistung und Kapazität erst ab drei Anlagen.** Ein Monat hat oft nur ein oder zwei
+  neue Anlagen; ohne die Grenze wäre die Größe einer einzelnen Anlage samt Monat ablesbar. Die Anzahl bleibt sichtbar.
+- **Marktwert:** Summe der `market_day`-Zeilen des Monats bis gestern. Fehlen Preise für einzelne Tage, sagt die Seite,
+  für wie viele Tage sie vorliegen.
+- **Adresse:** `/rueckblick/{jahr}/{monat}`, mit dem Vorschaubild des Jahresrückblicks. Die Monatsseiten stehen nicht
+  in der Sitemap (Routen mit Platzhaltern bleiben draußen); sie sind über `/rueckblick` verlinkt.
+- **Nicht geprüft:** echte Tageswerte. In der Sandbox liefen die Tests mit eingesetzten Zeilen gegen SQLite.

@@ -175,6 +175,7 @@ Wie 5.1, mit `app:charging:extract` → `POST /api/internal/import/charging`.
 | `GET /api/solar-share`          | Solaranteil am Verbrauch: Stadt (Schätzung) neben Deutschland  |
 | `GET /api/comparison`           | kWp je Einwohner: Stadt, Nachbarstädte, Landkreis (nur Summen) |
 | `GET /api/storage`              | Batteriespeicher im Detail: Größe (Median), Leistung, neue Speicher je 100 neue Solaranlagen |
+| `GET /api/months`, `GET /api/months/{JJJJ-MM}` | Monatsberichte: verfügbare Monate und ein Monat (Erzeugung, Zubau, Marktwert, CO₂) |
 | `GET /api/now`                  | kompakte Zusammenfassung für Home Assistant und eigene Anwendungen |
 | `GET /api/openapi.json`         | OpenAPI-Beschreibung aller öffentlichen Endpoints              |
 
@@ -470,8 +471,11 @@ Umgesetzt am 21.12.2026. Rechenwege, Grenzen und Messwerte in `docs/DECISIONS.md
 ### Phase 16 – Speicher im Detail und Monatsbericht
 Rechenwege und Befunde in `docs/DECISIONS.md`, Abschnitt „Phase 16“.
 - [x] **Batteriespeicher im Detail** (21.12.2026): `GET /api/storage` und Karte auf der Startseite unter dem Ausbau. Neue Speicher je 100 neue Solaranlagen je Inbetriebnahmejahr (ohne Balkonkraftwerke), typische Größe als Median (erst ab `app.mastr.ticker_min_group` Speichern), kWh Speicher je kWp, Leistung aller Speicher. Kein „Anteil der Anlagen mit Speicher“: das MaStR verknüpft nur 487 von 908 Speichern mit ihrer Anlage. Abschnitt auf `/methodik`, Eintrag in der OpenAPI-Beschreibung
+- [x] **Monatsbericht** (21.12.2026): `GET /api/months` und `GET /api/months/{JJJJ-MM}`, Seite `/rueckblick/{jahr}/{monat}`, Liste „Monatsberichte“ auf `/rueckblick`. Summe der Tageswerte aus `daily_generation` (mit Satellitenkorrektur), sonnigster Tag, höchste Leistung, Zubau im Monat (Leistung und Kapazität erst ab `app.mastr.ticker_min_group` Anlagen), Marktwert und negative Preise aus `market_day`, CO₂. Vorjahresmonat aus dem Referenzjahr des Jahresrückblicks, als grober Vergleich gekennzeichnet. Der laufende Monat zählt bis gestern und ist als unvollständig markiert. Abschnitt auf `/methodik`, Einträge in der OpenAPI-Beschreibung
 - [ ] Schritte des Betreibers zu Phase 16:
   - Startseite ansehen: Karte „Batteriespeicher im Detail“, hell und dunkel, bei 320 px; die Werte für 2025 und 2026 liegen im echten Export über 100 (132 und 112)
+  - `/rueckblick` ansehen: Liste „Monatsberichte“; den Bericht für Dezember 2026 öffnen. Er beginnt mit dem ersten gespeicherten Tag, der erste vollständige Monat ist Januar 2027
+  - Anfang Februar 2027 den Bericht für Januar ansehen: Vorjahresvergleich erscheint erst, wenn das Referenzjahr 2026 gebaut ist (ab dem 8. Januar, `app.review.build_from_day`)
 
 ## 9. Ideen für später
 
@@ -480,7 +484,7 @@ Rechenwege und Befunde in `docs/DECISIONS.md`, Abschnitt „Phase 16“.
 - Umgesetzt am 21.12.2026 (Phase 14) und hier gestrichen: Nachbargemeinden (Lechfeld-Region) im Vergleich
 - Umgesetzt am 21.12.2026 (Phase 15) und hier gestrichen: Sitemap und Vorschaubilder je Seite, Prognosegüte, Ende der EEG-Förderung, Ausrichtungs-Verteilung, E2E-Tests mit Playwright, Lighthouse-Budget
 - Verworfen am 21.12.2026 (Entscheidung des Betreibers) und hier gestrichen: Großanlagen-Porträts, Dach-Rechner, Ausschöpfung des Dachpotenzials, Ziele-Fortschrittsbalken, eigene Messwerte von Freiwilligen, Stromimporte/-exporte und Ländervergleich
-- Umgesetzt am 21.12.2026 (Phase 16) und hier gestrichen: Speicher-Ausbau im Detail
+- Umgesetzt am 21.12.2026 (Phase 16) und hier gestrichen: Speicher-Ausbau im Detail, Monatsbericht
 - Verworfen am 21.12.2026 (Entscheidung des Betreibers): Atom-Feed für „Neu diese Woche“
 
 ---
