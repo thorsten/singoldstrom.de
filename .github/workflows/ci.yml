@@ -73,7 +73,7 @@ jobs:
         run: php bin/coverage-check.php var/coverage/clover.xml 80
 
   frontend:
-    name: Frontend (tsc, Vitest, Build)
+    name: Frontend (tsc, Vitest, Build, Playwright, Lighthouse)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -92,3 +92,9 @@ jobs:
         run: npx vitest run --coverage
       - name: Build
         run: npx vite build
+      - name: Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+      - name: E2E (Playwright against the build with fixed API data)
+        run: npm run e2e
+      - name: Lighthouse budget
+        run: npm run lighthouse

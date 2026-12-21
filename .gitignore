@@ -19,6 +19,10 @@
 /frontend/node_modules/
 /frontend/coverage/
 /public/build/
+/frontend/e2e/.build/
+/frontend/e2e/.results/
+/frontend/.lighthouseci/
+/frontend/playwright-report/
 
 # Docker / lokal
 /compose.override.yaml

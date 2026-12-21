@@ -6,7 +6,11 @@ FROM node:26-alpine
 # Die Host-UID (z. B. 501 auf macOS) hat im Image keinen Benutzer und damit kein Home:
 # ohne eigenes HOME legt npm seinen Cache unter /.npm an und scheitert an den Rechten.
 # git: commitlint prüft im pre-push-Hook ganze Commit-Bereiche (--from/--to)
-RUN apk add --no-cache git
+# chromium: Playwright (make e2e) und Lighthouse (make lighthouse). Playwright lädt für Alpine (musl) keinen eigenen
+# Browser; beide nehmen deshalb den des Systems über CHROME_PATH
+RUN apk add --no-cache git chromium
+ENV CHROME_PATH=/usr/bin/chromium \
+    PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
 
 ARG UID=1000
 ARG GID=1000

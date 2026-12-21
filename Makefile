@@ -14,7 +14,7 @@ export UID := $(shell id -u)
 export GID := $(shell id -g)
 
 .PHONY: help up down build restart logs sh db-reset install test coverage lint fix fmt-check analyze \
-        npm-install npm-test npm-coverage typecheck check precommit migrations-check npm-build commitlint cron hooks fixtures \
+        npm-install npm-test npm-coverage typecheck check precommit migrations-check npm-build e2e lighthouse commitlint cron hooks fixtures \
         mastr-extract mastr-import charging-extract charging-import
 
 help: ## Diese Hilfe anzeigen
@@ -104,12 +104,18 @@ migrations-check: ## Migrationen frisch auf die Test-DB (MariaDB) anwenden und g
 npm-build: ## Vite-Build wie die CI, in ein temporäres Verzeichnis (public/build des Dev-Servers bleibt unberührt)
 	$(NODE) npx vite build --outDir /tmp/singoldstrom-build-check --emptyOutDir && rm -rf /tmp/singoldstrom-build-check
 
+e2e: ## Playwright (Desktop und Mobil) gegen den Vite-Build mit festen API-Daten, siehe frontend/e2e
+	$(NODE) npm run e2e
+
+lighthouse: ## Lighthouse-Budget (Performance, Barrierefreiheit, Best Practices) gegen denselben Build, siehe frontend/lighthouserc.json
+	$(NODE) npm run lighthouse
+
 commitlint: ## Commit-Nachrichten wie die CI prüfen: MSG=<Datei relativ zum Repo> oder FROM=<sha> TO=<sha>
 	$(NODE) npx --no-install commitlint --config ../commitlint.config.mjs $(if $(MSG),--edit $(MSG),--from $(FROM) --to $(TO))
 
 precommit: lint fmt-check analyze typecheck ## Schnelle Checks vor jedem Commit (Git-Hook pre-commit)
 
-check: lint fmt-check analyze migrations-check coverage typecheck npm-coverage npm-build ## Alles prüfen, was auch die CI prüft (Git-Hook pre-push; commitlint prüft der Hook zusätzlich)
+check: lint fmt-check analyze migrations-check coverage typecheck npm-coverage npm-build e2e lighthouse ## Alles prüfen, was auch die CI prüft (Git-Hook pre-push; commitlint prüft der Hook zusätzlich)
 
 cron: ## Cron-Simulation (alle 15 Minuten) mitstarten
 	$(DC) --profile cron up -d cron

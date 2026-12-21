@@ -16,7 +16,7 @@ describe('OrientationCard', () => {
     render(<OrientationCard data={orientation} />);
 
     expect(screen.getByRole('heading', { name: 'Ausrichtung der Anlagen' })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: /Installierte Leistung nach Ausrichtung: Süd 59 %, Südost und Südwest 12 %, Ost, West und Ost-West 25 %/ })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Installierte Leistung nach Ausrichtung: Süd 59 %, Südost, Südwest 12 %, Ost, West 25 %/ })).toBeInTheDocument();
     expect(screen.getByText('14,8 MWp')).toBeInTheDocument();
     const text = screen.getByTestId('orientation-profile');
     expect(text).toHaveTextContent('An einem wolkenlosen 21. Juni liefern die Anlagen 13 Stunden 45 Minuten lang mindestens die Hälfte ihrer Spitzenleistung');

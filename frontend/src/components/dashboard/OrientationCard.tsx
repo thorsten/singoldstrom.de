@@ -7,9 +7,9 @@ import { ChartTable } from './ChartTable';
 
 const GROUPS: Record<OrientationGroupKey, { label: string; color: string }> = {
   south: { label: 'Süd', color: 'var(--sg-sun)' },
-  southEastWest: { label: 'Südost und Südwest', color: 'var(--sg-teal)' },
-  eastWest: { label: 'Ost, West und Ost-West', color: 'var(--sg-normal)' },
-  other: { label: 'Nord und nachgeführt', color: 'var(--sg-bar)' },
+  southEastWest: { label: 'Südost, Südwest', color: 'var(--sg-teal)' },
+  eastWest: { label: 'Ost, West', color: 'var(--sg-normal)' },
+  other: { label: 'Nord, nachgeführt', color: 'var(--sg-bar)' },
   unknown: { label: 'ohne Angabe', color: 'var(--sg-muted)' },
 };
 
