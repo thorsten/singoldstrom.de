@@ -786,3 +786,74 @@ PV-Einheiten in Betrieb, zugeordnet nur über den Gemeindeschlüssel:
   rund 82 kWp je Einheit; das spricht für wenige sehr große Anlagen in einer kleinen Gemeinde. Die Balken beziehen
   sich auf den größten Wert, alle anderen Zeilen sind dadurch kurz (Schwabmünchen rund 10 % der Breite). Die Skala
   bleibt linear und ungekappt; `/methodik#vergleich` nennt den Effekt.
+
+## Phase 15: Auswertungen, Auffindbarkeit und Prüfungen im Browser (21.12.2026)
+
+### Prognosegüte: Was verglichen wird
+
+- Verglichen wird je Tag die Erzeugung, die sich allein aus dem Wettermodell ergeben hätte, mit dem Wert nach der
+  Satellitenkorrektur. „Wettermodell“ ist der letzte Wert vor der Korrektur, also die Prognose desselben Tages
+  (Nowcast), keine Vortagesprognose. Eine Vortagesprognose müsste eigens gespeichert werden; das war nicht gefragt.
+- Bisher überschrieb die Korrektur den Modellwert. `GenerationEstimate::keepModel()` hebt ihn jetzt beim ersten
+  Überschreiben auf (`model_kw`); spätere Korrekturen derselben Viertelstunde lassen ihn stehen.
+- Je Tag: Modellenergie = Modellwert der korrigierten Viertelstunden plus Wert der unkorrigierten. Sie ist leer, wenn
+  der Tag gar nicht korrigiert wurde oder eine korrigierte Viertelstunde keinen Modellwert hat (alle Tage vor dem
+  Deploy). Solche Tage fehlen in der Auswertung, statt sie mit Abweichung 0 zu zeigen.
+- Die Zusammenfassung ist nach Ertrag gewichtet (Σ Abweichung ÷ Σ Satellit). Ein ungewichtetes Mittel der
+  Tagesprozente würde von trüben Wintertagen mit wenigen kWh beherrscht.
+- Grenze: Der Satellit ist der Maßstab, keine Messung an den Anlagen. Beide Seiten teilen Anlagendaten und
+  Performance Ratio; der Vergleich bewertet nur die Einstrahlung. So steht es auch auf `/methodik`.
+- Fenster: 30 Tage (`app.accuracy.window_days`), die letzten zwei Tage fehlen (`app.accuracy.settle_days`), weil die
+  Satellitendaten zwei Tage zurück nachgeliefert werden.
+
+### Ende der EEG-Förderung
+
+- Förderende = 31.12. des Jahres Inbetriebnahme + 20 (`app.eeg.funding_years`); Anlagen von vor dem EEG zählen ab
+  2000 (`app.eeg.start_year`).
+- Gerechnet wird mit dem Inbetriebnahmedatum der Einheit, das schon in der Datenbank steht. Das EEG-Inbetriebnahmedatum
+  und die Art der Vergütung stehen im MaStR in eigenen Tabellen (`AnlagenEegSolar`), die der Extraktor nicht liest.
+  Ob eine Anlage wirklich gefördert wird, bleibt deshalb offen; die Karte und `/methodik` sagen das.
+- Balkonkraftwerke fehlen (meist Einspeisung ohne Vergütung). Nur Anlagen in Betrieb, nur Summen je Jahr, wie beim
+  Ausbau-Diagramm.
+- Mit dem Export vom 17.12.2026 (lokal gerechnet): bis Ende 2025 ausgelaufen rund 870 kWp, 2026 bis 2030 zusammen rund
+  5,3 MWp, stärkste Jahre 2043 und 2044 (Zubau 2023 und 2024).
+
+### Ausrichtung und Tageskurve
+
+- Gruppen aus der Hauptausrichtung des Registers: Süd; Südost und Südwest; Ost, West und Ost-West; Nord und
+  nachgeführt; ohne Angabe. Mit dem Export vom 17.12.2026: Süd 58,8 %, Südost/Südwest 12,4 %, Ost/West/Ost-West
+  24,5 %, Nord 2,0 %, ohne Angabe 2,4 % der Leistung.
+- Die Tageskurve kommt aus einem einfachen Klarhimmel-Modell (`App\Estimation\ClearSkyIrradiance`, bisher nur für die
+  Dev-Fixtures genutzt und deshalb aus `DataFixtures` verschoben). Echte Einstrahlung je Modulfläche wird nicht
+  gespeichert, nur die Summe; für einen Vergleich der Form reicht das Modell. Beide Kurven sind auf die Spitze der
+  Südausrichtung bezogen, absolute Werte zeigt die Karte nicht.
+- Vergleichstag 21. Juni (`app.orientation.reference_day`), Bezug Süd mit der Fallback-Neigung der Schätzung (30°).
+- „Breite“ = Zeit mit mindestens der Hälfte der eigenen Spitze, in Viertelstunden gezählt.
+
+### Sitemap und Vorschaubilder
+
+- Die Sitemap entsteht aus den Routen von `FrontendController::page`, ohne `/widget`, `/kiosk` und ohne Routen mit
+  Platzhalter (`/rueckblick/{year}`). Neue Seiten erscheinen damit von selbst.
+- `public/robots.txt` ist statisch und nennt die Sitemap mit fester Domain `https://singoldstrom.de`.
+- Vorschaubilder sind eingecheckte PNG (je rund 35 kB), gerendert aus `frontend/og/og-image.html` mit Texten aus
+  `frontend/og/pages.json`. Kein Rendern zur Laufzeit: Der Hoster hat kein Chromium, und die Texte ändern sich selten.
+  Ein Test prüft, dass jede Seite auf ein vorhandenes Bild zeigt und zu jedem Eintrag genau ein Bild existiert.
+
+### Playwright und Lighthouse: Testserver statt PHP
+
+- Beide laufen gegen `frontend/e2e/server.mjs`: Vite-Build aus `frontend/e2e/.build`, HTML-Hülle wie
+  `templates/app.html.twig`, API-Antworten aus den Fixtures der Vitest-Tests, leere Kartenkacheln.
+- Warum nicht gegen Symfony: Dafür bräuchte der Node-Container PHP und eine Datenbank mit festem Datenstand, und Seiten
+  wie `/netz` riefen über das Backend fremde Dienste auf. So sind die Läufe schnell (12 s für 50 Tests) und
+  wiederholbar. Preis: Die Tests prüfen das Frontend, nicht das Zusammenspiel mit dem Backend, und die Hülle ist
+  nachgebaut. Die Verträge der API decken weiter PHPUnit und die Typen in `frontend/src/api/types.ts` ab.
+- Im Docker-Image (Alpine) nutzt Playwright das Chromium des Systems (`CHROME_PATH`), weil Playwright für musl keinen
+  Browser liefert. In der CI lädt `npx playwright install --with-deps chromium` den eigenen.
+- Lighthouse CI lädt nichts hoch (`upload.target: filesystem`), die Berichte liegen in `frontend/.lighthouseci/report`.
+- Messung am 21.12.2026 in der Sandbox (mobil, drei Läufe je Seite): Barrierefreiheit und Best Practices 100 auf allen
+  vier Seiten; Performance 82 (Start), 76 (`/ladesaeulen`), 56 bis 80 (`/netz`), 100 (`/methodik`); LCP 0,9 s;
+  Skripte 388 kB, mit nachgeladenen Charts bis 1,1 MB Seitengewicht.
+- Die Performance-Grenze steht bewusst niedrig (50, `/methodik` 90): Der Wert hängt an der Rechenzeit des Runners, und
+  eine rote CI blockiert den Deploy. Scharf sind dafür die Werte, die kaum schwanken: LCP, Seitengewicht und CLS.
+- CLS ist der schwache Punkt (0,28 / 0,73 / 0,45 / 0,05). Die Grenzen je Seite halten den heutigen Stand fest, damit
+  es nicht schlechter wird; das Senken steht als offener Punkt in `docs/PLAN.md`, Phase 15.
