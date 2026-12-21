@@ -143,7 +143,7 @@ final readonly class ChargingProvider
             'id' => $id,
             'geometry' => ['type' => 'Point', 'coordinates' => [round($longitude, 3), round($latitude, 3)]],
             'properties' => [
-                'operator' => $points[0]->operator,
+                'operator' => self::publicOperator($points[0]->operator),
                 'street' => self::withoutHouseNumber($points[0]->street),
                 'postalCode' => '',
                 'city' => '',
@@ -156,6 +156,20 @@ final readonly class ChargingProvider
                 'live' => $this->live($points, $staleBefore),
             ],
         ];
+    }
+
+    /**
+     * Behind a sharing platform a private person can operate the wallbox, and the OCPDB sometimes delivers only an
+     * operator id ("DE*EWE"). Only names with a legal form of a company are shown.
+     */
+    private static function publicOperator(string $operator): string
+    {
+        $company = 1 === preg_match(
+            '/(?:^|\s)(?:GmbH|AG|SE|KG|KGaA|OHG|eG|e\.K\.|e\.V\.|UG|mbH|Ltd\.?|S\.A\.|B\.V\.|N\.V\.|S\.p\.A\.|Oy|AB|AS)(?:\s|$|,|\))/u',
+            $operator,
+        );
+
+        return $company ? $operator : 'Betreiber laut MobiData BW';
     }
 
     /** "Lindenweg 7a" → "Lindenweg" */
