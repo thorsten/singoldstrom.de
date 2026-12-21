@@ -366,7 +366,7 @@ Grundlage: Art. 20 AFIR (VO (EU) 2023/1804). Betreiber öffentlich zugänglicher
   - Den Quellenvermerk gegen `https://www.mobidata-bw.de/dataset/e-ladesaulen` lesen
 - [ ] Schritte des Betreibers zu Schritt 5 und zum Ad-hoc-Preis:
   - Nach dem Deploy läuft die Migration `Version20261221200000` (`charging_usage_hour`, `charge_point_tariff`); sie ließ sich in der Sandbox nicht gegen MariaDB ausführen, nur mit dem von Doctrine erzeugten SQL vergleichen
-  - Den Workflow `import-ladetarife` einmal von Hand starten (GitHub Actions, „Run workflow“); danach läuft er sonntags um 03:30 UTC
+  - Den Workflow `import-ladetarife` einmal von Hand starten (GitHub Actions, „Run workflow“); danach läuft er sonntags um 03:30 UTC (vom Betreiber am 21.12.2026 gestartet)
   - Auf `/status` prüfen, dass „Ladetarife (MobiData BW)“ grün ist
   - Auf `/ladesaeulen` die Preise in den Details ansehen (BayWa, Würth, TotalEnergies, Präg; reev fehlt, weil der Tarif vom 13.01.2025 älter als zwölf Monate ist) und die Liste einmal mit der Tastatur bedienen
   - Die Karte „Auslastung“ erscheint erst, wenn 14 volle Tage Statushistorie vorliegen (etwa ab 04.01.2027); bis dahin steht dort ein Hinweis
@@ -432,7 +432,7 @@ Entscheidungen und echte Zahlen in `docs/DECISIONS.md`, Abschnitt „Wasserkraft
 - [x] **Sonnenstrom pro Kopf:** Karte unter dem Ausbau mit kWp je Einwohner für Schwabmünchen, Bobingen, Königsbrunn und den Landkreis Augsburg. Der MaStR-Abzug zählt für die anderen Gebiete nur Summen (`comparison` im Export, Tabelle `comparison_capacity`), Einwohnerzahlen in `app.comparison.areas`. `GET /api/comparison`
 - [ ] Schritte des Betreibers zu Phase 13:
   - Einwohnerzahlen prüfen: Die vier Werte in `config/packages/singoldstrom.yaml` (`app.comparison.areas`, Stand 31.12.2025) sind vorläufig. Gegen den Bericht A1210C 202500 des Bayerischen Landesamts für Statistik lesen (Schlüssel 772200, 772125, 772163 und die Kreissumme 772) und korrigieren
-  - Nach dem Deploy laufen zwei Migrationen (`Version20261220700000` für `grid_forecast`, `Version20261220800000` für `comparison_capacity`). Danach einmal den MaStR-Import starten (GitHub Action), damit `comparison_capacity` gefüllt ist; vorher fehlt die Karte
+  - Nach dem Deploy laufen zwei Migrationen (`Version20261220700000` für `grid_forecast`, `Version20261220800000` für `comparison_capacity`). Danach einmal den MaStR-Import starten (GitHub Action), damit `comparison_capacity` gefüllt ist; vorher fehlt die Karte (Import vom Betreiber am 21.12.2026 gestartet; Ergebnis auf `/status` und an der Karte „Sonnenstrom pro Kopf“ ansehen)
   - Format der Prognose prüfen (erledigt am 21.12.2026: Format stimmt; Solar mit `current` lieferte nur `null`, jetzt `intraday`). Nach dem Deploy und dem nächsten stündlichen Abruf zeigt `/status` „Prognose Deutschland (Energy-Charts)“ grün
   - Lizenz von Energy-Charts für `/public_power_forecast` gegenlesen (für `/public_power` und `/frequency` geprüft am 20.12.2026)
   - Ansehen: Rückblick (Zeile Wasserkraft, CO₂), Gedankenspiel (Hinweis zum Band), Live-Kachel (Solaranteil, nur tagsüber), Tageskurve (zwei Linien, Legende), Karte „Sonnenstrom pro Kopf“, `/methodik#vergleich`
