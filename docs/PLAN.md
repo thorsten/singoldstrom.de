@@ -439,18 +439,10 @@ Entscheidungen und echte Zahlen in `docs/DECISIONS.md`, Abschnitt „Wasserkraft
 
 ## 9. Ideen für später
 
-- **Ausschöpfung des Dachpotenzials:** Fortschrittsbalken „Schwabmünchen nutzt X % seines PV-Dachpotenzials“ (installierte Dach-PV aus dem MaStR geteilt durch das technische Dachpotenzial) Zurückgestellt am 19.12.2026: Der Wert liegt nicht vor und wird nicht geschätzt.
-  - Quelle für das Potenzial: Energienutzungsplan (bifa, 27.03.2025), Kapitel 15 Schwabmünchen, Abbildung 100 (Potenzialdiagramm, S. 122). Achtung: Der Text nennt keinen Zahlenwert, das Potenzial steht nur im Diagramm. Wert dort ablesen oder bei der Stadt bzw. beim bifa erfragen; alternativ das Statistikdatenblatt des LfU (Energie-Atlas Bayern) für Schwabmünchen prüfen, das eine Potenzial-Spalte hat. Nicht schätzen
-  - Bestand laut Tabelle 29 (Stand 2022) als Plausibilitätscheck für den MaStR-Import: PV-Dachflächen 1.090 Anlagen, 15.095 kW, 12.077 MWh/a; PV-Freifläche 1 Anlage, 161 kW; Wasserkraft 8 Anlagen, 5.170 kW, 21.361 MWh/a (für den Strommix interessant)
-  - Wert, Quelle und Datenstand in die Config und auf `/ueber`
 - Nachbargemeinden (Lechfeld-Region) mit Vergleich, dann mehrere Gemeinden über die Config
-- Eigene Messwerte: Freiwillige stellen ihre PV-Leistung anonym bereit (z. B. per Home-Assistant-Integration) und kalibrieren damit die Schätzung
-- **Großanlagen-Porträts:** Freiflächen- und Bürgerenergie-Anlagen mit öffentlichen Koordinaten auf der Karte (Leistung, Baujahr, Ertragsschätzung)
-- **Dach-Rechner:** Ausrichtung, Neigung und Fläche eingeben und eine Ertragsschätzung über die PVGIS-API (EU JRC) bekommen, dazu ein Link zum Solarkataster im Energie-Atlas Bayern. Keine Adressen speichern
-- **Ziele:** Fortschrittsbalken zu einem offiziellen Ausbauziel, falls es eines gibt
-- Stromimporte/-exporte und Ländervergleich: eher Randthemen, nur bei Bedarf
 - Umgesetzt in Phase 12 (20.12.2026) und hier gestrichen: Widget zum Einbetten, Strommix der Stadt, offene API und Home-Assistant-Sensor, Kiosk-Modus, Strommix Deutschland jetzt, Preis-Heatmap, Netzfrequenz live
 - Umgesetzt am 20.12.2026 (Phase 13) und hier gestrichen: Vergleich kWp pro Einwohner mit Bobingen, Königsbrunn und dem Landkreis Augsburg, Solaranteil der Stadt neben dem deutschen, Solar- und Lastprognose Deutschland hinter der Tageskurve
+- Verworfen am 21.12.2026 (Entscheidung des Betreibers) und hier gestrichen: Großanlagen-Porträts, Dach-Rechner, Ausschöpfung des Dachpotenzials, Ziele-Fortschrittsbalken, eigene Messwerte von Freiwilligen, Stromimporte/-exporte und Ländervergleich
 
 ---
 
