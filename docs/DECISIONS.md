@@ -671,13 +671,15 @@ Schritt 5 der Phase 10. Entwurf: `docs/superpowers/specs/2026-12-21-charging-usa
   die Zahlen sind deshalb Näherungen und stehen so auf `/methodik`
 - **Aggregate statt Rohdaten:** Nach jedem Abruf rechnet der Import die abgeschlossenen Tage in Stundenwerte je
   Standort um (`charging_usage_hour`: Sekunden frei, belegt, außer Betrieb je Tag und Stunde, Ortszeit, mit den
-  Tagen der Zeitumstellung). Höchstens 14 Tage je Lauf. Scheitert das Aggregieren, bleibt der Live-Status davon
+  Tagen der Zeitumstellung). Höchstens 14 Tage mit Daten je Lauf; Tage ohne Daten zählen nicht mit, sonst bliebe die
+  Auswertung nach 14 leeren Tagen in Folge stehen. Scheitert das Aggregieren, bleibt der Live-Status davon
   unberührt; der Lauf vermerkt es
 - **Rohdaten:** Die Statushistorie wird nach 90 Tagen gelöscht. Die jüngste Zeile je Ladepunkt bleibt auch dann,
   sonst wäre der Status eines Ladepunkts, der sich lange nicht ändert, für die Auswertung unbekannt
 - **Fenster:** 90 Tage bis gestern (`app.charging.usage_window_days`). Der laufende Tag fehlt
 - **Schwelle:** veröffentlicht wird erst ab 14 Tagen Daten (`app.charging.usage_min_days`); vorher nennt die Karte
-  das Datum, ab dem die Auswertung erscheint
+  das Datum, ab dem die Auswertung erscheint. Dieselbe Schwelle gilt je Standort und je Gruppe (Schnell, Normal):
+  Ein einzelner Standort mit wenigen Tagen erschiene sonst als Wert seiner Gruppe
 - **Nur aggregiert:** Die API liefert Mittelwerte je Tageszeit für Schnell- und Normalladepunkte und je Standort
   zwei Prozentwerte. Einzelne Tage, Ladepunkte oder Ladevorgänge gibt sie nicht heraus
 - **Keine Standorte nur aus den Live-Daten:** eCarUp, BayWa und Würth stehen nicht im Ladesäulenregister, darunter
@@ -720,6 +722,8 @@ Entscheidung:
   Stunde oder je Minute, ab wann). Es steht nur „zuzüglich Zeitgebühr laut Betreiber“ da, kein Betrag
 - **Altersgrenze:** Tarife, deren Stand älter als zwölf Monate ist (`app.charging.tariff_max_age_months`), liefert
   die API nicht aus. Der Tarif von reev (Stand 13.01.2025) ist damit zu alt und wird nicht gezeigt; Preise stehen also an 16 der 22 Ladepunkte
+- **Unvollständige Liste:** Fehlt eine Seite der Zuordnungen oder hat sie keine Einträge, bricht die Extraktion ab.
+  Der Import ersetzt den ganzen Bestand; eine halbe Liste würde die übrigen Preise löschen
 - **Leere Lieferung:** Findet die Extraktion keinen Tarif, bricht sie ab und der Bestand bleibt. Eine leere
   Lieferung nimmt der Import nie an
 - Jede Preiszeile nennt Stand, Quelle und „ohne Gewähr“; verbindlich ist der Preis an der Ladesäule
