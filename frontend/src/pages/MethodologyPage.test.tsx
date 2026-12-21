@@ -84,7 +84,8 @@ describe('MethodologyPage', () => {
     await waitFor(() => expect(method).toHaveTextContent('Stand 31.12.2025, Bayerisches Landesamt für Statistik'));
     expect(method).toHaveTextContent(/nur über den Gemeindeschlüssel/);
     expect(method).toHaveTextContent(/kann.*leicht von der Summe auf der Startseite abweichen/);
-    expect(method).toHaveTextContent(/Der Landkreis Augsburg enthält die drei Städte/);
+    expect(method).toHaveTextContent(/Gemeinden des Lechfelds und die direkten Nachbargemeinden/);
+    expect(method).toHaveTextContent(/Der Landkreis enthält alle genannten Gemeinden/);
     expect(method).toHaveTextContent(/nur Summen/);
   });
 
