@@ -2946,6 +2946,306 @@
           }
         }
       }
+    },
+    "/api/months": {
+      "get": {
+        "summary": "Monatsberichte: verfügbare Monate",
+        "description": "Jeder Monat mit mindestens einem abgeschlossenen Tag in den Tageswerten des Dashboards, neuester zuerst. Der laufende Monat zählt ohne den heutigen Tag.",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "months": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "month": {
+                            "type": "string",
+                            "description": "JJJJ-MM"
+                          },
+                          "days": {
+                            "type": "integer",
+                            "description": "Abgeschlossene Tage mit Tageswert"
+                          },
+                          "daysInMonth": {
+                            "type": "integer"
+                          },
+                          "complete": {
+                            "type": "boolean",
+                            "description": "Jeder Tag des Monats liegt vor"
+                          },
+                          "energyKwh": {
+                            "type": "number"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "months": [
+                    {
+                      "month": "2027-01",
+                      "days": 31,
+                      "daysInMonth": 31,
+                      "complete": true,
+                      "energyKwh": 612340.5
+                    },
+                    {
+                      "month": "2026-12",
+                      "days": 16,
+                      "daysInMonth": 31,
+                      "complete": false,
+                      "energyKwh": 148210.0
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/months/{month}": {
+      "get": {
+        "summary": "Monatsbericht",
+        "description": "Summe der Tageswerte eines Monats (mit Satellitenkorrektur), dazu Zubau, Marktwert und vermiedenes CO₂. lastYear ist derselbe Monat des Vorjahres aus dem Referenzjahr des Jahresrückblicks: ein anderer Rechenweg, nur als grober Vergleich und nur bei complete sinnvoll. buildout zählt die im Monat in Betrieb genommenen Anlagen; addedKwp und addedStorageKwh erst ab minGroup Anlagen, sonst null. Anlagen werden oft erst Wochen nach der Inbetriebnahme gemeldet. market summiert die gespeicherten Markttage des Monats (null ohne solche Tage).",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "path",
+            "required": true,
+            "description": "Monat als JJJJ-MM",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "month": {
+                      "type": "string",
+                      "description": "JJJJ-MM"
+                    },
+                    "days": {
+                      "type": "integer",
+                      "description": "Abgeschlossene Tage mit Tageswert"
+                    },
+                    "daysInMonth": {
+                      "type": "integer"
+                    },
+                    "complete": {
+                      "type": "boolean",
+                      "description": "Jeder Tag des Monats liegt vor"
+                    },
+                    "energyKwh": {
+                      "type": "number"
+                    },
+                    "previous": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Vorheriger Monat mit Bericht"
+                    },
+                    "next": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Nächster Monat mit Bericht"
+                    },
+                    "bestDay": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "day": {
+                          "type": "string"
+                        },
+                        "energyKwh": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "peak": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "kw": {
+                          "type": "number"
+                        },
+                        "at": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "lastYear": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "month": {
+                          "type": "string"
+                        },
+                        "energyKwh": {
+                          "type": "number"
+                        },
+                        "source": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "buildout": {
+                      "type": "object",
+                      "properties": {
+                        "addedUnits": {
+                          "type": "integer",
+                          "description": "Neue Solaranlagen ohne Balkonkraftwerke"
+                        },
+                        "addedKwp": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "addedBalconyUnits": {
+                          "type": "integer"
+                        },
+                        "addedStorageUnits": {
+                          "type": "integer"
+                        },
+                        "addedStorageKwh": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "minGroup": {
+                          "type": "integer"
+                        }
+                      }
+                    },
+                    "market": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "days": {
+                          "type": "integer"
+                        },
+                        "valueEur": {
+                          "type": "number"
+                        },
+                        "energyKwh": {
+                          "type": "number"
+                        },
+                        "negativeHours": {
+                          "type": "number"
+                        },
+                        "negativeEnergyKwh": {
+                          "type": "number"
+                        },
+                        "attribution": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "co2": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "tonnes": {
+                          "type": "number"
+                        },
+                        "factorYear": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "month": "2027-01",
+                  "days": 31,
+                  "daysInMonth": 31,
+                  "complete": true,
+                  "energyKwh": 612340.5,
+                  "previous": "2026-12",
+                  "next": null,
+                  "bestDay": {
+                    "day": "2027-01-24",
+                    "energyKwh": 41250.0
+                  },
+                  "peak": {
+                    "kw": 9840.5,
+                    "at": "2027-01-24T12:30:00+01:00"
+                  },
+                  "lastYear": {
+                    "month": "2026-01",
+                    "energyKwh": 548900.0,
+                    "source": "Open-Meteo Archiv, Schätzung ohne Satellitenkorrektur"
+                  },
+                  "buildout": {
+                    "addedUnits": 9,
+                    "addedKwp": 88.4,
+                    "addedBalconyUnits": 4,
+                    "addedStorageUnits": 7,
+                    "addedStorageKwh": 71.2,
+                    "minGroup": 3
+                  },
+                  "market": {
+                    "days": 31,
+                    "valueEur": 52310.75,
+                    "energyKwh": 612340.5,
+                    "negativeHours": 6.5,
+                    "negativeEnergyKwh": 18400.0,
+                    "attribution": "Börsenstrompreise: Bundesnetzagentur | SMARD.de (CC BY 4.0) via Energy-Charts"
+                  },
+                  "co2": {
+                    "tonnes": 233.3,
+                    "factorYear": 2024
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Für dieses Jahr liegt kein Rückblick vor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
