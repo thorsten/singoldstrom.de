@@ -14,7 +14,8 @@ const MODES: { key: Mode; label: string; series: string; unit: string }[] = [
   { key: 'charging', label: 'Ladeleistung', series: 'Ladeleistung gesamt', unit: 'kW' },
 ];
 
-const VALUE: Record<Mode, (year: BuildoutYear) => number> = {
+/** null: der Wert ist zurückgehalten, weil er eine einzelne Anlage verraten würde; der Balken fehlt dann */
+const VALUE: Record<Mode, (year: BuildoutYear) => number | null> = {
   added: (year) => year.addedKwp,
   cumulative: (year) => year.cumulativeKwp,
   charging: (year) => year.cumulativeChargingKw,
@@ -40,11 +41,12 @@ export function BuildoutChart({
   const visible = years.filter((year) => year.year >= fromYear);
   const valueOf = VALUE[mode];
   const current = MODES.find((item) => item.key === mode);
-  const best = visible.reduce<BuildoutYear | null>((top, year) => (top === null || year.addedKwp > top.addedKwp ? year : top), null);
+  const best = visible.reduce<BuildoutYear | null>((top, year) => (top === null || (year.addedKwp ?? 0) > (top.addedKwp ?? 0) ? year : top), null);
+  const lastTotal = visible.findLast((year) => year.cumulativeKwp !== null)?.cumulativeKwp ?? 0;
   const last = visible[visible.length - 1];
   const labels: Record<Mode, string> = {
     added: `PV-Zubau pro Jahr seit ${fromYear}. Stärkstes Jahr ${best?.year ?? '–'} mit ${formatPeak(best?.addedKwp ?? 0)}.`,
-    cumulative: `Installierte PV-Leistung insgesamt, zuletzt ${formatPeak(last?.cumulativeKwp ?? 0)}.`,
+    cumulative: `Installierte PV-Leistung insgesamt, zuletzt ${formatPeak(lastTotal)}.`,
     charging: `Leistung der öffentlichen Ladepunkte insgesamt, zuletzt ${formatNumber(last?.cumulativeChargingKw ?? 0)} kW an ${formatNumber(last?.cumulativeChargePoints ?? 0)} Ladepunkten.`,
   };
   const label = labels[mode];
@@ -108,8 +110,8 @@ export function BuildoutChart({
         head={['Jahr', 'Zubau (kWp)', 'Gesamt (kWp)', 'Neue Anlagen', 'Neue Speicher (kWh)', 'Ladeleistung gesamt (kW)']}
         rows={visible.map((year) => [
           year.year,
-          formatNumber(year.addedKwp, 1),
-          formatNumber(year.cumulativeKwp, 1),
+          year.addedKwp === null ? '–' : formatNumber(year.addedKwp, 1),
+          year.cumulativeKwp === null ? '–' : formatNumber(year.cumulativeKwp, 1),
           formatNumber(year.addedUnits),
           year.addedStorageKwh === null ? '–' : formatNumber(year.addedStorageKwh, 1),
           formatNumber(year.cumulativeChargingKw),

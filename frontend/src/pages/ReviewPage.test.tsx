@@ -43,11 +43,11 @@ describe('ReviewPage', () => {
     expect(screen.queryByRole('region', { name: 'Monatsberichte' })).not.toBeInTheDocument();
   });
 
-  it('shows a dash when the storage capacity of the year is withheld', async () => {
-    mockApi({ '/api/review/2025': { ...review, buildout: { ...review.buildout, addedStorageKwh: null } } });
+  it('shows a dash when the capacities of the year are withheld', async () => {
+    mockApi({ '/api/review/2025': { ...review, buildout: { ...review.buildout, addedKwp: null, addedStorageKwh: null } } });
     render(<App path="/rueckblick/2025" />);
     const buildout = await screen.findByRole('list', { name: 'Zubau 2025' });
-    expect(within(buildout).getByText('–')).toBeInTheDocument();
+    expect(within(buildout).getAllByText('–')).toHaveLength(2);
   });
 
   it('shows an older year without previous year, CO₂ and electric car share', async () => {
