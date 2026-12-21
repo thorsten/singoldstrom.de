@@ -7,6 +7,7 @@ namespace App\Controller\Internal;
 use App\Entity\ImportRun;
 use App\Enum\ImportStatus;
 use App\Import\ChargingImporter;
+use App\Import\ChargingTariffImporter;
 use App\Import\MastrImporter;
 use JsonException;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -21,6 +22,7 @@ final readonly class ImportController
     public function __construct(
         private MastrImporter $mastrImporter,
         private ChargingImporter $chargingImporter,
+        private ChargingTariffImporter $tariffImporter,
     ) {}
 
     #[Route('/api/internal/import/mastr', name: 'internal_import_mastr', methods: ['POST'])]
@@ -45,6 +47,19 @@ final readonly class ImportController
         }
 
         $run = $this->chargingImporter->import($payload);
+
+        return $this->respond($run, ImportStatus::Success === $run->status);
+    }
+
+    #[Route('/api/internal/import/charging-tariffs', name: 'internal_import_charging_tariffs', methods: ['POST'])]
+    public function chargingTariffs(Request $request): JsonResponse
+    {
+        $payload = $this->decode($request);
+        if (null === $payload) {
+            return new JsonResponse(['status' => 'failed', 'message' => 'Body must be a JSON object.'], 400);
+        }
+
+        $run = $this->tariffImporter->import($payload);
 
         return $this->respond($run, ImportStatus::Success === $run->status);
     }
