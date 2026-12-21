@@ -279,6 +279,14 @@ final class ChargingApiTest extends EstimationTestCase
         yield 'number last' => ['Lindenweg 7a', 'Lindenweg'];
         yield 'number range' => ['Lindenweg 7-9', 'Lindenweg'];
         yield 'number with comma' => ['Lindenweg, 7', 'Lindenweg'];
+        yield 'addition after the number' => ['Lindenweg 12, Tiefgarage', 'Lindenweg'];
+        yield 'word after the number' => ['Lindenweg 7 Hinterhaus', 'Lindenweg'];
+        yield 'number with two slashes' => ['Lindenweg 12/1/2', 'Lindenweg'];
+        yield 'several numbers' => ['Lindenweg 7-9-11', 'Lindenweg'];
+        yield 'bracket after the number' => ['Lindenweg 7 (Hof)', 'Lindenweg'];
+        yield 'postal code and town' => ['Lindenweg 7, 86830 Schwabmünchen', 'Lindenweg'];
+        yield 'number without space' => ['Lindenweg7', 'Lindenweg'];
+        yield 'fraction' => ['Lindenweg 7 1/2', 'Lindenweg'];
         yield 'only a number' => ['86830', ''];
         yield 'number inside the name' => ['Straße des 17. Juni 5', 'Straße des 17. Juni'];
         yield 'no number' => ['Am Römergut', 'Am Römergut'];

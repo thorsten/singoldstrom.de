@@ -177,16 +177,17 @@ final readonly class ChargingProvider
         return $company ? $operator : 'Betreiber laut MobiData BW';
     }
 
-    /** "Lindenweg 7a", "12 Lindenweg", "Lindenweg 7-9" → "Lindenweg"; only a number → "" */
+    /**
+     * "Lindenweg 7a", "12 Lindenweg", "Lindenweg 7, Tiefgarage" → "Lindenweg"; only a number → "". Everything from
+     * the house number on goes: behind a location known only from the live data can be a private wallbox. A number
+     * that belongs to the name ("Straße des 17. Juni") stays.
+     */
     private static function withoutHouseNumber(string $street): string
     {
         $number = '\d+\s?[a-zA-Z]?(?:\s?[-\/]\s?\d+\s?[a-zA-Z]?)?';
-        if (1 === preg_match('/^\s*' . $number . '\s*$/u', $street)) {
-            return '';
-        }
         $street = (string) preg_replace('/^\s*' . $number . '[\s,]+(?=\p{L})/u', '', $street);
 
-        return trim((string) preg_replace('/[\s,]+' . $number . '\s*$/u', '', $street));
+        return trim((string) preg_replace('/(?:[\s,]+|(?<=\p{L})|^)\d+(?!\d*\.\s?\p{L}).*$/u', '', $street), " ,\t");
     }
 
     /**
