@@ -351,6 +351,12 @@ Grundlage: Art. 20 AFIR (VO (EU) 2023/1804). Betreiber öffentlich zugänglicher
 - [ ] **Schritt 5 – Auswertungen:** aus der Statushistorie Auslastung je Station und Tageszeit („Schnelllader im Schnitt zu X % belegt“) und Verfügbarkeit („an X % der Zeit betriebsbereit“). Nur aggregiert, keine Rückschlüsse auf einzelne Ladevorgänge veröffentlichen. Speicherdauer der Rohdaten begrenzen (z. B. 90 Tage), danach nur Aggregate
 - [x] Quellenvermerk im Footer, in `/api/meta` und auf `/methodik`: „Ladesäulen-Status: MobiData BW (OCPDB), Datenlizenz Deutschland – Namensnennung 2.0; Eco-Movement, CC BY 4.0; EWE, CC0“. Genauen Wortlaut des Quellenvermerks auf `https://www.mobidata-bw.de/dataset/e-ladesaulen` nachsehen (umgesetzt am 21.12.2026, Entwurf: `docs/superpowers/specs/2026-12-21-charging-live-status-design.md`)
 - [ ] **Ad-hoc-Preis je Ladepunkt:** prüfen, ob `/ocpdb/api/ocpi/3.0/tariffs` bzw. `/tariff-associations` für die Ladepunkte in Schwabmünchen Preise liefert; wenn ja, Preisbestandteile wie geliefert mit Quelle und Zeitpunkt in den Details zeigen (aus Schritt 4 ausgelagert am 21.12.2026)
+- [ ] Kleinere Punkte aus dem Review vom 21.12.2026 (nicht kritisch):
+  - Historie: Taucht ein Ladepunkt nach mehr als 24 Stunden wieder auf, kann die neue Zeile (`changed_at` = letzte Statusänderung) vor der Zeile „unbekannt“ liegen; für Schritt 5 dann `changed_at` = Abrufzeit nehmen
+  - Kommt dieselbe EVSE-ID in einer Antwort zweimal mit unterschiedlichem Status vor, entstehen zwei Historienzeilen; vorher nach EVSE-ID entdoppeln
+  - Datenbankfehler in `ChargingLiveUpdater::store()`/`cleanUp()` werden nicht abgefangen (HTTP 500, kein `ImportRun`); `timeout` begrenzt nur die Wartezeit je Antwort, nicht die Gesamtdauer (`max_duration` setzen)
+  - „Live-Status für X von Y Ladepunkten“ kann X > Y zeigen, wenn eine Wallbox im 50-m-Umkreis einem Register-Standort zugeordnet wird
+  - `<ul>`/`<p>` im Listen-Button (Muster bestand schon) und leere Adresszeile, wenn die Adresse aus der OCPDB mit einer Ziffer beginnt
 - [ ] Schritte des Betreibers zu Phase 10:
   - Bei all-inkl einen Cronjob anlegen: `https://singoldstrom.de/api/internal/cron/charging?token=<CRON_TOKEN>`, alle 10 Minuten (siehe `docs/DEPLOYMENT.md`)
   - Nach dem Deploy läuft die Migration `Version20261221100000` (`charge_point_live`, `charge_point_status_change`); sie ließ sich in der Sandbox nicht gegen MariaDB ausführen, nur mit dem von Doctrine erzeugten SQL vergleichen
