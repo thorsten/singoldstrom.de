@@ -14,11 +14,15 @@ class Kernel extends BaseKernel
 
     /**
      * All timestamps are stored and computed in UTC; local days (Europe/Berlin) only in the API layer.
+     * JSON gets the shortest float that round-trips: all-inkl sets serialize_precision to 17, which turns 10.754
+     * into 10.7539999999999995… in every API answer.
      */
     #[Override]
     public function boot(): void
     {
         date_default_timezone_set('UTC');
+        // @mago-expect lint:no-ini-set — no framework setting exists, and .user.ini depends on the host
+        ini_set('serialize_precision', '-1');
         parent::boot();
     }
 
