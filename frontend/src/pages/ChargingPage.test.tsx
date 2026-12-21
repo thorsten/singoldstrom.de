@@ -28,8 +28,11 @@ describe('ChargingPage', () => {
     render(<ChargingPage />);
 
     expect(screen.getByRole('status')).toBeInTheDocument();
+    // Die Kennzahlen stehen von Anfang an als Platzhalter, damit Karte und Liste nicht nach unten rutschen
+    const figures = screen.getByRole('region', { name: 'Kennzahlen' });
+    expect(within(figures).getByText('Standorte').nextElementSibling).toHaveTextContent('–');
     expect(await screen.findByText('Ladesäulen konnte nicht geladen werden.')).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Kennzahlen' })).not.toBeInTheDocument();
+    expect(within(figures).getAllByText('–')).toHaveLength(3);
   });
 
   it('reloads the charging stations every five minutes so an open tab does not keep an old live status', async () => {

@@ -6,7 +6,7 @@ import { BestTimesCard } from '../components/dashboard/BestTimesCard';
 import { GreenHint } from '../components/dashboard/GreenHint';
 import { HeatPumpCard } from '../components/dashboard/HeatPumpCard';
 import { HydroCard } from '../components/dashboard/HydroCard';
-import { KpiRow, summaryKpis } from '../components/dashboard/KpiRow';
+import { KpiRow, placeholderKpis, SUMMARY_KPI_LABELS, summaryKpis } from '../components/dashboard/KpiRow';
 import { LiveTile } from '../components/dashboard/LiveTile';
 import { RecordHint } from '../components/dashboard/RecordHint';
 import { ReviewTeaser } from '../components/dashboard/ReviewTeaser';
@@ -60,6 +60,8 @@ export function HomePage() {
             equivalents={meta.status === 'ok' ? meta.data.equivalents : undefined}
             co2={meta.status === 'ok' ? meta.data.co2 : null}
             solarShare={solarShare.status === 'ok' ? solarShare.data : null}
+            solarSharePending={solarShare.status === 'loading'}
+            metaPending={meta.status === 'loading'}
             error={summary.status === 'error'}
           />
           {generation.status === 'ok' ? (
@@ -72,7 +74,7 @@ export function HomePage() {
         </div>
       </div>
 
-      {summary.status === 'ok' ? <KpiRow kpis={summaryKpis(summary.data)} /> : null}
+      <KpiRow kpis={summary.status === 'ok' ? summaryKpis(summary.data) : placeholderKpis(SUMMARY_KPI_LABELS)} />
       {summary.status === 'ok' && summary.data.live.greenCharging ? <GreenHint /> : null}
       {records.status === 'ok' ? <RecordHint records={records.data} /> : null}
       <ReviewTeaser />

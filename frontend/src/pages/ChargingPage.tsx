@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react';
 import type { Buildout, ChargingStations, ChargingUsage, EvShare } from '../api/types';
 import { ChargingSection } from '../components/charging/ChargingSection';
 import { chargingFigures } from '../components/charging/chargingFigures';
-import { KpiRow } from '../components/dashboard/KpiRow';
+import { KpiRow, placeholderKpis } from '../components/dashboard/KpiRow';
 import { Placeholder } from '../components/dashboard/Placeholder';
 import { useApi } from '../hooks/useApi';
 import { formatNumber, formatPercent } from '../lib/format';
@@ -16,6 +16,10 @@ const ChargePointsCard = lazy(() =>
 const ChargingUsageCard = lazy(() =>
   import('../components/charging/ChargingUsageCard').then((module) => ({ default: module.ChargingUsageCard })),
 );
+
+const KPI_LABELS = ['Standorte', 'Ladepunkte', 'Schnellladepunkte'] as const;
+/** Höhe von „Karte und Liste“ mit Kopf, Karte (h-96 bzw. 36rem) und Fußzeile; mobil kommt die Liste noch dazu */
+const SECTION_MIN_HEIGHT = 'min-h-[40rem] lg:min-h-[47rem]';
 
 /** Eigene Seite für die öffentlichen Ladesäulen im Umkreis, mit Live-Status, wo die Betreiber ihn liefern */
 export function ChargingPage() {
@@ -39,25 +43,28 @@ export function ChargingPage() {
         </div>
       </div>
 
-      {figures ? (
-        <KpiRow
-          kpis={[
-            { label: 'Standorte', value: formatNumber(figures.stations), delta: 'im Umkreis von 5 km' },
-            { label: 'Ladepunkte', value: formatNumber(figures.chargePoints), delta: 'an allen Standorten' },
-            {
-              label: 'Schnellladepunkte',
-              value: formatNumber(figures.fastChargePoints),
-              delta: `${formatPercent(figures.chargePoints > 0 ? figures.fastChargePoints / figures.chargePoints : 0)} aller Ladepunkte`,
-            },
-          ]}
-        />
-      ) : null}
+      {/* Die Kennzahlen stehen sofort als Platzhalter in Endgröße, damit Karte und Liste nicht nach unten rutschen */}
+      <KpiRow
+        kpis={
+          figures
+            ? [
+                { label: KPI_LABELS[0], value: formatNumber(figures.stations), delta: 'im Umkreis von 5 km' },
+                { label: KPI_LABELS[1], value: formatNumber(figures.chargePoints), delta: 'an allen Standorten' },
+                {
+                  label: KPI_LABELS[2],
+                  value: formatNumber(figures.fastChargePoints),
+                  delta: `${formatPercent(figures.chargePoints > 0 ? figures.fastChargePoints / figures.chargePoints : 0)} aller Ladepunkte`,
+                },
+              ]
+            : placeholderKpis(KPI_LABELS)
+        }
+      />
 
-      <div className={`container-page ${figures ? 'mt-8' : '-mt-10'}`}>
+      <div className="container-page mt-8">
         {stations.status === 'ok' ? (
           <ChargingSection stations={stations.data} usage={usage.status === 'ok' ? usage.data.stations : {}} />
         ) : (
-          <Placeholder state={stations.status} label="Ladesäulen" />
+          <Placeholder state={stations.status} label="Ladesäulen" minHeight={SECTION_MIN_HEIGHT} />
         )}
       </div>
 

@@ -1,7 +1,7 @@
 import type { GridFrequency } from '../../api/types';
 import { useApi } from '../../hooks/useApi';
 import { formatNumber } from '../../lib/format';
-import { FrequencyGauge } from './FrequencyGauge';
+import { FrequencyGauge, FrequencyGaugeSkeleton } from './FrequencyGauge';
 
 const POLL_MS = 30_000;
 /** Ab diesem Alter des Messwerts gilt die Anzeige als verzögert (üblich sind zwei bis drei Minuten) */
@@ -43,9 +43,15 @@ export function FrequencyCard() {
         ) : frequency.status === 'error' ? (
           <p role="alert">Die Netzfrequenz ist gerade nicht verfügbar.</p>
         ) : (
-          <p role="status" className="text-muted">
-            Netzfrequenz wird geladen …
-          </p>
+          // Gleicher Aufbau wie der Messwert, damit die Karte beim Eintreffen der Daten nicht wächst
+          <div role="status">
+            <FrequencyGaugeSkeleton />
+            <p className="mt-2 text-center font-display font-semibold tabular-nums" aria-hidden="true">
+              <span className="text-4xl">–</span>
+              <span className="ml-2 text-xl text-muted">Hz</span>
+            </p>
+            <p className="mt-1 text-center text-sm text-muted">Netzfrequenz wird geladen …</p>
+          </div>
         )}
       </div>
       <p className="mt-4 max-w-prose text-sm">
