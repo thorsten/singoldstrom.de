@@ -375,6 +375,23 @@ export function MethodologyPage() {
         Anlagen ohne Gemeindeschlüssel zusätzlich über die Postleitzahl zuordnet. Der Landkreis Augsburg enthält die drei Städte. Viel Fläche und große Freiflächenanlagen heben den Wert
         je Einwohner; der Vergleich sagt nichts darüber, wie viele Dächer belegt sind.
       </p>
+      <h2 id="ladesaeulen">Ladesäulen live</h2>
+      <p>
+        Ob ein Ladepunkt frei, belegt oder außer Betrieb ist, kommt aus der offenen Ladesäulen-Datenbank von MobiData BW. Der Server
+        fragt sie alle 10 Minuten für den Umkreis von 5 km ab. Live-Daten gibt es nur, wo der Betreiber sie liefert: derzeit über
+        Eco-Movement (u. a. reev, TotalEnergies, eCarUp, BayWa) und EWE. Für andere Betreiber, etwa LEW Natur oder Georg Jos. Kaes,
+        steht „kein Live-Status“.
+      </p>
+      <p>
+        Grüner Rand: mindestens ein Ladepunkt frei. Gelber Rand: alle belegt. Grauer Rand: außer Betrieb oder unbekannt. „Frei seit“
+        nennt die letzte Statusänderung, die der Betreiber gemeldet hat. Ist der letzte Abruf älter als 30 Minuten, zeigt die Seite den
+        Status nicht mehr an.
+      </p>
+      <p>
+        Ladepunkte, die im Ladesäulenregister fehlen, erscheinen als eigene Standorte ohne Hausnummer und mit auf rund 100 m
+        gerundeter Lage, weil dahinter auch eine private Wallbox stehen kann. Die Kennzahlen zählen weiter nur das
+        Ladesäulenregister. Den Verlauf einzelner Ladepunkte veröffentlicht die Seite nicht.
+      </p>
       <h2 id="stromnetz">Stromnetz</h2>
       <p>
         Die Seite <a href="/netz">Stromnetz</a> zeigt keine eigenen Schätzungen, sondern Daten für ganz Deutschland von Energy-Charts

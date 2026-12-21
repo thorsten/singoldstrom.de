@@ -103,6 +103,17 @@ export function Footer({ dataStatus, extraSources }: FooterProps) {
               , Daten verändert (auf den Umkreis gefiltert)
             </li>
             <li>
+              <Label>Ladesäulen-Status:</Label>{' '}
+              <a className={LINK} href="https://www.mobidata-bw.de/dataset/e-ladesaulen">
+                MobiData BW
+              </a>{' '}
+              (OCPDB),{' '}
+              <a className={LINK} href="https://www.govdata.de/dl-de/by-2-0">
+                dl-de/by-2-0
+              </a>
+              ; Eco-Movement, CC BY 4.0; EWE, CC0; Daten verändert (auf den Umkreis gefiltert)
+            </li>
+            <li>
               <Label>Einstrahlung und Temperatur:</Label>{' '}
               <a className={LINK} href="https://open-meteo.com">
                 Open-Meteo.com

@@ -167,4 +167,14 @@ describe('MethodologyPage', () => {
     expect(screen.getByText(/In Schwabmünchen steht kein Windrad/)).toBeInTheDocument();
     expect(screen.getByText(/keine Planungsgrundlage/)).toBeInTheDocument();
   });
+
+  it('explains the live charging status', async () => {
+    mockApi();
+    render(<MethodologyPage />);
+    const heading = await screen.findByRole('heading', { name: 'Ladesäulen live' });
+    expect(heading).toHaveAttribute('id', 'ladesaeulen');
+    expect(screen.getByText(/alle 10 Minuten/)).toBeInTheDocument();
+    expect(screen.getByText(/LEW Natur/)).toHaveTextContent('kein Live-Status');
+    expect(screen.getByText(/auf rund 100 m gerundeter Lage/)).toBeInTheDocument();
+  });
 });
