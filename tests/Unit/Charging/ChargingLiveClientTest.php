@@ -140,4 +140,20 @@ final class ChargingLiveClientTest extends TestCase
         $this->expectExceptionMessageIs('MobiData BW answer has no items');
         self::client($urls, static fn(): MockResponse => new MockResponse('{"data": []}'))->fetch();
     }
+
+    public function testLimitsTheTotalDurationOfEveryRequest(): void
+    {
+        $durations = [];
+        $http = new MockHttpClient(static function (string $_method, string $_url, array $options) use (
+            &$durations,
+        ): MockResponse {
+            $durations[] = $options['max_duration'] ?? null;
+
+            return new MockResponse('{"items": [], "next_path": null}');
+        });
+
+        new ChargingLiveClient($http, 'https://api.mobidata-bw.de/ocpdb', 48.1789, 10.7578, 5.0, [])->fetch();
+
+        static::assertSame([45.0], $durations);
+    }
 }
