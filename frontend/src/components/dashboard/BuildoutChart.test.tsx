@@ -22,6 +22,15 @@ describe('BuildoutChart', () => {
     expect(screen.getByText(/laut Ladesäulenregister/)).toBeInTheDocument();
   });
 
+  it('shows a dash where the storage capacity of a year is withheld', () => {
+    const years = buildout.years.map((year) => ({ ...year, addedStorageKwh: null, cumulativeStorageKwh: null }));
+    render(<BuildoutChart years={years} currentYear={2026} />);
+
+    const table = screen.getByRole('table', { name: 'PV-Ausbau je Jahr' });
+    expect(table).toHaveTextContent('–');
+    expect(table).not.toHaveTextContent('1.210');
+  });
+
   it('copes with no data', () => {
     render(<BuildoutChart years={[]} currentYear={2026} />);
     expect(screen.getByRole('img', { name: /Stärkstes Jahr –/ })).toBeInTheDocument();

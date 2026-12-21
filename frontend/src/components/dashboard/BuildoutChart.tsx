@@ -111,7 +111,7 @@ export function BuildoutChart({
           formatNumber(year.addedKwp, 1),
           formatNumber(year.cumulativeKwp, 1),
           formatNumber(year.addedUnits),
-          formatNumber(year.addedStorageKwh, 1),
+          year.addedStorageKwh === null ? '–' : formatNumber(year.addedStorageKwh, 1),
           formatNumber(year.cumulativeChargingKw),
         ])}
       />

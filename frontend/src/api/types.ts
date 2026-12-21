@@ -84,8 +84,10 @@ export interface BuildoutYear {
   cumulativeKwp: number;
   addedUnits: number;
   cumulativeUnits: number;
-  addedStorageKwh: number;
-  cumulativeStorageKwh: number;
+  /** null, wenn der Wert einen einzelnen Speicher verraten würde (weniger als drei Speicher) */
+  addedStorageKwh: number | null;
+  /** null, bis seit dem letzten genannten Wert mindestens drei Speicher dazu- oder weggekommen sind */
+  cumulativeStorageKwh: number | null;
   addedChargingKw: number;
   cumulativeChargingKw: number;
   addedChargePoints: number;
@@ -513,7 +515,8 @@ export interface Review {
   buildout: {
     addedKwp: number;
     addedUnits: number;
-    addedStorageKwh: number;
+    /** null, wenn der Wert einen einzelnen Speicher verraten würde */
+    addedStorageKwh: number | null;
     addedChargePoints: number;
     balcony: { added: number; addedKwp: number | null };
   };
