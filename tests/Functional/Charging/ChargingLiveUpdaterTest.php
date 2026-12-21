@@ -9,6 +9,7 @@ use App\Charging\Live\ChargingLiveClient;
 use App\Charging\Live\ChargingLiveUpdater;
 use App\Charging\Usage\ChargingUsageAggregator;
 use App\Entity\ChargePointLive;
+use App\Entity\ChargePointStatusChange;
 use App\Enum\ChargePointStatus;
 use App\Enum\ImportStatus;
 use App\Enum\ImportType;
@@ -26,6 +27,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\NullLogger;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
+use Throwable;
+use ValueError;
 
 final class ChargingLiveUpdaterTest extends EstimationTestCase
 {
@@ -242,6 +245,41 @@ final class ChargingLiveUpdaterTest extends EstimationTestCase
         static::assertSame($expected, $history[1]->changedAt->format('Y-m-d H:i:s'));
     }
 
+    public function testPointComingBackAfterTheStaleMarkIsStoredAfterTheUnknownRow(): void
+    {
+        $back = str_replace(
+            '"status": "CHARGING", "last_updated": "2026-12-17T10:50:00Z"',
+            '"status": "AVAILABLE", "last_updated": "2026-12-17T15:00:00Z"',
+            (string) file_get_contents(self::FIXTURES . 'locations-page1.json'),
+        );
+        self::boot([
+            'locations-page1.json',
+            'locations-page2.json',
+            new MockResponse('{"items": [], "next_path": null}'),
+            new MockResponse($back),
+            'locations-page2.json',
+        ]);
+        self::updater()->update();
+        // 25 hours later the point is missing and turns unknown
+        static::mockTime('2026-12-18 12:00:00 UTC');
+        self::updater()->update();
+
+        // It comes back with a status time from before the unknown row
+        static::mockTime('2026-12-18 13:00:00 UTC');
+        self::updater()->update();
+
+        $history = self::changes()->findByEvseId('DE*EWE*E012853S01*02');
+        static::assertSame(
+            ['occupied 2026-12-17 11:00:00', 'unknown 2026-12-18 12:00:00', 'available 2026-12-18 13:00:00'],
+            array_map(
+                static fn(ChargePointStatusChange $change): string => (
+                    $change->status->value . ' ' . $change->changedAt->format('Y-m-d H:i:s')
+                ),
+                $history,
+            ),
+        );
+    }
+
     public function testSameEvseTwiceIsStoredOnceWithTheLatestStatus(): void
     {
         $page = json_encode([
@@ -328,7 +366,15 @@ final class ChargingLiveUpdaterTest extends EstimationTestCase
         ]);
     }
 
-    public function testFailingAggregationLeavesTheLiveRunSuccessful(): void
+    /** @return iterable<string, array{Throwable}> */
+    public static function aggregationErrors(): iterable
+    {
+        yield 'database' => [new ConnectionException('server has gone away')];
+        yield 'anything else' => [new ValueError('"gone" is not a valid backing value')];
+    }
+
+    #[DataProvider('aggregationErrors')]
+    public function testFailingAggregationLeavesTheLiveRunSuccessful(Throwable $error): void
     {
         self::boot([
             'locations-page1.json',
@@ -338,7 +384,7 @@ final class ChargingLiveUpdaterTest extends EstimationTestCase
         ]);
         self::updater()->update();
         $broken = static::createStub(EntityManagerInterface::class);
-        $broken->method('flush')->willThrowException(new ConnectionException('server has gone away'));
+        $broken->method('flush')->willThrowException($error);
         $updater = new ChargingLiveUpdater(
             self::service(ChargingLiveClient::class),
             self::points(),
