@@ -11,6 +11,7 @@ use App\Monitoring\SourceStatus;
 use App\Review\ReferenceYearFiles;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 
@@ -57,6 +58,7 @@ final class SourceStatusTest extends WebTestCase
             [
                 'mastr' => 'unknown',
                 'charging' => 'unknown',
+                'chargingLive' => 'unknown',
                 'irradiance' => 'unknown',
                 'weather' => 'unknown',
                 'prices' => 'unknown',
@@ -76,6 +78,7 @@ final class SourceStatusTest extends WebTestCase
         self::saveRun(ImportType::Mastr, '2026-12-14 02:00 UTC'); // 3 days → green
         self::saveRun(ImportType::Charging, '2026-12-07 03:00 UTC'); // 10 days → yellow
         self::saveRun(ImportType::Irradiance, '2026-12-17 10:20 UTC'); // 40 min → yellow
+        self::saveRun(ImportType::ChargingLive, '2026-12-17 10:15 UTC'); // 45 min → yellow
         self::saveRun(ImportType::EvShare, '2026-06-01 04:00 UTC'); // > 120 days → red
         self::saveRun(ImportType::Weather, '2026-12-17 08:30 UTC'); // 2.5 h → yellow
 
@@ -83,6 +86,7 @@ final class SourceStatusTest extends WebTestCase
             [
                 'mastr' => 'green',
                 'charging' => 'yellow',
+                'chargingLive' => 'yellow',
                 'irradiance' => 'yellow',
                 'weather' => 'yellow',
                 'prices' => 'unknown',
@@ -93,6 +97,39 @@ final class SourceStatusTest extends WebTestCase
             ],
             self::levels(),
         );
+    }
+
+    /**
+     * @return iterable<string, array{list<array{string, bool}>, string}>
+     */
+    public static function chargingLiveRuns(): iterable
+    {
+        yield '20 minutes' => [[['2026-12-17 10:40 UTC', true]], 'green'];
+        yield '45 minutes' => [[['2026-12-17 10:15 UTC', true]], 'yellow'];
+        yield '3 hours' => [[['2026-12-17 08:00 UTC', true]], 'red'];
+        yield 'failed after a recent success' => [
+            [
+                ['2026-12-17 10:40 UTC', true],
+                ['2026-12-17 10:50 UTC', false],
+            ],
+            'yellow',
+        ];
+    }
+
+    /**
+     * @param list<array{string, bool}> $runs
+     */
+    #[DataProvider('chargingLiveRuns')]
+    public function testChargingLiveByTheAgeOfItsLastSuccess(array $runs, string $expected): void
+    {
+        static::mockTime(self::NOW);
+        static::bootKernel();
+        foreach ($runs as [$at, $ok]) {
+            self::saveRun(ImportType::ChargingLive, $at, $ok);
+        }
+
+        static::assertSame($expected, self::levels()['chargingLive']);
+        static::assertSame('Ladesäulen-Status (MobiData BW)', self::source('chargingLive')['label']);
     }
 
     public function testFailedLastRun(): void

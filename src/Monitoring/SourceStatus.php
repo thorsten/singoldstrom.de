@@ -49,6 +49,10 @@ final readonly class SourceStatus
         private GridForecastRepository $gridForecasts,
         #[Autowire('%app.grid.forecast_max_age_hours%')]
         private int $forecastMaxAgeHours,
+        #[Autowire('%app.status.charging_live_warn_minutes%')]
+        private int $chargingLiveWarnMinutes,
+        #[Autowire('%app.status.charging_live_error_minutes%')]
+        private int $chargingLiveErrorMinutes,
     ) {}
 
     /**
@@ -74,6 +78,14 @@ final readonly class SourceStatus
                 $this->importWarnDays * $day,
                 DataHealth::MAX_IMPORT_AGE_DAYS * $day,
                 true,
+            ),
+            $this->import(
+                'chargingLive',
+                'Ladesäulen-Status (MobiData BW)',
+                ImportType::ChargingLive,
+                $this->chargingLiveWarnMinutes * 60,
+                $this->chargingLiveErrorMinutes * 60,
+                false,
             ),
             $this->import(
                 'irradiance',

@@ -235,6 +235,9 @@ parameters:
     # Statusseite, Wetter: Gelb bzw. Rot ab diesem Alter des letzten erfolgreichen Abrufs
     app.status.weather_warn_minutes: 120
     app.status.weather_error_minutes: 360
+    # Ladesäulen-Status (Cron alle 10 Minuten): gelb nach 30 Minuten ohne Erfolg, rot nach 2 Stunden
+    app.status.charging_live_warn_minutes: 30
+    app.status.charging_live_error_minutes: 120
     # Wärmepumpen-Wetter: Temperatur höchstens so oft abrufen (läuft im 15-Minuten-Cron der Einstrahlung mit)
     app.weather.interval_minutes: 60
     # Wärmepumpen-Wetter (Richtwert): COP nach Carnot mit Gütegrad, gedeckelt; Gradtagzahl G20/15 (VDI 4710/3807)
