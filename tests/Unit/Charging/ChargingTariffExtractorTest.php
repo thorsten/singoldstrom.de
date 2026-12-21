@@ -213,6 +213,46 @@ final class ChargingTariffExtractorTest extends TestCase
         $extractor->extract();
     }
 
+    public function testListPageWithoutItemsStopsTheExtraction(): void
+    {
+        $extractor = $this->extractor([
+            '/public/v1/locations' => self::locations(),
+            '/tariff-associations' => [
+                self::json([
+                    'items' => [self::association('T1', ['102'])],
+                    'next_path' => '/ocpdb/api/ocpi/3.0/tariff-associations?page=2',
+                ]),
+                self::json(['error' => 'maintenance']),
+            ],
+            '/tariffs/T1' => self::tariff(0.41),
+        ], new MockClock(self::START));
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageMatches('/without items/');
+
+        $extractor->extract();
+    }
+
+    public function testMissingListPageStopsTheExtraction(): void
+    {
+        $extractor = $this->extractor([
+            '/public/v1/locations' => self::locations(),
+            '/tariff-associations' => [
+                self::json([
+                    'items' => [self::association('T1', ['102'])],
+                    'next_path' => '/ocpdb/api/ocpi/3.0/tariff-associations?page=2',
+                ]),
+                new MockResponse('', ['http_code' => 404]),
+            ],
+            '/tariffs/T1' => self::tariff(0.41),
+        ], new MockClock(self::START));
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageMatches('/without items/');
+
+        $extractor->extract();
+    }
+
     public function testMissingOrUnusableTariffIsSkipped(): void
     {
         $extractor = $this->extractor([

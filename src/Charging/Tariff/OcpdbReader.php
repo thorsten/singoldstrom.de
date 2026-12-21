@@ -41,13 +41,20 @@ final class OcpdbReader
      *
      * @return iterable<array<array-key, mixed>> the decoded pages
      *
-     * @throws RuntimeException
+     * @throws RuntimeException when a page is missing or carries no items, or the list has more than MAX_PAGES pages
      */
     public function pages(string $path): iterable
     {
         $url = rtrim($this->baseUrl, '/') . $path;
-        for ($page = 0; $page < self::MAX_PAGES && null !== $url; $page++) {
+        for ($page = 0; null !== $url; $page++) {
+            // A list that ends early must not look complete: the import replaces the whole stock with what was found
+            if ($page >= self::MAX_PAGES) {
+                throw new RuntimeException(sprintf('More than %d pages at %s', self::MAX_PAGES, $path));
+            }
             $data = $this->request($url) ?? [];
+            if (!is_array($data['items'] ?? null)) {
+                throw new RuntimeException(sprintf('List page without items: %s', $url));
+            }
             yield $data;
             $url = $this->next($data['next_path'] ?? null);
         }
