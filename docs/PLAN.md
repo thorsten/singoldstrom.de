@@ -435,7 +435,7 @@ Entscheidungen und echte Zahlen in `docs/DECISIONS.md`, Abschnitt „Wasserkraft
   - Nach dem Deploy laufen zwei Migrationen (`Version20261220700000` für `grid_forecast`, `Version20261220800000` für `comparison_capacity`). Danach einmal den MaStR-Import starten (GitHub Action), damit `comparison_capacity` gefüllt ist; vorher fehlt die Karte (erledigt am 21.12.2026: Import lief, `/status` und die Karte „Sonnenstrom pro Kopf“ stimmen)
   - Format der Prognose prüfen (erledigt am 21.12.2026: Format stimmt; Solar mit `current` lieferte nur `null`, jetzt `intraday`). Nach dem Deploy und dem nächsten stündlichen Abruf zeigt `/status` „Prognose Deutschland (Energy-Charts)“ grün
   - Lizenz von Energy-Charts für `/public_power_forecast` gegenlesen (für `/public_power` und `/frequency` geprüft am 20.12.2026)
-  - Ansehen: Rückblick (Zeile Wasserkraft, CO₂), Gedankenspiel (Hinweis zum Band), Live-Kachel (Solaranteil, nur tagsüber), Tageskurve (zwei Linien, Legende), Karte „Sonnenstrom pro Kopf“, `/methodik#vergleich`
+  - Ansehen: Rückblick (Zeile Wasserkraft, CO₂), Gedankenspiel (Hinweis zum Band), Live-Kachel (Solaranteil, nur tagsüber), Tageskurve (zwei Linien, Legende), Karte „Sonnenstrom pro Kopf“, `/methodik#vergleich` (erledigt am 21.12.2026: passt alles)
 
 ## 9. Ideen für später
 
