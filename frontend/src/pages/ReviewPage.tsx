@@ -162,7 +162,10 @@ function ReviewYear({ year }: { year: number }) {
         <ul aria-label={`Zubau ${data.year}`} className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-3">
           <Figure label="Neue Solarleistung" value={formatPeak(data.buildout.addedKwp)} />
           <Figure label="Neue Solaranlagen" value={formatNumber(data.buildout.addedUnits)} />
-          <Figure label="Neue Speicher" value={`${formatNumber(data.buildout.addedStorageKwh)} kWh`} />
+          <Figure
+            label="Neue Speicher"
+            value={data.buildout.addedStorageKwh === null ? '–' : `${formatNumber(data.buildout.addedStorageKwh)} kWh`}
+          />
           <Figure label="Neue Balkonkraftwerke" value={formatNumber(data.buildout.balcony.added)} />
           <Figure label="Neue Ladepunkte" value={formatNumber(data.buildout.addedChargePoints)} />
         </ul>
