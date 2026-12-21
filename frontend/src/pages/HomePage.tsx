@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import type { Balcony, EegExpiry, OrientationData, Comparison, HeatPump, Hydro, BestTimes, Buildout, Generation, GridForecast, Market, Meta, Municipal, Records, Segments, SolarShare, Summary } from '../api/types';
+import type { Balcony, EegExpiry, StorageDetails, OrientationData, Comparison, HeatPump, Hydro, BestTimes, Buildout, Generation, GridForecast, Market, Meta, Municipal, Records, Segments, SolarShare, Summary } from '../api/types';
 import { ComparisonCard } from '../components/dashboard/ComparisonCard';
 import { CityMixCard } from '../components/dashboard/CityMixCard';
 import { BestTimesCard } from '../components/dashboard/BestTimesCard';
@@ -23,6 +23,7 @@ const BalconyCard = lazy(() => import('../components/dashboard/BalconyCard').the
 const MarketCard = lazy(() => import('../components/dashboard/MarketCard').then((module) => ({ default: module.MarketCard })));
 
 const EegExpiryCard = lazy(() => import('../components/dashboard/EegExpiryCard').then((module) => ({ default: module.EegExpiryCard })));
+const StorageCard = lazy(() => import('../components/dashboard/StorageCard').then((module) => ({ default: module.StorageCard })));
 const OrientationCard = lazy(() => import('../components/dashboard/OrientationCard').then((module) => ({ default: module.OrientationCard })));
 
 /** Live-Daten alle 5 Minuten neu laden */
@@ -46,6 +47,7 @@ export function HomePage() {
   const comparison = useApi<Comparison>('/api/comparison');
   const eegExpiry = useApi<EegExpiry>('/api/eeg-expiry');
   const orientation = useApi<OrientationData>('/api/orientation');
+  const storage = useApi<StorageDetails>('/api/storage');
   const showEegExpiry = eegExpiry.status === 'ok' && eegExpiry.data.years.length > 0;
   const showOrientation = orientation.status === 'ok' && orientation.data.totalKwp > 0;
 
@@ -123,6 +125,14 @@ export function HomePage() {
           ) : null}
         </div>
       </div>
+
+      {storage.status === 'ok' && storage.data.years.length > 0 ? (
+        <div className="container-page mt-8">
+          <Suspense fallback={<Placeholder state="loading" label="Batteriespeicher im Detail" />}>
+            <StorageCard data={storage.data} />
+          </Suspense>
+        </div>
+      ) : null}
 
       {showOrientation || showEegExpiry ? (
         <div className="container-page mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2">

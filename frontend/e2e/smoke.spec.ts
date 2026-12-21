@@ -7,7 +7,7 @@ test.describe('Startseite', () => {
     await expect(page).toHaveTitle('Singoldstrom – Sonnenstrom in Schwabmünchen');
     await expect(page.getByTestId('live-kw')).toHaveText(/8\.412/);
     await expect(page.getByText('Installierte PV-Leistung')).toBeVisible();
-    for (const heading of ['Beste Zeit für Strom', 'Ausbau', 'Ausrichtung der Anlagen', 'Ende der EEG-Förderung', 'Balkonkraftwerke']) {
+    for (const heading of ['Beste Zeit für Strom', 'Ausbau', 'Ausrichtung der Anlagen', 'Ende der EEG-Förderung', 'Batteriespeicher im Detail', 'Balkonkraftwerke']) {
       await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
     }
     // Die Charts werden nachgeladen und wirklich gezeichnet

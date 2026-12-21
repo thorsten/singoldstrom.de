@@ -734,6 +734,32 @@ export interface Accuracy {
   } | null;
 }
 
+/** GET /api/storage: Batteriespeicher über die Summe hinaus, nur Summen und Mediane */
+export interface StorageDetails {
+  /** Speicher in Betrieb */
+  units: number;
+  capacityKwh: number;
+  powerKw: number;
+  /** Median der nutzbaren Kapazität; null unter minGroup Speichern mit Kapazitätsangabe */
+  medianKwh: number | null;
+  /** Speicherkapazität je kWp Solarleistung in Betrieb; null ohne Solarleistung */
+  kwhPerKwp: number | null;
+  /** Anteil der Speicher, die das Register mit einer Solaranlage verknüpft (0–1) */
+  linkedShare: number;
+  minGroup: number;
+  currentYear: number;
+  /** Lückenlos vom ersten Speicher bis zum laufenden Jahr, nach Inbetriebnahmejahr */
+  years: {
+    year: number;
+    added: number;
+    medianKwh: number | null;
+    /** Neue Solaranlagen ohne Balkonkraftwerke */
+    addedPvUnits: number;
+    /** Neue Speicher je 100 neue Solaranlagen; null ohne neue Solaranlage */
+    perHundredPvUnits: number | null;
+  }[];
+}
+
 /** GET /api/eeg-expiry: Solarleistung je letztem Förderjahr (Inbetriebnahmejahr + fundingYears), ohne Balkonkraftwerke */
 export interface EegExpiry {
   fundingYears: number;
