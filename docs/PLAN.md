@@ -437,11 +437,20 @@ Entscheidungen und echte Zahlen in `docs/DECISIONS.md`, Abschnitt „Wasserkraft
   - Lizenz von Energy-Charts für `/public_power_forecast` gegenlesen (für `/public_power` und `/frequency` geprüft am 20.12.2026)
   - Ansehen: Rückblick (Zeile Wasserkraft, CO₂), Gedankenspiel (Hinweis zum Band), Live-Kachel (Solaranteil, nur tagsüber), Tageskurve (zwei Linien, Legende), Karte „Sonnenstrom pro Kopf“, `/methodik#vergleich` (erledigt am 21.12.2026: passt alles)
 
+### Phase 14 – Nachbargemeinden im Vergleich
+Umgesetzt am 21.12.2026. Auswahl, Quellen und echte Zahlen in `docs/DECISIONS.md`, Abschnitt „Nachbargemeinden im Vergleich pro Kopf“.
+- [x] **Lechfeld und direkte Nachbarn in „Sonnenstrom pro Kopf“:** neun weitere Gemeinden in `app.comparison.areas` (Graben, Untermeitingen, Klosterlechfeld, Kleinaitingen, Oberottmarshausen, Großaitingen, Langerringen, Hiltenfingen, Scherstetten). Kein neues Modell und keine Migration: Der MaStR-Abzug zählt schon je Schlüssel
+- [x] **Karte als Rangliste:** Rang je Gemeinde, zugeklappt sechs Zeilen mit der eigenen Stadt, Schalter „Alle 12 Gemeinden zeigen“; der Landkreis steht als Bezugswert ohne Rang darunter. `GET /api/comparison` nennt dafür je Gebiet `district`
+- [ ] Schritte des Betreibers zu Phase 14:
+  - Die neun Zeilen erscheinen nach dem nächsten MaStR-Import (läuft wöchentlich von selbst; wer nicht warten will, startet die GitHub Action von Hand)
+  - Einwohnerzahlen prüfen: Die neun neuen Werte (Stand 31.12.2025, aus citypopulation.de und gemeindeverzeichnis.de) sind vorläufig wie die vier aus Phase 13. Gegen den Bericht A1210C 202500 lesen (Schlüssel 772149, 772209, 772162, 772160, 772186, 772151, 772170, 772157, 772197) und korrigieren
+  - Karte auf der Startseite ansehen: Rangliste, Aufklappen, Landkreis unter der Trennlinie, hell und dunkel, bei 320 px
+
 ## 9. Ideen für später
 
-- Nachbargemeinden (Lechfeld-Region) mit Vergleich, dann mehrere Gemeinden über die Config
 - Umgesetzt in Phase 12 (20.12.2026) und hier gestrichen: Widget zum Einbetten, Strommix der Stadt, offene API und Home-Assistant-Sensor, Kiosk-Modus, Strommix Deutschland jetzt, Preis-Heatmap, Netzfrequenz live
 - Umgesetzt am 20.12.2026 (Phase 13) und hier gestrichen: Vergleich kWp pro Einwohner mit Bobingen, Königsbrunn und dem Landkreis Augsburg, Solaranteil der Stadt neben dem deutschen, Solar- und Lastprognose Deutschland hinter der Tageskurve
+- Umgesetzt am 21.12.2026 (Phase 14) und hier gestrichen: Nachbargemeinden (Lechfeld-Region) im Vergleich
 - Verworfen am 21.12.2026 (Entscheidung des Betreibers) und hier gestrichen: Großanlagen-Porträts, Dach-Rechner, Ausschöpfung des Dachpotenzials, Ziele-Fortschrittsbalken, eigene Messwerte von Freiwilligen, Stromimporte/-exporte und Ländervergleich
 
 ---

@@ -728,3 +728,61 @@ Entscheidung:
   Lieferung nimmt der Import nie an
 - Jede Preiszeile nennt Stand, Quelle und „ohne Gewähr“; verbindlich ist der Preis an der Ladesäule
 - Der Preis hängt nicht am 10-Minuten-Abruf und steht auch da, wenn der Live-Status veraltet ist
+
+## Nachbargemeinden im Vergleich pro Kopf (21.12.2026)
+
+Die Karte „Sonnenstrom pro Kopf“ zeigt neben Schwabmünchen, Bobingen, Königsbrunn und dem Landkreis Augsburg neun
+weitere Gemeinden. Kein eigener Entwurf: Der Vergleich war seit Phase 13 über `app.comparison.areas` einstellbar, es
+kamen Config-Einträge, das Feld `district` in `GET /api/comparison` und die Rangliste in der Karte dazu.
+
+### Entscheidungen des Betreibers
+
+| Frage | Entscheidung | Grund |
+|---|---|---|
+| Welche Gemeinden? | Lechfeld (Graben, Untermeitingen, Klosterlechfeld, Kleinaitingen, Oberottmarshausen) und die direkten Nachbarn (Großaitingen, Graben, Untermeitingen, Langerringen, Hiltenfingen, Scherstetten) | Beide Gruppen zusammen statt nur einer; der ganze Landkreis mit 46 Gemeinden wäre eine eigene Seite |
+| Wie passen 13 Zeilen auf die Startseite? | Rangliste, zugeklappt sechs Zeilen mit der eigenen Stadt, der Rest zum Aufklappen | Die Karte bleibt kurz; die Tabelle unter der Karte nennt immer alle Gebiete |
+| Wo steht der Landkreis? | Ohne Rang unter einer Trennlinie | Er ist die Summe über seine Gemeinden und kein Nachbar |
+
+Nicht aufgenommen: Obermeitingen gehört zum Lechfeld, liegt aber im Landkreis Landsberg am Lech; der Vergleich bleibt
+im Landkreis Augsburg, damit der Landkreis alle Zeilen enthält.
+
+### Quellen
+
+- **Nachbargemeinden:** Wikipedia-Artikel „Schwabmünchen“ (über einen Suchtreffer auf eine ältere Fassung gelesen,
+  die Seite selbst war aus der Sandbox nicht erreichbar): Großaitingen, Graben, Untermeitingen, Langerringen,
+  Hiltenfingen, Scherstetten.
+- **Gemeindeschlüssel:** aus Verzeichnissen und dem Regionalschlüssel des Zensus 2022, danach gegen den
+  MaStR-Gesamtdatenexport vom 17.12.2026 geprüft: Unter jedem der neun Schlüssel stehen dort Einheiten mit genau
+  diesem Gemeindenamen.
+- **Einwohnerzahlen vorläufig** (Stand 31.12.2025): citypopulation.de und gemeindeverzeichnis.de nennen dieselben neun
+  Werte; citypopulation.de bezeichnet die Spalte 2025 als Schätzung. Der Betreiber liest sie gegen den Bericht
+  A1210C 202500 des Bayerischen Landesamts für Statistik (Schritt in `docs/PLAN.md`, Phase 14).
+
+### Echte Zahlen aus dem MaStR-Gesamtdatenexport vom 17.12.2026
+
+PV-Einheiten in Betrieb, zugeordnet nur über den Gemeindeschlüssel:
+
+| Rang | Gebiet | Schlüssel | Leistung | Einheiten | Einwohner (vorläufig) | kWp je Einwohner |
+|---|---|---|---|---|---|---|
+| 1 | Kleinaitingen | 09772160 | 20.918,9 kWp | 254 | 1.267 | 16,51 |
+| 2 | Langerringen | 09772170 | 48.321,9 kWp | 1.050 | 4.185 | 11,55 |
+| 3 | Graben | 09772149 | 17.127,4 kWp | 745 | 4.040 | 4,24 |
+| 4 | Hiltenfingen | 09772157 | 4.996,4 kWp | 351 | 1.666 | 3,00 |
+| 5 | Oberottmarshausen | 09772186 | 5.183,7 kWp | 377 | 1.775 | 2,92 |
+| 6 | Scherstetten | 09772197 | 2.919,3 kWp | 283 | 1.103 | 2,65 |
+| 7 | Bobingen | 09772125 | 42.023,5 kWp | 2.299 | 18.108 | 2,32 |
+| 8 | Großaitingen | 09772151 | 11.944,9 kWp | 1.078 | 5.314 | 2,25 |
+| 9 | Schwabmünchen | 09772200 | 25.137,5 kWp | 2.045 | 15.512 | 1,62 |
+| 10 | Untermeitingen | 09772209 | 11.913,7 kWp | 1.149 | 7.785 | 1,53 |
+| 11 | Klosterlechfeld | 09772162 | 3.608,7 kWp | 445 | 3.045 | 1,19 |
+| 12 | Königsbrunn | 09772163 | 28.400,0 kWp | 2.529 | 27.847 | 1,02 |
+| – | Landkreis Augsburg | 09772 | 632.920,0 kWp | 36.077 | 263.381 | 2,40 |
+
+### Was auffällt
+
+- **Schwabmünchen steht auf Platz 9 von 12** und unter dem Landkreis. Zugeklappt zeigt die Karte deshalb die Plätze 1
+  bis 5 und Schwabmünchen mit der Rangnummer 9.
+- **Kleinaitingen und Langerringen liegen weit vorn.** In Kleinaitingen kommen auf 254 Einheiten 20,9 MW, im Schnitt
+  rund 82 kWp je Einheit; das spricht für wenige sehr große Anlagen in einer kleinen Gemeinde. Die Balken beziehen
+  sich auf den größten Wert, alle anderen Zeilen sind dadurch kurz (Schwabmünchen rund 10 % der Breite). Die Skala
+  bleibt linear und ungekappt; `/methodik#vergleich` nennt den Effekt.
