@@ -53,6 +53,7 @@ der Eindruck einer offiziellen Seite nicht.
 | `hint-text`      | `#3C4A2A` | `#CBD6B4` | Text im Hinweisband |
 | `score-1` … `score-5` | `#D7E6E5` `#B0CECC` `#86B4B1` `#569895` `#007976` | `#1A3758` `#22506A` `#2A6C7E` `#348D94` `#3FB3AE` | Stundenband „Beste Zeit für Strom“: `teal` in OKLab zur Fläche gemischt (18/36/55/76/100 %), Helligkeit gleichmäßig gestuft; nie als Textfarbe |
 | `signal-green`, `signal-yellow`, `signal-red` | `#5E8A1A` `#B07D00` `#C93A32` | `#ABC950` `#F2C14E` `#F0716A` | Stromampel (Energy-Charts) in „Beste Zeit für Strom“; mindestens 3:1 gegen `surface` und `track`; Netzengpass in `signal-red`; nie ohne Text daneben |
+| `live-free`, `live-busy` | `#5E8A1A` `#B07D00` | `#BBF7D0` `#FED7AA` | Rand der Ladesäulen-Marker auf `/ladesaeulen` (frei, belegt; sonst `muted`); im Dunkeln heller als die Füllungen `sun` und `normal`, mindestens 3:1 gegen `surface`; Bedeutung steht zusätzlich als Text in den Details |
 | `price-0` … `price-6` | `#ABC950` `#DBF2A8` `#C6D0E4` `#848DA0` `#CC8A1E` `#B8522A` `#8D0018` | `#ABC950` `#4A661C` `#283964` `#5C668D` `#CC9718` `#C9683E` `#FC7A84` | Preis-Heatmap (`/netz`), feste Stufen unter 0 / 0–5 / 5–10 / 10–15 / 15–20 / 20–30 / ab 30 ct/kWh (Grenzen in `app.grid.price_steps`). Zweiseitig: `sun` für negativ, ein Grünton für sehr günstig, Blaugrau in der Mitte, Orange bis Rot für teuer; nie als Textfarbe. „Kein Wert“ ist schraffiert in `track` |
 | `btn`            | `#273C82` | `#ABC950` | Primärbutton, aktiver Filter |
 | `btn-text`       | `#FFFFFF` | `#0B1330` | Text darauf |
