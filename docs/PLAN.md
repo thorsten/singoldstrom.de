@@ -413,7 +413,7 @@ Entscheidungen und Datenlage in `docs/DECISIONS.md`.
   - Strommix und Anlagenkarte: eigene Kategorie „Kraft-Wärme-Kopplung (Erdgas)“ mit installierter Leistung und Hinweis, daneben „Kraft-Wärme-Kopplung (Biomasse, Biogas, Klärgas)“ als erneuerbar; beide ohne Live-Wert
   - „Was macht die Stadt selbst?“ zeigt die BHKW der Stadt (Freibad, Hallenbad, Kläranlage) mit Energieträger; Regel auf `/methodik#erneuerbar` und `/ueber`
 - [ ] Schritte des Betreibers zu BHKW und KWK:
-  - Nach dem Deploy (Migration `Version20261220400000`: `fuel`, `municipal`, `municipal_name` in `generation_unit`) den MaStR-Import einmal laufen lassen (GitHub Action); vorher fehlen Hauptbrennstoff („Klärgas“ erscheint als „Biomasse“) und die BHKW der Stadt im Abschnitt „Was macht die Stadt selbst?“
+  - Nach dem Deploy (Migration `Version20261220400000`: `fuel`, `municipal`, `municipal_name` in `generation_unit`) den MaStR-Import einmal laufen lassen (GitHub Action); vorher fehlen Hauptbrennstoff („Klärgas“ erscheint als „Biomasse“) und die BHKW der Stadt im Abschnitt „Was macht die Stadt selbst?“ (erledigt am 21.12.2026)
   - Log des Imports ansehen: Einheiten mit unbekanntem Energieträger stehen dort als Warnung (derzeit zwei Einheiten „andere Gase“, eine davon stillgelegt)
   - Prüfen, ob die private Einheit „andere Gase“ (5,3 kW, Inbetriebnahme 2000) fossil ist; sie steht bis dahin als unbekannt in der Gruppe „Kraft-Wärme-Kopplung (Erdgas)“
 
