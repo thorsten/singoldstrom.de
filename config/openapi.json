@@ -1805,7 +1805,7 @@
     },
     "/api/comparison": {
       "get": {
-        "summary": "Vergleich: installierte PV-Leistung pro Einwohner in Schwabmünchen, den Nachbarstädten und im Landkreis",
+        "summary": "Vergleich: installierte PV-Leistung pro Einwohner in Schwabmünchen, den Nachbargemeinden und im Landkreis",
         "description": "Leistung als Summe je Gebiet aus dem Marktstammdatenregister (Stand importedAt), Einwohnerzahlen aus der amtlichen Statistik (Stand populationDate). kwpPerCapita = kwp ÷ population. Gebiete ohne Summe fehlen; vor dem ersten Import mit Summen ist areas leer. Es werden nur Summen veröffentlicht, keine einzelnen Anlagen.",
         "responses": {
           "200": {
@@ -1825,6 +1825,10 @@
                           },
                           "own": {
                             "type": "boolean"
+                          },
+                          "district": {
+                            "type": "boolean",
+                            "description": "true für einen Landkreis: die Summe über seine Gemeinden, kein Nachbar"
                           },
                           "kwp": {
                             "type": "number"
@@ -1862,6 +1866,7 @@
                     {
                       "name": "Schwabmünchen",
                       "own": true,
+                      "district": false,
                       "kwp": 30512.4,
                       "units": 1630,
                       "population": 15512,
@@ -1870,6 +1875,7 @@
                     {
                       "name": "Bobingen",
                       "own": false,
+                      "district": false,
                       "kwp": 28210.0,
                       "units": 1712,
                       "population": 18108,
