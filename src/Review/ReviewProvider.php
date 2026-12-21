@@ -27,7 +27,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  *     months: list<Month>,
  *     bestMonth: Month,
  *     worstMonth: Month,
- *     buildout: array{addedKwp: float, addedUnits: int, addedStorageKwh: float, addedChargePoints: int, balcony: array{added: int, addedKwp: ?float}},
+ *     buildout: array{addedKwp: float, addedUnits: int, addedStorageKwh: ?float, addedChargePoints: int, balcony: array{added: int, addedKwp: ?float}},
  *     hydro: array{units: int, capacityKw: float, annualMwh: float, fullLoadHours: int}|null,
  *     co2: array{tonnes: float, hydroTonnes: ?float, factorYear: int}|null,
  *     evShare: array{from: array{period: string, sharePercent: float}, to: array{period: string, sharePercent: float}}|null,
@@ -147,7 +147,7 @@ final readonly class ReviewProvider
     }
 
     /**
-     * @return array{addedKwp: float, addedUnits: int, addedStorageKwh: float, addedChargePoints: int, balcony: array{added: int, addedKwp: ?float}}
+     * @return array{addedKwp: float, addedUnits: int, addedStorageKwh: ?float, addedChargePoints: int, balcony: array{added: int, addedKwp: ?float}}
      */
     private function buildout(int $year): array
     {
@@ -162,7 +162,8 @@ final readonly class ReviewProvider
         return [
             'addedKwp' => $row['addedKwp'] ?? 0.0,
             'addedUnits' => $row['addedUnits'] ?? 0,
-            'addedStorageKwh' => $row['addedStorageKwh'] ?? 0.0,
+            // Null when the year's storage capacity would give away a single unit
+            'addedStorageKwh' => null === $row ? 0.0 : $row['addedStorageKwh'],
             'addedChargePoints' => $row['addedChargePoints'] ?? 0,
             'balcony' => $this->balcony->addedInYear($year),
         ];

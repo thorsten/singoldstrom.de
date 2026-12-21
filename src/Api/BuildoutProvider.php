@@ -6,7 +6,6 @@ namespace App\Api;
 
 use App\Enum\UnitStatus;
 use App\Repository\PvUnitRepository;
-use App\Repository\StorageUnitRepository;
 use DateTimeImmutable;
 
 /**
@@ -17,13 +16,13 @@ final readonly class BuildoutProvider
 {
     public function __construct(
         private PvUnitRepository $pvUnits,
-        private StorageUnitRepository $storageUnits,
+        private StorageBuildout $storage,
         private ChargingProvider $charging,
         private LocalTime $time,
     ) {}
 
     /**
-     * @return list<array{year: int, addedKwp: float, cumulativeKwp: float, addedUnits: int, cumulativeUnits: int, addedStorageKwh: float, cumulativeStorageKwh: float, addedChargingKw: float, cumulativeChargingKw: float, addedChargePoints: int, cumulativeChargePoints: int}>
+     * @return list<array{year: int, addedKwp: float, cumulativeKwp: float, addedUnits: int, cumulativeUnits: int, addedStorageKwh: ?float, cumulativeStorageKwh: ?float, addedChargingKw: float, cumulativeChargingKw: float, addedChargePoints: int, cumulativeChargePoints: int}>
      */
     public function years(): array
     {
@@ -35,13 +34,6 @@ final readonly class BuildoutProvider
                 $pv[] = [...$span, 'value' => $unit->grossKwp];
             }
         }
-        $storage = [];
-        foreach ($this->storageUnits->findAll() as $unit) {
-            $span = $this->span($unit->status, $unit->commissionedAt, $unit->decommissionedAt);
-            if (null !== $span) {
-                $storage[] = [...$span, 'value' => $unit->usableKwh];
-            }
-        }
         if ([] === $pv) {
             return [];
         }
@@ -49,6 +41,8 @@ final readonly class BuildoutProvider
         $first = min(array_column($pv, 'from'));
         $last = (int) $this->time->now()->format('Y');
         $charging = $this->charging->byYear();
+        // Null where a value would give away a single storage unit, see StorageBuildout
+        $storage = $this->storage->years($first, $last);
         $years = [];
         for ($year = $first; $year <= $last; $year++) {
             $years[] = [
@@ -57,8 +51,7 @@ final readonly class BuildoutProvider
                 'cumulativeKwp' => round(self::cumulative($pv, $year), 1),
                 'addedUnits' => self::count($pv, static fn(array $s): bool => $s['from'] === $year),
                 'cumulativeUnits' => self::count($pv, static fn(array $s): bool => self::active($s, $year)),
-                'addedStorageKwh' => round(self::added($storage, $year), 1),
-                'cumulativeStorageKwh' => round(self::cumulative($storage, $year), 1),
+                ...$storage[$year],
                 ...self::chargingYear($charging, $year),
             ];
         }

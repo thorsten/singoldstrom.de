@@ -149,7 +149,13 @@ final class DashboardApiTest extends ApiTestCase
         static::assertSame(5, $byYear[2025]['cumulativeUnits']);
         static::assertSame(785.3, $byYear[2024]['cumulativeKwp']);
         static::assertSame(24.6, $byYear[2026]['cumulativeStorageKwh']);
-        static::assertSame(9.6, $byYear[2019]['addedStorageKwh']);
+        // A single storage unit in 2019: its capacity stays hidden, and so does the total until three have come together
+        static::assertNull($byYear[2019]['addedStorageKwh']);
+        static::assertNull($byYear[2019]['cumulativeStorageKwh']);
+        static::assertSame(0.0, $byYear[2020]['addedStorageKwh']);
+        static::assertNull($byYear[2023]['cumulativeStorageKwh']);
+        static::assertSame(24.6, $byYear[2024]['cumulativeStorageKwh']);
+        static::assertNull($byYear[2024]['addedStorageKwh']);
 
         // Only one import so far: nothing to compare with
         static::assertNull($this->get('/api/buildout')['latestChanges']);
