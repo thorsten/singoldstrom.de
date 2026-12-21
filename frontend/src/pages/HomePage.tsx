@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import type { Balcony, Comparison, HeatPump, Hydro, BestTimes, Buildout, Generation, GridForecast, Market, Meta, Municipal, Records, Segments, SolarShare, Summary } from '../api/types';
+import type { Balcony, EegExpiry, OrientationData, Comparison, HeatPump, Hydro, BestTimes, Buildout, Generation, GridForecast, Market, Meta, Municipal, Records, Segments, SolarShare, Summary } from '../api/types';
 import { ComparisonCard } from '../components/dashboard/ComparisonCard';
 import { CityMixCard } from '../components/dashboard/CityMixCard';
 import { BestTimesCard } from '../components/dashboard/BestTimesCard';
@@ -22,6 +22,9 @@ const BuildoutChart = lazy(() => import('../components/dashboard/BuildoutChart')
 const BalconyCard = lazy(() => import('../components/dashboard/BalconyCard').then((module) => ({ default: module.BalconyCard })));
 const MarketCard = lazy(() => import('../components/dashboard/MarketCard').then((module) => ({ default: module.MarketCard })));
 
+const EegExpiryCard = lazy(() => import('../components/dashboard/EegExpiryCard').then((module) => ({ default: module.EegExpiryCard })));
+const OrientationCard = lazy(() => import('../components/dashboard/OrientationCard').then((module) => ({ default: module.OrientationCard })));
+
 /** Live-Daten alle 5 Minuten neu laden */
 export const POLL_MS = 5 * 60 * 1000;
 
@@ -41,6 +44,10 @@ export function HomePage() {
   const heatPump = useApi<HeatPump>('/api/heat-pump', POLL_MS);
   const hydro = useApi<Hydro>('/api/hydro');
   const comparison = useApi<Comparison>('/api/comparison');
+  const eegExpiry = useApi<EegExpiry>('/api/eeg-expiry');
+  const orientation = useApi<OrientationData>('/api/orientation');
+  const showEegExpiry = eegExpiry.status === 'ok' && eegExpiry.data.years.length > 0;
+  const showOrientation = orientation.status === 'ok' && orientation.data.totalKwp > 0;
 
   return (
     <>
@@ -114,6 +121,21 @@ export function HomePage() {
           ) : null}
         </div>
       </div>
+
+      {showOrientation || showEegExpiry ? (
+        <div className="container-page mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2">
+          {showOrientation ? (
+            <Suspense fallback={<Placeholder state="loading" label="Ausrichtung der Anlagen" />}>
+              <OrientationCard data={orientation.data} />
+            </Suspense>
+          ) : null}
+          {showEegExpiry ? (
+            <Suspense fallback={<Placeholder state="loading" label="Ende der EEG-Förderung" />}>
+              <EegExpiryCard data={eegExpiry.data} />
+            </Suspense>
+          ) : null}
+        </div>
+      ) : null}
 
       {comparison.status === 'ok' && comparison.data.areas.length > 1 ? (
         <div className="container-page mt-8">

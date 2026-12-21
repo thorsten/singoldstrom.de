@@ -154,6 +154,24 @@ export function MethodologyPage() {
         ohne Live-Wert. Die Verbrauchs- und Quotenwerte aus dem Energienutzungsplan zählen ebenfalls nur regenerative Erzeugung.
       </p>
 
+      <h2 id="ausrichtung">Ausrichtung der Anlagen</h2>
+      <p>
+        Die Karte „Ausrichtung der Anlagen“ teilt die installierte Leistung nach der Hauptausrichtung aus dem
+        Marktstammdatenregister auf. Die beiden Tageskurven darunter sind keine Messung und keine Wetterprognose: Sie stammen aus
+        einem vereinfachten Modell für wolkenlosen Himmel am 21. Juni, ohne Verschattung, und vergleichen die tatsächliche Mischung
+        der Modulflächen mit derselben Leistung rein nach Süden. Beide Kurven sind auf die Spitze der Südausrichtung bezogen; es
+        zählt nur die Form. Als Breite geben wir an, wie lange eine Kurve mindestens die Hälfte ihrer eigenen Spitze erreicht.
+      </p>
+
+      <h2 id="eeg">Ende der EEG-Förderung</h2>
+      <p>
+        Die feste Einspeisevergütung nach dem Erneuerbare-Energien-Gesetz gilt für das Jahr der Inbetriebnahme und 20 weitere
+        Kalenderjahre. Wir ordnen jede Solaranlage in Betrieb dem Jahr zu, in dem diese Frist endet; Anlagen von vor dem Jahr 2000
+        zählen ab 2000. Grundlage ist allein das Inbetriebnahmedatum. Ob eine Anlage tatsächlich eine Vergütung erhält, etwa weil
+        sie den Strom direkt vermarktet, wissen wir nicht. Balkonkraftwerke lassen wir weg, weil sie meist ohne Vergütung
+        einspeisen. Gezeigt werden nur Summen je Jahr.
+      </p>
+
       <h2>Anlagen der Stadt</h2>
       <p>
         Der Abschnitt „Was macht die Stadt selbst?“ zeigt Solaranlagen und Blockheizkraftwerke, deren Betreiber im Marktstammdatenregister die Stadt

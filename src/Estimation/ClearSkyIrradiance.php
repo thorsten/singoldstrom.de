@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\DataFixtures;
+namespace App\Estimation;
 
 /**
- * Rough clear-sky irradiance on a tilted plane, only for local development without Open-Meteo.
- * Sun position after the NOAA approximation; not used in production.
+ * Rough clear-sky irradiance on a tilted plane: sun position after the NOAA approximation, direct beam after Meinel,
+ * a flat 10 % of it as diffuse light. Good enough to compare the shape of day curves between module planes
+ * (/api/orientation) and for local development without Open-Meteo; the estimation itself never uses it.
  */
 final class ClearSkyIrradiance
 {

@@ -157,6 +157,13 @@ parameters:
     # jünger sind als settle_days, fehlen: Ihre Korrektur läuft noch (die Satellitendaten reichen zwei Tage zurück)
     app.accuracy.window_days: 30
     app.accuracy.settle_days: 2
+    # Ende der EEG-Förderung: Inbetriebnahmejahr plus so viele Kalenderjahre. Anlagen von vor dem EEG zählen ab
+    # start_year. Der Ausblick fasst das laufende und die folgenden Jahre zusammen (outlook_years insgesamt)
+    app.eeg.funding_years: 20
+    app.eeg.start_year: 2000
+    app.eeg.outlook_years: 5
+    # Ausrichtung der Anlagen: wolkenloser Vergleichstag (MM-TT) für die Form der Tageskurve
+    app.orientation.reference_day: '06-21'
     # Rekorde: Meilensteine „erster Tag über X MWh“
     app.records.milestones_mwh: [50, 100, 150]
 

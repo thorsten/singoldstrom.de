@@ -733,3 +733,46 @@ export interface Accuracy {
     overestimatedDays: number;
   } | null;
 }
+
+/** GET /api/eeg-expiry: Solarleistung je letztem Förderjahr (Inbetriebnahmejahr + fundingYears), ohne Balkonkraftwerke */
+export interface EegExpiry {
+  fundingYears: number;
+  /** Anlagen von vor dem EEG zählen ab diesem Jahr */
+  startYear: number;
+  currentYear: number;
+  totalKwp: number;
+  totalUnits: number;
+  /** Lückenlos vom ersten bis zum letzten Förderende; die Förderung endet am 31.12. des Jahres */
+  years: { year: number; kwp: number; units: number }[];
+  /** Förderung vor dem laufenden Jahr beendet */
+  expired: { kwp: number; units: number };
+  /** Förderung endet im laufenden Jahr bis einschließlich untilYear */
+  outlook: { untilYear: number; kwp: number; units: number };
+}
+
+export type OrientationGroupKey = 'south' | 'southEastWest' | 'eastWest' | 'other' | 'unknown';
+
+/** Form einer Tageskurve; Werte bezogen auf die Spitze der Südausrichtung (= 1) */
+export interface OrientationShape {
+  peak: number;
+  /** Ortszeit HH:MM */
+  peakTime: string | null;
+  /** Stunden mit mindestens der Hälfte der eigenen Spitze */
+  halfPeakHours: number;
+}
+
+/** GET /api/orientation: Leistung nach Hauptausrichtung und die Tageskurve der Mischung gegen reine Südausrichtung */
+export interface OrientationData {
+  totalKwp: number;
+  groups: { key: OrientationGroupKey; kwp: number; units: number; share: number }[];
+  /** Wolkenloser Vergleichstag aus einem einfachen Klarhimmel-Modell; null vor dem ersten Import */
+  profile: {
+    date: string;
+    southTilt: number;
+    points: { time: string; fleet: number; south: number }[];
+    fleet: OrientationShape;
+    south: OrientationShape;
+    /** Tagesertrag der Mischung ÷ Tagesertrag der Südausrichtung */
+    energyRatio: number;
+  } | null;
+}
