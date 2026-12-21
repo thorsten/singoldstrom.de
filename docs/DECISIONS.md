@@ -936,8 +936,15 @@ Geprüft am gefilterten Export vom 17.12.2026 (908 Speicher, 2.071 Solaranlagen)
   sind auch die Zeile „Neue Speicher“ im Jahresrückblick und die Spalten in `zubau.csv`; dort steht dann „–“ bzw. ein
   leeres Feld.
 - **Grenze dieser Regel:** Sie gilt innerhalb einer Antwort. Wer die Gesamtsumme von Woche zu Woche vergleicht, sieht
-  weiterhin, was ein Import dazugebracht hat. Dasselbe Muster gibt es bei der Solarleistung je Jahr (`addedKwp` neben
-  `addedUnits`); das ist nicht geändert und eine offene Entscheidung des Betreibers.
+  weiterhin, was ein Import dazugebracht hat.
+- **Dieselbe Grenze für die Solarleistung je Jahr** (21.12.2026, Entscheidung des Betreibers): `addedKwp` und
+  `cumulativeKwp` folgen derselben Regel, jetzt gemeinsam in `App\Api\GroupedYears`. Anzahlen (`addedUnits`,
+  `cumulativeUnits`) stehen immer da. Im echten Export sind nur die Jahre vor 2001 betroffen: je eine Anlage mit
+  Inbetriebnahme 1947 und 1988, vier im Jahr 2000. Die Summe fehlt bis 1999, der Zubau 1947, 1988 und 2000. Das
+  Ausbau-Diagramm beginnt 2005 und ändert sich nicht.
+- **Folge für den Jahresanfang:** Solange im laufenden Jahr erst ein oder zwei Anlagen gemeldet sind, fehlen Zubau
+  und Summe dieses Jahres; im Diagramm fehlt dann der letzte Balken, die Beschreibung nennt die letzte bekannte Summe.
+  Die Kennzahl „Installierte PV-Leistung“ aus `/api/summary` bleibt davon unberührt.
 
 ### Monatsbericht (21.12.2026)
 
