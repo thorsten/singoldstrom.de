@@ -50,4 +50,14 @@ describe('livePointCount', () => {
     } as unknown as ChargingStations;
     expect(livePointCount(stations)).toEqual({ live: 5, total: 9 });
   });
+
+  it('never counts more live points than charge points', () => {
+    // The operator reports three points where the register lists two
+    const stations = {
+      type: 'FeatureCollection',
+      liveSource: { name: 'MobiData BW', fetchedAt: null },
+      features: [{ properties: { origin: 'register', chargePoints: 2, live: live({ available: 2, occupied: 1 }) } }],
+    } as unknown as ChargingStations;
+    expect(livePointCount(stations)).toEqual({ live: 3, total: 3 });
+  });
 });

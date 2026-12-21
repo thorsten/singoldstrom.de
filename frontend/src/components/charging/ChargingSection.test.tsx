@@ -135,4 +135,32 @@ describe('ChargingSection', () => {
     render(<ChargingSection stations={chargingStations} now={FRESH} />);
     expect(await screen.findByTestId('map')).toHaveAttribute('data-scroll-wheel-zoom', 'true');
   });
+
+  it('keeps block elements out of the list buttons', async () => {
+    render(<ChargingSection stations={chargingStations} now={FRESH} />);
+    await screen.findByTestId('map');
+
+    const entries = within(list()).getAllByRole('button');
+    expect(entries).toHaveLength(4);
+    entries.forEach((entry, index) => {
+      expect(entry.querySelector('p, ul, div, li')).toBeNull();
+      expect(entry).toHaveAccessibleName(new RegExp(chargingStations.features[index]?.properties.operator ?? 'missing'));
+    });
+    // Operator once per entry: in the button, not again in the details
+    const first = chargingStations.features[0]?.properties.operator ?? 'missing';
+    const sameOperator = chargingStations.features.filter((station) => station.properties.operator === first).length;
+    expect(within(list()).getAllByText(first)).toHaveLength(sameOperator);
+  });
+
+  it('says so when a live-only location has no street', () => {
+    const stations = {
+      ...chargingStations,
+      features: chargingStations.features.map((station) =>
+        station.properties.origin === 'live' ? { ...station, properties: { ...station.properties, street: '' } } : station,
+      ),
+    };
+    render(<ChargingSection stations={stations} now={FRESH} />);
+
+    expect(within(list()).getByText('ohne Straßenangabe')).toBeInTheDocument();
+  });
 });

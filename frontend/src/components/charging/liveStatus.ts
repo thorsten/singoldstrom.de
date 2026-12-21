@@ -43,14 +43,16 @@ export function sinceText(status: ChargePointStatus, since: string | null, now: 
   return DAY.format(date) === DAY.format(now) ? `${label} seit ${TIME.format(date)} Uhr` : `${label} seit ${SHORT_DATE.format(date)}`;
 }
 
+/** Meldet der Betreiber mehr Ladepunkte als das Register kennt, zählt der Standort mit der höheren Zahl */
 export function livePointCount(stations: ChargingStations): { live: number; total: number } {
   let live = 0;
   let total = 0;
   for (const { properties } of stations.features) {
-    total += properties.chargePoints;
-    if (properties.live) {
-      live += properties.live.available + properties.live.occupied + properties.live.outOfService + properties.live.unknown;
-    }
+    const points = properties.live
+      ? properties.live.available + properties.live.occupied + properties.live.outOfService + properties.live.unknown
+      : 0;
+    live += points;
+    total += Math.max(properties.chargePoints, points);
   }
   return { live, total };
 }
