@@ -25,6 +25,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpException;
+use Throwable;
 
 /**
  * Called every 10 minutes by its own cron: stores the live status of the charge points around the town, matches them
@@ -112,7 +113,7 @@ final readonly class ChargingLiveUpdater
     {
         try {
             $days = $this->aggregator->aggregatePending($now);
-        } catch (DbalException|ORMException $exception) {
+        } catch (Throwable $exception) {
             $this->registry->resetManager();
             $this->logger->error('Charging usage aggregation failed: {message}', [
                 'message' => $exception->getMessage(),
@@ -173,6 +174,11 @@ final readonly class ChargingLiveUpdater
     ): DateTimeImmutable {
         $since = $point->statusSince;
         if (null === $row || null === $since || $since <= $row->fetchedAt || $since > $now) {
+            return $now;
+        }
+        // Marked as unknown after the last fetch: that row was written later than fetchedAt, the reported time can
+        // lie before it
+        if (ChargePointStatus::Unknown === $row->status) {
             return $now;
         }
 
