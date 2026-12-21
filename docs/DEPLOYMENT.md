@@ -26,6 +26,8 @@ Der Workflow startet nach grüner CI auf `main` oder manuell.
    (gleicher Wert wie in `.env.local`). Optional als Variablen: `APP_URL`, `FTP_SERVER_DIR`.
 6. **Cronjob** im KAS, alle 15 Minuten:
    `https://singoldstrom.de/api/internal/cron/irradiance?token=<CRON_TOKEN>`
+   Dazu ein zweiter Cronjob alle 10 Minuten für den Live-Status der Ladepunkte (MobiData BW):
+   `https://singoldstrom.de/api/internal/cron/charging?token=<CRON_TOKEN>`
 
 ## Ablauf eines Deploys
 
