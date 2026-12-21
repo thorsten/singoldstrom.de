@@ -91,10 +91,10 @@ final class EnergyChartsGridClientTest extends TestCase
             return new MockResponse((string) file_get_contents(self::FIXTURES . 'public_power_forecast_solar.json'));
         });
 
-        $forecast = new EnergyChartsGridClient($client)->publicPowerForecast('solar', 'current');
+        $forecast = new EnergyChartsGridClient($client)->publicPowerForecast('solar', 'intraday');
 
         static::assertStringEndsWith(
-            '/public_power_forecast?country=de&production_type=solar&forecast_type=current',
+            '/public_power_forecast?country=de&production_type=solar&forecast_type=intraday',
             $urls[0],
         );
         static::assertCount(96, $forecast['times']);
@@ -129,6 +129,6 @@ final class EnergyChartsGridClientTest extends TestCase
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessageMatches('/' . $expected . '/');
-        new EnergyChartsGridClient($client)->publicPowerForecast('solar', 'current');
+        new EnergyChartsGridClient($client)->publicPowerForecast('solar', 'intraday');
     }
 }

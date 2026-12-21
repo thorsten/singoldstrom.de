@@ -516,10 +516,10 @@ Vier Erweiterungen in einer Runde. Entwurf:
 
 ### Was offen ist
 
-- **Prognose-Endpoint ungeprüft:** `api.energy-charts.info` ist aus der Sandbox nicht erreichbar. Der Client erwartet
-  für `/public_power_forecast` die Felder `unix_seconds` und `forecast_values` und die Parameter `country`,
-  `production_type` (`solar`, `load`) und `forecast_type` (`current`, `day-ahead`). Stimmt das nicht, bleibt die
-  Tageskurve ohne die beiden Linien und `/status` meldet die Prognose als veraltet; sonst ändert sich nichts.
+- **Prognose-Endpoint geprüft am 21.12.2026:** Felder `unix_seconds` und `forecast_values` stimmen (96
+  Viertelstunden ab 0 Uhr Ortszeit, dazu `deprecated: false`). Solar mit `forecast_type=current` lieferte nur
+  `null`, `/status` stand deshalb auf gelb. Solar nutzt jetzt `intraday` (aktueller als `day-ahead`, beide mit
+  96 Werten), Last bleibt bei `day-ahead`.
 - **Einwohnerzahlen vorläufig** (Stand 31.12.2025): Schwabmünchen 15.512 aus einem Suchtreffer auf den Bericht
   A1210C 202500 des Bayerischen Landesamts für Statistik; Bobingen 18.108, Königsbrunn 27.847 und Landkreis Augsburg
   263.381 aus dem Wikipedia-Artikel „Landkreis Augsburg“. Eine zweite Wikipedia-Liste nennt andere Werte, das PDF des

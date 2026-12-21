@@ -91,7 +91,7 @@ final class ForecastUpdaterTest extends EstimationTestCase
         static::assertSame('forecast updated', self::updater()->updateIfDue());
 
         static::assertCount(2, $urls);
-        static::assertStringContainsString('production_type=solar&forecast_type=current', $urls[0]);
+        static::assertStringContainsString('production_type=solar&forecast_type=intraday', $urls[0]);
         static::assertStringContainsString('production_type=load&forecast_type=day-ahead', $urls[1]);
         static::assertSame(93, self::repository()->count());
         $noon = self::row('2026-12-17 11:00 UTC');
