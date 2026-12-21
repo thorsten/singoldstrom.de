@@ -364,7 +364,7 @@ export function MethodologyPage() {
       </p>
       <h2 id="vergleich">Vergleich pro Kopf</h2>
       <p data-testid="comparison-method">
-        Die Karte „Sonnenstrom pro Kopf“ auf der Startseite stellt Schwabmünchen neben die Nachbarstädte und den Landkreis. Der Wert
+        Die Karte „Sonnenstrom pro Kopf“ auf der Startseite stellt Schwabmünchen neben Bobingen, Königsbrunn, die Gemeinden des Lechfelds und die direkten Nachbargemeinden; der Landkreis Augsburg steht als Bezugswert darunter. Der Wert
         ist die installierte Solarleistung in Betrieb geteilt durch die Einwohnerzahl
         {comparison.status === 'ok'
           ? ` (Stand ${formatDate(comparison.data.populationDate)}, ${comparison.data.populationSource})`
@@ -372,7 +372,7 @@ export function MethodologyPage() {
         . Die Leistung zählen wir aus dem wöchentlichen Abzug des Marktstammdatenregisters. Von den anderen Gemeinden speichern wir
         nur Summen, keine einzelnen Anlagen. Für diesen Vergleich ordnen wir alle Anlagen nur über den Gemeindeschlüssel zu, auch
         die in Schwabmünchen; der Wert der Stadt kann deshalb leicht von der Summe auf der Startseite abweichen, die
-        Anlagen ohne Gemeindeschlüssel zusätzlich über die Postleitzahl zuordnet. Der Landkreis Augsburg enthält die drei Städte. Viel Fläche und große Freiflächenanlagen heben den Wert
+        Anlagen ohne Gemeindeschlüssel zusätzlich über die Postleitzahl zuordnet. Der Landkreis enthält alle genannten Gemeinden. Kleine Gemeinden schwanken stärker: Eine einzelne große Anlage verschiebt dort den Wert deutlich. Viel Fläche und große Freiflächenanlagen heben den Wert
         je Einwohner; der Vergleich sagt nichts darüber, wie viele Dächer belegt sind.
       </p>
       <h2 id="ladesaeulen">Ladesäulen live</h2>
