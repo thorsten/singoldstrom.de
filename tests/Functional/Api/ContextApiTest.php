@@ -241,7 +241,7 @@ final class ContextApiTest extends ApiTestCase
         $sources = array_column($data['sources'], null, 'key');
         static::assertSame('MobiData BW', $sources['charging-live']['publisher'] ?? null);
         static::assertSame(
-            'Datenlizenz Deutschland – Namensnennung 2.0; Eco-Movement, CC BY 4.0; EWE, CC0',
+            'Datenlizenz Deutschland – Namensnennung 2.0; Eco-Movement, CC BY 4.0; EWE, CC0; chargecloud, CC0',
             $sources['charging-live']['license'],
         );
     }
