@@ -762,6 +762,94 @@
         }
       }
     },
+    "/api/charging-usage": {
+      "get": {
+        "summary": "Auslastung und Verfügbarkeit der Ladesäulen",
+        "description": "Mittelwerte über höchstens 90 Tage bis gestern, je Ladeart und je Standort des Ladesäulenregisters. Auslastung = belegt ÷ (frei + belegt), Verfügbarkeit = (frei + belegt) ÷ (frei + belegt + außer Betrieb). Unter 14 Tagen mit Daten ist ready false und readyFrom nennt das Datum, ab dem die Auswertung erscheint. hours ist im Beispiel auf drei der 24 Stunden gekürzt.",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ready": {
+                      "type": "boolean"
+                    },
+                    "readyFrom": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "from": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "to": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "days": {
+                      "type": "integer"
+                    },
+                    "minDays": {
+                      "type": "integer"
+                    },
+                    "groups": {
+                      "type": "object"
+                    },
+                    "stations": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "example": {
+                  "ready": true,
+                  "readyFrom": null,
+                  "from": "2026-12-21",
+                  "to": "2027-01-20",
+                  "days": 31,
+                  "minDays": 14,
+                  "groups": {
+                    "fast": {
+                      "occupancy": 0.18,
+                      "availability": 0.97,
+                      "hours": [
+                        0.02,
+                        0.01,
+                        null
+                      ]
+                    },
+                    "normal": {
+                      "occupancy": 0.09,
+                      "availability": 0.99,
+                      "hours": [
+                        0.01,
+                        0.0,
+                        0.0
+                      ]
+                    }
+                  },
+                  "stations": {
+                    "900002": {
+                      "occupancy": 0.21,
+                      "availability": 0.98,
+                      "busiestHour": 17
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/municipal": {
       "get": {
         "summary": "Anlagen der Stadt",

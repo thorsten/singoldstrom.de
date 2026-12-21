@@ -8,6 +8,7 @@ use App\Api\BalconyProvider;
 use App\Api\BuildoutProvider;
 use App\Api\ChangesProvider;
 use App\Api\ChargingProvider;
+use App\Api\ChargingUsageProvider;
 use App\Api\Co2Factor;
 use App\Api\EquivalentsMeta;
 use App\Api\EvShareProvider;
@@ -39,6 +40,7 @@ final readonly class DashboardController
         private SegmentProvider $segments,
         private MetaProvider $meta,
         private ChargingProvider $charging,
+        private ChargingUsageProvider $chargingUsage,
         private LocalTime $time,
         private BestTimesProvider $bestTimes,
         private MarketProvider $market,
@@ -113,6 +115,13 @@ final readonly class DashboardController
         $response->headers->set('Content-Type', 'application/geo+json');
 
         return $response;
+    }
+
+    #[Route('/api/charging-usage', name: 'api_charging_usage', methods: ['GET'])]
+    #[Cache(maxage: 300, public: true)]
+    public function chargingUsage(): JsonResponse
+    {
+        return self::json($this->chargingUsage->usage());
     }
 
     #[Route('/api/meta', name: 'api_meta', methods: ['GET'])]
