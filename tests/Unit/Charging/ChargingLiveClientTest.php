@@ -47,12 +47,12 @@ final class ChargingLiveClientTest extends TestCase
         self::client($urls)->fetch();
 
         static::assertCount(2, $urls);
-        static::assertStringStartsWith('https://api.mobidata-bw.de/ocpdb/api/ocpi/3.0/locations?', $urls[0]);
+        static::assertStringStartsWith('https://api.mobidata-bw.de/ocpdb/api/public/v1/locations?', $urls[0]);
         static::assertStringContainsString('lat=48.1789', $urls[0]);
         static::assertStringContainsString('lon=10.7578', $urls[0]);
         static::assertStringContainsString('radius=5000', $urls[0]);
         static::assertStringContainsString('limit=100', $urls[0]);
-        static::assertSame('https://api.mobidata-bw.de/ocpdb/api/public/ocpi/3.0/locations?limit=3&offset=3', $urls[1]);
+        static::assertSame('https://api.mobidata-bw.de/ocpdb/api/public/v1/locations?limit=3&offset=3', $urls[1]);
     }
 
     public function testKeepsOnlyLiveSourcesAndSkipsIncompletePoints(): void
@@ -85,12 +85,32 @@ final class ChargingLiveClientTest extends TestCase
         static::assertSame('2026-12-17 10:30:00 UTC', $point->statusSince?->format('Y-m-d H:i:s T'));
     }
 
+    public function testCountsLiveLocationsWithoutEvsesAsSkipped(): void
+    {
+        // OCPI 3.0 nests the EVSEs in charging_pool; such an answer must not look like a quiet success
+        $urls = [];
+        $nested = static fn(): MockResponse => new MockResponse(json_encode([
+            'items' => [[
+                'id' => '80001',
+                'source' => 'datex2_ewe',
+                'coordinates' => ['latitude' => 48.1792, 'longitude' => 10.7581],
+                'charging_pool' => [['evses' => [['evse_id' => 'DE*EWE*E1', 'status' => 'AVAILABLE']]]],
+            ]],
+            'next_path' => null,
+        ], JSON_THROW_ON_ERROR));
+
+        $result = self::client($urls, $nested)->fetch();
+
+        static::assertSame([], $result['points']);
+        static::assertSame(1, $result['skipped']);
+    }
+
     public function testStopsAfterFivePages(): void
     {
         $urls = [];
         $loop = static fn(string $_url): MockResponse => new MockResponse(json_encode([
             'items' => [],
-            'next_path' => '/ocpdb/api/public/ocpi/3.0/locations?limit=100&offset=100',
+            'next_path' => '/ocpdb/api/public/v1/locations?limit=100&offset=100',
         ], JSON_THROW_ON_ERROR));
         self::client($urls, $loop)->fetch();
 

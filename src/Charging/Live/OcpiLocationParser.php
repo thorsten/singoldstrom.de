@@ -25,8 +25,14 @@ final class OcpiLocationParser
         if (!in_array($source, $sources, true)) {
             return [];
         }
+        // A live location without an evses list (OCPI 3.0 nests them in charging_pool) must show up in the count
+        if (!is_array($location['evses'] ?? null)) {
+            $skipped++;
+
+            return [];
+        }
         $evses = array_values(array_filter(
-            OcpiValues::maps($location['evses'] ?? null),
+            OcpiValues::maps($location['evses']),
             static fn(array $evse): bool => 'STATIC' !== ($evse['status'] ?? null),
         ));
         $position = OcpiValues::position($location['coordinates'] ?? null);
