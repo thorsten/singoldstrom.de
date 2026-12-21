@@ -26,6 +26,11 @@ export function isLiveStale(source: ChargingLiveSource, now: Date, maxMinutes = 
   return source.fetchedAt === null || minutesSince(source.fetchedAt, now) > maxMinutes;
 }
 
+/** Ein einzelner Standort, der seit 30 Minuten in keinem Abruf mehr vorkam, auch wenn der Abruf selbst läuft */
+export function isStationStale(live: ChargingLive, now: Date, maxMinutes = 30): boolean {
+  return minutesSince(live.fetchedAt, now) > maxMinutes;
+}
+
 const DAY = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Berlin' });
 const TIME = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' });
 const SHORT_DATE = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', timeZone: 'Europe/Berlin' });

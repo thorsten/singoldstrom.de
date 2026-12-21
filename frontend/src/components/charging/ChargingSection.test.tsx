@@ -108,4 +108,22 @@ describe('ChargingSection', () => {
     expect(await rings(FRESH)).toEqual(['#5e8a1a', '#ffffff', '#ffffff', '#4a5570']);
     expect(await rings(STALE)).toEqual(['#4a5570', '#ffffff', '#ffffff', '#4a5570']);
   });
+
+  it('treats a single station without a recent fetch as stale', async () => {
+    // The cron still runs, but this station has not been in the answer for two hours
+    const [first, ...rest] = chargingStations.features;
+    if (!first?.properties.live) throw new Error('fixture needs live data on the first station');
+    const old = new Date(new Date(LIVE_FETCHED_AT).getTime() - 2 * 3600_000).toISOString();
+    const stations = {
+      ...chargingStations,
+      features: [{ ...first, properties: { ...first.properties, live: { ...first.properties.live, fetchedAt: old } } }, ...rest],
+    };
+    render(<ChargingSection stations={stations} now={FRESH} />);
+
+    expect((await screen.findAllByTestId('marker'))[0]).toHaveAttribute('data-ring', '#4a5570');
+    expect(within(list()).getByText('Live-Status veraltet')).toBeInTheDocument();
+    expect(within(list()).queryByText(/frei seit/)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'jetzt frei' }));
+    expect(list().children).toHaveLength(0);
+  });
 });
