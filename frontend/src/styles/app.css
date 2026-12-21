@@ -8,6 +8,43 @@
 @import '@fontsource/nunito-sans/latin-600.css';
 @import '@fontsource/nunito-sans/latin-700.css';
 
+/*
+ * Ersatzschriften in der Laufweite der Webfonts. Bis Prompt und Nunito Sans geladen sind, zeigt der Browser Arial
+ * (unter Linux Liberation Sans); ohne Anpassung bricht der Text beim Wechsel neu um und verschiebt die Seite.
+ * size-adjust = Breite des Webfonts ÷ Breite von Arial bei gleichem Text, gemessen je Schnitt (21.12.2026).
+ * Android hat kein Arial: Dort greift weiter die Systemschrift ohne Anpassung.
+ */
+@font-face {
+  font-family: 'Prompt Fallback';
+  font-weight: 500;
+  src: local('Arial'), local('Liberation Sans'), local('Helvetica');
+  size-adjust: 110.5%;
+}
+@font-face {
+  font-family: 'Prompt Fallback';
+  font-weight: 600 700;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Helvetica Bold');
+  size-adjust: 103.8%;
+}
+@font-face {
+  font-family: 'Nunito Sans Fallback';
+  font-weight: 400;
+  src: local('Arial'), local('Liberation Sans'), local('Helvetica');
+  size-adjust: 101.1%;
+}
+@font-face {
+  font-family: 'Nunito Sans Fallback';
+  font-weight: 600;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Helvetica Bold');
+  size-adjust: 96.2%;
+}
+@font-face {
+  font-family: 'Nunito Sans Fallback';
+  font-weight: 700;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Helvetica Bold');
+  size-adjust: 98.2%;
+}
+
 /* Dark-Variante folgt data-theme auf <html> (wird vor React per Inline-Script gesetzt) */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
@@ -198,8 +235,8 @@
   --color-hellgruen: #abc950;
   --color-wave: #3fb3ae;
 
-  --font-display: 'Prompt', ui-sans-serif, system-ui, sans-serif;
-  --font-sans: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Prompt', 'Prompt Fallback', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Nunito Sans', 'Nunito Sans Fallback', ui-sans-serif, system-ui, sans-serif;
 
   --text-live: 108px;
   --text-live-mobile: 72px;
