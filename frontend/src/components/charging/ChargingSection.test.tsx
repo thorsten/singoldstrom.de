@@ -175,4 +175,14 @@ describe('ChargingSection', () => {
     expect(within(list()).getByText('an 88 % der Zeit betriebsbereit')).toBeInTheDocument();
     expect(within(list()).getAllByText(/Im Schnitt zu/)).toHaveLength(1);
   });
+
+  it('shows the ad hoc price once per station, also while the live status is stale', () => {
+    const { unmount } = render(<ChargingSection stations={chargingStations} now={FRESH} />);
+    expect(within(list()).getAllByText('Ad-hoc: 0,79 €/kWh (0,66 € netto + 19 % MwSt.)')).toHaveLength(1);
+    expect(within(list()).getByText('Stand 18.11.2026, Quelle: MobiData BW, ohne Gewähr')).toBeInTheDocument();
+    unmount();
+
+    render(<ChargingSection stations={chargingStations} now={STALE} />);
+    expect(within(list()).getByText('Ad-hoc: 0,79 €/kWh (0,66 € netto + 19 % MwSt.)')).toBeInTheDocument();
+  });
 });

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Api;
 
 use App\Charging\Live\LiveChargePoint;
+use App\Charging\Tariff\TariffRecord;
 use App\Entity\ChargePointLive;
+use App\Entity\ChargePointTariff;
 use App\Entity\ImportRun;
 use App\Enum\ChargePointStatus;
 use App\Enum\ImportType;
@@ -295,5 +297,68 @@ final class ChargingApiTest extends EstimationTestCase
         $data = json_decode((string) $client->getResponse()->getContent(), true);
 
         static::assertSame($expected, array_column($data['features'], null, 'id')['live-L2']['properties']['street']);
+    }
+
+    private static function tariff(string $evseId, string $updatedAt, float $price = 0.66, ?float $vat = 19.0): void
+    {
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        static::assertInstanceOf(EntityManagerInterface::class, $em);
+        $em->persist(
+            new ChargePointTariff(
+                new TariffRecord($evseId, $price, $vat, false, null === $vat, new DateTimeImmutable($updatedAt)),
+                new DateTimeImmutable('2026-12-13 03:30:00'),
+            ),
+        );
+        $em->flush();
+    }
+
+    public function testAdHocPricePerChargePoint(): void
+    {
+        static::mockTime(self::NOW);
+        $client = static::createClient();
+        $client->disableReboot();
+        self::importCharging();
+        self::live('E1', 'L1', 48.1792, 10.7581, ChargePointStatus::Available, '900001');
+        self::live('E2', 'L1', 48.1792, 10.7581, ChargePointStatus::Occupied, '900001');
+        self::live('E3', 'L1', 48.1792, 10.7581, ChargePointStatus::Occupied, '900001');
+        self::live('E4', 'L1', 48.1792, 10.7581, ChargePointStatus::Occupied, '900001');
+        self::live('E5', 'L2', 48.185123, 10.770456, ChargePointStatus::Available, null);
+        // 23:30 UTC is already the 19th in local time
+        self::tariff('E1', '2026-11-18 23:30:00');
+        self::tariff('E2', '2025-12-18 00:00:00', 0.56, null);
+        // Older than twelve months on 17.12.2026
+        self::tariff('E3', '2025-12-16 00:00:00');
+        self::tariff('E5', '2026-11-18 12:00:00');
+        self::tariff('UNKNOWN', '2026-11-18 12:00:00');
+
+        $client->request('GET', '/api/charging-stations');
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
+        $byId = array_column($data['features'], null, 'id');
+
+        $points = $byId['900001']['properties']['live']['points'];
+        static::assertSame(
+            [
+                'energy' => 0.66,
+                'vatPercent' => 19.0,
+                'taxIncluded' => false,
+                'timeFee' => false,
+                'updatedAt' => '2026-11-19',
+            ],
+            $points[0]['price'],
+        );
+        static::assertSame(
+            [
+                'energy' => 0.56,
+                'vatPercent' => null,
+                'taxIncluded' => false,
+                'timeFee' => true,
+                'updatedAt' => '2025-12-18',
+            ],
+            $points[1]['price'],
+        );
+        static::assertNull($points[2]['price']);
+        static::assertNull($points[3]['price']);
+        // Behind a location known only from the live data can be a private wallbox
+        static::assertNull($byId['live-L2']['properties']['live']['points'][0]['price']);
     }
 }

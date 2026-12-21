@@ -1,6 +1,7 @@
 import type { ChargingStationFeature, ChargingUsageStation } from '../../api/types';
 import { formatDate, formatNumber } from '../../lib/format';
 import { isStationStale, minutesSince, sinceText } from './liveStatus';
+import { priceLines } from './priceText';
 import { stationLines } from './usageText';
 
 export function PowerBadge({ station }: { station: ChargingStationFeature }) {
@@ -76,6 +77,15 @@ export function StationDetails({
       {properties.origin === 'live' ? <p className="text-muted">Standort nur aus den Live-Daten, Lage gerundet</p> : null}
       {live ? <LiveDetails station={station} stale={live.stale} now={live.now} /> : null}
       {usage && properties.origin === 'register' ? stationLines(usage).map((line) => <p key={line}>{line}</p>) : null}
+      {/* Der Preis hängt nicht am 10-Minuten-Abruf und steht deshalb auch bei veraltetem Live-Status */}
+      {live
+        ? priceLines(properties.live?.points ?? []).map((line) => (
+            <p key={line.text}>
+              {line.text}
+              <span className="block text-muted">{line.note}</span>
+            </p>
+          ))
+        : null}
     </div>
   );
 }
