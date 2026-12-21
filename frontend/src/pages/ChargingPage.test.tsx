@@ -46,4 +46,22 @@ describe('ChargingPage', () => {
     expect(stationCalls()).toBe(2);
     vi.useRealTimers();
   });
+
+  it('shows the utilisation card', async () => {
+    mockApi();
+    render(<ChargingPage />);
+
+    expect(await screen.findByRole('heading', { name: 'Auslastung' })).toBeInTheDocument();
+    expect(await screen.findByText('Im Schnitt zu 21 % belegt, am vollsten gegen 17 Uhr')).toBeInTheDocument();
+  });
+
+  it('keeps map and list when the utilisation cannot be loaded', async () => {
+    mockApi({}, ['/api/charging-usage']);
+    render(<ChargingPage />);
+
+    expect(await screen.findByRole('list', { name: 'Liste der Ladestandorte' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Ladepunkte im Zeitverlauf' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Auslastung' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/konnte nicht geladen werden/)).not.toBeInTheDocument();
+  });
 });

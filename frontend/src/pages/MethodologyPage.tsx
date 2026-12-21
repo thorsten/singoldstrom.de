@@ -392,6 +392,13 @@ export function MethodologyPage() {
         gerundeter Lage, weil dahinter auch eine private Wallbox stehen kann. Die Kennzahlen zählen weiter nur das
         Ladesäulenregister. Den Verlauf einzelner Ladepunkte veröffentlicht die Seite nicht.
       </p>
+      <p>
+        Aus den Statuswechseln rechnen wir die Auslastung: belegt ÷ (frei + belegt), und die Verfügbarkeit: (frei + belegt) ÷ (frei +
+        belegt + außer Betrieb). Zeit ohne bekannten Status zählt nicht mit. Beide Werte sind Mittel über höchstens 90 Tage und
+        erscheinen erst, wenn mindestens 14 Tage Daten vorliegen; einzelne Tage zeigen wir nie, weil sich daraus einzelne Ladevorgänge
+        ablesen ließen. Zwischen zwei Abrufen liegen 10 Minuten, kürzere Belegungen können fehlen. Standorte, die nur aus den Live-Daten
+        stammen, bekommen keine Auswertung.
+      </p>
       <h2 id="stromnetz">Stromnetz</h2>
       <p>
         Die Seite <a href="/netz">Stromnetz</a> zeigt keine eigenen Schätzungen, sondern Daten für ganz Deutschland von Energy-Charts

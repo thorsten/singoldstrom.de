@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-export type ThemeColors = Record<'sun' | 'bar' | 'teal' | 'heroMuted' | 'heroLine' | 'heroChart' | 'muted' | 'line' | 'text' | 'surface' | 'normal' | 'mapBiomass' | 'mapThermal' | 'mapWind' | 'heroGermanySolar' | 'heroGermanyLoad' | 'liveFree' | 'liveBusy', string>;
+export type ThemeColors = Record<'sun' | 'bar' | 'teal' | 'heroMuted' | 'heroLine' | 'heroChart' | 'muted' | 'line' | 'text' | 'surface' | 'normal' | 'mapBiomass' | 'mapThermal' | 'mapWind' | 'heroGermanySolar' | 'heroGermanyLoad' | 'liveFree' | 'liveBusy' | 'usageFast', string>;
 
 const VARIABLES: Record<keyof ThemeColors, string> = {
   sun: '--sg-sun',
@@ -21,6 +21,7 @@ const VARIABLES: Record<keyof ThemeColors, string> = {
   heroGermanyLoad: '--sg-hero-de-load',
   liveFree: '--sg-live-free',
   liveBusy: '--sg-live-busy',
+  usageFast: '--sg-usage-fast',
 };
 
 // Fallback, falls CSS nicht geladen ist (Tests): helle Werte aus DESIGN.md
@@ -43,6 +44,7 @@ const FALLBACK: ThemeColors = {
   heroGermanyLoad: '#38bdf8',
   liveFree: '#5e8a1a',
   liveBusy: '#b07d00',
+  usageFast: '#5e8a1a',
 };
 
 export function readThemeColors(): ThemeColors {

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
-import type { ChargingLive, ChargingStations, ChargingType } from '../../api/types';
+import type { ChargingLive, ChargingStations, ChargingType, ChargingUsageStation } from '../../api/types';
 import { formatNumber } from '../../lib/format';
 import { isLiveStale, isStationStale, livePointCount } from './liveStatus';
 import { PowerBadge, StationDetails } from './StationDetails';
@@ -19,7 +19,16 @@ function isFreeNow(live: ChargingLive | null, now: Date): boolean {
   return live !== null && !isStationStale(live, now) && live.available > 0;
 }
 
-export function ChargingSection({ stations, now = new Date() }: { stations: ChargingStations; now?: Date }) {
+export function ChargingSection({
+  stations,
+  usage = {},
+  now = new Date(),
+}: {
+  stations: ChargingStations;
+  /** Mittlere Auslastung je Register-Standort (externalId) */
+  usage?: Record<string, ChargingUsageStation>;
+  now?: Date;
+}) {
   const [filter, setFilter] = useState<Filter>('all');
   const [freeOnly, setFreeOnly] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
@@ -77,7 +86,7 @@ export function ChargingSection({ stations, now = new Date() }: { stations: Char
       <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="h-96 lg:h-[36rem]">
           <Suspense fallback={<div className="h-full rounded-tile bg-track" role="status">Karte wird geladen …</div>}>
-            <StationMap stations={visible} selected={selected} onSelect={setSelected} stale={stale} now={now} />
+            <StationMap stations={visible} usage={usage} selected={selected} onSelect={setSelected} stale={stale} now={now} />
           </Suspense>
         </div>
         <ul className="max-h-[36rem] space-y-2 overflow-y-auto pr-1" aria-label="Liste der Ladestandorte">
@@ -96,7 +105,7 @@ export function ChargingSection({ stations, now = new Date() }: { stations: Char
                 <PowerBadge station={station} />
                 <span>{station.properties.operator}</span>
               </button>
-              <StationDetails station={station} live={{ stale, now }} heading="none" />
+              <StationDetails station={station} live={{ stale, now }} heading="none" usage={usage[station.id]} />
             </li>
           ))}
         </ul>

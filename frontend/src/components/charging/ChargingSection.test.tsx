@@ -163,4 +163,16 @@ describe('ChargingSection', () => {
 
     expect(within(list()).getByText('ohne Straßenangabe')).toBeInTheDocument();
   });
+
+  it('shows the average use of a register station, never of a live-only location', () => {
+    const usage = {
+      '900002': { occupancy: 0.21, availability: 0.88, busiestHour: 17 },
+      'live-L2': { occupancy: 0.5, availability: 1, busiestHour: 9 },
+    };
+    render(<ChargingSection stations={chargingStations} usage={usage} now={FRESH} />);
+
+    expect(within(list()).getByText('Im Schnitt zu 21 % belegt, am vollsten gegen 17 Uhr')).toBeInTheDocument();
+    expect(within(list()).getByText('an 88 % der Zeit betriebsbereit')).toBeInTheDocument();
+    expect(within(list()).getAllByText(/Im Schnitt zu/)).toHaveLength(1);
+  });
 });

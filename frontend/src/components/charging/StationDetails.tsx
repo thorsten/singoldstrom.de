@@ -1,6 +1,7 @@
-import type { ChargingStationFeature } from '../../api/types';
+import type { ChargingStationFeature, ChargingUsageStation } from '../../api/types';
 import { formatDate, formatNumber } from '../../lib/format';
 import { isStationStale, minutesSince, sinceText } from './liveStatus';
+import { stationLines } from './usageText';
 
 export function PowerBadge({ station }: { station: ChargingStationFeature }) {
   const fast = station.properties.type === 'fast';
@@ -54,10 +55,13 @@ export function StationDetails({
   station,
   live,
   heading = 'text',
+  usage,
 }: {
   station: ChargingStationFeature;
   live?: { stale: boolean; now: Date };
   heading?: 'text' | 'none';
+  /** Mittlere Auslastung; nur für Standorte aus dem Register, nie für Standorte nur aus den Live-Daten */
+  usage?: ChargingUsageStation | undefined;
 }) {
   const { properties } = station;
   return (
@@ -71,6 +75,7 @@ export function StationDetails({
       {properties.commissionedAt ? <p className="text-muted">In Betrieb seit {formatDate(properties.commissionedAt)}</p> : null}
       {properties.origin === 'live' ? <p className="text-muted">Standort nur aus den Live-Daten, Lage gerundet</p> : null}
       {live ? <LiveDetails station={station} stale={live.stale} now={live.now} /> : null}
+      {usage && properties.origin === 'register' ? stationLines(usage).map((line) => <p key={line}>{line}</p>) : null}
     </div>
   );
 }
