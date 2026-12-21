@@ -30,7 +30,7 @@ export default function StationMap({
     if (station.properties.live === null) return colors.surface;
     const { live } = station.properties;
     const level = stale || isStationStale(live, now) ? null : liveLevel(live);
-    return level === 'available' ? colors.signalGreen : level === 'occupied' ? colors.signalYellow : colors.muted;
+    return level === 'available' ? colors.liveFree : level === 'occupied' ? colors.liveBusy : colors.muted;
   };
 
   return (
