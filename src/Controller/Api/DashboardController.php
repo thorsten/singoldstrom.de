@@ -9,18 +9,14 @@ use App\Api\BuildoutProvider;
 use App\Api\ChangesProvider;
 use App\Api\ChargingProvider;
 use App\Api\ChargingUsageProvider;
-use App\Api\Co2Factor;
-use App\Api\EquivalentsMeta;
 use App\Api\EvShareProvider;
 use App\Api\GenerationProvider;
 use App\Api\LocalTime;
-use App\Api\MetaProvider;
+use App\Api\MetaDocument;
 use App\Api\MunicipalProvider;
-use App\Api\ScenarioAssumptions;
 use App\Api\ScenarioProvider;
 use App\Api\SegmentProvider;
 use App\Api\SummaryProvider;
-use App\Energy\CarrierClassifier;
 use App\Grid\BestTimesProvider;
 use App\Market\MarketProvider;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -38,21 +34,17 @@ final readonly class DashboardController
         private GenerationProvider $generation,
         private BuildoutProvider $buildout,
         private SegmentProvider $segments,
-        private MetaProvider $meta,
+        private MetaDocument $meta,
         private ChargingProvider $charging,
         private ChargingUsageProvider $chargingUsage,
         private LocalTime $time,
         private BestTimesProvider $bestTimes,
         private MarketProvider $market,
         private ChangesProvider $changes,
-        private EquivalentsMeta $equivalents,
         private MunicipalProvider $municipal,
         private ScenarioProvider $scenario,
         private EvShareProvider $evShare,
-        private ScenarioAssumptions $scenarioAssumptions,
-        private Co2Factor $co2,
         private BalconyProvider $balcony,
-        private CarrierClassifier $carriers,
     ) {}
 
     /**
@@ -128,20 +120,7 @@ final readonly class DashboardController
     #[Cache(maxage: 3600, public: true)]
     public function meta(): JsonResponse
     {
-        $meta = $this->meta->meta();
-        $assumptions = is_array($meta['assumptions'] ?? null) ? $meta['assumptions'] : [];
-
-        return self::json([
-            ...$meta,
-            'assumptions' => [
-                ...$assumptions,
-                'scenario' => $this->scenarioAssumptions->assumptions(),
-                // Energy carriers that count as renewable or fossil (app.energy.*); anything else is unknown
-                'energyCarriers' => $this->carriers->labels(),
-            ],
-            'equivalents' => $this->equivalents->equivalents(),
-            'co2' => $this->co2->meta(),
-        ]);
+        return self::json($this->meta->document());
     }
 
     #[Route('/api/best-times', name: 'api_best_times', methods: ['GET'])]
