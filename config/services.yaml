@@ -36,6 +36,10 @@ when@test:
             public: true
         App\Charging\ChargingDownloader:
             public: true
+        App\Charging\Live\ChargingLiveClient:
+            public: true
+        App\Charging\Live\ChargingLiveUpdater:
+            public: true
         App\Map\TileProxy:
             public: true
         App\Scenario\ReferenceYear:
