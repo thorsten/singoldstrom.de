@@ -634,3 +634,8 @@ Entscheidung:
   Abruf der Daten oder wesentlicher Teile davon; ob sie für die OCPDB noch gilt, ist nicht geprüft. Unser Abruf holt nur
   die rund 33 Standorte im Umkreis von 5 km, nicht den Datenbestand
 - Abrufintervall: 10 Minuten (Entscheidung des Betreibers am 21.12.2026)
+- Endpunkt (21.12.2026, nach dem ersten Lauf auf dem Server): Der Import nutzt `/ocpdb/api/public/v1/locations` statt
+  `/ocpdb/api/ocpi/3.0/locations`. In der OCPI-3.0-Antwort hängen die Ladepunkte nicht am Standort (`evses`), sondern
+  verschachtelt unter `charging_pool`; der erste Lauf meldete deshalb „0 live charge points“. `public/v1` liefert
+  dieselben Felder mit `evses` am Standort und filtert ebenso nach Umkreis. Standorte einer Live-Quelle ohne `evses`
+  zählen seitdem als „skipped“, damit ein geändertes Format nicht als Erfolg mit 0 Ladepunkten durchgeht

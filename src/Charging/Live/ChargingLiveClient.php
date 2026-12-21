@@ -10,7 +10,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
- * Open charging database (OCPDB) of MobiData BW: locations around the town centre via OCPI 3.0, without account or
+ * Open charging database (OCPDB) of MobiData BW: locations around the town centre via public/v1 (OCPI field names, EVSEs on the location), without account or
  * token. Only sources with real-time status are kept (app.charging.live_sources); bnetza_api is the register and
  * carries the status STATIC. Licence: Datenlizenz Deutschland – Namensnennung 2.0, plus the licence of each source.
  */
@@ -44,7 +44,8 @@ final readonly class ChargingLiveClient
     {
         $points = [];
         $skipped = 0;
-        $url = rtrim($this->baseUrl, '/') . '/api/ocpi/3.0/locations';
+        // public/v1 carries the EVSEs on the location; OCPI 3.0 nests them in charging_pool
+        $url = rtrim($this->baseUrl, '/') . '/api/public/v1/locations';
         $query = [
             'lat' => $this->latitude,
             'lon' => $this->longitude,
