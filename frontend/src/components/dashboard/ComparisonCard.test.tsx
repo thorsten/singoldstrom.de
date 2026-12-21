@@ -1,21 +1,81 @@
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { comparison } from '../../test/fixtures';
 import { ComparisonCard } from './ComparisonCard';
 
+/** Acht Gemeinden A bis H mit fallendem Wert (2,00 bis 1,30), dazu der Landkreis; die eigene Stadt ist wählbar */
+function manyAreas(own: string) {
+  const towns = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].map((name, index) => ({
+    name,
+    own: name === own,
+    district: false,
+    kwp: 1000,
+    units: 10,
+    population: 1000,
+    kwpPerCapita: 2 - index / 10,
+  }));
+
+  return {
+    ...comparison,
+    areas: [...towns, { name: 'Landkreis', own: false, district: true, kwp: 5000, units: 50, population: 2000, kwpPerCapita: 2.5 }],
+  };
+}
+
+function rowTexts(): (string | null)[] {
+  return within(screen.getByTestId('comparison-rows'))
+    .getAllByRole('listitem')
+    .map((row) => row.textContent);
+}
+
 describe('ComparisonCard', () => {
-  it('lists the areas by kWp per inhabitant, highest first', () => {
+  it('ranks the municipalities by kWp per inhabitant, highest first', () => {
     render(<ComparisonCard data={comparison} />);
 
     expect(screen.getByRole('heading', { name: 'Sonnenstrom pro Kopf' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'So rechnen wir' })).toHaveAttribute('href', '/methodik#vergleich');
-    const rows = within(screen.getByTestId('comparison-rows')).getAllByRole('listitem');
-    expect(rows.map((row) => row.textContent)).toEqual([
-      'Landkreis Augsburg2,13 kWp',
-      'Schwabmünchen1,97 kWp',
-      'Bobingen1,56 kWp',
-      'Königsbrunn0,98 kWp',
-    ]);
+    expect(rowTexts()).toEqual(['1.Schwabmünchen1,97 kWp', '2.Bobingen1,56 kWp', '3.Königsbrunn0,98 kWp']);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('sets the district apart as a reference without a rank', () => {
+    render(<ComparisonCard data={comparison} />);
+
+    const districts = screen.getByRole('list', { name: 'Zum Vergleich' });
+    expect(within(districts).getAllByRole('listitem').map((row) => row.textContent)).toEqual(['Landkreis Augsburg2,13 kWp']);
+  });
+
+  it('shows the first six municipalities until it is opened', async () => {
+    render(<ComparisonCard data={manyAreas('B')} />);
+
+    expect(rowTexts()).toHaveLength(6);
+    expect(rowTexts()[5]).toBe('6.F1,50 kWp');
+    const toggle = screen.getByRole('button', { name: 'Alle 8 Gemeinden zeigen' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(toggle).toHaveAttribute('aria-controls', 'comparison-rows');
+
+    await userEvent.click(toggle);
+
+    expect(rowTexts()).toHaveLength(8);
+    expect(rowTexts()[7]).toBe('8.H1,30 kWp');
+    const close = screen.getByRole('button', { name: 'Weniger zeigen' });
+    expect(close).toHaveAttribute('aria-expanded', 'true');
+
+    await userEvent.click(close);
+
+    expect(rowTexts()).toHaveLength(6);
+  });
+
+  it('keeps the own city visible with its real rank when it is further down', () => {
+    render(<ComparisonCard data={manyAreas('H')} />);
+
+    expect(rowTexts()).toEqual(['1.A2,00 kWp', '2.B1,90 kWp', '3.C1,80 kWp', '4.D1,70 kWp', '5.E1,60 kWp', '8.H1,30 kWp']);
+  });
+
+  it('shows the first six when no area is the own one', () => {
+    render(<ComparisonCard data={manyAreas('none')} />);
+
+    expect(rowTexts()[5]).toBe('6.F1,50 kWp');
   });
 
   it('marks the own city by more than colour', () => {
@@ -24,28 +84,29 @@ describe('ComparisonCard', () => {
     const list = within(screen.getByTestId('comparison-rows'));
     const rows = list.getAllByRole('listitem');
     expect(rows.filter((row) => row.getAttribute('aria-current') === 'true').map((row) => row.textContent)).toEqual([
-      'Schwabmünchen1,97 kWp',
+      '1.Schwabmünchen1,97 kWp',
     ]);
     expect(list.getByText('Schwabmünchen')).toHaveClass('font-bold');
-    expect(list.getByText('Landkreis Augsburg')).not.toHaveClass('font-bold');
+    expect(list.getByText('Bobingen')).not.toHaveClass('font-bold');
   });
 
   it('draws the bars relative to the largest value', () => {
     render(<ComparisonCard data={comparison} />);
 
+    // Schwabmünchen, Bobingen, Königsbrunn, zuletzt der Landkreis mit dem größten Wert
     const bars = screen.getAllByTestId('comparison-bar');
-    expect(bars[0]).toHaveStyle({ width: '100%' });
+    expect(bars[3]).toHaveStyle({ width: '100%' });
     // 1.97 ÷ 2.13
-    expect(bars[1]).toHaveStyle({ width: '92.48826291079813%' });
-    expect(bars[1]).toHaveClass('bg-sun');
-    expect(bars[0]).toHaveClass('bg-bar');
+    expect(bars[0]).toHaveStyle({ width: '92.48826291079813%' });
+    expect(bars[0]).toHaveClass('bg-sun');
+    expect(bars[3]).toHaveClass('bg-bar');
   });
 
   it('names the sources and both cut-off dates', () => {
     render(<ComparisonCard data={comparison} />);
 
     expect(screen.getByTestId('comparison-note')).toHaveTextContent(
-      'Installierte Solarleistung laut Marktstammdatenregister (Stand 17.12.2026) je Einwohner (Stand 31.12.2025, Bayerisches Landesamt für Statistik). Der Landkreis enthält die drei Städte.',
+      'Installierte Solarleistung laut Marktstammdatenregister (Stand 17.12.2026) je Einwohner (Stand 31.12.2025, Bayerisches Landesamt für Statistik). Der Landkreis enthält alle genannten Gemeinden.',
     );
   });
 
@@ -61,6 +122,7 @@ describe('ComparisonCard', () => {
     render(<ComparisonCard data={{ ...comparison, areas: comparison.areas.filter((area) => area.name !== 'Landkreis Augsburg') }} />);
 
     expect(screen.getByTestId('comparison-note')).not.toHaveTextContent('Der Landkreis enthält');
+    expect(screen.queryByTestId('comparison-districts')).not.toBeInTheDocument();
   });
 
   it('offers the numbers as a table', () => {
