@@ -898,3 +898,13 @@ Lighthouse rechnet dafür im simulierten langsamen Mobilnetz 4,7 bis 4,9 s statt
 erscheint später als vorher, Lighthouse misst ein anderes Element. Die LCP-Grenze steht deshalb für die Startseite bei
 5,5 s (Entscheidung des Betreibers am 21.12.2026), für die übrigen Seiten weiter bei 2,5 s. Die Abhilfe (Kerndaten in
 die HTML-Hülle einbetten) steht in `docs/PLAN.md`, Phase 15.
+
+**Erledigt am 21.12.2026:** `FrontendController` bettet für die Startseite die Antworten von `/api/summary`,
+`/api/solar-share` und `/api/meta` in die Hülle ein (`App\Api\InitialData`, Schlüssel ist die Adresse). `useApi` beginnt
+mit diesen Daten und lädt sofort nach, weil die Hülle bis zu 5 Minuten aus dem Cache kommen kann. Eine eingebettete
+Antwort gilt nur für den ersten Aufruf: Nach dem ersten frischen Abruf oder dem Verlassen der Ansicht ist sie verworfen,
+damit die Rückkehr zur Startseite nicht kurz alte Zahlen zeigt. Wirft ein Provider, wird das protokolliert und die Hülle
+kommt ohne Daten. `<` und `&` sind im JSON als `\u003C` und `\u0026` kodiert, damit kein `</script>` das Element beendet.
+Messung (Lighthouse mobil, Testserver mit festen Daten): LCP 1,05 s statt 4,8 s, CLS unverändert 0,01. Die Grenze
+steht wieder für alle Seiten bei 2,5 s. Preis: Die Hülle der Startseite fragt jetzt die Datenbank ab; die Antwortzeit
+auf all-inkl ist nicht gemessen.
