@@ -203,6 +203,8 @@ parameters:
     app.charging.live_sources: ['datex2_ecomovement', 'datex2_ewe']
     # Live-Punkt gehört zum Register-Standort, wenn er höchstens so weit entfernt liegt
     app.charging.live_match_m: 50.0
+    # … oder bis zu so weit, wenn die Adresse gleich ist (Müller & Klöck: Register und Live-Daten 54 m auseinander)
+    app.charging.live_address_match_m: 150.0
     # Ohne Abruf seit so vielen Stunden gilt ein Ladepunkt als „unbekannt“, nach so vielen Tagen wird er gelöscht
     app.charging.live_stale_hours: 24
     app.charging.live_drop_days: 30

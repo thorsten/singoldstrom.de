@@ -639,3 +639,8 @@ Entscheidung:
   verschachtelt unter `charging_pool`; der erste Lauf meldete deshalb „0 live charge points“. `public/v1` liefert
   dieselben Felder mit `evses` am Standort und filtert ebenso nach Umkreis. Standorte einer Live-Quelle ohne `evses`
   zählen seitdem als „skipped“, damit ein geändertes Format nicht als Erfolg mit 0 Ladepunkten durchgeht
+- Zuordnung (21.12.2026): Ein Live-Punkt gehört zum nächsten Register-Standort im Umkreis von 50 m, sonst zum nächsten
+  mit gleicher Adresse im Umkreis von 150 m (`app.charging.live_address_match_m`). Anlass: TotalEnergies bei Müller &
+  Klöck, Siemensstr. 25, liegt in den Live-Daten 54 m neben dem Register-Standort. Einen größeren Umkreis ohne
+  Adressvergleich haben wir verworfen, weil dann Live-Standorte ohne Register-Eintrag (eCarUp, BayWa) an benachbarte
+  Register-Standorte geraten könnten
