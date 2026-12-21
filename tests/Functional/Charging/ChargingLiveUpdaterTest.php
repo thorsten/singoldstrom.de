@@ -7,6 +7,7 @@ namespace App\Tests\Functional\Charging;
 use App\Api\LocalTime;
 use App\Charging\Live\ChargingLiveClient;
 use App\Charging\Live\ChargingLiveUpdater;
+use App\Charging\Usage\ChargingUsageAggregator;
 use App\Entity\ChargePointLive;
 use App\Enum\ChargePointStatus;
 use App\Enum\ImportStatus;
@@ -15,6 +16,7 @@ use App\Import\ChargingImporter;
 use App\Repository\ChargePointLiveRepository;
 use App\Repository\ChargePointStatusChangeRepository;
 use App\Repository\ChargingStationRepository;
+use App\Repository\ChargingUsageHourRepository;
 use App\Repository\ImportRunRepository;
 use App\Tests\Functional\EstimationTestCase;
 use Doctrine\DBAL\ConnectionException;
@@ -203,8 +205,8 @@ final class ChargingLiveUpdaterTest extends EstimationTestCase
         static::mockTime('2027-03-20 12:00:00 UTC');
         self::updater()->update();
 
-        // The first rows (17.12.2026) are older than 90 days; the points themselves are fresh again
-        static::assertCount(0, self::changes()->findByEvseId('DE*EWE*E012853S01*01'));
+        // The rows of 17.12.2026 are older than 90 days, but the newest row of a point stays: it is its status
+        static::assertCount(1, self::changes()->findByEvseId('DE*EWE*E012853S01*01'));
         static::assertCount(5, self::points()->findAll());
     }
 
@@ -282,6 +284,7 @@ final class ChargingLiveUpdaterTest extends EstimationTestCase
             self::service(ManagerRegistry::class),
             self::service(LocalTime::class),
             new NullLogger(),
+            self::service(ChargingUsageAggregator::class),
             50.0,
             150.0,
             22.0,
@@ -297,6 +300,76 @@ final class ChargingLiveUpdaterTest extends EstimationTestCase
         $stored = self::service(ImportRunRepository::class)->findOneBy(['type' => ImportType::ChargingLive]);
         static::assertSame(ImportStatus::Failed, $stored?->status);
         static::assertCount(0, self::points()->findAll());
+    }
+
+    public function testFirstRunAfterMidnightCondensesTheDayBefore(): void
+    {
+        self::boot([
+            'locations-page1.json',
+            'locations-page2.json',
+            'locations-page1.json',
+            'locations-page2.json',
+        ]);
+        self::updater()->update();
+
+        // 01:10 local time on the 18th
+        static::mockTime('2026-12-18 00:10:00 UTC');
+        $run = self::updater()->update();
+
+        static::assertSame(ImportStatus::Success, $run->status);
+        static::assertStringEndsWith(', 1 days aggregated', (string) $run->message);
+        $rows = self::service(ChargingUsageHourRepository::class)->findBy(['stationExternalId' => '900001']);
+        // Both EWE points known from 12:00 local time on the 17th: 12 hours, one free and one occupied
+        static::assertCount(12, $rows);
+        static::assertSame([3600, 3600, 0], [
+            $rows[0]->availableSeconds,
+            $rows[0]->occupiedSeconds,
+            $rows[0]->outOfServiceSeconds,
+        ]);
+    }
+
+    public function testFailingAggregationLeavesTheLiveRunSuccessful(): void
+    {
+        self::boot([
+            'locations-page1.json',
+            'locations-page2.json',
+            'locations-page1.json',
+            'locations-page2.json',
+        ]);
+        self::updater()->update();
+        $broken = static::createStub(EntityManagerInterface::class);
+        $broken->method('flush')->willThrowException(new ConnectionException('server has gone away'));
+        $updater = new ChargingLiveUpdater(
+            self::service(ChargingLiveClient::class),
+            self::points(),
+            self::changes(),
+            self::service(ChargingStationRepository::class),
+            self::service(ImportRunRepository::class),
+            self::service(EntityManagerInterface::class),
+            self::service(ManagerRegistry::class),
+            self::service(LocalTime::class),
+            new NullLogger(),
+            new ChargingUsageAggregator(
+                self::points(),
+                self::changes(),
+                self::service(ChargingUsageHourRepository::class),
+                $broken,
+                self::service(LocalTime::class),
+            ),
+            50.0,
+            150.0,
+            22.0,
+            24,
+            30,
+            90,
+        );
+
+        static::mockTime('2026-12-18 00:10:00 UTC');
+        $run = $updater->update();
+
+        static::assertSame(ImportStatus::Success, $run->status);
+        static::assertStringEndsWith(', usage aggregation failed', (string) $run->message);
+        static::assertNotNull($run->id);
     }
 
     /**

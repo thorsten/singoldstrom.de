@@ -35,6 +35,7 @@ final class MigrationsTest extends TestCase
         yield 'comparison capacity' => ['CREATE TABLE comparison_capacity'];
         yield 'charge point live' => ['CREATE TABLE charge_point_live'];
         yield 'charge point status change' => ['CREATE TABLE charge_point_status_change'];
+        yield 'charging usage hour' => ['CREATE TABLE charging_usage_hour'];
     }
 
     #[DataProvider('statements')]

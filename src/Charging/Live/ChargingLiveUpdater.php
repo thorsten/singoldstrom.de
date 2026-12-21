@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Charging\Live;
 
 use App\Api\LocalTime;
+use App\Charging\Usage\ChargingUsageAggregator;
 use App\Entity\ChargePointLive;
 use App\Entity\ChargePointStatusChange;
 use App\Entity\ImportRun;
@@ -41,6 +42,7 @@ final readonly class ChargingLiveUpdater
         private ManagerRegistry $registry,
         private LocalTime $time,
         private LoggerInterface $logger,
+        private ChargingUsageAggregator $aggregator,
         #[Autowire('%app.charging.live_match_m%')]
         private float $matchMeters,
         #[Autowire('%app.charging.live_address_match_m%')]
@@ -89,15 +91,37 @@ final readonly class ChargingLiveUpdater
             $count,
             $now,
             sprintf(
-                '%d live charge points, %d without a register station, %d skipped',
+                '%d live charge points, %d without a register station, %d skipped%s',
                 $count,
                 $unmatched,
                 $result['skipped'],
+                $this->aggregate($now),
             ),
         );
         $this->importRuns->save($run);
 
         return $run;
+    }
+
+    /**
+     * Usage statistics of the finished days. A failure there must not turn the live status red.
+     *
+     * @return string addition to the message of the run
+     */
+    private function aggregate(DateTimeImmutable $now): string
+    {
+        try {
+            $days = $this->aggregator->aggregatePending($now);
+        } catch (DbalException|ORMException $exception) {
+            $this->registry->resetManager();
+            $this->logger->error('Charging usage aggregation failed: {message}', [
+                'message' => $exception->getMessage(),
+            ]);
+
+            return ', usage aggregation failed';
+        }
+
+        return $days > 0 ? sprintf(', %d days aggregated', $days) : '';
     }
 
     /**
