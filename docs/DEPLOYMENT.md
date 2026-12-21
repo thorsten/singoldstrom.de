@@ -28,6 +28,11 @@ Der Workflow startet nach grüner CI auf `main` oder manuell.
    `https://singoldstrom.de/api/internal/cron/irradiance?token=<CRON_TOKEN>`
    Dazu ein zweiter Cronjob alle 10 Minuten für den Live-Status der Ladepunkte (MobiData BW):
    `https://singoldstrom.de/api/internal/cron/charging?token=<CRON_TOKEN>`
+   Dieser Cronjob verdichtet im ersten Lauf nach Mitternacht auch die Statushistorie zur Auslastung.
+7. **Wöchentliche Importe** laufen in GitHub Actions und brauchen nur das Secret `IMPORT_TOKEN`:
+   `import-mastr.yml` (Sonntag 02:00 UTC), `import-ladesaeulen.yml` (03:00 UTC) und `import-ladetarife.yml`
+   (03:30 UTC, Ad-hoc-Tarife von MobiData BW; dauert wegen der Drosselung einige Minuten). Jeder lässt sich unter
+   „Actions“ von Hand starten.
 
 ## Ablauf eines Deploys
 

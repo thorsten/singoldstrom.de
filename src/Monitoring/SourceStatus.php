@@ -88,6 +88,14 @@ final readonly class SourceStatus
                 false,
             ),
             $this->import(
+                'chargingTariff',
+                'Ladetarife (MobiData BW)',
+                ImportType::ChargingTariff,
+                $this->importWarnDays * $day,
+                DataHealth::MAX_IMPORT_AGE_DAYS * $day,
+                true,
+            ),
+            $this->import(
                 'irradiance',
                 'Einstrahlung (Open-Meteo)',
                 ImportType::Irradiance,

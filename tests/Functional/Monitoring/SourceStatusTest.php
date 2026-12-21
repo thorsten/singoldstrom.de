@@ -59,6 +59,7 @@ final class SourceStatusTest extends WebTestCase
                 'mastr' => 'unknown',
                 'charging' => 'unknown',
                 'chargingLive' => 'unknown',
+                'chargingTariff' => 'unknown',
                 'irradiance' => 'unknown',
                 'weather' => 'unknown',
                 'prices' => 'unknown',
@@ -79,6 +80,7 @@ final class SourceStatusTest extends WebTestCase
         self::saveRun(ImportType::Charging, '2026-12-07 03:00 UTC'); // 10 days → yellow
         self::saveRun(ImportType::Irradiance, '2026-12-17 10:20 UTC'); // 40 min → yellow
         self::saveRun(ImportType::ChargingLive, '2026-12-17 10:15 UTC'); // 45 min → yellow
+        self::saveRun(ImportType::ChargingTariff, '2026-12-06 03:30 UTC'); // 11 days → yellow
         self::saveRun(ImportType::EvShare, '2026-06-01 04:00 UTC'); // > 120 days → red
         self::saveRun(ImportType::Weather, '2026-12-17 08:30 UTC'); // 2.5 h → yellow
 
@@ -87,6 +89,7 @@ final class SourceStatusTest extends WebTestCase
                 'mastr' => 'green',
                 'charging' => 'yellow',
                 'chargingLive' => 'yellow',
+                'chargingTariff' => 'yellow',
                 'irradiance' => 'yellow',
                 'weather' => 'yellow',
                 'prices' => 'unknown',
@@ -301,5 +304,15 @@ final class SourceStatusTest extends WebTestCase
         $em->flush();
 
         static::assertSame('yellow', self::levels()['gridForecast']);
+    }
+
+    public function testChargingTariffsAreNamedAndTurnRedAfterTwoMissedWeeks(): void
+    {
+        static::mockTime(self::NOW);
+        static::bootKernel();
+        self::saveRun(ImportType::ChargingTariff, '2026-12-01 03:30 UTC'); // 16 days
+
+        static::assertSame('red', self::levels()['chargingTariff']);
+        static::assertSame('Ladetarife (MobiData BW)', self::source('chargingTariff')['label']);
     }
 }
