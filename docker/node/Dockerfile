@@ -1,4 +1,4 @@
-FROM node:25-alpine
+FROM node:26-alpine
 
 # node_modules liegt im Container in einem eigenen Volume (siehe compose.yaml).
 # Das Verzeichnis gehört hier schon der Host-UID; Docker übernimmt den Eigentümer
