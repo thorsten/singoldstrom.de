@@ -926,8 +926,18 @@ Geprüft am gefilterten Export vom 17.12.2026 (908 Speicher, 2.071 Solaranlagen)
   Schnitt zieht; der Median bleibt beim Hausspeicher.
 - **Gruppengröße:** Der Median erscheint erst ab `app.mastr.ticker_min_group` (3) Speichern mit Kapazitätsangabe, wie
   die Leistung der Balkonkraftwerke. Speicher ohne Kapazität zählen als Speicher, aber nicht in den Median.
-- **Offen:** `GET /api/buildout` nennt `addedStorageKwh` je Jahr ohne diese Grenze. In Jahren mit einem einzigen
-  Speicher (2004, 2013) ist das dessen Kapazität. Das bestand schon vorher und ist hier nicht geändert.
+- **Gruppengrenze auch im Ausbau je Jahr** (21.12.2026, Entscheidung des Betreibers): `GET /api/buildout` nannte
+  `addedStorageKwh` je Jahr ohne Grenze; in Jahren mit einem einzigen Speicher (2004, 2013) war das dessen Kapazität.
+  Jetzt gilt (`App\Api\StorageBuildout`): Der Zubau erscheint erst ab drei neuen Speichern im Jahr. Die Summe
+  (`cumulativeStorageKwh`) erscheint erst, wenn seit dem letzten genannten Wert mindestens drei Speicher dazu- oder
+  weggekommen sind, sonst ließe sich der einzelne Speicher aus der Differenz zweier Jahre ablesen. Aus demselben Grund
+  fehlt der Zubau in dem Jahr, in dem die Summe wieder erscheint, und in Jahren, in denen ein oder zwei Speicher
+  stillgelegt wurden. Im echten Export: Summe leer von 2004 bis 2013, Zubau 2014 leer, ab 2015 alles da. Betroffen
+  sind auch die Zeile „Neue Speicher“ im Jahresrückblick und die Spalten in `zubau.csv`; dort steht dann „–“ bzw. ein
+  leeres Feld.
+- **Grenze dieser Regel:** Sie gilt innerhalb einer Antwort. Wer die Gesamtsumme von Woche zu Woche vergleicht, sieht
+  weiterhin, was ein Import dazugebracht hat. Dasselbe Muster gibt es bei der Solarleistung je Jahr (`addedKwp` neben
+  `addedUnits`); das ist nicht geändert und eine offene Entscheidung des Betreibers.
 
 ### Monatsbericht (21.12.2026)
 
