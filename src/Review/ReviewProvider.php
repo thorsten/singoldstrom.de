@@ -109,6 +109,16 @@ final readonly class ReviewProvider
     }
 
     /**
+     * Energy of one month from the reference year, for the comparison in the monthly report.
+     *
+     * @param string $month Y-m
+     */
+    public function monthKwh(string $month): ?float
+    {
+        return $this->monthsKwh((int) substr($month, 0, 4))[$month] ?? null;
+    }
+
+    /**
      * @return array<string, float>|null Y-m => kWh, all twelve months
      */
     private function monthsKwh(int $year): ?array
