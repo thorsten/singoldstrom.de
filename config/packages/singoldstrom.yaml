@@ -213,6 +213,10 @@ parameters:
     app.charging.live_history_days: 90
     # Schnellladen über dieser Leistung, wie im Ladesäulenregister
     app.charging.live_fast_kw: 22.0
+    # Auslastung und Verfügbarkeit: Mittel über so viele Tage bis gestern; veröffentlicht wird erst ab so vielen
+    # Tagen mit Daten (einzelne Tage ließen einzelne Ladevorgänge erkennen)
+    app.charging.usage_window_days: 90
+    app.charging.usage_min_days: 14
 
     # E-Auto-Anteil (KBA, Pkw mit Elektroantrieb je Gemeinde). Erste Gemeinde = Schwabmünchen; die AGS der Nachbarn beim
     # ersten Abruf über das Feld „Gemeinde“ prüfen (app:ev-share:fetch warnt bei Abweichungen); alle vier am 19.12.2026 geprüft
