@@ -456,7 +456,7 @@ Umgesetzt am 21.12.2026. Rechenwege, Grenzen und Messwerte in `docs/DECISIONS.md
 - [x] **Lighthouse-Budget:** `make lighthouse`, in `make check` und in der CI (`frontend/lighthouserc.json`): Barrierefreiheit und Best Practices mindestens 95, LCP höchstens 2,5 s, Seitengewicht höchstens 1,4 MB, Layout-Verschiebung (CLS) je Seite auf dem heutigen Stand gedeckelt
 - [x] **Dependabot:** war schon eingerichtet (`.github/dependabot.yml`: Composer, npm, GitHub Actions, Docker); Playwright und Lighthouse CI fallen in die Gruppe `dev-tools`
 - [x] **Layout-Verschiebungen gesenkt** (21.12.2026): Lighthouse misst mobil einen CLS von 0,01 (Startseite), 0,002 (`/ladesaeulen`) und 0,001 (`/netz`), vorher 0,28 / 0,73 / 0,45. Platzhalter in Endgröße für Kennzahlen, Textzeilen der Live-Kachel, Karte und Liste, Tacho, Strommix und Preiskalender; dazu Ersatzschriften in der Laufweite der Webfonts. Die CLS-Grenze in `frontend/lighthouserc.json` liegt für alle Seiten bei 0,1. Rechenweg und Grenzen in `docs/DECISIONS.md`, Abschnitt „Layout-Verschiebungen“
-- [ ] **LCP der Startseite:** Lighthouse rechnet 4,8 s (simuliertes langsames Mobilnetz); die Grenze steht deshalb nur für die Startseite bei 5,5 s statt 2,5 s (Entscheidung des Betreibers am 21.12.2026). Das größte Element ist ein Satz der Live-Kachel, der erst mit den API-Daten kommt. Abhilfe: Summary, Solaranteil und Meta als JSON in die HTML-Hülle einbetten, damit die Kachel beim ersten Bild vollständig ist; danach die Grenze zurück auf 2,5 s
+- [x] **LCP der Startseite** (21.12.2026): Die HTML-Hülle der Startseite trägt die Antworten von `/api/summary`, `/api/solar-share` und `/api/meta` als JSON (`App\Api\InitialData`, `<script type="application/json" id="initial-data">`); `useApi` beginnt damit und lädt trotzdem sofort frisch. Die Live-Kachel ist beim ersten Bild vollständig. Lighthouse misst mobil 1,05 s statt 4,8 s; die Grenze steht wieder für alle Seiten bei 2,5 s. Schlägt ein Provider fehl, kommt die Hülle ohne Daten
 - [ ] Schritte des Betreibers zu Phase 15:
   - Einmal `make build` und `make up` (Chromium im node-Image), dann `make npm-install`; danach laufen `make e2e` und `make lighthouse` lokal. In der Sandbox liefen beide ohne Docker mit dem Chromium des Systems; das Alpine-Image selbst ist ungeprüft
   - Nach dem Deploy: Migration `Version20261221300000` läuft mit; sie wurde nicht gegen MariaDB ausgeführt. `/status` ansehen
@@ -464,6 +464,7 @@ Umgesetzt am 21.12.2026. Rechenwege, Grenzen und Messwerte in `docs/DECISIONS.md
   - Startseite ansehen: Karten „Ausrichtung der Anlagen“ und „Ende der EEG-Förderung“, hell und dunkel, bei 320 px
   - `https://singoldstrom.de/sitemap.xml` aufrufen und bei Bedarf in der Google Search Console einreichen; ein geteilter Link (z. B. `/netz`) sollte das neue Vorschaubild zeigen
   - Erste CI-Läufe beobachten: Schwankt das Lighthouse-Budget auf den GitHub-Runnern, die Grenze `categories:performance` anpassen
+  - Nach dem Deploy der eingebetteten Daten: Quelltext der Startseite ansehen (`id="initial-data"` vorhanden) und die Antwortzeit der Startseite prüfen; die Hülle fragt jetzt die Datenbank ab
 
 ## 9. Ideen für später
 
