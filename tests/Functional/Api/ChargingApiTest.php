@@ -4,9 +4,17 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Api;
 
+use App\Charging\Live\LiveChargePoint;
+use App\Entity\ChargePointLive;
+use App\Entity\ImportRun;
+use App\Enum\ChargePointStatus;
+use App\Enum\ImportType;
 use App\Import\ChargingImporter;
 use App\Map\TileProxy;
+use App\Repository\ImportRunRepository;
 use App\Tests\Functional\EstimationTestCase;
+use DateTimeImmutable;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
@@ -111,5 +119,126 @@ final class ChargingApiTest extends EstimationTestCase
 
         $client->request('GET', sprintf('/tiles/15/%d/%d.png', $x, $y));
         static::assertResponseStatusCodeSame(502);
+    }
+
+    private static function live(
+        string $evseId,
+        string $locationId,
+        float $lat,
+        float $lon,
+        ChargePointStatus $status,
+        ?string $stationId,
+        string $fetchedAt = '2026-12-17 10:55:00',
+        string $street = 'Lindenweg 7',
+        ?float $powerKw = 11.0,
+    ): void {
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        static::assertInstanceOf(EntityManagerInterface::class, $em);
+        $row = new ChargePointLive($evseId, new DateTimeImmutable($fetchedAt));
+        $row->record(
+            new LiveChargePoint(
+                $evseId,
+                'datex2_ecomovement',
+                $locationId,
+                'eCarUp AG',
+                $street,
+                $lat,
+                $lon,
+                $powerKw,
+                $status,
+                new DateTimeImmutable('2026-12-17 09:00:00'),
+            ),
+            $stationId,
+            new DateTimeImmutable($fetchedAt),
+        );
+        $em->persist($row);
+        $em->flush();
+    }
+
+    private static function successfulLiveRun(string $at): void
+    {
+        $runs = static::getContainer()->get(ImportRunRepository::class);
+        static::assertInstanceOf(ImportRunRepository::class, $runs);
+        $run = new ImportRun(ImportType::ChargingLive, new DateTimeImmutable($at));
+        $run->succeed(3, new DateTimeImmutable($at));
+        $runs->save($run);
+    }
+
+    public function testLiveBlockOnRegisterStations(): void
+    {
+        static::mockTime(self::NOW);
+        $client = static::createClient();
+        $client->disableReboot();
+        self::importCharging();
+        self::live('E1', 'L1', 48.1792, 10.7581, ChargePointStatus::Available, '900001');
+        self::live('E2', 'L1', 48.1792, 10.7581, ChargePointStatus::Occupied, '900001');
+        // Not fetched for more than 24 hours: counts as unknown
+        self::live('E3', 'L1', 48.1792, 10.7581, ChargePointStatus::Available, '900001', '2026-12-16 09:00:00');
+        self::successfulLiveRun('2026-12-17 10:55:00');
+
+        $client->request('GET', '/api/charging-stations');
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
+        $byId = array_column($data['features'], null, 'id');
+
+        $live = $byId['900001']['properties']['live'];
+        static::assertSame('register', $byId['900001']['properties']['origin']);
+        static::assertSame([1, 1, 0, 1], [
+            $live['available'],
+            $live['occupied'],
+            $live['outOfService'],
+            $live['unknown'],
+        ]);
+        static::assertSame('unknown', $live['points'][2]['status']);
+        static::assertNull($live['points'][2]['since']);
+        static::assertSame('2026-12-16T10:00:00+01:00', $live['fetchedAt']);
+        static::assertNull($byId['900002']['properties']['live']);
+        static::assertSame(['name' => 'MobiData BW', 'fetchedAt' => '2026-12-17T11:55:00+01:00'], $data['liveSource']);
+        static::assertResponseHeaderSame('Cache-Control', 'max-age=300, public');
+    }
+
+    public function testLiveOnlyStationIsRoundedAndHasNoHouseNumber(): void
+    {
+        static::mockTime(self::NOW);
+        $client = static::createClient();
+        $client->disableReboot();
+        self::importCharging();
+        self::live(
+            'E4',
+            'L2',
+            48.185123,
+            10.770456,
+            ChargePointStatus::Available,
+            null,
+            street: 'Lindenweg 7a',
+            powerKw: 50.0,
+        );
+        self::live('E5', 'L2', 48.185123, 10.770456, ChargePointStatus::OutOfService, null, street: 'Lindenweg 7a');
+
+        $client->request('GET', '/api/charging-stations');
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
+        $byId = array_column($data['features'], null, 'id');
+
+        $feature = $byId['live-L2'];
+        static::assertSame([10.77, 48.185], $feature['geometry']['coordinates']);
+        static::assertSame('live', $feature['properties']['origin']);
+        static::assertSame('Lindenweg', $feature['properties']['street']);
+        static::assertSame('', $feature['properties']['postalCode']);
+        static::assertSame(2, $feature['properties']['chargePoints']);
+        static::assertSame(50.0, $feature['properties']['powerKw']);
+        static::assertSame('fast', $feature['properties']['type']);
+        static::assertNull($data['liveSource']['fetchedAt']);
+    }
+
+    public function testSummaryCountsTheRegisterOnly(): void
+    {
+        $client = static::createClient();
+        $client->disableReboot();
+        self::importCharging();
+        $client->request('GET', '/api/summary');
+        $before = $client->getResponse()->getContent();
+        self::live('E4', 'L2', 48.185123, 10.770456, ChargePointStatus::Available, null);
+        $client->request('GET', '/api/summary');
+
+        static::assertSame($before, $client->getResponse()->getContent());
     }
 }

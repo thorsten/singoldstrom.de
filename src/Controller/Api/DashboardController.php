@@ -106,7 +106,7 @@ final readonly class DashboardController
     }
 
     #[Route('/api/charging-stations', name: 'api_charging_stations', methods: ['GET'])]
-    #[Cache(maxage: 3600, public: true)]
+    #[Cache(maxage: 300, public: true)]
     public function chargingStations(): JsonResponse
     {
         $response = self::json($this->charging->featureCollection());

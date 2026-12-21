@@ -4,9 +4,17 @@ declare(strict_types=1);
 
 namespace App\Api;
 
+use App\Entity\ChargePointLive;
 use App\Entity\ChargingStation;
+use App\Enum\ChargePointStatus;
 use App\Enum\ChargingType;
+use App\Enum\ImportType;
+use App\Repository\ChargePointLiveRepository;
 use App\Repository\ChargingStationRepository;
+use App\Repository\ImportRunRepository;
+use DateTimeImmutable;
+use DateTimeZone;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Charging stations as GeoJSON and key figures for the summary.
@@ -15,32 +23,145 @@ final readonly class ChargingProvider
 {
     public function __construct(
         private ChargingStationRepository $stations,
+        private ChargePointLiveRepository $livePoints,
+        private ImportRunRepository $importRuns,
+        private LocalTime $time,
+        #[Autowire('%app.charging.live_stale_hours%')]
+        private int $staleHours,
+        #[Autowire('%app.charging.live_fast_kw%')]
+        private float $fastKw,
     ) {}
 
     /**
-     * @return array{type: 'FeatureCollection', features: list<array<string, mixed>>}
+     * Register stations with their live status, plus live charge points without a register station. Those are
+     * grouped by OCPDB location, without house number and with the position rounded to about 100 m: the operator can
+     * be a sharing platform behind which a private wallbox stands.
+     *
+     * @return array{type: 'FeatureCollection', features: list<array<string, mixed>>, liveSource: array{name: string, fetchedAt: ?string}}
      */
     public function featureCollection(): array
     {
+        $staleBefore = $this->time
+            ->now()
+            ->setTimezone(new DateTimeZone('UTC'))
+            ->modify(sprintf('-%d hours', $this->staleHours));
+        $byStation = [];
+        $byLocation = [];
+        foreach ($this->livePoints->findAllOrdered() as $point) {
+            if (null === $point->stationExternalId) {
+                // Prefixed: a numeric location id would otherwise become an int key
+                $byLocation['live-' . $point->locationId][] = $point;
+                continue;
+            }
+            $byStation[$point->stationExternalId][] = $point;
+        }
+        $features = array_map(fn(ChargingStation $station): array => [
+            'type' => 'Feature',
+            'id' => $station->externalId,
+            'geometry' => ['type' => 'Point', 'coordinates' => [$station->longitude, $station->latitude]],
+            'properties' => [
+                'operator' => $station->operator,
+                'street' => $station->street,
+                'postalCode' => $station->postalCode,
+                'city' => $station->city,
+                'powerKw' => $station->totalPowerKw,
+                'chargePoints' => $station->chargePointCount,
+                'connectors' => $station->connectorTypes,
+                'type' => $station->type->value,
+                'commissionedAt' => $station->commissionedAt?->format('Y-m-d'),
+                'origin' => 'register',
+                'live' => $this->live($byStation[$station->externalId] ?? [], $staleBefore),
+            ],
+        ], $this->stations->findAllOrdered());
+        ksort($byLocation);
+        foreach ($byLocation as $id => $points) {
+            $features[] = $this->liveOnly($id, $points, $staleBefore);
+        }
+        $run = $this->importRuns->findLatestSuccessful(ImportType::ChargingLive);
+
         return [
             'type' => 'FeatureCollection',
-            'features' => array_map(static fn(ChargingStation $station): array => [
-                'type' => 'Feature',
-                'id' => $station->externalId,
-                'geometry' => ['type' => 'Point', 'coordinates' => [$station->longitude, $station->latitude]],
-                'properties' => [
-                    'operator' => $station->operator,
-                    'street' => $station->street,
-                    'postalCode' => $station->postalCode,
-                    'city' => $station->city,
-                    'powerKw' => $station->totalPowerKw,
-                    'chargePoints' => $station->chargePointCount,
-                    'connectors' => $station->connectorTypes,
-                    'type' => $station->type->value,
-                    'commissionedAt' => $station->commissionedAt?->format('Y-m-d'),
-                ],
-            ], $this->stations->findAllOrdered()),
+            'features' => $features,
+            'liveSource' => [
+                'name' => 'MobiData BW',
+                'fetchedAt' => null === $run ? null : $this->time->format($run->finishedAt ?? $run->startedAt),
+            ],
         ];
+    }
+
+    /**
+     * @param list<ChargePointLive> $points
+     *
+     * @return ?array{available: int, occupied: int, outOfService: int, unknown: int, points: list<array{status: string, since: ?string, powerKw: ?float}>, fetchedAt: string}
+     */
+    private function live(array $points, DateTimeImmutable $staleBefore): ?array
+    {
+        if ([] === $points) {
+            return null;
+        }
+        $list = [];
+        $oldest = $points[0]->fetchedAt;
+        foreach ($points as $point) {
+            $status = $point->fetchedAt < $staleBefore ? ChargePointStatus::Unknown : $point->status;
+            $list[] = [
+                'status' => $status->key(),
+                'since' =>
+                    ChargePointStatus::Unknown === $status || null === $point->statusSince
+                        ? null
+                        : $this->time->format($point->statusSince),
+                'powerKw' => $point->maxPowerKw,
+            ];
+            $oldest = min($oldest, $point->fetchedAt);
+        }
+
+        $tally = array_count_values(array_column($list, 'status'));
+
+        return [
+            'available' => $tally['available'] ?? 0,
+            'occupied' => $tally['occupied'] ?? 0,
+            'outOfService' => $tally['outOfService'] ?? 0,
+            'unknown' => $tally['unknown'] ?? 0,
+            'points' => $list,
+            'fetchedAt' => $this->time->format($oldest),
+        ];
+    }
+
+    /**
+     * @param non-empty-list<ChargePointLive> $points
+     *
+     * @return array<string, mixed>
+     */
+    private function liveOnly(string $id, array $points, DateTimeImmutable $staleBefore): array
+    {
+        $count = count($points);
+        $latitude = array_sum(array_map(static fn(ChargePointLive $p): float => $p->latitude, $points)) / $count;
+        $longitude = array_sum(array_map(static fn(ChargePointLive $p): float => $p->longitude, $points)) / $count;
+        $power = max(array_map(static fn(ChargePointLive $p): float => $p->maxPowerKw ?? 0.0, $points));
+
+        return [
+            'type' => 'Feature',
+            'id' => $id,
+            'geometry' => ['type' => 'Point', 'coordinates' => [round($longitude, 3), round($latitude, 3)]],
+            'properties' => [
+                'operator' => $points[0]->operator,
+                'street' => self::withoutHouseNumber($points[0]->street),
+                'postalCode' => '',
+                'city' => '',
+                'powerKw' => $power,
+                'chargePoints' => $count,
+                'connectors' => [],
+                'type' => ($power > $this->fastKw ? ChargingType::Fast : ChargingType::Normal)->value,
+                'commissionedAt' => null,
+                'origin' => 'live',
+                'live' => $this->live($points, $staleBefore),
+            ],
+        ];
+    }
+
+    /** "Lindenweg 7a" → "Lindenweg" */
+    private static function withoutHouseNumber(string $street): string
+    {
+        return trim((string) preg_replace('/\s*\d.*$/u', '', $street));
     }
 
     /**
