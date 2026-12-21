@@ -19,6 +19,8 @@ final readonly class ChargingLiveClient
     private const int MAX_PAGES = 5;
     private const int PAGE_SIZE = 100;
     private const float TIMEOUT_S = 20.0;
+    // timeout only limits the wait for each chunk; this limits the whole request
+    private const float MAX_DURATION_S = 45.0;
 
     /**
      * @param list<string> $sources
@@ -74,7 +76,11 @@ final readonly class ChargingLiveClient
      */
     private function page(string $url, array $query): array
     {
-        $response = $this->httpClient->request('GET', $url, ['query' => $query, 'timeout' => self::TIMEOUT_S]);
+        $response = $this->httpClient->request('GET', $url, [
+            'query' => $query,
+            'timeout' => self::TIMEOUT_S,
+            'max_duration' => self::MAX_DURATION_S,
+        ]);
         $status = $response->getStatusCode();
         if (200 !== $status) {
             throw new RuntimeException(sprintf('MobiData BW answered HTTP %d', $status));

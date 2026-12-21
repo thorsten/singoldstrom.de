@@ -16,7 +16,10 @@ use App\Repository\ChargingStationRepository;
 use App\Repository\ImportRunRepository;
 use DateTimeImmutable;
 use DateTimeZone;
+use Doctrine\DBAL\Exception as DbalException;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Exception\ORMException;
+use Doctrine\Persistence\ManagerRegistry;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -35,6 +38,7 @@ final readonly class ChargingLiveUpdater
         private ChargingStationRepository $stations,
         private ImportRunRepository $importRuns,
         private EntityManagerInterface $entityManager,
+        private ManagerRegistry $registry,
         private LocalTime $time,
         private LoggerInterface $logger,
         #[Autowire('%app.charging.live_match_m%')]
@@ -64,18 +68,23 @@ final readonly class ChargingLiveUpdater
 
             return $run;
         }
+        $points = self::unique($result['points']);
         $staleBefore = $now->modify(sprintf('-%d hours', $this->staleHours));
-        if ([] === $result['points'] && $this->points->countFetchedSince($staleBefore) > 0) {
+        if ([] === $points && $this->points->countFetchedSince($staleBefore) > 0) {
             $run->fail('0 live charge points, keeping the stored state', $now);
             $this->importRuns->save($run);
 
             return $run;
         }
 
-        $unmatched = $this->store($result['points'], $now);
-        $this->cleanUp($now, $staleBefore);
+        try {
+            $unmatched = $this->store($points, $now);
+            $this->cleanUp($now, $staleBefore);
+        } catch (DbalException|ORMException $exception) {
+            return $this->databaseFailure($exception->getMessage(), $now);
+        }
 
-        $count = count($result['points']);
+        $count = count($points);
         $run->succeed(
             $count,
             $now,
@@ -89,6 +98,61 @@ final readonly class ChargingLiveUpdater
         $this->importRuns->save($run);
 
         return $run;
+    }
+
+    /**
+     * The entity manager is closed after a database error, so the failure goes into a fresh one. Without this the
+     * cron would answer HTTP 500 and /status would keep showing the last good run.
+     */
+    private function databaseFailure(string $message, DateTimeImmutable $now): ImportRun
+    {
+        $this->registry->resetManager();
+        $this->logger->error('Charging live update failed: {message}', ['message' => $message]);
+        $run = new ImportRun(ImportType::ChargingLive, $now);
+        $run->fail('Database: ' . $message, $now);
+        $this->importRuns->save($run);
+
+        return $run;
+    }
+
+    /**
+     * @param list<LiveChargePoint> $points
+     *
+     * @return list<LiveChargePoint> one per EVSE id; the one with the latest status time wins, the first on a tie
+     */
+    private static function unique(array $points): array
+    {
+        $byId = [];
+        foreach ($points as $point) {
+            $kept = $byId[$point->evseId] ?? null;
+            if (null === $kept || self::seconds($point) > self::seconds($kept)) {
+                $byId[$point->evseId] = $point;
+            }
+        }
+
+        return array_values($byId);
+    }
+
+    private static function seconds(LiveChargePoint $point): int
+    {
+        return $point->statusSince?->getTimestamp() ?? 0;
+    }
+
+    /**
+     * Time of a history row: the reported status time only if it lies after our last fetch of this point and not in
+     * the future. Otherwise a row could lie before an older one (a point coming back after days reports an old time).
+     */
+    private static function changedAt(
+        ?ChargePointLive $row,
+        LiveChargePoint $point,
+        DateTimeImmutable $now,
+    ): DateTimeImmutable {
+        $since = $point->statusSince;
+        if (null === $row || null === $since || $since <= $row->fetchedAt || $since > $now) {
+            return $now;
+        }
+
+        return $since;
     }
 
     /**
@@ -108,7 +172,7 @@ final readonly class ChargingLiveUpdater
             $row = $existing[$point->evseId] ?? null;
             if (null === $row || $row->status !== $point->status) {
                 $this->entityManager->persist(
-                    new ChargePointStatusChange($point->evseId, $point->status, $point->statusSince ?? $now),
+                    new ChargePointStatusChange($point->evseId, $point->status, self::changedAt($row, $point, $now)),
                 );
             }
             if (null === $row) {

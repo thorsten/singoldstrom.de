@@ -4,15 +4,24 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Charging;
 
+use App\Api\LocalTime;
 use App\Charging\Live\ChargingLiveClient;
 use App\Charging\Live\ChargingLiveUpdater;
 use App\Entity\ChargePointLive;
 use App\Enum\ChargePointStatus;
 use App\Enum\ImportStatus;
+use App\Enum\ImportType;
 use App\Import\ChargingImporter;
 use App\Repository\ChargePointLiveRepository;
 use App\Repository\ChargePointStatusChangeRepository;
+use App\Repository\ChargingStationRepository;
+use App\Repository\ImportRunRepository;
 use App\Tests\Functional\EstimationTestCase;
+use Doctrine\DBAL\ConnectionException;
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\Persistence\ManagerRegistry;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Psr\Log\NullLogger;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
@@ -102,10 +111,10 @@ final class ChargingLiveUpdaterTest extends EstimationTestCase
         static::assertNull(self::point('CH*ECUEAAA')->stationExternalId);
         static::assertSame(ChargePointStatus::Occupied, self::point('DE*EWE*E012853S01*02')->status);
         static::assertSame('2026-12-17 11:00:00', self::point('CH*ECUEAAA')->fetchedAt->format('Y-m-d H:i:s'));
-        // A new point gets its first history row at its last status change
+        // A new point gets its first history row at the fetch: what happened before is not ours to know
         $history = self::changes()->findByEvseId('DE*EWE*E012853S01*01');
         static::assertCount(1, $history);
-        static::assertSame('2026-12-17 10:30:00', $history[0]->changedAt->format('Y-m-d H:i:s'));
+        static::assertSame('2026-12-17 11:00:00', $history[0]->changedAt->format('Y-m-d H:i:s'));
     }
 
     public function testAddsHistoryOnlyOnChange(): void
@@ -197,5 +206,111 @@ final class ChargingLiveUpdaterTest extends EstimationTestCase
         // The first rows (17.12.2026) are older than 90 days; the points themselves are fresh again
         static::assertCount(0, self::changes()->findByEvseId('DE*EWE*E012853S01*01'));
         static::assertCount(5, self::points()->findAll());
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function reportedTimes(): iterable
+    {
+        yield 'before our last fetch' => ['2026-12-17T09:00:00Z', '2026-12-17 11:10:00'];
+        yield 'after our last fetch' => ['2026-12-17T11:05:00Z', '2026-12-17 11:05:00'];
+        yield 'in the future' => ['2026-12-17T12:00:00Z', '2026-12-17 11:10:00'];
+    }
+
+    #[DataProvider('reportedTimes')]
+    public function testHistoryRowNeverLiesBeforeTheLastFetch(string $reported, string $expected): void
+    {
+        $changed = str_replace(
+            '"status": "CHARGING", "last_updated": "2026-12-17T10:50:00Z"',
+            '"status": "AVAILABLE", "last_updated": "' . $reported . '"',
+            (string) file_get_contents(self::FIXTURES . 'locations-page1.json'),
+        );
+        self::boot([
+            'locations-page1.json',
+            'locations-page2.json',
+            new MockResponse($changed),
+            'locations-page2.json',
+        ]);
+        self::updater()->update();
+
+        static::mockTime('2026-12-17 11:10:00 UTC');
+        self::updater()->update();
+
+        $history = self::changes()->findByEvseId('DE*EWE*E012853S01*02');
+        static::assertCount(2, $history);
+        static::assertSame($expected, $history[1]->changedAt->format('Y-m-d H:i:s'));
+    }
+
+    public function testSameEvseTwiceIsStoredOnceWithTheLatestStatus(): void
+    {
+        $page = json_encode([
+            'items' => [[
+                'id' => '80009',
+                'source' => 'datex2_ewe',
+                'address' => 'Fuggerstr. 1',
+                'coordinates' => ['latitude' => 48.17912, 'longitude' => 10.75803],
+                'operator' => ['name' => 'EWE Go GmbH'],
+                'evses' => [
+                    ['evse_id' => 'DE*DUP*E1', 'status' => 'AVAILABLE', 'last_updated' => '2026-12-17T10:00:00Z'],
+                    ['evse_id' => 'DE*DUP*E1', 'status' => 'CHARGING', 'last_updated' => '2026-12-17T10:30:00Z'],
+                ],
+            ]],
+            'next_path' => null,
+        ], JSON_THROW_ON_ERROR);
+        self::boot([new MockResponse($page)]);
+
+        $run = self::updater()->update();
+
+        static::assertSame(1, $run->rowCount);
+        static::assertCount(1, self::points()->findAll());
+        static::assertSame(ChargePointStatus::Occupied, self::point('DE*DUP*E1')->status);
+        static::assertCount(1, self::changes()->findByEvseId('DE*DUP*E1'));
+    }
+
+    public function testDatabaseErrorEndsAsFailedRun(): void
+    {
+        self::boot(['locations-page1.json', 'locations-page2.json']);
+        $container = static::getContainer();
+        $broken = static::createStub(EntityManagerInterface::class);
+        $broken->method('flush')->willThrowException(new ConnectionException('server has gone away'));
+        $updater = new ChargingLiveUpdater(
+            self::service(ChargingLiveClient::class),
+            self::points(),
+            self::changes(),
+            self::service(ChargingStationRepository::class),
+            self::service(ImportRunRepository::class),
+            $broken,
+            self::service(ManagerRegistry::class),
+            self::service(LocalTime::class),
+            new NullLogger(),
+            50.0,
+            150.0,
+            22.0,
+            24,
+            30,
+            90,
+        );
+
+        $run = $updater->update();
+
+        static::assertSame(ImportStatus::Failed, $run->status);
+        static::assertSame('Database: server has gone away', $run->message);
+        $stored = self::service(ImportRunRepository::class)->findOneBy(['type' => ImportType::ChargingLive]);
+        static::assertSame(ImportStatus::Failed, $stored?->status);
+        static::assertCount(0, self::points()->findAll());
+    }
+
+    /**
+     * @template T of object
+     *
+     * @param class-string<T> $id
+     *
+     * @return T
+     */
+    private static function service(string $id): object
+    {
+        $service = static::getContainer()->get($id);
+        static::assertInstanceOf($id, $service);
+
+        return $service;
     }
 }
