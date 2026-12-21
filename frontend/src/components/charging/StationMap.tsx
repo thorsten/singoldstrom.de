@@ -43,7 +43,6 @@ export default function StationMap({
         [48.1, 10.62],
         [48.26, 10.9],
       ]}
-      scrollWheelZoom={false}
       className="sg-map h-full min-h-80 w-full rounded-tile"
       attributionControl
     >

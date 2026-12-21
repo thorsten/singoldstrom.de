@@ -6,7 +6,11 @@ import { chargingStations, LIVE_FETCHED_AT } from '../../test/fixtures';
 import { ChargingSection } from './ChargingSection';
 
 vi.mock('react-leaflet', () => ({
-  MapContainer: ({ children }: { children: ReactNode }) => <div data-testid="map">{children}</div>,
+  MapContainer: ({ children, scrollWheelZoom }: { children: ReactNode; scrollWheelZoom?: boolean }) => (
+    <div data-testid="map" data-scroll-wheel-zoom={String(scrollWheelZoom ?? true)}>
+      {children}
+    </div>
+  ),
   TileLayer: ({ url }: { url: string }) => <div data-testid="tiles" data-url={url} />,
   CircleMarker: ({ children, eventHandlers, pathOptions }: { children: ReactNode; eventHandlers: { click: () => void }; pathOptions: { color: string } }) => (
     <button type="button" data-testid="marker" data-ring={pathOptions.color} onClick={eventHandlers.click}>
@@ -125,5 +129,10 @@ describe('ChargingSection', () => {
     expect(within(list()).queryByText(/frei seit/)).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'jetzt frei' }));
     expect(list().children).toHaveLength(0);
+  });
+
+  it('zooms with the mouse wheel like the plant map', async () => {
+    render(<ChargingSection stations={chargingStations} now={FRESH} />);
+    expect(await screen.findByTestId('map')).toHaveAttribute('data-scroll-wheel-zoom', 'true');
   });
 });
