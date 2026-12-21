@@ -98,4 +98,60 @@ final class DailyCalculatorTest extends TestCase
     {
         static::assertTrue(DailyCalculator::calculate(self::quarters([[1.0, 1.0]], satellite: true))->corrected);
     }
+
+    public function testModelEnergyTakesTheKeptModelValueOfCorrectedQuarters(): void
+    {
+        $figures = DailyCalculator::calculate([
+            // Corrected from 800 kW down to 400 kW
+            [
+                'timestamp' => self::T0 + 900,
+                'kw' => 400.0,
+                'consumptionKw' => 500.0,
+                'satellite' => true,
+                'modelKw' => 800.0,
+            ],
+            // Not corrected yet: the value is the model value
+            [
+                'timestamp' => self::T0 + 1800,
+                'kw' => 600.0,
+                'consumptionKw' => 500.0,
+                'satellite' => false,
+                'modelKw' => null,
+            ],
+        ]);
+
+        static::assertEqualsWithDelta(250.0, $figures->energyKwh, 0.001);
+        static::assertNotNull($figures->modelEnergyKwh);
+        static::assertEqualsWithDelta(350.0, $figures->modelEnergyKwh, 0.001);
+    }
+
+    public function testNoModelEnergyWithoutCorrection(): void
+    {
+        static::assertNull(DailyCalculator::calculate(self::quarters([[100.0, 500.0]]))->modelEnergyKwh);
+    }
+
+    public function testNoModelEnergyWhenACorrectedQuarterLostItsModelValue(): void
+    {
+        $figures = DailyCalculator::calculate([
+            [
+                'timestamp' => self::T0 + 900,
+                'kw' => 400.0,
+                'consumptionKw' => 500.0,
+                'satellite' => true,
+                'modelKw' => 800.0,
+            ],
+            [
+                'timestamp' => self::T0 + 1800,
+                'kw' => 300.0,
+                'consumptionKw' => 500.0,
+                'satellite' => true,
+                'modelKw' => null,
+            ],
+            // Old shape without the key
+            ['timestamp' => self::T0 + 2700, 'kw' => 300.0, 'consumptionKw' => 500.0, 'satellite' => true],
+        ]);
+
+        static::assertTrue($figures->corrected);
+        static::assertNull($figures->modelEnergyKwh);
+    }
 }

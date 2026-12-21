@@ -75,6 +75,7 @@ final readonly class DailyGenerationBuilder
                 'green_from' => self::utc($figures->greenFrom),
                 'green_to' => self::utc($figures->greenTo),
                 'corrected' => $figures->corrected ? 1 : 0,
+                'model_energy_kwh' => $figures->modelEnergyKwh,
                 'updated_at' => $updatedAt,
             ]);
         });
@@ -126,7 +127,7 @@ final readonly class DailyGenerationBuilder
     }
 
     /**
-     * @return array{timestamp: int, kw: float, consumptionKw: float, satellite: bool}
+     * @return array{timestamp: int, kw: float, consumptionKw: float, satellite: bool, modelKw: ?float}
      */
     private function quarter(GenerationEstimate $estimate): array
     {
@@ -135,6 +136,7 @@ final readonly class DailyGenerationBuilder
             'kw' => $estimate->estimatedKw,
             'consumptionKw' => $this->consumption->kw($estimate->timestamp),
             'satellite' => IrradianceUpdater::SOURCE_SATELLITE === $estimate->source,
+            'modelKw' => $estimate->modelKw,
         ];
     }
 }
