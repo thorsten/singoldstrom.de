@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { dropInitialData, initialData } from '../lib/initialData';
 
 export type ApiState<T> = { status: 'loading' } | { status: 'error'; error: string } | { status: 'ok'; data: T };
 
@@ -7,11 +8,17 @@ export type ApiState<T> = { status: 'loading' } | { status: 'error'; error: stri
  * dabei bleiben die alten Daten sichtbar, bis neue da sind. Mit pauseWhenHidden ruht das Nachladen, solange
  * der Tab nicht sichtbar ist (Netzfrequenz: alle 30 Sekunden). Mit enabled: false wird gar nicht geladen (Kiosk: nur,
  * was eine gewählte Ansicht braucht); der Zustand bleibt dann „loading“.
+ *
+ * Hat der Server die Antwort in die HTML-Hülle eingebettet (Startseite, siehe lib/initialData.ts), beginnt der Zustand
+ * mit diesen Daten statt mit „loading“. Geladen wird trotzdem sofort, denn die Hülle kann aus dem Cache kommen.
  */
 export function useApi<T>(url: string, pollMs?: number, options?: { pauseWhenHidden?: boolean; enabled?: boolean }): ApiState<T> {
   const pauseWhenHidden = options?.pauseWhenHidden === true;
   const enabled = options?.enabled !== false;
-  const [state, setState] = useState<ApiState<T>>({ status: 'loading' });
+  const [state, setState] = useState<ApiState<T>>(() => {
+    const embedded = initialData(url);
+    return embedded === undefined ? { status: 'loading' } : { status: 'ok', data: embedded as T };
+  });
 
   useEffect(() => {
     if (!enabled) {
@@ -27,6 +34,7 @@ export function useApi<T>(url: string, pollMs?: number, options?: { pauseWhenHid
           throw new Error(`HTTP ${response.status}`);
         }
         const data = (await response.json()) as T;
+        dropInitialData(url);
         if (active) {
           setState({ status: 'ok', data });
         }
@@ -59,6 +67,7 @@ export function useApi<T>(url: string, pollMs?: number, options?: { pauseWhenHid
 
     return () => {
       active = false;
+      dropInitialData(url);
       controller.abort();
       document.removeEventListener('visibilitychange', onVisible);
       if (timer !== undefined) {
