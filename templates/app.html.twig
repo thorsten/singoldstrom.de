@@ -57,6 +57,11 @@
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="{{ title }}">
     <meta name="twitter:card" content="summary_large_image">
+    {% if initial_data is not null %}
+    {# Startseite: Antworten für das erste Bild, gelesen von frontend/src/lib/initialData.ts. Kein Skript, nur Daten;
+       "<" und "&" sind als \u003C und \u0026 kodiert (FrontendController). #}
+    <script type="application/json" id="initial-data">{{ initial_data|raw }}</script>
+    {% endif %}
     {{ vite_entry_link_tags('app') }}
     {{ vite_entry_script_tags('app', { dependency: 'react' }) }}
 </head>

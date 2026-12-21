@@ -1,7 +1,7 @@
 // Testserver für Playwright und Lighthouse: liefert den Vite-Build (e2e/.build) mit festen API-Daten aus, ohne PHP und
 // ohne Datenbank. Die Daten sind die Fixtures der Vitest-Tests (src/test/fixtures.ts), also gegen dieselben Typen geprüft.
 // Die HTML-Hülle bildet templates/app.html.twig nach (Theme-Skript, Titel, Beschreibung, Manifest); wer dort etwas ändert,
-// das Tests oder Lighthouse betrifft, zieht es hier nach.
+// das Tests oder Lighthouse betrifft, zieht es hier nach. Die Startseite trägt wie dort die eingebetteten Antworten.
 // Start: node e2e/server.mjs   (Port über E2E_PORT, Standard 4173)
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -43,6 +43,16 @@ function assetTags() {
   return [...styles, `<script type="module" src="/build/${entry.file}"></script>`, ...preloads].join('\n    ');
 }
 
+/** Wie App\Api\InitialData: die Antworten für das erste Bild der Startseite, "<" und "&" kodiert */
+const INITIAL = ['/api/summary', '/api/solar-share', '/api/meta'];
+function initialData(path) {
+  if (path !== '/') {
+    return '';
+  }
+  const json = JSON.stringify(Object.fromEntries(INITIAL.map((url) => [url, API[url]])));
+  return `<script type="application/json" id="initial-data">${json.replace(/</g, '\\u003C').replace(/&/g, '\\u0026')}</script>`;
+}
+
 function shell(path) {
   const bare = path === '/widget' || path === '/kiosk';
   const themeScript = bare
@@ -61,6 +71,7 @@ function shell(path) {
     <meta name="theme-color" content="#1B2A5E">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     ${bare ? '<meta name="robots" content="noindex">' : '<link rel="manifest" href="/manifest.webmanifest">'}
+    ${initialData(path)}
     ${assetTags()}
 </head>
 <body>

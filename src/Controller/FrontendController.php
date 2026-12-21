@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Api\InitialData;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -94,6 +95,14 @@ final class FrontendController extends AbstractController
     /** Views without header, footer, manifest and service worker; not indexed, theme from the address only */
     private const array BARE = ['widget', 'kiosk'];
 
+    /** The embedded data sits inside a script element: no "<" may survive, or "</script>" would end it */
+    private const int EMBED_FLAGS =
+        JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION | JSON_THROW_ON_ERROR;
+
+    public function __construct(
+        private readonly InitialData $initialData,
+    ) {}
+
     #[Route('/', name: 'home', methods: ['GET'])]
     #[Route('/ladesaeulen', name: 'charging', methods: ['GET'])]
     #[Route('/karte', name: 'plants', methods: ['GET'])]
@@ -120,7 +129,11 @@ final class FrontendController extends AbstractController
         $page = self::PAGES[$key] ?? self::PAGES['home'];
         $bare = in_array($name, self::BARE, true);
 
+        // Start page only: the answers behind its first picture, so the live tile is complete without waiting for the API
+        $initial = 'home' === $name ? $this->initialData->home() : null;
+
         $response = $this->render('app.html.twig', [
+            'initial_data' => null === $initial ? null : json_encode($initial, self::EMBED_FLAGS),
             'title' => $page['title'],
             'description' => $page['description'],
             'canonical' => $request->getSchemeAndHttpHost() . $request->getPathInfo(),
