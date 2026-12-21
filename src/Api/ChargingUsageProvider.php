@@ -84,7 +84,8 @@ final readonly class ChargingUsageProvider
         $groupFigures = [];
         foreach (['fast', 'normal'] as $type) {
             $profile = $groups[$type] ?? null;
-            if (null === $profile) {
+            // One station with a few days would otherwise show up as the figures of its group
+            if (null === $profile || $profile->dayCount() < $this->minDays) {
                 continue;
             }
             $groupFigures[$type] = [

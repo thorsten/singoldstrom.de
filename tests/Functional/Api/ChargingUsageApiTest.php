@@ -128,6 +128,20 @@ final class ChargingUsageApiTest extends ApiTestCase
         static::assertArrayNotHasKey('fast', $data['groups']);
     }
 
+    public function testGroupBelowTheThresholdIsLeftOut(): void
+    {
+        $this->boot();
+        self::seed('900001', 10, 3600, 0);
+        // The only fast station has five days: its figures would be the group's figures
+        self::seed('900002', 10, 0, 3600, days: 5);
+
+        $data = $this->get('/api/charging-usage');
+
+        static::assertTrue($data['ready']);
+        static::assertSame(['normal'], array_keys($data['groups']));
+        static::assertSame(['900001'], array_map(strval(...), array_keys($data['stations'])));
+    }
+
     public function testRowsOutsideTheWindowAndOfUnknownStationsAreIgnored(): void
     {
         $this->boot();
