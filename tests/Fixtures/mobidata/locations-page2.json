@@ -1,0 +1,29 @@
+{
+  "items": [
+    {
+      "id": "80003", "source": "datex2_ecomovement", "address": "Bahnhofstr. 20",
+      "postal_code": "86830", "city": "Schwabmünchen",
+      "coordinates": {"latitude": 48.18952, "longitude": 10.76515},
+      "operator": {"name": "reev GmbH"},
+      "evses": [
+        {"uid": "6", "evse_id": "DE*ONE*EB36E", "status": "RESERVED", "last_updated": "2026-12-17T09:00:00Z",
+         "connectors": [{"max_electric_power": 50000}]},
+        {"uid": "7", "status": "AVAILABLE", "last_updated": "2026-12-17T09:00:00Z", "connectors": []}
+      ]
+    },
+    {
+      "id": "80004", "source": "datex2_other", "address": "Irgendwo 1",
+      "coordinates": {"latitude": 48.18, "longitude": 10.76},
+      "operator": {"name": "Andere GmbH"},
+      "evses": [{"uid": "8", "evse_id": "DE*XYZ*E1", "status": "AVAILABLE", "last_updated": "2026-12-17T09:00:00Z"}]
+    },
+    {
+      "id": "80005", "source": "datex2_ecomovement", "address": "Ohne Lage 1",
+      "operator": {"name": "Ohne Koordinaten GmbH"},
+      "evses": [{"uid": "9", "evse_id": "DE*NOC*E1", "status": "AVAILABLE", "last_updated": "2026-12-17T09:00:00Z"}]
+    }
+  ],
+  "total_count": 6,
+  "next_offset": null,
+  "next_path": null
+}
