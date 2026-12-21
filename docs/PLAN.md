@@ -368,7 +368,7 @@ Grundlage: Art. 20 AFIR (VO (EU) 2023/1804). Betreiber öffentlich zugänglicher
   - Nach dem Deploy läuft die Migration `Version20261221200000` (`charging_usage_hour`, `charge_point_tariff`); sie ließ sich in der Sandbox nicht gegen MariaDB ausführen, nur mit dem von Doctrine erzeugten SQL vergleichen
   - Den Workflow `import-ladetarife` einmal von Hand starten (GitHub Actions, „Run workflow“); danach läuft er sonntags um 03:30 UTC (erledigt am 21.12.2026)
   - Auf `/status` prüfen, dass „Ladetarife (MobiData BW)“ grün ist (erledigt am 21.12.2026: Tarife sind da)
-  - Auf `/ladesaeulen` die Preise in den Details ansehen (BayWa, Würth, TotalEnergies, Präg; reev fehlt, weil der Tarif vom 13.01.2025 älter als zwölf Monate ist) und die Liste einmal mit der Tastatur bedienen
+  - Auf `/ladesaeulen` die Preise in den Details ansehen (BayWa, Würth, TotalEnergies, Präg; reev fehlt, weil der Tarif vom 13.01.2025 älter als zwölf Monate ist) und die Liste einmal mit der Tastatur bedienen (21.12.2026: TotalEnergies zeigt „Ad-hoc: 0,79 €/kWh (0,66 € netto + 19 % MwSt.)“, die Steuer wird also einmal aufgeschlagen; der Vergleich mit dem Preis an der Säule und die Tastaturbedienung stehen noch aus)
   - Die Karte „Auslastung“ erscheint erst, wenn 14 volle Tage Statushistorie vorliegen (etwa ab 04.01.2027); bis dahin steht dort ein Hinweis
 - [ ] Optional, später: LEW Natur (vaylens), Kaes (Virta), Haas und Bunz (Volkswagen Group Charging) über eigene Mobilithek-Abos mit Maschinenzertifikat. Nur wenn MobiData BW diese Angebote bis dahin nicht selbst einbindet; vorher `/ocpdb/api/public/v1/sources` erneut ansehen
 
