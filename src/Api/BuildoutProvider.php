@@ -97,7 +97,7 @@ final readonly class BuildoutProvider
      */
     private static function count(array $spans, callable $predicate): int
     {
-        return count(array_filter($spans, $predicate));
+        return count(array_filter($spans, static fn(array $s): bool => $predicate($s)));
     }
 
     /**
