@@ -28,7 +28,8 @@ describe('HomePage', () => {
     expect(screen.queryByRole('heading', { name: 'Ladesäulen' })).not.toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Jetzt grün laden' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Zu den Ladesäulen' })).toHaveAttribute('href', '/ladesaeulen');
-  });
+    // Renders the whole page and runs about 15 role queries over it; under coverage in Docker on macOS it took over 5 s
+  }, 15_000);
 
   it('hides the green hint when the estimate is low', async () => {
     const { summary } = await import('../test/fixtures');
