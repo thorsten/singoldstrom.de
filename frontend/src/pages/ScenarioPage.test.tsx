@@ -9,7 +9,7 @@ describe('ScenarioPage', () => {
     mockApi();
     render(<App path="/szenario" />);
 
-    expect(document.title).toBe('Gedankenspiel: mehr Sonne, mehr Speicher – Singoldstrom');
+    expect(document.title).toBe('Gedankenspiel: mehr Sonne, mehr Speicher – SingoldStrom');
     expect(await screen.findByText('Gedankenspiel, keine Prognose')).toBeInTheDocument();
     const covered = screen.getByTestId('scenario-covered');
     const before = covered.textContent;

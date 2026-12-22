@@ -4,7 +4,7 @@ export function MyUnitPage() {
   return (
     <ProsePage title="Meine Anlage fehlt?">
       <p>
-        Singoldstrom zeigt alle Solaranlagen, die im Marktstammdatenregister (MaStR) der Bundesnetzagentur für Schwabmünchen
+        SingoldStrom zeigt alle Solaranlagen, die im Marktstammdatenregister (MaStR) der Bundesnetzagentur für Schwabmünchen
         eingetragen sind. Fehlt Ihre Anlage in den Zahlen, ist sie vermutlich noch nicht registriert.
       </p>
       <h2>Wer muss sich eintragen?</h2>

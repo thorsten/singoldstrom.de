@@ -66,8 +66,8 @@ function shell(path) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <script>(function () { ${themeScript} document.documentElement.setAttribute('data-theme', theme); })();</script>
-    <title>Singoldstrom</title>
-    <meta name="description" content="Testserver für Singoldstrom: der Vite-Build mit festen Beispieldaten.">
+    <title>SingoldStrom</title>
+    <meta name="description" content="Testserver für SingoldStrom: der Vite-Build mit festen Beispieldaten.">
     <meta name="theme-color" content="#1B2A5E">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     ${bare ? '<meta name="robots" content="noindex">' : '<link rel="manifest" href="/manifest.webmanifest">'}
@@ -123,5 +123,5 @@ createServer((request, response) => {
   response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' });
   response.end(shell(path.replace(/\/+$/, '') || '/'));
 }).listen(port, () => {
-  console.log(`Singoldstrom-Testserver auf http://127.0.0.1:${port}`);
+  console.log(`SingoldStrom-Testserver auf http://127.0.0.1:${port}`);
 });

@@ -1,4 +1,4 @@
-# Singoldstrom
+# SingoldStrom
 
 Energie-Dashboard für Schwabmünchen (PV-Erzeugung, Ausbau, Ladesäulen). Der Plan liegt in `docs/PLAN.md`.
 Arbeite die Phasen dort der Reihe nach ab und hake erledigte Punkte ab.

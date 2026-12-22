@@ -11,7 +11,7 @@ describe('EmbedPage', () => {
     mockApi();
     render(<App path="/einbetten" />);
 
-    expect(document.title).toBe('Einbetten und Kiosk – Singoldstrom');
+    expect(document.title).toBe('Einbetten und Kiosk – SingoldStrom');
     expect(screen.getByRole('heading', { level: 1, name: 'Einbetten und Kiosk' })).toBeInTheDocument();
     const preview = screen.getByTitle('Sonnenstrom in Schwabmünchen');
     expect(preview.tagName).toBe('IFRAME');

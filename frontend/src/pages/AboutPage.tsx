@@ -5,7 +5,7 @@ export function AboutPage() {
   return (
     <ProsePage title="Über das Projekt">
       <p>
-        Singoldstrom zeigt, wie viel Sonnenstrom die Photovoltaikanlagen in Schwabmünchen gerade erzeugen, wie schnell Solaranlagen
+        SingoldStrom zeigt, wie viel Sonnenstrom die Photovoltaikanlagen in Schwabmünchen gerade erzeugen, wie schnell Solaranlagen
         und Speicher dazukommen und wo E-Autos laden können. Gemessen wird dabei nichts: Alle Werte sind Schätzungen aus
         öffentlichen Daten. Wie wir rechnen und welche Annahmen dahinterstecken, steht unter <a href="/methodik">Methodik</a>.
       </p>
@@ -29,7 +29,7 @@ export function AboutPage() {
 
       <h2>Quellcode</h2>
       <p>
-        Singoldstrom ist Open Source unter der MIT-Lizenz. Der komplette Quellcode, also Datenimport, Schätzung und Oberfläche, liegt auf
+        SingoldStrom ist Open Source unter der MIT-Lizenz. Der komplette Quellcode, also Datenimport, Schätzung und Oberfläche, liegt auf
         GitHub: <a href="https://github.com/thorsten/singoldstrom.de">github.com/thorsten/singoldstrom.de</a>. Fehler und Ideen gern als
         Issue oder Pull Request.
       </p>
@@ -52,7 +52,7 @@ export function AboutPage() {
           Ich bin Thorsten Rinne, wohne in Schwabmünchen und entwickle beruflich Software. Auf meinem eigenen Dach erzeugt
           eine PV-Anlage Strom, ich heize per Wärmepumpe und fahre seit 2021 rein elektrisch, und irgendwann wollte ich
           wissen, was alle Anlagen der Stadt zusammen leisten.
-          Singoldstrom betreibe ich privat und ohne Werbung; Hinweise, Fehler und Ideen nehme ich gern per{' '}
+          SingoldStrom betreibe ich privat und ohne Werbung; Hinweise, Fehler und Ideen nehme ich gern per{' '}
           <a href="mailto:thorsten@singoldstrom.de">E-Mail</a> an.
         </p>
       </div>

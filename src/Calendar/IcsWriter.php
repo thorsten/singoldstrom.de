@@ -23,7 +23,7 @@ final class IcsWriter
         $lines = [
             'BEGIN:VCALENDAR',
             'VERSION:2.0',
-            'PRODID:-//Singoldstrom//Beste Zeit fuer Strom//DE',
+            'PRODID:-//SingoldStrom//Beste Zeit fuer Strom//DE',
             'CALSCALE:GREGORIAN',
             'METHOD:PUBLISH',
             'X-WR-CALNAME:' . self::text($name),

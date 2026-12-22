@@ -4,7 +4,7 @@ test.describe('Startseite', () => {
   test('zeigt Live-Wert, Kennzahlen und die Karten des Dashboards', async ({ page }) => {
     await page.goto('/');
 
-    await expect(page).toHaveTitle('Singoldstrom – Sonnenstrom in Schwabmünchen');
+    await expect(page).toHaveTitle('SingoldStrom – Sonnenstrom in Schwabmünchen');
     await expect(page.getByTestId('live-kw')).toHaveText(/8\.412/);
     await expect(page.getByText('Installierte PV-Leistung')).toBeVisible();
     for (const heading of ['Beste Zeit für Strom', 'Ausbau', 'Ausrichtung der Anlagen', 'Ende der EEG-Förderung', 'Batteriespeicher im Detail', 'Balkonkraftwerke']) {
@@ -33,7 +33,7 @@ test.describe('Navigation', () => {
     await navigation.getByRole('link', { name: 'Ladesäulen' }).click();
 
     await expect(page).toHaveURL(/\/ladesaeulen$/);
-    await expect(page).toHaveTitle('Ladesäulen – Singoldstrom');
+    await expect(page).toHaveTitle('Ladesäulen – SingoldStrom');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.locator('.leaflet-container').first()).toBeVisible();
     await expect(page.locator('.leaflet-tile-loaded').first()).toBeVisible();

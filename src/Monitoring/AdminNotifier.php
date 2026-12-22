@@ -44,7 +44,7 @@ final readonly class AdminNotifier
 
         $this->send(
             'import-failed-' . $run->type->value,
-            sprintf('Singoldstrom: Import %s fehlgeschlagen', $run->type->value),
+            sprintf('SingoldStrom: Import %s fehlgeschlagen', $run->type->value),
             sprintf(
                 "Der Import %s vom %s ist fehlgeschlagen:\n\n%s",
                 $run->type->value,
@@ -65,7 +65,7 @@ final readonly class AdminNotifier
 
         $this->send(
             'stale-' . md5(implode('|', $problems)),
-            'Singoldstrom: Daten veraltet',
+            'SingoldStrom: Daten veraltet',
             "Auf dem Dashboard steht gerade „Daten veraltet“:\n\n- " . implode("\n- ", $problems),
         );
     }

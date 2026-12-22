@@ -9,7 +9,7 @@ describe('GridPage', () => {
     mockApi();
     render(<App path="/netz" />);
 
-    expect(document.title).toBe('Stromnetz – Singoldstrom');
+    expect(document.title).toBe('Stromnetz – SingoldStrom');
     expect(screen.getByRole('heading', { level: 1, name: 'Stromnetz' })).toBeInTheDocument();
 
     const frequency = await screen.findByRole('region', { name: 'Netzfrequenz' });

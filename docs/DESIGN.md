@@ -1,6 +1,6 @@
-# Singoldstrom – Design
+# SingoldStrom – Design
 
-Referenz-Entwurf: https://claude.ai/artifact/TqMYX26Dc2648xqXcpntz9 (Design-Canvas „Singoldstrom Layout“,
+Referenz-Entwurf: https://claude.ai/artifact/TqMYX26Dc2648xqXcpntz9 (Design-Canvas „SingoldStrom Layout“,
 Artboards „Dashboard – hell“ und „Dashboard – dunkel“).
 Diese Datei ist die verbindliche Grundlage für das Tailwind-Theme und die React-Komponenten.
 
@@ -95,7 +95,7 @@ Kartenschatten hell: `0 1px 2px rgba(18,26,51,.06), 0 8px 24px rgba(18,26,51,.07
 - Abstände im 4er-Raster; zwischen Sektionen 32 px, in Karten 28 px Innenabstand (unter 640 px: 20 px)
 - Mobil (ab 320 px) scrollt nichts quer: Einspaltige Grids mit `grid-cols-[minmax(0,1fr)]`, breite Tabellen in `overflow-x-auto`, Umschalter-Pills mobil über die volle Breite. `html, body` haben `overflow-x: clip` nur als Netz.
 - Die KPI-Reihe überlappt die dunkle Kopfzone um 40 px (negativer Margin). Das ist das prägende Detail.
-- Logo: Sonne (Hellgrün) über zwei Wellen (Petrol `#3FB3AE`) plus Wortmarke „Singoldstrom“ in Prompt 600
+- Logo: Sonne (Hellgrün) über zwei Wellen (Petrol `#3FB3AE`) plus Wortmarke „Singold**Strom**“ in Prompt, „Singold“ in 500, „Strom“ fett in 700
 
 ## Seitenaufbau (Startseite)
 1. **Header** (`hero`): Logo, Pill-Navigation, Theme-Umschalter

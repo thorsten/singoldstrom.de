@@ -1,4 +1,4 @@
-# Fachliche Konfiguration von Singoldstrom. Annahmen der Schätzung werden auf /methodik angezeigt.
+# Fachliche Konfiguration von SingoldStrom. Annahmen der Schätzung werden auf /methodik angezeigt.
 parameters:
     app.city.name: 'Schwabmünchen'
     # Lokale Zeit für „heute“/„gestern“; gespeichert wird alles in UTC
@@ -259,7 +259,7 @@ parameters:
 
     # Kartenkacheln über den eigenen Server (Datenschutz), Cache in var/tiles
     app.map.tile_url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
-    app.map.user_agent: 'Singoldstrom/1.0 (+https://singoldstrom.de)'
+    app.map.user_agent: 'SingoldStrom/1.0 (+https://singoldstrom.de)'
     app.map.radius_km: 8.0
 
     # Monitoring: Cron gilt nach dieser Zeit als ausgefallen

@@ -248,7 +248,7 @@ Die Lizenzprüfung vom 20.12.2026 hat ergeben:
 
 - **HND (hnd.bayern.de):** Die Webseiten dürfen nur zum privaten Gebrauch nach § 53 UrhG genutzt werden. Eine
   Verwendung in anderen Publikationen braucht eine Einwilligung. Das automatische Auslesen der HND-Tabellen ist für
-  Singoldstrom deshalb nicht erlaubt.
+  SingoldStrom deshalb nicht erlaubt.
 - **GKD (gkd.bayern.de):** Die Download-Daten stehen unter CC BY 4.0, auch für kommerzielle Nutzung.
   Pflicht-Quellenvermerk: „Datenquelle: Bayerisches Landesamt für Umwelt, www.lfu.bayern.de“.
 - Eine Public-API gibt es nicht. Die LHP-PublicAPI liefert keine Abflusswerte.

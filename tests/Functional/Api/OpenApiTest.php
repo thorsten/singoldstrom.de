@@ -97,7 +97,7 @@ final class OpenApiTest extends ApiTestCase
         static::assertIsString($spec['openapi']);
         static::assertStringStartsWith('3.1', $spec['openapi']);
         static::assertIsArray($spec['info']);
-        static::assertSame('Singoldstrom API', $spec['info']['title']);
+        static::assertSame('SingoldStrom API', $spec['info']['title']);
         static::assertSame([['url' => 'https://singoldstrom.de']], $spec['servers']);
         static::assertSame(self::spec(), $spec);
     }

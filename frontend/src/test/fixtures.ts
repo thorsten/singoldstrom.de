@@ -498,12 +498,12 @@ export const now: Now = {
   selfSufficiencyToday: 0.21,
   priceCtKwh: 9.4,
   trafficLight: 'green',
-  attribution: 'Singoldstrom (Schätzung aus Marktstammdatenregister und Open-Meteo). Börsenstrompreise: Bundesnetzagentur | SMARD.de (CC BY 4.0) via Energy-Charts',
+  attribution: 'SingoldStrom (Schätzung aus Marktstammdatenregister und Open-Meteo). Börsenstrompreise: Bundesnetzagentur | SMARD.de (CC BY 4.0) via Energy-Charts',
 };
 
 export const openApi: OpenApiDocument = {
   openapi: '3.1.0',
-  info: { title: 'Singoldstrom API' },
+  info: { title: 'SingoldStrom API' },
   paths: {
     '/api/now': { get: { summary: 'Die wichtigsten aktuellen Werte in einer flachen Antwort' } },
     '/api/generation': {

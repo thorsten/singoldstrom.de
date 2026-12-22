@@ -14,7 +14,7 @@ describe('DeveloperPage', () => {
     mockApi();
     render(<App path="/entwickler" />);
 
-    expect(document.title).toBe('API und Home Assistant – Singoldstrom');
+    expect(document.title).toBe('API und Home Assistant – SingoldStrom');
     expect(screen.getByRole('heading', { level: 1, name: 'API und Home Assistant' })).toBeInTheDocument();
     const list = await screen.findByRole('list', { name: 'Endpunkte' });
     const items = within(list).getAllByRole('listitem');

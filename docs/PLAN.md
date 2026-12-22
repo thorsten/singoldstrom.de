@@ -1,4 +1,4 @@
-# Singoldstrom – Projektplan
+# SingoldStrom – Projektplan
 
 Energie-Dashboard für Schwabmünchen: Wie viel Sonnenstrom erzeugt die Stadt gerade, wie
 schnell wächst die PV, und wo kann man laden?
@@ -220,7 +220,7 @@ Wie 5.1, mit `app:charging:extract` → `POST /api/internal/import/charging`.
 - [x] Mago und PHPUnit 13 konfigurieren, Coverage-Gate 80 %; Vitest mit Coverage-Gate 80 %
 - [x] Layout nach `docs/DESIGN.md` umsetzen: Design-Tokens als Tailwind-Theme mit CSS-Variablen für Hell und Dunkel, Theme-Umschalter, Fonts selbst gehostet
 - [x] GitHub Actions `ci.yml`: Mago, PHPUnit, `tsc --noEmit`, Vitest, Frontend-Build
-- [x] Platzhalterseite „Singoldstrom – bald hier“ mit Impressum und Datenschutz, per FTP deployen (live seit 18.12.2026)
+- [x] Platzhalterseite „SingoldStrom – bald hier“ mit Impressum und Datenschutz, per FTP deployen (live seit 18.12.2026)
 - [x] `deploy.yml` (Push auf `main`, nur nach grüner CI):
   - Build in der Action: `composer install --no-dev --optimize-autoloader`, `npm ci && npm run build`, `cache:clear --env=prod` bzw. Warmup
   - FTP-Deploy auf all-inkl (z. B. `SamKirkland/FTP-Deploy-Action`, inkrementell per Sync-State-Datei); Zugangsdaten als GitHub Secrets (`FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`)

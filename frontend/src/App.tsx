@@ -23,23 +23,23 @@ import { StatusPage } from './pages/StatusPage';
 import { WidgetPage } from './pages/WidgetPage';
 
 const ROUTES: Record<string, { title: string; render: () => ReactElement }> = {
-  '/': { title: 'Singoldstrom – Sonnenstrom in Schwabmünchen', render: () => <HomePage /> },
-  '/ladesaeulen': { title: 'Ladesäulen – Singoldstrom', render: () => <ChargingPage /> },
-  '/karte': { title: 'Anlagenkarte – Singoldstrom', render: () => <PlantMapPage /> },
-  '/meine-anlage': { title: 'Meine Anlage fehlt? – Singoldstrom', render: () => <MyUnitPage /> },
-  '/szenario': { title: 'Gedankenspiel: mehr Sonne, mehr Speicher – Singoldstrom', render: () => <ScenarioPage /> },
-  '/netz': { title: 'Stromnetz – Singoldstrom', render: () => <GridPage /> },
-  '/rekorde': { title: 'Rekorde – Singoldstrom', render: () => <RecordsPage /> },
-  '/ueber': { title: 'Über das Projekt – Singoldstrom', render: () => <AboutPage /> },
-  '/methodik': { title: 'Methodik – Singoldstrom', render: () => <MethodologyPage /> },
-  '/daten': { title: 'Daten – Singoldstrom', render: () => <DataPage /> },
-  '/entwickler': { title: 'API und Home Assistant – Singoldstrom', render: () => <DeveloperPage /> },
-  '/einbetten': { title: 'Einbetten und Kiosk – Singoldstrom', render: () => <EmbedPage /> },
-  '/widget': { title: 'Sonnenstrom in Schwabmünchen – Singoldstrom', render: () => <WidgetPage /> },
-  '/kiosk': { title: 'Kiosk – Singoldstrom', render: () => <KioskPage /> },
-  '/status': { title: 'Status – Singoldstrom', render: () => <StatusPage /> },
-  '/impressum': { title: 'Impressum – Singoldstrom', render: () => <ImprintPage /> },
-  '/datenschutz': { title: 'Datenschutz – Singoldstrom', render: () => <PrivacyPage /> },
+  '/': { title: 'SingoldStrom – Sonnenstrom in Schwabmünchen', render: () => <HomePage /> },
+  '/ladesaeulen': { title: 'Ladesäulen – SingoldStrom', render: () => <ChargingPage /> },
+  '/karte': { title: 'Anlagenkarte – SingoldStrom', render: () => <PlantMapPage /> },
+  '/meine-anlage': { title: 'Meine Anlage fehlt? – SingoldStrom', render: () => <MyUnitPage /> },
+  '/szenario': { title: 'Gedankenspiel: mehr Sonne, mehr Speicher – SingoldStrom', render: () => <ScenarioPage /> },
+  '/netz': { title: 'Stromnetz – SingoldStrom', render: () => <GridPage /> },
+  '/rekorde': { title: 'Rekorde – SingoldStrom', render: () => <RecordsPage /> },
+  '/ueber': { title: 'Über das Projekt – SingoldStrom', render: () => <AboutPage /> },
+  '/methodik': { title: 'Methodik – SingoldStrom', render: () => <MethodologyPage /> },
+  '/daten': { title: 'Daten – SingoldStrom', render: () => <DataPage /> },
+  '/entwickler': { title: 'API und Home Assistant – SingoldStrom', render: () => <DeveloperPage /> },
+  '/einbetten': { title: 'Einbetten und Kiosk – SingoldStrom', render: () => <EmbedPage /> },
+  '/widget': { title: 'Sonnenstrom in Schwabmünchen – SingoldStrom', render: () => <WidgetPage /> },
+  '/kiosk': { title: 'Kiosk – SingoldStrom', render: () => <KioskPage /> },
+  '/status': { title: 'Status – SingoldStrom', render: () => <StatusPage /> },
+  '/impressum': { title: 'Impressum – SingoldStrom', render: () => <ImprintPage /> },
+  '/datenschutz': { title: 'Datenschutz – SingoldStrom', render: () => <PrivacyPage /> },
 };
 
 /** Ansichten ohne Kopf, Navigation und Footer; für sie wird auch kein Service Worker registriert */
@@ -64,9 +64,9 @@ export function App({ path }: { path: string }) {
   const review = REVIEW_PATH.exec(normalized);
   const month = MONTH_PATH.exec(normalized);
   const route = review
-    ? { title: 'Jahresrückblick – Singoldstrom', render: () => <ReviewPage year={review[1] ? Number(review[1]) : null} /> }
+    ? { title: 'Jahresrückblick – SingoldStrom', render: () => <ReviewPage year={review[1] ? Number(review[1]) : null} /> }
     : month
-      ? { title: 'Monatsbericht – Singoldstrom', render: () => <MonthPage month={`${month[1]}-${month[2]}`} /> }
+      ? { title: 'Monatsbericht – SingoldStrom', render: () => <MonthPage month={`${month[1]}-${month[2]}`} /> }
       : ROUTES[normalized];
   if (route) {
     document.title = route.title;

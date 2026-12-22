@@ -7,7 +7,7 @@ describe('ReviewPage', () => {
   it('shows the newest year by default', async () => {
     mockApi();
     render(<App path="/rueckblick" />);
-    expect(document.title).toBe('Jahresrückblick – Singoldstrom');
+    expect(document.title).toBe('Jahresrückblick – SingoldStrom');
     expect(await screen.findByRole('heading', { level: 1, name: 'Jahresrückblick 2025' })).toBeInTheDocument();
     expect(await screen.findByText('26.570 MWh')).toBeInTheDocument();
     expect(screen.getByText('10 % mehr als im Vorjahr')).toBeInTheDocument();

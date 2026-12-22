@@ -13,8 +13,8 @@ const FILES: DataFile[] = [
     name: 'tagesertraege',
     title: 'Tageserträge',
     columns: 'day (Datum), energy_kwh, peak_kw, green_minutes, satellite_corrected (1 = mit Satellitendaten nachkorrigiert)',
-    sources: 'Schätzung von Singoldstrom auf Basis des Marktstammdatenregisters (Bundesnetzagentur, dl-de/by-2-0) und von Open-Meteo (CC BY 4.0)',
-    license: 'CC BY 4.0, Namensnennung „Singoldstrom, Daten verändert“',
+    sources: 'Schätzung von SingoldStrom auf Basis des Marktstammdatenregisters (Bundesnetzagentur, dl-de/by-2-0) und von Open-Meteo (CC BY 4.0)',
+    license: 'CC BY 4.0, Namensnennung „SingoldStrom, Daten verändert“',
   },
   {
     name: 'zubau',

@@ -7,7 +7,7 @@ describe('RecordsPage', () => {
   it('shows the main records, months, years and milestones', async () => {
     mockApi();
     render(<App path="/rekorde" />);
-    expect(document.title).toBe('Rekorde – Singoldstrom');
+    expect(document.title).toBe('Rekorde – SingoldStrom');
     expect(screen.getByRole('heading', { level: 1, name: 'Rekorde' })).toBeInTheDocument();
     // Best day appears in the card and in the month table
     expect((await screen.findAllByText('148,2 MWh')).length).toBe(2);

@@ -34,13 +34,13 @@ final readonly class BestTimesCalendar
                 'uid' => str_replace('-', '', $day['date']) . '-best-time@singoldstrom.de',
                 'start' => $start,
                 'end' => $end,
-                'summary' => 'Gute Zeit für Strom (Singoldstrom)',
+                'summary' => 'Gute Zeit für Strom (SingoldStrom)',
                 'description' => self::description($day['hours'], $start, $end, $baseUrl),
                 'url' => $baseUrl . '/#beste-zeit',
             ];
         }
 
-        return IcsWriter::calendar($events, 'Singoldstrom – grüne Stunden', $this->clock->now());
+        return IcsWriter::calendar($events, 'SingoldStrom – grüne Stunden', $this->clock->now());
     }
 
     /**
