@@ -29,7 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       db:
-        image: mariadb:11.8
+        image: mariadb:13.1
         env:
           MARIADB_DATABASE: singoldstrom_test
           MARIADB_USER: singoldstrom
