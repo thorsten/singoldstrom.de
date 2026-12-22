@@ -8,7 +8,10 @@ FROM node:26-alpine
 # git: commitlint prüft im pre-push-Hook ganze Commit-Bereiche (--from/--to)
 # chromium: Playwright (make e2e) und Lighthouse (make lighthouse). Playwright lädt für Alpine (musl) keinen eigenen
 # Browser; beide nehmen deshalb den des Systems über CHROME_PATH
-RUN apk add --no-cache git chromium
+# font-liberation: Die Ersatzschriften in app.css („Prompt Fallback“, „Nunito Sans Fallback“) greifen nur, wenn Arial
+# oder Liberation Sans installiert ist. Ohne sie misst Lighthouse auf der Startseite CLS 0,28 statt 0,01; die CI
+# (Ubuntu mit den Playwright-Abhängigkeiten) hat Liberation Sans
+RUN apk add --no-cache git chromium font-liberation
 ENV CHROME_PATH=/usr/bin/chromium \
     PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
 
