@@ -1,6 +1,6 @@
 # singoldstrom.de
 
-Wie viel Sonnenstrom erzeugt Schwabmünchen gerade? Singoldstrom zeigt die geschätzte PV-Erzeugung
+Wie viel Sonnenstrom erzeugt Schwabmünchen gerade? SingoldStrom zeigt die geschätzte PV-Erzeugung
 der Stadt, den Ausbau von Photovoltaik und Speichern über die Jahre und alle öffentlichen Ladesäulen.
 
 - Backend: Symfony 8 / PHP 8.5, MariaDB, reine JSON-API unter `/api`

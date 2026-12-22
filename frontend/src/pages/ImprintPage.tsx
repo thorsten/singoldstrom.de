@@ -19,7 +19,7 @@ export function ImprintPage() {
       <p>Thorsten Rinne, Anschrift wie oben</p>
       <h2>Hinweis</h2>
       <p>
-        Singoldstrom ist ein privates Projekt aus Schwabmünchen und kein offizielles Angebot der Stadt Schwabmünchen. Alle Werte
+        SingoldStrom ist ein privates Projekt aus Schwabmünchen und kein offizielles Angebot der Stadt Schwabmünchen. Alle Werte
         zur Stromerzeugung sind Schätzungen auf Basis öffentlicher Daten.
       </p>
     </ProsePage>

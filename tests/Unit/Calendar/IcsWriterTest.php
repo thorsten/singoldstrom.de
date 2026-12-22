@@ -17,11 +17,11 @@ final class IcsWriterTest extends TestCase
                 'uid' => '20261217-best-time@singoldstrom.de',
                 'start' => new DateTimeImmutable('2026-12-17T11:00:00+01:00'),
                 'end' => new DateTimeImmutable('2026-12-17T14:00:00+01:00'),
-                'summary' => 'Gute Zeit für Strom (Singoldstrom)',
+                'summary' => 'Gute Zeit für Strom (SingoldStrom)',
                 'description' => $description,
                 'url' => 'https://singoldstrom.de/#beste-zeit',
             ]],
-            'Singoldstrom – grüne Stunden',
+            'SingoldStrom – grüne Stunden',
             new DateTimeImmutable('2026-12-17T10:00:00Z'),
         );
     }

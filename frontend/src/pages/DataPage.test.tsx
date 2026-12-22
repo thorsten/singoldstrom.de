@@ -7,7 +7,7 @@ describe('DataPage', () => {
   it('lists every file with download link, sources and licence', () => {
     mockApi();
     render(<App path="/daten" />);
-    expect(document.title).toBe('Daten – Singoldstrom');
+    expect(document.title).toBe('Daten – SingoldStrom');
     for (const name of ['tagesertraege', 'zubau', 'nutzungsbereiche', 'e-auto-anteil']) {
       expect(screen.getByRole('link', { name: new RegExp(`${name}\\.csv`) })).toHaveAttribute('href', `/api/data/${name}.csv`);
     }

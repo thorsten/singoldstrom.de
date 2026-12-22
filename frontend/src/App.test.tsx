@@ -26,7 +26,7 @@ describe('App', () => {
     expect(screen.getByRole('navigation', { name: 'Hauptnavigation' })).toBeInTheDocument();
     expect(screen.getByText(/Ein privates Projekt aus Schwabmünchen – kein offizielles/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Marktstammdatenregister' })).toBeInTheDocument();
-    expect(document.title).toBe('Impressum – Singoldstrom');
+    expect(document.title).toBe('Impressum – SingoldStrom');
     expect(screen.getByRole('link', { name: 'thorsten@singoldstrom.de' })).toHaveAttribute('href', 'mailto:thorsten@singoldstrom.de');
   });
 
@@ -39,6 +39,6 @@ describe('App', () => {
     render(<App path="/ladesaeulen" />);
     expect(screen.getByRole('link', { name: 'Ladesäulen' })).toHaveAttribute('href', '/ladesaeulen');
     expect(screen.getByRole('link', { name: 'Ladesäulen' })).toHaveAttribute('aria-current', 'page');
-    expect(document.title).toBe('Ladesäulen – Singoldstrom');
+    expect(document.title).toBe('Ladesäulen – SingoldStrom');
   });
 });

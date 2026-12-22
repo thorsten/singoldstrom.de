@@ -8,7 +8,7 @@ describe('MonthPage', () => {
     mockApi();
     render(<App path="/rueckblick/2026/11" />);
 
-    expect(document.title).toBe('Monatsbericht – Singoldstrom');
+    expect(document.title).toBe('Monatsbericht – SingoldStrom');
     expect(screen.getByRole('heading', { level: 1, name: 'Monatsbericht November 2026' })).toBeInTheDocument();
     expect(await screen.findByText('612,3 MWh')).toBeInTheDocument();
     expect(screen.queryByTestId('month-incomplete')).not.toBeInTheDocument();

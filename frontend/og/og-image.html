@@ -3,18 +3,21 @@
      ersetzen (?title=…&text=…). Neu rendern: siehe frontend/og/README.md -->
 <html lang="de"><head><meta charset="utf-8">
 <style>
+@font-face { font-family: Prompt; font-weight: 500; src: url('../node_modules/@fontsource/prompt/files/prompt-latin-500-normal.woff2'); }
 @font-face { font-family: Prompt; font-weight: 600; src: url('../node_modules/@fontsource/prompt/files/prompt-latin-600-normal.woff2'); }
+@font-face { font-family: Prompt; font-weight: 700; src: url('../node_modules/@fontsource/prompt/files/prompt-latin-700-normal.woff2'); }
 @font-face { font-family: 'Nunito Sans'; font-weight: 400; src: url('../node_modules/@fontsource/nunito-sans/files/nunito-sans-latin-400-normal.woff2'); }
 html, body { margin: 0; width: 1200px; height: 630px; }
 body { background: #1B2A5E; color: #fff; font-family: 'Nunito Sans', sans-serif; display: flex; flex-direction: column; justify-content: center; padding: 0 90px; box-sizing: border-box; position: relative; overflow: hidden; }
-.brand { display: flex; align-items: center; gap: 22px; font-family: Prompt; font-weight: 600; font-size: 64px; }
+.brand { display: flex; align-items: center; gap: 22px; font-family: Prompt; font-weight: 500; font-size: 64px; }
+.brand strong { font-weight: 700; }
 h1 { font-family: Prompt; font-weight: 600; font-size: 54px; line-height: 1.15; margin: 48px 0 18px; max-width: 900px; }
 p { font-size: 30px; color: #C2CBE6; margin: 0; }
 .sun { position: absolute; right: -120px; top: -120px; width: 420px; height: 420px; border-radius: 50%; background: #ABC950; opacity: .9; }
 .bar { position: absolute; left: 0; bottom: 0; height: 14px; width: 100%; background: linear-gradient(90deg, #ABC950 0 40%, #3FB3AE 40% 70%, #0A69CE 70%); }
 </style></head><body>
 <div class="sun"></div>
-<div class="brand"><svg width="92" height="92" viewBox="0 0 34 34" fill="none"><circle cx="17" cy="11" r="7" fill="#ABC950"/><path d="M3 22c3.5-3 7-3 10.5 0s7 3 10.5 0 7-3 7 0" stroke="#3FB3AE" stroke-width="2.6" stroke-linecap="round"/><path d="M3 28c3.5-3 7-3 10.5 0s7 3 10.5 0 7-3 7 0" stroke="#3FB3AE" stroke-width="2.6" stroke-linecap="round"/></svg>Singoldstrom</div>
+<div class="brand"><svg width="92" height="92" viewBox="0 0 34 34" fill="none"><circle cx="17" cy="11" r="7" fill="#ABC950"/><path d="M3 22c3.5-3 7-3 10.5 0s7 3 10.5 0 7-3 7 0" stroke="#3FB3AE" stroke-width="2.6" stroke-linecap="round"/><path d="M3 28c3.5-3 7-3 10.5 0s7 3 10.5 0 7-3 7 0" stroke="#3FB3AE" stroke-width="2.6" stroke-linecap="round"/></svg><span>Singold<strong>Strom</strong></span></div>
 <h1>Wie viel Sonnenstrom erzeugt Schwabmünchen gerade?</h1>
 <p>Live-Schätzung, PV-Ausbau und Ladesäulen in der Stadt</p>
 <div class="bar"></div>

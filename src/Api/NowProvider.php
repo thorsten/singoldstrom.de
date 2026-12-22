@@ -17,7 +17,7 @@ use App\Repository\PvUnitRepository;
 final readonly class NowProvider
 {
     public const string ATTRIBUTION =
-        'Singoldstrom (Schätzung aus Marktstammdatenregister und Open-Meteo). ' . MarketProvider::ATTRIBUTION;
+        'SingoldStrom (Schätzung aus Marktstammdatenregister und Open-Meteo). ' . MarketProvider::ATTRIBUTION;
 
     public function __construct(
         private SummaryProvider $summary,

@@ -27,7 +27,7 @@ describe('PlantMapPage', () => {
     mockApi();
     render(<App path="/karte" />);
 
-    expect(document.title).toBe('Anlagenkarte – Singoldstrom');
+    expect(document.title).toBe('Anlagenkarte – SingoldStrom');
     expect(screen.getByRole('heading', { level: 1, name: 'Anlagenkarte' })).toBeInTheDocument();
     expect(await screen.findByTestId('tiles')).toHaveAttribute('data-url', '/tiles/{z}/{x}/{y}.png');
     // 6 plants + 3 charging stations

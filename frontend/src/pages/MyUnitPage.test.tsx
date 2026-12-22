@@ -8,7 +8,7 @@ describe('MyUnitPage', () => {
     mockApi();
     render(<App path="/meine-anlage" />);
     expect(screen.getByRole('heading', { level: 1, name: 'Meine Anlage fehlt?' })).toBeInTheDocument();
-    expect(document.title).toBe('Meine Anlage fehlt? – Singoldstrom');
+    expect(document.title).toBe('Meine Anlage fehlt? – SingoldStrom');
     expect(screen.getByRole('link', { name: /Marktstammdatenregister öffnen/ })).toHaveAttribute(
       'href',
       'https://www.marktstammdatenregister.de/MaStR',

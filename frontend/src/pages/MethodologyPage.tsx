@@ -25,7 +25,7 @@ export function MethodologyPage() {
   return (
     <ProsePage title="Methodik">
       <p>
-        Singoldstrom schätzt, wie viel Sonnenstrom die Photovoltaikanlagen in Schwabmünchen gerade erzeugen. Gemessen wird dabei
+        SingoldStrom schätzt, wie viel Sonnenstrom die Photovoltaikanlagen in Schwabmünchen gerade erzeugen. Gemessen wird dabei
         nichts: Die Werte sind eine Hochrechnung aus öffentlichen Daten.
       </p>
 

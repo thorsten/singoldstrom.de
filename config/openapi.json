@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Singoldstrom API",
+    "title": "SingoldStrom API",
     "version": "1.0.0",
     "summary": "Offene Daten zur Stromerzeugung in Schwabmünchen",
     "description": "Nur lesender Zugriff, ohne Anmeldung. Die Werte sind Schätzungen. Bitte höchstens alle 5 Minuten abrufen und die Quelle wie im Feld attribution nennen. Felder können dazukommen; wird eines entfernt, steht das vorher auf https://singoldstrom.de/entwickler. Kein offizielles Angebot der Stadt."
@@ -66,7 +66,7 @@
                   "selfSufficiencyToday": 0.0036,
                   "priceCtKwh": 6.0,
                   "trafficLight": "green",
-                  "attribution": "Singoldstrom (Schätzung aus Marktstammdatenregister und Open-Meteo). Börsenstrompreise: Bundesnetzagentur | SMARD.de (CC BY 4.0) via Energy-Charts"
+                  "attribution": "SingoldStrom (Schätzung aus Marktstammdatenregister und Open-Meteo). Börsenstrompreise: Bundesnetzagentur | SMARD.de (CC BY 4.0) via Energy-Charts"
                 }
               }
             }
@@ -1193,7 +1193,7 @@
                 "schema": {
                   "type": "string"
                 },
-                "example": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Singoldstrom//Beste Zeit fuer Strom//DE\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\nX-WR-CALNAME:Singoldstrom – grüne Stunden\r\nREFRESH-INTERVAL;VALUE=DURATION:PT1H\r\nX-PUBLISHED-TTL:PT1H\r\nBEGIN:VEVENT\r\nUID:20261217-best-time@singoldstrom.de\r\nDTSTAMP:20261217T110700Z\r\nDTSTART:20261217T120000Z\r\nDTEND:20261217T150000Z\r\nSUMMARY:Gute Zeit für Strom (Singoldstrom)\r\nDESCRIPTION:Viel Sonnen- und Ökostrom bzw. günstiger Börsenpreis: gut f\r\n ür E-Auto\\, Waschmaschine\\, Spülmaschine.\\nErneuerbare im Netz: rund 67 \r\n %.\\nBörsenpreis: rund 8\\,0 ct/kWh (ohne Steuern und Netzentgelte).\\nDetai\r\n ls: http://localhost/#beste-zeit\r\nURL:http://localhost/#beste-zeit\r\nTRANSP:TRANSPARENT\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:20261218-best-time@singoldstrom.de\r\nDTSTAMP:20261217T110700Z\r\nDTSTART:20261218T100000Z\r\nDTEND:20261218T130000Z\r\nSUMMARY:Gute Zeit für Strom (Singoldstrom)\r\nDESCRIPTION:Viel Sonnen- und Ökostrom bzw. günstiger Börsenpreis: gut f\r\n ür E-Auto\\, Waschmaschine\\, Spülmaschine.\\nErneuerbare im Netz: rund 80 \r\n %.\\nBörsenpreis: rund 6\\,0 ct/kWh (ohne Steuern und Netzentgelte).\\nDetai\r\n ls: http://localhost/#beste-zeit\r\nURL:http://localhost/#beste-zeit\r\nTRANSP:TRANSPARENT\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+                "example": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//SingoldStrom//Beste Zeit fuer Strom//DE\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\nX-WR-CALNAME:SingoldStrom – grüne Stunden\r\nREFRESH-INTERVAL;VALUE=DURATION:PT1H\r\nX-PUBLISHED-TTL:PT1H\r\nBEGIN:VEVENT\r\nUID:20261217-best-time@singoldstrom.de\r\nDTSTAMP:20261217T110700Z\r\nDTSTART:20261217T120000Z\r\nDTEND:20261217T150000Z\r\nSUMMARY:Gute Zeit für Strom (SingoldStrom)\r\nDESCRIPTION:Viel Sonnen- und Ökostrom bzw. günstiger Börsenpreis: gut f\r\n ür E-Auto\\, Waschmaschine\\, Spülmaschine.\\nErneuerbare im Netz: rund 67 \r\n %.\\nBörsenpreis: rund 8\\,0 ct/kWh (ohne Steuern und Netzentgelte).\\nDetai\r\n ls: http://localhost/#beste-zeit\r\nURL:http://localhost/#beste-zeit\r\nTRANSP:TRANSPARENT\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:20261218-best-time@singoldstrom.de\r\nDTSTAMP:20261217T110700Z\r\nDTSTART:20261218T100000Z\r\nDTEND:20261218T130000Z\r\nSUMMARY:Gute Zeit für Strom (SingoldStrom)\r\nDESCRIPTION:Viel Sonnen- und Ökostrom bzw. günstiger Börsenpreis: gut f\r\n ür E-Auto\\, Waschmaschine\\, Spülmaschine.\\nErneuerbare im Netz: rund 80 \r\n %.\\nBörsenpreis: rund 6\\,0 ct/kWh (ohne Steuern und Netzentgelte).\\nDetai\r\n ls: http://localhost/#beste-zeit\r\nURL:http://localhost/#beste-zeit\r\nTRANSP:TRANSPARENT\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
               }
             }
           }
@@ -2423,7 +2423,7 @@
                 "example": {
                   "openapi": "3.1.0",
                   "info": {
-                    "title": "Singoldstrom API"
+                    "title": "SingoldStrom API"
                   },
                   "paths": {}
                 }

@@ -5,7 +5,7 @@ export function PrivacyPage() {
   return (
     <ProsePage title="Datenschutz">
       <p>
-        Singoldstrom kommt ohne Cookies, ohne Tracking, ohne Analyse-Werkzeuge und ohne Skripte oder Schriften von Drittanbietern
+        SingoldStrom kommt ohne Cookies, ohne Tracking, ohne Analyse-Werkzeuge und ohne Skripte oder Schriften von Drittanbietern
         aus. Deshalb gibt es auch keinen Cookie-Banner.
       </p>
       <h2>Verantwortlicher</h2>

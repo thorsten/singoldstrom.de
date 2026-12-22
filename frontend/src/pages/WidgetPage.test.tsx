@@ -41,7 +41,7 @@ describe('WidgetPage', () => {
     expect(screen.queryByRole('banner')).toBeNull();
     expect(screen.queryByRole('contentinfo')).toBeNull();
     expect(screen.queryByRole('navigation')).toBeNull();
-    expect(document.title).toBe('Sonnenstrom in Schwabmünchen – Singoldstrom');
+    expect(document.title).toBe('Sonnenstrom in Schwabmünchen – SingoldStrom');
   });
 
   it('shows today, self-sufficiency, the time and the notice', async () => {

@@ -19,80 +19,80 @@ final class FrontendController extends AbstractController
 {
     private const array PAGES = [
         'home' => [
-            'title' => 'Singoldstrom – Sonnenstrom in Schwabmünchen',
+            'title' => 'SingoldStrom – Sonnenstrom in Schwabmünchen',
             'description' => 'Wie viel Sonnenstrom erzeugt Schwabmünchen gerade? Geschätzte PV-Leistung, Ausbau von Photovoltaik und Speichern sowie alle öffentlichen Ladesäulen.',
         ],
         'charging' => [
-            'title' => 'Ladesäulen – Singoldstrom',
+            'title' => 'Ladesäulen – SingoldStrom',
             'description' => 'Alle öffentlichen Ladesäulen im Umkreis von 5 km um Schwabmünchen: Karte, Liste, Ladeleistung und Steckertypen laut Ladesäulenregister der Bundesnetzagentur.',
         ],
         'about' => [
-            'title' => 'Über das Projekt – Singoldstrom',
-            'description' => 'Wer hinter Singoldstrom steckt und warum es das Projekt gibt; dazu Quellcode und offene Daten.',
+            'title' => 'Über das Projekt – SingoldStrom',
+            'description' => 'Wer hinter SingoldStrom steckt und warum es das Projekt gibt; dazu Quellcode und offene Daten.',
         ],
         'methodology' => [
-            'title' => 'Methodik – Singoldstrom',
-            'description' => 'Wie Singoldstrom die PV-Erzeugung in Schwabmünchen schätzt: Datenquellen, Annahmen und Grenzen.',
+            'title' => 'Methodik – SingoldStrom',
+            'description' => 'Wie SingoldStrom die PV-Erzeugung in Schwabmünchen schätzt: Datenquellen, Annahmen und Grenzen.',
         ],
         'imprint' => [
-            'title' => 'Impressum – Singoldstrom',
-            'description' => 'Impressum von Singoldstrom.',
+            'title' => 'Impressum – SingoldStrom',
+            'description' => 'Impressum von SingoldStrom.',
         ],
         'scenario' => [
-            'title' => 'Gedankenspiel: mehr Sonne, mehr Speicher – Singoldstrom',
+            'title' => 'Gedankenspiel: mehr Sonne, mehr Speicher – SingoldStrom',
             'description' => 'Wie viel ihres Strombedarfs könnte Schwabmünchen mit mehr Solaranlagen und Speichern decken?',
         ],
         'my-unit' => [
-            'title' => 'Meine Anlage fehlt? – Singoldstrom',
+            'title' => 'Meine Anlage fehlt? – SingoldStrom',
             'description' => 'So tragen Sie eine PV-Anlage oder ein Balkonkraftwerk ins Marktstammdatenregister ein.',
         ],
         'records' => [
-            'title' => 'Rekorde – Singoldstrom',
+            'title' => 'Rekorde – SingoldStrom',
             'description' => 'Sonnenstrom-Rekorde in Schwabmünchen: ertragsreichster Tag, höchste Leistung, längste grüne Phase.',
         ],
         'plants' => [
-            'title' => 'Anlagenkarte – Singoldstrom',
+            'title' => 'Anlagenkarte – SingoldStrom',
             'description' => 'Große Solaranlagen, Wasserkraft, Biogas, Blockheizkraftwerke, Batteriespeicher und Ladesäulen in Schwabmünchen auf einer Karte.',
         ],
         'review' => [
-            'title' => 'Jahresrückblick – Singoldstrom',
+            'title' => 'Jahresrückblick – SingoldStrom',
             'description' => 'Ein Jahr Sonnenstrom in Schwabmünchen: Erzeugung je Monat, Zubau, CO₂ und E-Auto-Anteil.',
         ],
         'review-month' => [
-            'title' => 'Monatsbericht – Singoldstrom',
+            'title' => 'Monatsbericht – SingoldStrom',
             'description' => 'Ein Monat Sonnenstrom in Schwabmünchen: Erzeugung, sonnigster Tag, Zubau, Marktwert und CO₂.',
         ],
         'status' => [
-            'title' => 'Status – Singoldstrom',
-            'description' => 'Aktualität der Datenquellen von Singoldstrom.',
+            'title' => 'Status – SingoldStrom',
+            'description' => 'Aktualität der Datenquellen von SingoldStrom.',
         ],
         'data' => [
-            'title' => 'Daten – Singoldstrom',
-            'description' => 'Zusammengefasste Daten von Singoldstrom als CSV, mit Quellen und Lizenzen.',
+            'title' => 'Daten – SingoldStrom',
+            'description' => 'Zusammengefasste Daten von SingoldStrom als CSV, mit Quellen und Lizenzen.',
         ],
         'grid' => [
-            'title' => 'Stromnetz – Singoldstrom',
+            'title' => 'Stromnetz – SingoldStrom',
             'description' => 'Netzfrequenz, Strommix in Deutschland und Börsenstrompreise der letzten 30 Tage.',
         ],
         'developer' => [
-            'title' => 'API und Home Assistant – Singoldstrom',
-            'description' => 'Offene API von Singoldstrom mit OpenAPI-Beschreibung und einer Vorlage für Home Assistant.',
+            'title' => 'API und Home Assistant – SingoldStrom',
+            'description' => 'Offene API von SingoldStrom mit OpenAPI-Beschreibung und einer Vorlage für Home Assistant.',
         ],
         'embed' => [
-            'title' => 'Einbetten und Kiosk – Singoldstrom',
-            'description' => 'Das Singoldstrom-Widget in die eigene Website einbetten oder den Kiosk-Modus für einen Bildschirm nutzen.',
+            'title' => 'Einbetten und Kiosk – SingoldStrom',
+            'description' => 'Das SingoldStrom-Widget in die eigene Website einbetten oder den Kiosk-Modus für einen Bildschirm nutzen.',
         ],
         'widget' => [
-            'title' => 'Sonnenstrom in Schwabmünchen – Singoldstrom',
+            'title' => 'Sonnenstrom in Schwabmünchen – SingoldStrom',
             'description' => 'Widget: Wie viel Sonnenstrom erzeugt Schwabmünchen gerade?',
         ],
         'kiosk' => [
-            'title' => 'Kiosk – Singoldstrom',
-            'description' => 'Vollbildansicht von Singoldstrom für einen Bildschirm.',
+            'title' => 'Kiosk – SingoldStrom',
+            'description' => 'Vollbildansicht von SingoldStrom für einen Bildschirm.',
         ],
         'privacy' => [
-            'title' => 'Datenschutz – Singoldstrom',
-            'description' => 'Datenschutzerklärung von Singoldstrom: keine Cookies, kein Tracking.',
+            'title' => 'Datenschutz – SingoldStrom',
+            'description' => 'Datenschutzerklärung von SingoldStrom: keine Cookies, kein Tracking.',
         ],
     ];
 

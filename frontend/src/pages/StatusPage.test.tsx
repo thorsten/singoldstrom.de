@@ -7,7 +7,7 @@ describe('StatusPage', () => {
   it('lists every source with a text level, not only a colour', async () => {
     mockApi();
     render(<App path="/status" />);
-    expect(document.title).toBe('Status – Singoldstrom');
+    expect(document.title).toBe('Status – SingoldStrom');
     const list = await screen.findByRole('list', { name: 'Datenquellen' });
     const items = within(list).getAllByRole('listitem');
     expect(items).toHaveLength(4);

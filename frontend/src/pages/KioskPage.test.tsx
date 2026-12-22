@@ -33,7 +33,7 @@ describe('KioskPage', () => {
     expect(screen.getByText('Schätzung · kein offizielles Angebot der Stadt')).toBeInTheDocument();
     expect(screen.queryByRole('banner')).toBeNull();
     expect(screen.queryByRole('navigation')).toBeNull();
-    expect(document.title).toBe('Kiosk – Singoldstrom');
+    expect(document.title).toBe('Kiosk – SingoldStrom');
     const dots = within(screen.getByRole('list', { name: 'Ansichten' })).getAllByRole('listitem');
     expect(dots).toHaveLength(6);
     expect(dots[0]).toHaveAttribute('aria-current', 'true');

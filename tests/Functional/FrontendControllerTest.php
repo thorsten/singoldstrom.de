@@ -14,24 +14,24 @@ final class FrontendControllerTest extends WebTestCase
      */
     public static function pages(): iterable
     {
-        yield 'home' => ['/', 'Singoldstrom – Sonnenstrom in Schwabmünchen'];
-        yield 'about' => ['/ueber', 'Über das Projekt – Singoldstrom'];
-        yield 'methodology' => ['/methodik', 'Methodik – Singoldstrom'];
-        yield 'charging' => ['/ladesaeulen', 'Ladesäulen – Singoldstrom'];
-        yield 'plants' => ['/karte', 'Anlagenkarte – Singoldstrom'];
-        yield 'imprint' => ['/impressum', 'Impressum – Singoldstrom'];
-        yield 'privacy' => ['/datenschutz', 'Datenschutz – Singoldstrom'];
-        yield 'scenario' => ['/szenario', 'Gedankenspiel: mehr Sonne, mehr Speicher – Singoldstrom'];
-        yield 'my-unit' => ['/meine-anlage', 'Meine Anlage fehlt? – Singoldstrom'];
-        yield 'data' => ['/daten', 'Daten – Singoldstrom'];
-        yield 'status' => ['/status', 'Status – Singoldstrom'];
-        yield 'records' => ['/rekorde', 'Rekorde – Singoldstrom'];
-        yield 'review' => ['/rueckblick', 'Jahresrückblick – Singoldstrom'];
-        yield 'review-year' => ['/rueckblick/2025', 'Jahresrückblick – Singoldstrom'];
-        yield 'review-month' => ['/rueckblick/2026/11', 'Monatsbericht – Singoldstrom'];
-        yield 'grid' => ['/netz', 'Stromnetz – Singoldstrom'];
-        yield 'developer' => ['/entwickler', 'API und Home Assistant – Singoldstrom'];
-        yield 'embed' => ['/einbetten', 'Einbetten und Kiosk – Singoldstrom'];
+        yield 'home' => ['/', 'SingoldStrom – Sonnenstrom in Schwabmünchen'];
+        yield 'about' => ['/ueber', 'Über das Projekt – SingoldStrom'];
+        yield 'methodology' => ['/methodik', 'Methodik – SingoldStrom'];
+        yield 'charging' => ['/ladesaeulen', 'Ladesäulen – SingoldStrom'];
+        yield 'plants' => ['/karte', 'Anlagenkarte – SingoldStrom'];
+        yield 'imprint' => ['/impressum', 'Impressum – SingoldStrom'];
+        yield 'privacy' => ['/datenschutz', 'Datenschutz – SingoldStrom'];
+        yield 'scenario' => ['/szenario', 'Gedankenspiel: mehr Sonne, mehr Speicher – SingoldStrom'];
+        yield 'my-unit' => ['/meine-anlage', 'Meine Anlage fehlt? – SingoldStrom'];
+        yield 'data' => ['/daten', 'Daten – SingoldStrom'];
+        yield 'status' => ['/status', 'Status – SingoldStrom'];
+        yield 'records' => ['/rekorde', 'Rekorde – SingoldStrom'];
+        yield 'review' => ['/rueckblick', 'Jahresrückblick – SingoldStrom'];
+        yield 'review-year' => ['/rueckblick/2025', 'Jahresrückblick – SingoldStrom'];
+        yield 'review-month' => ['/rueckblick/2026/11', 'Monatsbericht – SingoldStrom'];
+        yield 'grid' => ['/netz', 'Stromnetz – SingoldStrom'];
+        yield 'developer' => ['/entwickler', 'API und Home Assistant – SingoldStrom'];
+        yield 'embed' => ['/einbetten', 'Einbetten und Kiosk – SingoldStrom'];
     }
 
     #[DataProvider('pages')]
@@ -60,8 +60,8 @@ final class FrontendControllerTest extends WebTestCase
      */
     public static function barePages(): iterable
     {
-        yield 'widget' => ['/widget', 'Sonnenstrom in Schwabmünchen – Singoldstrom'];
-        yield 'kiosk' => ['/kiosk', 'Kiosk – Singoldstrom'];
+        yield 'widget' => ['/widget', 'Sonnenstrom in Schwabmünchen – SingoldStrom'];
+        yield 'kiosk' => ['/kiosk', 'Kiosk – SingoldStrom'];
     }
 
     #[DataProvider('barePages')]
@@ -104,12 +104,12 @@ final class FrontendControllerTest extends WebTestCase
             $crawler->filter('meta[property="og:image"]')->attr('content'),
         );
         static::assertSame(
-            'Über das Projekt – Singoldstrom',
+            'Über das Projekt – SingoldStrom',
             $crawler->filter('meta[property="og:image:alt"]')->attr('content'),
         );
         static::assertSame('http://localhost/ueber', $crawler->filter('meta[property="og:url"]')->attr('content'));
         static::assertSame(
-            'Über das Projekt – Singoldstrom',
+            'Über das Projekt – SingoldStrom',
             $crawler->filter('meta[property="og:title"]')->attr('content'),
         );
         static::assertSame('summary_large_image', $crawler->filter('meta[name="twitter:card"]')->attr('content'));
