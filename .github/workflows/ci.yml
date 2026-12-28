@@ -98,3 +98,31 @@ jobs:
         run: npm run e2e
       - name: Lighthouse budget
         run: npm run lighthouse
+
+  # Minor- und Patch-Updates von Dependabot ohne Review mergen, sobald alle Jobs oben grün sind.
+  # Hauptversionen bleiben offen. Die Sperrfrist von 7 Tagen steht in .github/dependabot.yml.
+  dependabot-automerge:
+    name: Dependabot auto-merge
+    needs: [commitlint, backend, frontend]
+    # Autor und Auslöser müssen Dependabot sein: schiebt jemand einen Commit auf den Branch nach,
+    # wird nicht mehr automatisch gemerged
+    if: >-
+      github.event_name == 'pull_request'
+      && github.event.pull_request.user.login == 'dependabot[bot]'
+      && github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - id: metadata
+        uses: dependabot/fetch-metadata@v3
+      - name: Merge minor and patch updates
+        if: >-
+          steps.metadata.outputs.update-type == 'version-update:semver-minor'
+          || steps.metadata.outputs.update-type == 'version-update:semver-patch'
+        run: gh pr merge --squash --match-head-commit "$HEAD_SHA" "$PR_URL"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
