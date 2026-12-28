@@ -4,7 +4,9 @@ import { afterEach, vi } from 'vitest';
 
 // Charts are loaded with React.lazy; on a busy or cold worker the dynamic import
 // (Recharts) can take longer than the default 1000 ms of the findBy* queries.
-configure({ asyncUtilTimeout: 5000 });
+// Under coverage in Docker on macOS it took over 5 s. Stays below testTimeout in vite.config.ts,
+// so a query that never matches fails with its own message instead of a bare test timeout.
+configure({ asyncUtilTimeout: 15_000 });
 
 afterEach(() => {
   cleanup();
