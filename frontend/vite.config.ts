@@ -30,6 +30,9 @@ export default defineConfig({
     globals: false,
     setupFiles: ['./src/test/setup.ts'],
     css: false,
+    // Der erste Test je Datei lädt die Charts (React.lazy, Recharts) kalt. Unter Coverage in Docker
+    // auf macOS dauert das länger als die 5 s Standard; asyncUtilTimeout in src/test/setup.ts liegt darunter
+    testTimeout: 30_000,
     // e2e/*.spec.ts gehören Playwright (npm run e2e)
     exclude: [...configDefaults.exclude, 'e2e/**'],
     coverage: {
