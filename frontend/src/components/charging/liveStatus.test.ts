@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { ChargingLive, ChargingStations } from '../../api/types';
-import { isLiveStale, liveLevel, livePointCount, minutesSince, sinceText, STATUS_LABEL } from './liveStatus';
+import type { ChargingLive } from '../../api/types';
+import { isLiveStale, liveLevel, minutesSince, sinceText, STATUS_LABEL } from './liveStatus';
 
 const live = (counts: Partial<ChargingLive>): ChargingLive => ({
   available: 0,
@@ -35,29 +35,4 @@ describe('texts', () => {
   it('shows the time for today', () => expect(sinceText('available', '2026-12-21T08:05:00+01:00', NOW)).toBe('frei seit 08:05 Uhr'));
   it('shows the date for earlier days', () => expect(sinceText('occupied', '2026-12-18T23:47:00+01:00', NOW)).toBe('belegt seit 18.12.'));
   it('shows the label alone without time', () => expect(sinceText('unknown', null, NOW)).toBe('unbekannt'));
-});
-
-describe('livePointCount', () => {
-  it('counts register points and those with live data', () => {
-    const stations = {
-      type: 'FeatureCollection',
-      liveSource: { name: 'MobiData BW', fetchedAt: null },
-      features: [
-        { properties: { origin: 'register', chargePoints: 4, live: live({ available: 2 }) } },
-        { properties: { origin: 'register', chargePoints: 2, live: null } },
-        { properties: { origin: 'live', chargePoints: 3, live: live({ available: 3 }) } },
-      ],
-    } as unknown as ChargingStations;
-    expect(livePointCount(stations)).toEqual({ live: 5, total: 9 });
-  });
-
-  it('never counts more live points than charge points', () => {
-    // The operator reports three points where the register lists two
-    const stations = {
-      type: 'FeatureCollection',
-      liveSource: { name: 'MobiData BW', fetchedAt: null },
-      features: [{ properties: { origin: 'register', chargePoints: 2, live: live({ available: 2, occupied: 1 }) } }],
-    } as unknown as ChargingStations;
-    expect(livePointCount(stations)).toEqual({ live: 3, total: 3 });
-  });
 });

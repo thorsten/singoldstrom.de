@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import type { ChargingLive, ChargingStations, ChargingType, ChargingUsageStation } from '../../api/types';
 import { formatNumber } from '../../lib/format';
-import { isLiveStale, isStationStale, livePointCount } from './liveStatus';
+import { isLiveStale, isStationStale } from './liveStatus';
 import { PowerBadge, StationDetails } from './StationDetails';
 
 const StationMap = lazy(() => import('./StationMap'));
@@ -39,7 +39,7 @@ export function ChargingSection({
     (station) =>
       (filter === 'all' || station.properties.type === filter) && (!onlyFree || isFreeNow(station.properties.live, now)),
   );
-  const coverage = livePointCount(stations);
+  const { totals } = stations;
   const points = visible.reduce((sum, station) => sum + station.properties.chargePoints, 0);
 
   return (
@@ -112,7 +112,7 @@ export function ChargingSection({
       </div>
 
       <p className="mt-4 text-sm text-muted">
-        Live-Status für {formatNumber(coverage.live)} von {formatNumber(coverage.total)} Ladepunkten. Quelle: MobiData BW.{' '}
+        Live-Status für {formatNumber(totals.chargePoints - totals.withoutLive)} von {formatNumber(totals.chargePoints)} Ladepunkten. Quelle: MobiData BW.{' '}
         <a href="/methodik#ladesaeulen" className="underline">
           Wie der Live-Status entsteht
         </a>

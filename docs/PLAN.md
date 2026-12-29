@@ -372,6 +372,7 @@ Grundlage: Art. 20 AFIR (VO (EU) 2023/1804). Betreiber öffentlich zugänglicher
   - Auf `/status` prüfen, dass „Ladetarife (MobiData BW)“ grün ist (erledigt am 21.12.2026: Tarife sind da)
   - Auf `/ladesaeulen` die Preise in den Details ansehen (BayWa, Würth, TotalEnergies, Präg; reev fehlt, weil der Tarif vom 13.01.2025 älter als zwölf Monate ist) und die Liste einmal mit der Tastatur bedienen (21.12.2026: TotalEnergies zeigt „Ad-hoc: 0,79 €/kWh (0,66 € netto + 19 % MwSt.)“, die Steuer wird also einmal aufgeschlagen; die Tastaturbedienung funktioniert; der Vergleich mit dem Preis an der Säule steht noch aus)
   - Die Karte „Auslastung“ erscheint erst, wenn 14 volle Tage Statushistorie vorliegen (etwa ab 04.01.2027); bis dahin steht dort ein Hinweis
+- [x] **Summen in der API (29.12.2026):** `/api/charging-stations` liefert `totals` (Ladepunkte gesamt, frei, belegt, außer Betrieb, unbekannt, ohne Live-Status), einmal auf dem Server gezählt; die Seite `/ladesaeulen` und SingoldLive lesen die Zahlen von dort. Zählregel in `docs/DECISIONS.md`, Abschnitt „Ladesäulen: Summen der Ladepunkte in der API“
 - [ ] Optional, später: LEW Natur (vaylens), Kaes (Virta), Haas und Bunz (Volkswagen Group Charging) über eigene Mobilithek-Abos mit Maschinenzertifikat. Nur wenn MobiData BW diese Angebote bis dahin nicht selbst einbindet; vorher `/ocpdb/api/public/v1/sources` erneut ansehen
 
 ### Phase 11 – Anlagenkarte

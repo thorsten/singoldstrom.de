@@ -233,6 +233,58 @@ final class ChargingApiTest extends EstimationTestCase
         static::assertNull($data['liveSource']['fetchedAt']);
     }
 
+    public function testTotalsCountEveryChargePointOnce(): void
+    {
+        static::mockTime(self::NOW);
+        $client = static::createClient();
+        $client->disableReboot();
+        self::importCharging();
+        // Three live points at a station the register lists with two: the station counts with three
+        self::live('E1', 'L1', 48.1792, 10.7581, ChargePointStatus::Available, '900001');
+        self::live('E2', 'L1', 48.1792, 10.7581, ChargePointStatus::Occupied, '900001');
+        // Not fetched for more than 24 hours: unknown, not available
+        self::live('E3', 'L1', 48.1792, 10.7581, ChargePointStatus::Available, '900001', '2026-12-16 09:00:00');
+        self::live('E4', 'L2', 48.185123, 10.770456, ChargePointStatus::Available, null);
+        self::live('E5', 'L2', 48.185123, 10.770456, ChargePointStatus::OutOfService, null);
+
+        $client->request('GET', '/api/charging-stations');
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
+
+        static::assertSame(
+            [
+                'chargePoints' => 12,
+                'available' => 2,
+                'occupied' => 1,
+                'outOfService' => 1,
+                'unknown' => 1,
+                'withoutLive' => 7,
+            ],
+            $data['totals'],
+        );
+    }
+
+    public function testTotalsWithoutLiveData(): void
+    {
+        $client = static::createClient();
+        $client->disableReboot();
+        self::importCharging();
+
+        $client->request('GET', '/api/charging-stations');
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
+
+        static::assertSame(
+            [
+                'chargePoints' => 9,
+                'available' => 0,
+                'occupied' => 0,
+                'outOfService' => 0,
+                'unknown' => 0,
+                'withoutLive' => 9,
+            ],
+            $data['totals'],
+        );
+    }
+
     public function testSummaryCountsTheRegisterOnly(): void
     {
         $client = static::createClient();

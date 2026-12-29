@@ -341,9 +341,23 @@ export interface ChargingUsage {
   stations: Record<string, ChargingUsageStation>;
 }
 
+/** Ladepunkte aller Standorte nach Status, einmal auf dem Server gezählt; die fünf Statusfelder ergeben chargePoints */
+export interface ChargingTotals {
+  /** je Standort die größere Zahl aus Register und Live-Daten */
+  chargePoints: number;
+  available: number;
+  occupied: number;
+  outOfService: number;
+  /** mit Live-Eintrag, aber ohne Abruf seit 24 Stunden oder ohne gemeldeten Status */
+  unknown: number;
+  /** Ladepunkte, für die keine Quelle einen Live-Status liefert */
+  withoutLive: number;
+}
+
 export interface ChargingStations {
   type: 'FeatureCollection';
   features: ChargingStationFeature[];
+  totals: ChargingTotals;
   liveSource: ChargingLiveSource;
 }
 

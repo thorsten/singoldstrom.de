@@ -278,6 +278,7 @@ export const chargingStations: ChargingStations = {
       },
     },
   ],
+  totals: { chargePoints: 8, available: 1, occupied: 1, outOfService: 1, unknown: 0, withoutLive: 5 },
   liveSource: { name: 'MobiData BW', fetchedAt: LIVE_FETCHED_AT },
 };
 

@@ -661,7 +661,7 @@
     "/api/charging-stations": {
       "get": {
         "summary": "Öffentliche Ladesäulen als GeoJSON",
-        "description": "Listen im Beispiel sind auf drei Einträge gekürzt.",
+        "description": "totals zählt jeden Ladepunkt einmal: je Standort die größere Zahl aus Register und Live-Daten; available, occupied, outOfService, unknown und withoutLive ergeben zusammen chargePoints. unknown sind Ladepunkte mit Live-Eintrag ohne Abruf seit 24 Stunden oder ohne gemeldeten Status, withoutLive Ladepunkte, für die keine Quelle einen Status liefert. Ob der Live-Status aktuell ist, sagt liveSource.fetchedAt (null ohne erfolgreichen Abruf). Listen im Beispiel sind auf drei Einträge gekürzt.",
         "responses": {
           "200": {
             "description": "Erfolg",
@@ -675,6 +675,43 @@
                     },
                     "features": {
                       "type": "array"
+                    },
+                    "totals": {
+                      "type": "object",
+                      "properties": {
+                        "chargePoints": {
+                          "type": "integer"
+                        },
+                        "available": {
+                          "type": "integer"
+                        },
+                        "occupied": {
+                          "type": "integer"
+                        },
+                        "outOfService": {
+                          "type": "integer"
+                        },
+                        "unknown": {
+                          "type": "integer"
+                        },
+                        "withoutLive": {
+                          "type": "integer"
+                        }
+                      }
+                    },
+                    "liveSource": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "fetchedAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      }
                     }
                   }
                 },
@@ -754,7 +791,19 @@
                         "commissionedAt": null
                       }
                     }
-                  ]
+                  ],
+                  "totals": {
+                    "chargePoints": 7,
+                    "available": 0,
+                    "occupied": 0,
+                    "outOfService": 0,
+                    "unknown": 0,
+                    "withoutLive": 7
+                  },
+                  "liveSource": {
+                    "name": "MobiData BW",
+                    "fetchedAt": null
+                  }
                 }
               }
             }
