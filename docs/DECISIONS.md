@@ -963,3 +963,37 @@ Geprüft am gefilterten Export vom 17.12.2026 (908 Speicher, 2.071 Solaranlagen)
 - **Adresse:** `/rueckblick/{jahr}/{monat}`, mit dem Vorschaubild des Jahresrückblicks. Die Monatsseiten stehen nicht
   in der Sitemap (Routen mit Platzhaltern bleiben draußen); sie sind über `/rueckblick` verlinkt.
 - **Nicht geprüft:** echte Tageswerte. In der Sandbox liefen die Tests mit eingesetzten Zeilen gegen SQLite.
+
+## Ladesäulen live: mögliche doppelte Standorte geprüft (29.12.2026)
+
+Anlass: SingoldLive zählt die freien Ladepunkte aus `/api/live` zusammen. In der Antwort vom 26.12.2026 standen fünf
+Standorte nur aus den Live-Daten (`live-…`), von denen vier nach Name, Lage und Leistung wie Doppelungen aussahen.
+Geprüft an der Rohantwort der OCPDB vom 29.12.2026 (`/ocpdb/api/public/v1/locations`, Umkreis 5 km, 31 Standorte,
+davon 9 aus Live-Quellen mit 31 Ladepunkten); die Standort-IDs sind dieselben wie am 26.12.2026.
+
+- **Kein Fall ist doppelt, die Summe freier Ladepunkte stimmt.** Zusammengeführt wird nichts; Antwortform und
+  Kennungen bleiben, wie sie sind
+- `live-323310` und `live-343051` (beide Augsburger Straße, je drei Ladepunkte mit 11 kW): zwei Standorte desselben
+  Betreibers mit verschiedener `original_id`, 17 m auseinander, sechs verschiedene EVSE-IDs. Am 29.12.2026 luden an
+  einem zwei von drei Punkten, am anderen waren alle drei frei: getrennte Hardware
+- `live-318621` (Augsburger Straße, 22 kW) und Register-Standort `1036124`: anderer Betreiber, andere Hausnummer, 73 m
+  auseinander; der Live-Standort liegt 25 m neben `live-323310` und gehört zum selben Betreiber. Das Register führt für
+  `1036123` und `1036124` keine EVSE-ID (in der OCPDB nur die Platzhalter `BNETZA*<Kennung>*<n>`), ein Beweis über
+  die ID ist deshalb nicht möglich
+- `live-329552` (Am Römergut, 22 kW Steckdose) und Register-Standort `1074997` (11 kW, festes Kabel): gleiche Adresse,
+  aber anderer Betreiber, andere Leistung und Steckerart, 153 m auseinander und damit knapp über
+  `app.charging.live_address_match_m`. Ob es dieselbe Säule ist, geben die Daten nicht her. Die Grenze bleibt bei
+  150 m: Sie anzuheben hieße, bei abweichendem Betreiber nach Nähe und Adresse zuzuordnen
+- `live-392407` (Landsberger Straße, vier Ladepunkte mit 22 kW): kein Register-Standort an der Adresse, der nächste
+  liegt 906 m entfernt
+- **Warum die Summe ohnehin nur an einem Fall hing:** Register-Standorte ohne Live-Status liefern `live: null` und
+  zählen keine freien Punkte. Eine Doppelung zwischen Live- und Register-Standort verdoppelt Marker und Ladepunktzahl,
+  nicht die freien Punkte. Zwei Live-Standorte können dieselbe EVSE-ID nicht tragen: Der Import behält je EVSE-ID
+  einen Punkt, und `charge_point_live.evse_id` ist eindeutig
+- **EVSE-ID als Merkmal reicht heute nicht weit:** Live-Quellen und Register teilen in der OCPDB nur zwei EVSE-IDs
+  (`DE*PSG*E00138*001/002`, Präg), und die sind schon über die Koordinaten zugeordnet. Bei Müller & Klöck weichen die
+  IDs um ein Zeichen ab (`DE*DES*1004602*1` im Register, `DE*DES*E1004602*1` live)
+- **Beobachten:** Vergibt die Quelle für einen Standort neue Standort- und EVSE-IDs, stehen alter und neuer Eintrag
+  bis zu `app.charging.live_stale_hours` beide mit Status nebeneinander. Erkennbar an abweichendem `live.fetchedAt`
+- Die Rohantwort liegt nicht im Repository: Sie enthält die genauen Adressen der Standorte, hinter denen private
+  Wallboxen stehen können
