@@ -38,7 +38,9 @@ final readonly class ChargingProvider
      * grouped by OCPDB location, without house number and with the position rounded to about 100 m: the operator can
      * be a sharing platform behind which a private wallbox stands.
      *
-     * @return array{type: 'FeatureCollection', features: list<array<string, mixed>>, liveSource: array{name: string, fetchedAt: ?string}}
+     * The totals count every charge point once, so that consumers do not have to add up the features themselves.
+     *
+     * @return array{type: 'FeatureCollection', features: list<array<string, mixed>>, totals: array{chargePoints: int, available: int, occupied: int, outOfService: int, unknown: int, withoutLive: int}, liveSource: array{name: string, fetchedAt: ?string}}
      */
     public function featureCollection(): array
     {
@@ -57,33 +59,42 @@ final readonly class ChargingProvider
             }
             $byStation[$point->stationExternalId][] = $point;
         }
-        $features = array_map(fn(ChargingStation $station): array => [
-            'type' => 'Feature',
-            'id' => $station->externalId,
-            'geometry' => ['type' => 'Point', 'coordinates' => [$station->longitude, $station->latitude]],
-            'properties' => [
-                'operator' => $station->operator,
-                'street' => $station->street,
-                'postalCode' => $station->postalCode,
-                'city' => $station->city,
-                'powerKw' => $station->totalPowerKw,
-                'chargePoints' => $station->chargePointCount,
-                'connectors' => $station->connectorTypes,
-                'type' => $station->type->value,
-                'commissionedAt' => $station->commissionedAt?->format('Y-m-d'),
-                'origin' => 'register',
-                'live' => $this->live($byStation[$station->externalId] ?? [], $staleBefore, $prices),
-            ],
-        ], $this->stations->findAllOrdered());
+        $totals = ChargingTotals::NONE;
+        $features = [];
+        foreach ($this->stations->findAllOrdered() as $station) {
+            $live = $this->live($byStation[$station->externalId] ?? [], $staleBefore, $prices);
+            $totals = ChargingTotals::add($totals, $station->chargePointCount, $live);
+            $features[] = [
+                'type' => 'Feature',
+                'id' => $station->externalId,
+                'geometry' => ['type' => 'Point', 'coordinates' => [$station->longitude, $station->latitude]],
+                'properties' => [
+                    'operator' => $station->operator,
+                    'street' => $station->street,
+                    'postalCode' => $station->postalCode,
+                    'city' => $station->city,
+                    'powerKw' => $station->totalPowerKw,
+                    'chargePoints' => $station->chargePointCount,
+                    'connectors' => $station->connectorTypes,
+                    'type' => $station->type->value,
+                    'commissionedAt' => $station->commissionedAt?->format('Y-m-d'),
+                    'origin' => 'register',
+                    'live' => $live,
+                ],
+            ];
+        }
         ksort($byLocation);
         foreach ($byLocation as $id => $points) {
-            $features[] = $this->liveOnly($id, $points, $staleBefore);
+            $live = $this->live($points, $staleBefore);
+            $totals = ChargingTotals::add($totals, count($points), $live);
+            $features[] = $this->liveOnly($id, $points, $live);
         }
         $run = $this->importRuns->findLatestSuccessful(ImportType::ChargingLive);
 
         return [
             'type' => 'FeatureCollection',
             'features' => $features,
+            'totals' => $totals,
             'liveSource' => [
                 'name' => 'MobiData BW',
                 'fetchedAt' => null === $run ? null : $this->time->format($run->finishedAt ?? $run->startedAt),
@@ -133,10 +144,11 @@ final readonly class ChargingProvider
 
     /**
      * @param non-empty-list<ChargePointLive> $points
+     * @param ?array<string, mixed> $live
      *
      * @return array<string, mixed>
      */
-    private function liveOnly(string $id, array $points, DateTimeImmutable $staleBefore): array
+    private function liveOnly(string $id, array $points, ?array $live): array
     {
         $count = count($points);
         $latitude = array_sum(array_map(static fn(ChargePointLive $p): float => $p->latitude, $points)) / $count;
@@ -158,7 +170,7 @@ final readonly class ChargingProvider
                 'type' => ($power > $this->fastKw ? ChargingType::Fast : ChargingType::Normal)->value,
                 'commissionedAt' => null,
                 'origin' => 'live',
-                'live' => $this->live($points, $staleBefore),
+                'live' => $live,
             ],
         ];
     }

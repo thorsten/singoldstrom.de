@@ -997,3 +997,24 @@ davon 9 aus Live-Quellen mit 31 Ladepunkten); die Standort-IDs sind dieselben wi
   bis zu `app.charging.live_stale_hours` beide mit Status nebeneinander. Erkennbar an abweichendem `live.fetchedAt`
 - Die Rohantwort liegt nicht im Repository: Sie enthält die genauen Adressen der Standorte, hinter denen private
   Wallboxen stehen können
+
+## Ladesäulen: Summen der Ladepunkte in der API (29.12.2026)
+
+Anlass: SingoldLive hat die freien Ladepunkte selbst aus den Features von `/api/charging-stations` addiert, die Seite
+`/ladesaeulen` hat für „Live-Status für X von Y Ladepunkten“ eine eigene Zählung gehabt. Zwei Stellen, zwei Regeln.
+
+- **Ein Feld `totals` neben `liveSource`:** `chargePoints`, `available`, `occupied`, `outOfService`, `unknown`,
+  `withoutLive`. Gezählt wird in `App\Api\ChargingTotals` aus denselben Zählern, die schon an jedem Feature stehen;
+  keine zusätzliche Abfrage
+- **Die Antwort wächst nur um dieses Feld.** Features, Kennungen und Cache (300 s) bleiben
+- **`chargePoints`:** je Standort die größere Zahl aus Register und Live-Daten, wie bisher auf der Seite (Präg: neun
+  Live-Punkte, zwei im Register). Für Standorte nur aus den Live-Daten die Zahl ihrer Live-Punkte
+- **`withoutLive`:** `chargePoints` minus Punkte mit Live-Eintrag. Die fünf Statusfelder ergeben damit immer
+  `chargePoints`
+- **`unknown` ist nicht `withoutLive`:** `unknown` hat einen Live-Eintrag, aber seit `app.charging.live_stale_hours`
+  keinen Abruf oder keinen gemeldeten Status. `withoutLive` hat keine Quelle mit Status (LEW Natur, Kaes, Haas, Bunz)
+- **`available` heißt: frei laut letztem Abruf, höchstens 24 Stunden alt.** Ob der Abruf selbst läuft, sagt
+  `liveSource.fetchedAt`. Die Seite blendet den Live-Status nach 30 Minuten ohne Abruf aus; wer `totals` nutzt, muss
+  das selbst prüfen
+- **Nicht enthalten:** Aufteilung nach Schnell- und Normalladepunkten, Summen in `/api/now`
+- Die Zählung im Frontend (`livePointCount`) entfällt

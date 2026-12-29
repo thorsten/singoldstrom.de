@@ -1,4 +1,4 @@
-import type { ChargePointStatus, ChargingLive, ChargingLiveSource, ChargingStations } from '../../api/types';
+import type { ChargePointStatus, ChargingLive, ChargingLiveSource } from '../../api/types';
 
 export type LiveLevel = 'available' | 'occupied' | 'inactive';
 
@@ -41,18 +41,4 @@ export function sinceText(status: ChargePointStatus, since: string | null, now: 
   if (since === null) return label;
   const date = new Date(since);
   return DAY.format(date) === DAY.format(now) ? `${label} seit ${TIME.format(date)} Uhr` : `${label} seit ${SHORT_DATE.format(date)}`;
-}
-
-/** Meldet der Betreiber mehr Ladepunkte als das Register kennt, zählt der Standort mit der höheren Zahl */
-export function livePointCount(stations: ChargingStations): { live: number; total: number } {
-  let live = 0;
-  let total = 0;
-  for (const { properties } of stations.features) {
-    const points = properties.live
-      ? properties.live.available + properties.live.occupied + properties.live.outOfService + properties.live.unknown
-      : 0;
-    live += points;
-    total += Math.max(properties.chargePoints, points);
-  }
-  return { live, total };
 }
