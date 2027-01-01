@@ -8,6 +8,8 @@ import { afterEach, vi } from 'vitest';
 // so a query that never matches fails with its own message instead of a bare test timeout.
 configure({ asyncUtilTimeout: 15_000 });
 
+document.documentElement.dataset.center = '48.1789,10.7578';
+
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
@@ -17,6 +19,7 @@ afterEach(() => {
   // Filter stehen in der Adresse (useQueryParam)
   window.history.replaceState(null, '', '/');
   document.documentElement.removeAttribute('data-theme');
+  document.documentElement.dataset.center = '48.1789,10.7578';
 });
 
 // jsdom has no matchMedia

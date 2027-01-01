@@ -43,6 +43,8 @@ final class FrontendControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
         static::assertSame($title, $crawler->filter('title')->text());
         static::assertSame('de', $crawler->filter('html')->attr('lang'));
+        // Centre of the maps, from app.city.latitude and app.city.longitude
+        static::assertSame('48.1789,10.7578', $crawler->filter('html')->attr('data-center'));
         static::assertCount(1, $crawler->filter('#app'));
         // Inline script sets the theme before first paint
         static::assertStringContainsString('singoldstrom-theme', (string) $client->getResponse()->getContent());
