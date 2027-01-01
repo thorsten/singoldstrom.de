@@ -2,10 +2,9 @@ import 'leaflet/dist/leaflet.css';
 import { CircleMarker, MapContainer, Popup, TileLayer } from 'react-leaflet';
 import type { ChargingStationFeature, ChargingUsageStation } from '../../api/types';
 import { useThemeColors } from '../../hooks/useThemeColors';
+import { cityBounds, cityCenter } from '../../lib/cityCenter';
 import { isStationStale, liveLevel } from './liveStatus';
 import { StationDetails } from './StationDetails';
-
-const CENTER: [number, number] = [48.1789, 10.7578];
 
 /**
  * Leaflet-Karte. Kacheln kommen über den eigenen Server (/tiles, siehe TileProxy), der Browser
@@ -37,14 +36,11 @@ export default function StationMap({
 
   return (
     <MapContainer
-      center={CENTER}
+      center={cityCenter()}
       zoom={13}
       minZoom={11}
       maxZoom={18}
-      maxBounds={[
-        [48.1, 10.62],
-        [48.26, 10.9],
-      ]}
+      maxBounds={cityBounds()}
       className="sg-map h-full min-h-80 w-full rounded-tile"
       attributionControl
     >

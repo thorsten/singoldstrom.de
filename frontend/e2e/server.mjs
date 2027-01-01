@@ -61,7 +61,7 @@ function shell(path) {
     : `var theme; try { theme = localStorage.getItem('singoldstrom-theme'); } catch (e) {}
       if (theme !== 'light' && theme !== 'dark') { theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }`;
   return `<!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-center="48.1789,10.7578">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

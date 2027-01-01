@@ -1,0 +1,38 @@
+# Feste Stadt für die Tests, damit ein Wechsel in ../city.yaml keinen Test bricht. Gleiche Schlüssel wie dort.
+parameters:
+    app.city.name: 'Schwabmünchen'
+    app.city.municipality_key: '09772200'
+    app.city.postal_codes: ['86830']
+    app.city.latitude: 48.1789
+    app.city.longitude: 10.7578
+    app.city.population: []
+    app.comparison.population_date: '2025-12-31'
+    app.comparison.population_source: 'Bayerisches Landesamt für Statistik'
+    # Runde Einwohnerzahlen, damit die Tests nicht an den vorläufigen echten hängen
+    app.comparison.areas:
+        - { key: '09772200', name: 'Schwabmünchen', population: 10000, own: true }
+        - { key: '09772125', name: 'Bobingen', population: 20000 }
+        - { key: '09772163', name: 'Königsbrunn', population: 30000 }
+        - { key: '09772', name: 'Landkreis Augsburg', population: 250000 }
+    app.best_times.postal_code: '86830'
+    app.records.milestones_mwh: [50, 100, 150]
+    app.mastr.municipal_operators: ['ABR900000000777', 'ABR900000000888']
+    app.scenario.reference_file: '%kernel.project_dir%/tests/Fixtures/scenario/missing.json'
+    app.scenario.wind.note: 'Testhinweis zum Windertrag.'
+    app.charging.radius_km: 5.0
+    app.map.radius_km: 8.0
+    app.ev_share.municipalities:
+        - { ags: '09772200', name: 'Schwabmünchen' }
+        - { ags: '09772125', name: 'Bobingen' }
+        - { ags: '09772163', name: 'Königsbrunn' }
+        - { ags: '09761000', name: 'Augsburg' }
+    app.hydro.full_load_hours: 4132
+    app.hydro.full_load_hours_source: 'Energienutzungsplan (bifa, 27.03.2025), Tabelle 29: 21.361 MWh/a bei 5.170 kW'
+    app.consumption.households_mwh: 17300
+    app.consumption.commercial_mwh: 56800
+    app.consumption.municipal_mwh: 2400
+    app.consumption.commercial_band_share: 0.5
+    app.consumption.source_title: 'Interkommunaler Energienutzungsplan und kommunale Wärmeplanung LAG Begegnungsland Lech-Wertach / ILE Zwischen Lech und Wertach, bifa Umweltinstitut, 2025'
+    app.consumption.source_url: 'https://schwabmuenchen.de/wp-content/uploads/2025/06/550629_bifa_iENP_KWP_LechWertach_Gem-einden_Gemeindeteil-Schwabmuenchen.pdf'
+    app.consumption.data_year: 2022
+    app.consumption.report_renewable_share: 0.44

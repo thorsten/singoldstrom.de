@@ -25,7 +25,11 @@ final class XmlElementStream
      */
     public static function read(string $file, string $element, ?callable $prefilter = null): Generator
     {
-        $reader = XMLReader::open($file, null, LIBXML_NONET | LIBXML_COMPACT | LIBXML_PARSEHUGE);
+        $reader = XMLReader::open(
+            InvalidCharacterFilter::path($file),
+            null,
+            LIBXML_NONET | LIBXML_COMPACT | LIBXML_PARSEHUGE,
+        );
         if (!$reader instanceof XMLReader) {
             throw new RuntimeException(sprintf('Cannot open %s', $file));
         }
