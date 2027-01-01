@@ -39,6 +39,23 @@ final class MastrOperatorAndHydroTest extends TestCase
         static::assertSame(2, $result->stats['operatorsOrganisation']);
     }
 
+    public function testExcludedOperatorsCountAsNaturalPersonsWithoutName(): void
+    {
+        $result = MastrExtractorTest::extractor(excludedOperators: ['ABR900000000999'])->extract(self::FIXTURES);
+        $pv = [];
+        foreach ($result->pvUnits as $unit) {
+            $pv[$unit->mastrNumber] = $unit;
+        }
+
+        static::assertFalse($pv['SEE900000000001']->operator->organisation);
+        static::assertNull($pv['SEE900000000001']->operator->name);
+        // Other organisations keep their name
+        static::assertTrue($pv['SEE900000000003']->operator->organisation);
+        static::assertSame('Stadt Musterstadt', $pv['SEE900000000003']->operator->name);
+        static::assertSame(1, $result->stats['operatorsExcluded']);
+        static::assertSame(1, $result->stats['operatorsOrganisation']);
+    }
+
     public function testExtractsHydroUnitsOfTheMunicipality(): void
     {
         $result = MastrExtractorTest::extractor()->extract(self::FIXTURES);

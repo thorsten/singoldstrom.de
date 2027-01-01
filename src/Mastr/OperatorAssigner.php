@@ -4,14 +4,23 @@ declare(strict_types=1);
 
 namespace App\Mastr;
 
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+
 /**
  * Replaces the default operator (natural person) of every extracted unit by what the register says about it:
- * organisation with company name, or natural person without any name.
+ * organisation with company name, or natural person without any name. Excluded operators
+ * (app.mastr.excluded_operators: organisations whose company name contains names of persons) are treated like
+ * natural persons, so their name is never stored.
  */
 final readonly class OperatorAssigner
 {
+    /**
+     * @param list<string> $excludedOperators MaStR numbers of operators (app.mastr.excluded_operators)
+     */
     public function __construct(
         private OperatorDirectory $operators,
+        #[Autowire('%app.mastr.excluded_operators%')]
+        private array $excludedOperators = [],
     ) {}
 
     /**
@@ -20,13 +29,21 @@ final readonly class OperatorAssigner
     public function assign(string $directory, array $catalog, ExtractResult $result): void
     {
         $found = $this->operators->lookup($directory, $catalog, array_values(array_unique($result->operatorNumbers)));
-        foreach ($found as $operator) {
-            $result->increment($operator['naturalPerson'] ? 'operatorsPersonOrUnknown' : 'operatorsOrganisation');
+        $excluded = array_flip($this->excludedOperators);
+        foreach ($found as $number => $operator) {
+            $result->increment(match (true) {
+                array_key_exists($number, $excluded) => 'operatorsExcluded',
+                $operator['naturalPerson'] => 'operatorsPersonOrUnknown',
+                default => 'operatorsOrganisation',
+            });
         }
-        $operatorOf = static function (string $unit) use ($result, $found): Operator {
-            $entry = $found[$result->operatorNumbers[$unit] ?? ''] ?? null;
+        $operatorOf = static function (string $unit) use ($result, $found, $excluded): Operator {
+            $number = $result->operatorNumbers[$unit] ?? '';
+            $entry = $found[$number] ?? null;
 
-            return null === $entry || $entry['naturalPerson'] ? new Operator() : new Operator(true, $entry['name']);
+            return null === $entry || $entry['naturalPerson'] || array_key_exists($number, $excluded)
+                ? new Operator()
+                : new Operator(true, $entry['name']);
         };
 
         $result->pvUnits = array_map(

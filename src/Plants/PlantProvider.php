@@ -217,7 +217,6 @@ final readonly class PlantProvider
             UnitStatus::Operating === $unit->status,
             $unit->latitude,
             $unit->longitude,
-            $unit->operatorName,
         );
     }
 

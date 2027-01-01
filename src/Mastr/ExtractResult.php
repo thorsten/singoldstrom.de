@@ -62,6 +62,7 @@ final class ExtractResult
         'generationCarrierUnclassified' => 0,
         'operatorsOrganisation' => 0,
         'operatorsPersonOrUnknown' => 0,
+        'operatorsExcluded' => 0,
     ];
 
     /**

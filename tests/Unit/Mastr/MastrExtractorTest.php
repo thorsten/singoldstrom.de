@@ -36,10 +36,12 @@ final class MastrExtractorTest extends TestCase
     /**
      * @param list<string> $municipalOperators
      * @param list<array{key: string, name: string, population: int, own?: bool}> $areas
+     * @param list<string> $excludedOperators
      */
     public static function extractor(
         array $municipalOperators = [],
         array $areas = ComparisonAreasTest::AREAS,
+        array $excludedOperators = [],
     ): MastrExtractor {
         $districts = new DistrictResolver('Schwabmünchen');
         $filter = new MunicipalityFilter('09772200', ['86830']);
@@ -51,7 +53,7 @@ final class MastrExtractorTest extends TestCase
             new PvUnitRecordFactory($districts, 30.0),
             new OperatorDirectory(),
             new HydroExtractor($filter, 30.0),
-            new OperatorAssigner(new OperatorDirectory()),
+            new OperatorAssigner(new OperatorDirectory(), $excludedOperators),
             new GenerationUnitExtractor($filter, 30.0, new CarrierClassifier(['solar', 'hydro', 'wind', 'biomass'], [
                 'natural_gas',
                 'mineral_oil',

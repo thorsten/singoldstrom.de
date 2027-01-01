@@ -390,7 +390,7 @@ Grundlage: Art. 20 AFIR (VO (EU) 2023/1804). Betreiber öffentlich zugänglicher
 - [x] Schritte des Betreibers zu Phase 11:
   - Nach dem Deploy einmal den MaStR-Import laufen lassen (GitHub Action), damit Betreibertyp, Koordinaten der Speicher und die Wasserkraft-Einheiten in der Datenbank stehen (erledigt am 20.12.2026)
   - ~~Den Link „Im Marktstammdatenregister ansehen“ im Browser prüfen~~: entfällt, der Link führte nicht zur Einheit und wurde entfernt (20.12.2026)
-  - Nach jedem neuen MaStR-Export lokal `app:plants:list` gegen die importierten Daten ansehen und neue Firmennamen mit Personennamen in `app.plants.excluded_operator_names` eintragen
+  - Nach jedem neuen MaStR-Export lokal `app:plants:list` gegen die importierten Daten ansehen. Taucht ein neuer Firmenname mit Personennamen auf: die MaStR-Nummer des Betreibers (`ABR…`, aus `app:mastr:operators`) in `app.mastr.excluded_operators` eintragen, ohne den Namen. Wirkt ab dem nächsten Import (seit 01.01.2027, vorher eine Namensliste; siehe `docs/DECISIONS.md`)
   - Die vier städtischen Einheiten haben keine Koordinaten (≤ 30 kW) und erscheinen deshalb nicht auf der Karte
 
 ### Phase 12 – Stromnetz, offene API, Widget und Kiosk
@@ -414,7 +414,7 @@ Entscheidungen und Datenlage in `docs/DECISIONS.md`.
   - `/status` prüfen: „Strommix Deutschland (Energy-Charts)“ ist grün (erledigt am 20.12.2026, damit ist auch das Zeitfenster `start`/`end` bestätigt). Der Abruf nutzt `start`/`end` (letzte sechs Stunden); das ließ sich in der Sandbox nicht gegen die echte API prüfen. Wird der Eintrag rot: `curl -s 'https://api.energy-charts.info/public_power?country=de&start=2026-12-20T02:00Z&end=2026-12-20T08:00Z'` ansehen
   - Lizenzangaben von Energy-Charts für `/public_power` und `/frequency` prüfen (erwartet: CC BY 4.0) (erledigt am 20.12.2026: geprüft, passt)
   - Widget auf einer fremden Testseite einbetten und den Kiosk auf dem Zielbildschirm ansehen (erledigt am 20.12.2026)
-  - `app:plants:list` nach dem Import ansehen: neue Firmennamen mit Personennamen in `app.plants.excluded_operator_names` eintragen (erledigt am 20.12.2026)
+  - `app:plants:list` nach dem Import ansehen: neue Firmennamen mit Personennamen von der Karte ausschließen (erledigt am 20.12.2026; seit 01.01.2027 über `app.mastr.excluded_operators`)
   - Zur Einordnung: Im MaStR steht für Schwabmünchen keine Windkraftanlage; „Biogas“ ist eine Klärgas-Einheit (50 kW)
 - [x] **BHKW und KWK: Energieträger entscheidet** (umgesetzt am 20.12.2026, Bestandsaufnahme und Regel in `docs/DECISIONS.md`)
   - Erneuerbar oder fossil richtet sich nach dem Energieträger aus dem MaStR, nicht nach dem Anlagentyp; Zuordnung in `app.energy.renewable_carriers` und `app.energy.fossil_carriers`, unbekannte Träger zählen nie als erneuerbar und werden bei Extraktion und Import geloggt

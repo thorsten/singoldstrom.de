@@ -1074,3 +1074,23 @@ Wörtern, keine Rahmen in Rahmen, Filter in der Adresse, Diagramme ohne Glättun
   - „Strommix der Stadt“: Link „So rechnen wir“ im Kopf, zwei Wiederholungen gestrichen
 - **Nicht geändert:** „Bundesnetzagentur | SMARD.de“ (siehe oben); `/methodik` bleibt eine Textseite ohne Kürzung
 
+## Ausgeschlossene Betreiber: MaStR-Nummer statt Name (01.01.2027)
+
+Vier Betreiber stehen im MaStR als Organisation, ihr Firmenname enthält aber Namen von Personen. Bisher standen
+Teile dieser Namen in `app.plants.excluded_operator_names`, also offen im öffentlichen Repository.
+
+- **Entscheidung des Betreibers:** In der Config stehen nur noch die MaStR-Nummern der Betreiber (`ABR…`) in
+  `app.mastr.excluded_operators`, ohne Namen. Die Git-Historie wird umgeschrieben, damit die Namen auch dort fehlen
+- **Wirkung beim Export statt bei der Anzeige:** `OperatorAssigner` behandelt diese Betreiber wie natürliche Personen.
+  Der Name kommt damit nicht mehr in die gefilterte JSON und nicht mehr in die Datenbank; vorher war er gespeichert
+  und wurde nur nicht gezeigt. Die Zahl steht im Protokoll des Exports (`operatorsExcluded`)
+- **Folge für die Karte:** Für diese Einheiten gelten die Regeln für private Anlagen. Dachanlagen und BHKW erscheinen
+  nur im Aggregat. Freifläche, Wasserkraft und Speicher mit öffentlichen Koordinaten erscheinen als Punkt ohne Namen
+  (vorher: nie als Punkt)
+- **Übergang:** Die Migration `Version20270101100000` löscht Betreibertyp und Namen der betroffenen Zeilen sofort beim
+  Deploy. Sie erkennt die Zeilen am SHA-256 des gespeicherten Namens, damit auch in der Migration kein Name steht.
+  Ab dem nächsten Import greift die Liste der Nummern
+- **Grenze:** Die Nummer ist kein Geheimnis. Wer sie im öffentlichen Register sucht, findet den Namen. Gewonnen ist,
+  dass die Namen nicht mehr über die Suche im Repository oder eine Suchmaschine hier auftauchen
+- **Datenstand:** Nummern aus dem Gesamtdatenexport vom 17.12.2026. Ein neuerer Export ließ sich in der Sandbox nicht
+  laden (der Proxy sperrt marktstammdatenregister.de)

@@ -15,8 +15,8 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
- * Helps to fill app.mastr.municipal_operators: lists the organisations that operate solar units in the
- * municipality. Natural persons are skipped while reading; nothing is stored.
+ * Helps to fill app.mastr.municipal_operators and app.mastr.excluded_operators: lists the organisations that operate
+ * solar units in the municipality. Natural persons are skipped while reading; nothing is stored.
  */
 #[AsCommand(
     name: 'app:mastr:operators',
@@ -56,7 +56,10 @@ final readonly class MastrOperatorsCommand
         }
 
         $io->table(['MaStR-Nummer', 'Name', 'Anlagen', 'kWp'], $rows);
-        $io->note('Copy the numbers of the city and its municipal companies into app.mastr.municipal_operators.');
+        $io->note([
+            'Copy the numbers of the city and its municipal companies into app.mastr.municipal_operators.',
+            'Company names that contain names of persons: copy the number (never the name) into app.mastr.excluded_operators.',
+        ]);
 
         return Command::SUCCESS;
     }

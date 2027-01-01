@@ -56,12 +56,10 @@ parameters:
 
     # Anlagenkarte (Phase 11, verbindlich): einzeln gezeigt werden nur Einheiten in Betrieb mit öffentlichen Koordinaten
     # (MaStR: über 30 kW), die einer Organisation ohne Personenbezug gehören oder einer der folgenden Arten angehören.
-    # Betreibernamen nur bei Organisationen. Alles andere nur im Aggregat für das ganze Stadtgebiet
+    # Betreibernamen nur bei Organisationen. Alles andere nur im Aggregat für das ganze Stadtgebiet. Betreiber aus
+    # app.mastr.excluded_operators gelten dabei als natürliche Personen
     app.plants.show_organisations: true
     app.plants.always_shown_kinds: ['pv-ground', 'hydro', 'storage']
-    # Betreiber, die im MaStR als Organisation geführt sind, deren Name aber Namen von Personen enthält: Ihre Einheiten
-    # erscheinen nie als Punkt, nur im Aggregat. Teilstrings des Namens, ohne Groß-/Kleinschreibung (Prüfung am 19.12.2026)
-    app.plants.excluded_operator_names: ['Herr Mustermann', 'Erika Muster und Max Beispiel', 'Erika & Max Mustermann', 'Muster und Beispiel']
 
     # Ertragsschätzung
     app.estimation.performance_ratio: 0.80
@@ -172,6 +170,11 @@ parameters:
     # Die Stadt ist im Register zweimal als Betreiber geführt: ABR979556554483 (PV, Speicher, BHKW Freibad und Hallenbad)
     # und ABR931153426761 (nur das Klärgas-BHKW der Kläranlage; geprüft am 20.12.2026 gegen den Export vom 17.12.2026)
     app.mastr.municipal_operators: ['ABR979556554483', 'ABR931153426761']
+    # Betreiber, die im MaStR als Organisation geführt sind, deren Firmenname aber Namen von Personen enthält:
+    # MaStR-Nummern (ABR…), bewusst ohne Namen. Der Export behandelt sie wie natürliche Personen: Der Name wird nicht
+    # gespeichert, ihre Einheiten erscheinen nur nach den Regeln für private Anlagen. Nummern ermitteln mit
+    # app:mastr:operators; wirkt ab dem nächsten Import
+    app.mastr.excluded_operators: ['ABR916390244354', 'ABR952683231786', 'ABR953857659030', 'ABR946495801435']
     # Ertrag je kWp der städtischen Anlagen, solange keine Referenzdatei (app:scenario:build-reference) vorliegt
     app.municipal.fallback_specific_yield: 950
     # Referenzjahr für Szenario-Regler und Jahresertrag (eingecheckt, ohne externe Calls zur Laufzeit)
