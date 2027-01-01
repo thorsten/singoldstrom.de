@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Api\InitialData;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -105,6 +106,10 @@ final class FrontendController extends AbstractController
 
     public function __construct(
         private readonly InitialData $initialData,
+        #[Autowire('%app.city.latitude%')]
+        private readonly float $latitude,
+        #[Autowire('%app.city.longitude%')]
+        private readonly float $longitude,
     ) {}
 
     #[Route('/', name: 'home', methods: ['GET'])]
@@ -147,6 +152,7 @@ final class FrontendController extends AbstractController
             'initial_data' => null === $initial ? null : json_encode($initial, self::EMBED_FLAGS),
             'title' => $page['title'],
             'description' => $page['description'],
+            'center' => $this->latitude . ',' . $this->longitude,
             'canonical' => $request->getSchemeAndHttpHost() . $request->getPathInfo(),
             'bare' => $bare,
             // Preview image for links: one per page in public/og (rendered from frontend/og/pages.json), the general
