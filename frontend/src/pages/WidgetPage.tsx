@@ -46,7 +46,7 @@ export function WidgetPage() {
           </div>
         </dl>
         <p className="text-muted" style={{ fontSize: 'clamp(0.625rem, 4.5cqmin, 0.875rem)' }}>
-          {data ? `Stand ${clockTime(data.timestamp)} Uhr · ` : ''}Schätzung · kein offizielles Angebot der Stadt ·{' '}
+          Schätzung{data ? `, Stand ${clockTime(data.timestamp)} Uhr` : ''}. Kein offizielles Angebot der Stadt.{' '}
           <a href="https://singoldstrom.de" target="_blank" rel="noopener noreferrer" className="font-semibold text-normal underline">
             singoldstrom.de
           </a>

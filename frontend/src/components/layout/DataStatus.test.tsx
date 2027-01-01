@@ -7,7 +7,7 @@ describe('DataStatus', () => {
   it('shows import times', async () => {
     mockApi();
     render(<p data-testid="status"><DataStatus /></p>);
-    expect(await screen.findByText(/Datenstand: Anlagen 14\.12\.2026 · Einstrahlung 17\.12\.2026/)).toBeInTheDocument();
+    expect(await screen.findByText(/Datenstand: Anlagen 14\.12\.2026 und Einstrahlung 17\.12\.2026/)).toBeInTheDocument();
   });
 
   it('renders nothing without imports', async () => {

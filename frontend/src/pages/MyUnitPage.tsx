@@ -24,8 +24,10 @@ export function MyUnitPage() {
         <li>Die Anlage mit Leistung, Inbetriebnahmedatum und Standort eintragen, bei PV auch Ausrichtung und Neigung.</li>
       </ol>
       <p>
-        <a href="https://www.marktstammdatenregister.de/MaStR">Marktstammdatenregister öffnen</a> · Hilfe und Anleitungen gibt
-        es auf den Seiten der{' '}
+        <a href="https://www.marktstammdatenregister.de/MaStR">Marktstammdatenregister öffnen</a>
+      </p>
+      <p>
+        Hilfe und Anleitungen gibt es auf den Seiten der{' '}
         <a href="https://www.marktstammdatenregister.de/MaStRHilfe/index.html">MaStR-Hilfe</a>.
       </p>
       <h2>Wann taucht meine Anlage hier auf?</h2>

@@ -1,4 +1,5 @@
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { isolatedDot } from '../charts/isolatedDot';
 import type { GridPrices } from '../../api/types';
 import { useThemeColors } from '../../hooks/useThemeColors';
 import { formatNumber } from '../../lib/format';
@@ -77,14 +78,11 @@ export function TypicalDayChart({ typicalDay, days }: { typicalDay: GridPrices['
             />
             <Tooltip content={<ChartTooltip />} cursor={{ stroke: colors.muted, strokeWidth: 1 }} />
             {hasNegative ? <ReferenceLine y={0} stroke={colors.muted} strokeWidth={1} /> : null}
-            <Line type="monotone" dataKey="typical" stroke={colors.muted} strokeWidth={2} dot={false} isAnimationActive={false} connectNulls />
-            <Line type="monotone" dataKey="today" stroke={colors.teal} strokeWidth={2} dot={false} isAnimationActive={false} />
+            <Line dataKey="typical" stroke={colors.muted} strokeWidth={2} dot={false} isAnimationActive={false} connectNulls />
+            <Line dataKey="today" stroke={colors.teal} strokeWidth={2} dot={isolatedDot(rows, (row) => row.today, colors.teal)} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>
-      <p className="mt-2 max-w-prose text-sm text-muted">
-        Die graue Kurve ist der Durchschnittspreis jeder Viertelstunde über die letzten {days} Tage, die farbige der heutige Tag.
-      </p>
       <ChartTable
         caption="Typischer Tag: Preis zur vollen Stunde"
         head={['Uhrzeit', 'Mittel (ct/kWh)', 'Heute (ct/kWh)']}

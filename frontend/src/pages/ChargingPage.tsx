@@ -48,15 +48,15 @@ export function ChargingPage() {
         kpis={
           figures
             ? [
-                { label: KPI_LABELS[0], value: formatNumber(figures.stations), delta: 'im Umkreis von 5 km' },
-                { label: KPI_LABELS[1], value: formatNumber(figures.chargePoints), delta: 'an allen Standorten' },
+                { label: KPI_LABELS[0], value: formatNumber(figures.stations) },
+                { label: KPI_LABELS[1], value: formatNumber(figures.chargePoints) },
                 {
                   label: KPI_LABELS[2],
                   value: formatNumber(figures.fastChargePoints),
                   delta: `${formatPercent(figures.chargePoints > 0 ? figures.fastChargePoints / figures.chargePoints : 0)} aller Ladepunkte`,
                 },
               ]
-            : placeholderKpis(KPI_LABELS)
+            : placeholderKpis(KPI_LABELS, KPI_LABELS.slice(0, 2))
         }
       />
 

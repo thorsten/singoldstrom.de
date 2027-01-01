@@ -43,6 +43,7 @@ describe('MarketCard', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Jahr' }));
     expect(screen.getByRole('button', { name: 'Jahr' })).toHaveAttribute('aria-pressed', 'true');
+    expect(window.location.search).toBe('?markt=jahr');
     expect(screen.getByRole('img', { name: /Marktwert pro Monat/ })).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: 'November 2026' })).toBeInTheDocument();
   });

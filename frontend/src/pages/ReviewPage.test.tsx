@@ -33,7 +33,7 @@ describe('ReviewPage', () => {
     render(<App path="/rueckblick" />);
     const list = within(await screen.findByRole('region', { name: 'Monatsberichte' }));
     expect(list.getByRole('link', { name: /November 2026.*612,3 MWh$/ })).toHaveAttribute('href', '/rueckblick/2026/11');
-    expect(list.getByRole('link', { name: /Dezember 2026.*148,2 MWh · bisher 16 Tage/ })).toHaveAttribute('href', '/rueckblick/2026/12');
+    expect(list.getByRole('link', { name: /Dezember 2026.*148,2 MWh, bisher 16 Tage/ })).toHaveAttribute('href', '/rueckblick/2026/12');
   });
 
   it('leaves out the monthly reports without any month', async () => {

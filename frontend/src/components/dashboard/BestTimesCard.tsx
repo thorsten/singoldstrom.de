@@ -5,7 +5,6 @@ import { CalendarSubscribe } from './CalendarSubscribe';
 const HOUR_MS = 60 * 60 * 1000;
 const LEVELS = 5;
 const LEVEL_CLASS = ['score-none', 'bg-score-1', 'bg-score-2', 'bg-score-3', 'bg-score-4', 'bg-score-5'];
-const USES = 'E-Auto laden, Waschmaschine, Spülmaschine';
 const QUARTER_MS = 15 * 60 * 1000;
 export const LIGHT_CLASS: Record<TrafficLightValue, string> = {
   green: 'bg-signal-green',
@@ -185,7 +184,6 @@ function DayColumn({ title, day, now, isToday }: { title: string; day: BestTimeD
       <h3 className="text-sm font-semibold text-muted">{title}</h3>
       <div>
         <p className="mt-1 font-display text-3xl font-semibold tabular-nums">{headline}</p>
-        {day.window ? <p className="mt-1 text-sm text-muted">{USES}</p> : null}
         {day.window && day.withoutGridForecast ? (
           <p className="mt-1 text-sm text-muted">Ohne Netzprognose: nur Börsenpreis und Solarprognose</p>
         ) : null}
@@ -196,7 +194,7 @@ function DayColumn({ title, day, now, isToday }: { title: string; day: BestTimeD
           <>
             <HourStrip day={day} label={stripLabel} now={now} />
             <details className="mt-3 text-sm">
-              <summary className="inline-flex min-h-11 cursor-pointer items-center">Stundenwerte anzeigen</summary>
+              <summary className="inline-flex min-h-11 cursor-pointer items-center underline">Stundenwerte anzeigen</summary>
               <HourTable day={day} caption={`Stundenwerte ${lower}`} />
             </details>
           </>
@@ -219,7 +217,7 @@ export function BestTimesCard({ bestTimes, now = new Date() }: { bestTimes: Best
         Beste Zeit für Strom
       </h2>
       <p className="mt-1 text-sm text-muted">
-        Wann das Stromnetz besonders grün und der Börsenstrom günstig ist, ergänzt um die Solarprognose für Schwabmünchen.
+        Wann das Stromnetz besonders grün und der Börsenstrom günstig ist, ergänzt um die Solarprognose für Schwabmünchen. Gut für E-Auto, Waschmaschine und Spülmaschine.
       </p>
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-8 min-[900px]:grid-cols-2">
         {today ? <DayColumn title="Heute" day={today} now={now} isToday /> : null}

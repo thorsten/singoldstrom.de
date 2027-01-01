@@ -10,7 +10,8 @@ describe('ScenarioPage', () => {
     render(<App path="/szenario" />);
 
     expect(document.title).toBe('Gedankenspiel: mehr Sonne, mehr Speicher – SingoldStrom');
-    expect(await screen.findByText('Gedankenspiel, keine Prognose')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Regler' })).toBeInTheDocument();
+    expect(screen.getByText(/Das ist keine Prognose/)).toBeInTheDocument();
     const covered = screen.getByTestId('scenario-covered');
     const before = covered.textContent;
     expect(before).toBe(screen.getByTestId('today-covered').textContent);

@@ -1,4 +1,5 @@
 import { Area, CartesianGrid, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { isolatedDot } from '../charts/isolatedDot';
 import { useState } from 'react';
 import type { Generation, GridForecast } from '../../api/types';
 import { useThemeColors } from '../../hooks/useThemeColors';
@@ -136,7 +137,6 @@ export function DayChart({ generation, forecast = null }: { generation: Generati
             {showLoad ? (
               <Line
                 yAxisId="share"
-                type="monotone"
                 dataKey="germanyLoad"
                 stroke={colors.heroGermanyLoad}
                 strokeWidth={1.5}
@@ -151,7 +151,6 @@ export function DayChart({ generation, forecast = null }: { generation: Generati
             {showSolar ? (
               <Line
                 yAxisId="share"
-                type="monotone"
                 dataKey="germanySolar"
                 stroke={colors.heroGermanySolar}
                 strokeWidth={1.5}
@@ -164,7 +163,6 @@ export function DayChart({ generation, forecast = null }: { generation: Generati
             ) : null}
             <Line
               yAxisId="kw"
-              type="monotone"
               dataKey="yesterday"
               stroke={colors.heroMuted}
               strokeWidth={2}
@@ -174,22 +172,20 @@ export function DayChart({ generation, forecast = null }: { generation: Generati
             />
             <Area
               yAxisId="kw"
-              type="monotone"
               dataKey="today"
               stroke={colors.sun}
               strokeWidth={2}
               fill="url(#sun-fill)"
-              dot={false}
+              dot={isolatedDot(rows, (row) => row.today, colors.sun)}
               isAnimationActive={false}
             />
             <Line
               yAxisId="kw"
-              type="monotone"
               dataKey="forecast"
               stroke={colors.sun}
               strokeWidth={2}
               strokeDasharray="5 5"
-              dot={false}
+              dot={isolatedDot(rows, (row) => row.forecast, colors.sun)}
               isAnimationActive={false}
             />
             {now ? (

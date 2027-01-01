@@ -1,4 +1,5 @@
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { isolatedDot } from '../charts/isolatedDot';
 import type { EvShare } from '../../api/types';
 import { useThemeColors } from '../../hooks/useThemeColors';
 import { formatDate, formatNumber } from '../../lib/format';
@@ -65,10 +66,9 @@ export function EvShareCard({ data }: { data: EvShare }) {
               <Line
                 key={series.ags}
                 dataKey={series.ags}
-                type="monotone"
                 stroke={series.ags === primary.ags ? colors.sun : colors.muted}
                 strokeWidth={series.ags === primary.ags ? 3 : 1.5}
-                dot={false}
+                dot={isolatedDot(rows, (row) => (typeof row[series.ags] === 'number' ? row[series.ags] as number : null), series.ags === primary.ags ? colors.sun : colors.muted, true)}
                 connectNulls
                 isAnimationActive={false}
               />

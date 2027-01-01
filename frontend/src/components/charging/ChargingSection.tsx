@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
 import type { ChargingLive, ChargingStations, ChargingType, ChargingUsageStation } from '../../api/types';
+import { useQueryParam } from '../../hooks/useQueryParam';
 import { formatNumber } from '../../lib/format';
 import { isLiveStale, isStationStale } from './liveStatus';
 import { PowerBadge, StationDetails } from './StationDetails';
@@ -13,6 +14,9 @@ const FILTERS: { key: Filter; label: string }[] = [
   { key: 'normal', label: 'Normal' },
   { key: 'fast', label: 'Schnell' },
 ];
+
+/** Werte von `?art=` in der Adresse; „Alle“ steht ohne Parameter */
+const FILTER_PARAM: Record<Filter, string | null> = { all: null, normal: 'normal', fast: 'schnell' };
 
 /** Mindestens ein Ladepunkt frei, und der Standort war im letzten halbstündigen Abruf noch dabei */
 function isFreeNow(live: ChargingLive | null, now: Date): boolean {
@@ -29,8 +33,10 @@ export function ChargingSection({
   usage?: Record<string, ChargingUsageStation>;
   now?: Date;
 }) {
-  const [filter, setFilter] = useState<Filter>('all');
-  const [freeOnly, setFreeOnly] = useState(false);
+  const [typeParam, setTypeParam] = useQueryParam('art');
+  const [freeParam, setFreeParam] = useQueryParam('frei');
+  const filter: Filter = FILTERS.find((item) => item.key !== 'all' && FILTER_PARAM[item.key] === typeParam)?.key ?? 'all';
+  const freeOnly = freeParam === '1';
   const [selected, setSelected] = useState<string | null>(null);
   const stale = isLiveStale(stations.liveSource, now);
   // Ein veralteter Stand darf nicht filtern
@@ -50,31 +56,33 @@ export function ChargingSection({
             Karte und Liste
           </h2>
           <p className="text-sm text-muted" aria-live="polite">
-            {formatNumber(visible.length)} Standorte mit {formatNumber(points)} Ladepunkten im Umkreis von 5 km
+            {formatNumber(visible.length)} Standorte mit {formatNumber(points)} Ladepunkten
           </p>
         </div>
-        <div role="group" aria-label="Ladeart filtern" className="flex w-full gap-1 rounded-full bg-track p-1 sm:w-auto">
-          {FILTERS.map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              aria-pressed={filter === item.key}
-              onClick={() => setFilter(item.key)}
-              className={`min-h-11 flex-auto rounded-full px-3 py-1 text-sm leading-tight font-semibold sm:flex-none sm:px-4 ${filter === item.key ? 'bg-btn text-btn-text' : 'text-muted hover:text-text'}`}
-            >
-              {item.label}
-            </button>
-          ))}
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <div role="group" aria-label="Ladeart filtern" className="flex flex-auto gap-1 rounded-full bg-track p-1 sm:flex-none">
+            {FILTERS.map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                aria-pressed={filter === item.key}
+                onClick={() => setTypeParam(FILTER_PARAM[item.key])}
+                className={`min-h-11 flex-auto rounded-full px-3 py-1 text-sm leading-tight font-semibold sm:flex-none sm:px-4 ${filter === item.key ? 'bg-btn text-btn-text' : 'text-muted hover:text-text'}`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            aria-pressed={onlyFree}
+            disabled={stale}
+            onClick={() => setFreeParam(freeOnly ? null : '1')}
+            className={`min-h-11 rounded-full px-4 py-1 text-sm leading-tight font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${onlyFree ? 'bg-btn text-btn-text' : 'bg-track text-muted hover:text-text'}`}
+          >
+            Jetzt frei
+          </button>
         </div>
-        <button
-          type="button"
-          aria-pressed={onlyFree}
-          disabled={stale}
-          onClick={() => setFreeOnly(!freeOnly)}
-          className={`min-h-11 rounded-full px-4 py-1 text-sm leading-tight font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${onlyFree ? 'bg-btn text-btn-text' : 'bg-track text-muted hover:text-text'}`}
-        >
-          jetzt frei
-        </button>
       </div>
 
       {stale ? (

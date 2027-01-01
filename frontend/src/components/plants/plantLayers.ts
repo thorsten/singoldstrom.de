@@ -3,15 +3,16 @@ import type { ThemeColors } from '../../hooks/useThemeColors';
 
 export type Layer = PlantKind | 'charging';
 
-export const LAYERS: { key: Layer; label: string }[] = [
-  { key: 'pv-roof', label: 'PV-Dach (Gewerbe und Stadt)' },
-  { key: 'pv-ground', label: 'PV-Freifläche' },
-  { key: 'hydro', label: 'Wasserkraft' },
-  { key: 'biomass', label: 'Kraft-Wärme-Kopplung (Biomasse, Biogas, Klärgas)' },
-  { key: 'thermal', label: 'Kraft-Wärme-Kopplung (Erdgas)' },
-  { key: 'wind', label: 'Windkraft' },
-  { key: 'storage', label: 'Batteriespeicher' },
-  { key: 'charging', label: 'Ladesäulen' },
+/** `param`: Name der Ebene in `?ebenen=` auf /karte */
+export const LAYERS: { key: Layer; param: string; label: string }[] = [
+  { key: 'pv-roof', param: 'dach', label: 'PV-Dach (Gewerbe und Stadt)' },
+  { key: 'pv-ground', param: 'freiflaeche', label: 'PV-Freifläche' },
+  { key: 'hydro', param: 'wasserkraft', label: 'Wasserkraft' },
+  { key: 'biomass', param: 'biomasse', label: 'Kraft-Wärme-Kopplung (Biomasse, Biogas, Klärgas)' },
+  { key: 'thermal', param: 'erdgas', label: 'Kraft-Wärme-Kopplung (Erdgas)' },
+  { key: 'wind', param: 'wind', label: 'Windkraft' },
+  { key: 'storage', param: 'speicher', label: 'Batteriespeicher' },
+  { key: 'charging', param: 'ladesaeulen', label: 'Ladesäulen' },
 ];
 
 export const KIND_LABELS: Record<PlantKind, string> = {

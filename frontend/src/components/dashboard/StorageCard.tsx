@@ -1,7 +1,7 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { StorageDetails } from '../../api/types';
 import { useThemeColors } from '../../hooks/useThemeColors';
-import { formatNumber, formatPercent, formatPower } from '../../lib/format';
+import { formatNumber, formatPower } from '../../lib/format';
 import { ChartTable } from './ChartTable';
 
 /** So viele Jahre zeigt das Diagramm; die Tabelle nennt alle */
@@ -29,9 +29,14 @@ export function StorageCard({ data }: { data: StorageDetails }) {
 
   return (
     <section aria-labelledby="storage-heading" className="card flex flex-col">
-      <h2 id="storage-heading" className="text-h2 font-semibold">
-        Batteriespeicher im Detail
-      </h2>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="storage-heading" className="text-h2 font-semibold">
+          Batteriespeicher im Detail
+        </h2>
+        <a className="text-sm text-muted underline" href="/methodik#speicher">
+          So rechnen wir
+        </a>
+      </div>
       {latest && latest.perHundredPvUnits !== null ? (
         <>
           <p className="mt-3 font-display text-4xl font-semibold tabular-nums">{formatNumber(latest.perHundredPvUnits)}</p>
@@ -71,16 +76,13 @@ export function StorageCard({ data }: { data: StorageDetails }) {
               itemStyle={{ color: colors.text }}
               separator=": "
             />
-            <Bar dataKey="ratio" fill={colors.bar} radius={[4, 4, 0, 0]} isAnimationActive={false} />
+            <Bar dataKey="ratio" fill={colors.bar} isAnimationActive={false} />
           </BarChart>
         </ResponsiveContainer>
       </div>
       <p className="mt-3 text-sm text-muted">
-        Verglichen werden die Speicher und die Solaranlagen, die im selben Jahr in Betrieb gingen, ohne Balkonkraftwerke. Der Wert
-        kann über 100 liegen, wenn viele Speicher nachgerüstet werden. Es ist nicht der Anteil der Anlagen mit Speicher: Das
-        Marktstammdatenregister verknüpft nur {formatPercent(data.linkedShare)} der Speicher mit ihrer Solaranlage. Die typische
-        Größe ist der Median: Die Hälfte der Speicher ist kleiner, die Hälfte größer. Wir nennen sie erst ab{' '}
-        {formatNumber(data.minGroup)} Speichern, damit sich kein einzelner Speicher ablesen lässt.
+        Ohne Balkonkraftwerke. Der Wert kann über 100 liegen, wenn viele Speicher nachgerüstet werden; er ist nicht der Anteil der
+        Anlagen mit Speicher.
       </p>
       <ChartTable
         caption="Neue Batteriespeicher und neue Solaranlagen je Jahr"

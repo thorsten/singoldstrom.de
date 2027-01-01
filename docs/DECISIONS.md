@@ -883,11 +883,10 @@ Zwei Ursachen, zwei Mittel:
 
 Grenzen:
 
-- Die Platzhalter der Live-Kachel nehmen den üblichen Tag an. Nachts entfällt der Satz zum Solaranteil, frühmorgens
-  auch Umrechnung und CO₂; dann fällt die Kachel beim Eintreffen der Daten einmal um diese Zeilen zusammen.
-- Der Knopf „Jetzt grün laden“ erscheint nur ab 60 % der Spitzenleistung und bekommt keinen Platzhalter. Er steht
-  deshalb am Ende der Kachel, unter den vier Kacheln: Mobil verschiebt er nichts Sichtbares, auf Tablet und Desktop
-  rutscht der Rest einmal um 60 px (CLS rund 0,06 bis 0,07, gemessen bei 800 und 1350 px Breite).
+- Die Textzeilen der Live-Kachel (Eigenversorgung, Solaranteil, Umrechnung, CO₂) und ihre Platzhalter sind am
+  01.01.2027 entfallen (siehe „Oberfläche entschlackt“); es bleiben die Platzhalter in den vier Kacheln.
+- Der Knopf „Jetzt grün laden“ in der Live-Kachel ist am 01.01.2027 entfallen (siehe „Oberfläche entschlackt“); damit
+  entfällt auch seine Verschiebung um 60 px auf Tablet und Desktop.
 - Android kennt kein Arial; dort bleibt die Systemschrift ohne Anpassung, der Schriftwechsel verschiebt weiter leicht.
 - Der Platzhalter des Strommix rechnet mit sieben Gruppen (`app.grid.mix_groups`); wer dort Gruppen ändert, zieht
   `SKELETON_GROUPS` in `PowerMixCard.tsx` nach.
@@ -1018,3 +1017,60 @@ Anlass: SingoldLive hat die freien Ladepunkte selbst aus den Features von `/api/
   das selbst prüfen
 - **Nicht enthalten:** Aufteilung nach Schnell- und Normalladepunkten, Summen in `/api/now`
 - Die Zählung im Frontend (`livePointCount`) entfällt
+
+## Oberfläche entschlackt (01.01.2027)
+
+Durchgang über alle Seiten nach festen Regeln: weniger Text, jede Angabe einmal je Seite, keine Trennzeichen zwischen
+Wörtern, keine Rahmen in Rahmen, Filter in der Adresse, Diagramme ohne Glättung.
+
+- **Kein „·“ zwischen Angaben:** Komma, Doppelpunkt oder „und“ (`600 kW, Schnell`, `1 Ladepunkt: AC Typ 2`,
+  „Anlagen … und Einstrahlung …“ im Footer). Im Kiosk trennt der Abstand, im Widget stehen zwei Sätze. Die Angabe
+  „Bundesnetzagentur | SMARD.de“ bleibt, so verlangt SMARD die Quellenangabe
+- **Kacheln in Karten ohne Rahmen:** `rounded-tile bg-track` statt `border border-line` (Wärmepumpen-Wetter, Kennzahlen
+  in Rückblick und Monatsbericht, Liste der Anlagenkarte, Kalender-Abo). Die Liste der Ladestandorte behält den Rahmen:
+  Er zeigt die Auswahl
+- **„Jetzt grün laden“ nur noch im Hinweisband:** Der Knopf in der Live-Kachel stand direkt über dem Band mit demselben
+  Ziel (Entscheidung des Betreibers)
+- **`/szenario`:** Überschrift „Gedankenspiel“ wie in Navigation und Seitentitel; „Das ist keine Prognose.“ steht im
+  Einleitungssatz statt in einer Pille. Ab `lg` stehen Regler und Ergebnis nebeneinander, die Annahmen darunter über die
+  volle Breite
+- **`/ladesaeulen`:** „im Umkreis von 5 km“ steht nur noch in der Kopfzone; der Schalter heißt „Jetzt frei“. Die
+  Kennzahlen „Standorte“ und „Ladepunkte“ haben keine zweite Zeile mehr („an allen Standorten“ sagte nichts); ihre
+  Platzhalter haben sie ebenfalls nicht (`placeholderKpis(labels, withoutDelta)`), damit beim Eintreffen der Daten nichts
+  schrumpft
+- **„Beste Zeit für Strom“:** „E-Auto, Waschmaschine und Spülmaschine“ einmal im Einleitungssatz statt unter jedem Tag
+- **`/rekorde`:** „Bester Tag je Monat“ und „Jahre“ ab `lg` nebeneinander, damit die Spalten nicht über die ganze Breite
+  auseinanderlaufen
+- **Filter und Umschalter in der Adresse** (`useQueryParam`, `history.replaceState`): `/ladesaeulen?art=normal|schnell&frei=1`,
+  `/karte?ebenen=dach,freiflaeche,wasserkraft,biomasse,erdgas,wind,speicher,ladesaeulen` (ohne Parameter alle) und auf der
+  Startseite `?ausbau=gesamt|ladeleistung` und `?markt=jahr`. Der Standard steht immer ohne Parameter
+- **Diagramme:** Linien gerade statt geglättet (Tageskurve, typischer Tag, Auslastung, E-Autos), Balken ohne gerundete
+  Ecken. Ein Wert ohne Nachbarn bekommt ein Quadrat (`isolatedDot`), sonst wäre er unsichtbar, etwa die erste
+  Viertelstunde von „Heute“
+- **Live-Kachel mit einem Erklärsatz** (Entscheidung des Betreibers, wie in `DESIGN.md` vorgesehen): Die Sätze zu
+  Eigenversorgung jetzt, Solaranteil gegenüber Deutschland, Umrechnung in Alltagsgrößen und vermiedenem CO₂ heute sind
+  entfallen, mit ihnen `EquivalentLine`, `lib/co2.ts`, die unsichtbaren Platzhaltersätze und der Abschnitt „Solaranteil im
+  Vergleich“ auf `/methodik`. Die Eigenversorgung steht weiter in der Kachel „Eigenversorgung heute“, Umrechnungen im
+  Jahresrückblick, CO₂ auf `/rekorde`. Die Startseite ruft `/api/solar-share` nicht mehr ab und bettet es nicht mehr ein
+  (`InitialData`); der Endpunkt bleibt für Dritte bestehen
+- **Kalender-Abo:** ein Satz, Link „Kalender abonnieren“ als Outline-Button (kein zweiter gefüllter Button in der Karte) und
+  die Adresse für Google Kalender und Outlook; die Anleitungen je Gerät sind entfallen
+- **Preis-Heatmap:** Der Erklärtext steht zugeklappt unter „So liest man die Heatmap“, wie „Was bedeuten negative
+  Strompreise?“ in der Marktkarte
+- **Hinweise unter Diagrammen gekürzt:** „Batteriespeicher im Detail“ und „Ende der EEG-Förderung“ nennen nur noch den
+  Vorbehalt, der ein Fehllesen verhindert; die Herleitung steht auf `/methodik#speicher` und `#eeg`. Beide Karten und
+  „Ausrichtung der Anlagen“ haben den Link „So rechnen wir“ im Kopf, wie Wasserkraft und „Sonnenstrom pro Kopf“. Der
+  Anteil verknüpfter Speicher und die Mindestzahl für den Median stehen nicht mehr in der Karte
+- **`/einbetten`:** Vorschau des Widgets als Fläche in `track` statt im Rahmen
+- **Nach Sichtprüfung mit Bildschirmfotos (1440 × 900, 390 × 844):**
+  - Kacheln der Live-Kachel ab `lg` zwei mal zwei statt vier nebeneinander: In der schmalen Spalte brachen „48,0 MWh“ und
+    „Eigenversorgung heute“ um. Werte mit `whitespace-nowrap`; der Zusatz „geschätzt“ ist entfallen (steht in der Zeile
+    „Live-Schätzung“)
+  - `/ladesaeulen`: „Jetzt frei“ steht direkt neben den Filter-Pills
+  - `/karte`: Ebenenschalter als Flächen in `track` ohne Rahmen
+  - Aufklapper („Stundenwerte anzeigen“, „Was bedeuten negative Strompreise?“, „So liest man die Heatmap“) unterstrichen,
+    damit sie als bedienbar erkennbar sind
+  - „Der typische Tag“: Satz unter dem Diagramm entfallen, die Legende sagt dasselbe
+  - „Strommix der Stadt“: Link „So rechnen wir“ im Kopf, zwei Wiederholungen gestrichen
+- **Nicht geändert:** „Bundesnetzagentur | SMARD.de“ (siehe oben); `/methodik` bleibt eine Textseite ohne Kürzung
+

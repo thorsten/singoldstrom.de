@@ -149,7 +149,7 @@ function Report({ data, label }: { data: MonthReport; label: string }) {
 
 function Figure({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <li className="rounded-card border border-line p-4">
+    <li className="rounded-tile bg-track p-4">
       <span className="block text-sm text-muted">{label}</span>
       <span className="mt-1 block font-display text-2xl font-semibold tabular-nums">{value}</span>
       {note ? <span className="mt-1 block text-sm text-muted">{note}</span> : null}

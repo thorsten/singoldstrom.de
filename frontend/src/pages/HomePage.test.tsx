@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { mockApi } from '../test/fixtures';
 import { HomePage } from './HomePage';
@@ -10,7 +10,6 @@ describe('HomePage', () => {
     render(<HomePage />);
 
     expect(await screen.findByTestId('live-kw')).toHaveTextContent('8.412');
-    expect(await screen.findByTestId('equivalent')).toHaveTextContent('Das reicht für den Tagesbedarf von 2.560 Haushalten.');
     expect(await screen.findByRole('img', { name: /Tagesverlauf|PV-Erzeugung heute/ })).toBeInTheDocument();
     expect(await screen.findByText('Installierte PV-Leistung')).toBeInTheDocument();
     expect(screen.getByText('25,1 MWp')).toBeInTheDocument();
@@ -49,18 +48,6 @@ describe('HomePage', () => {
     render(<HomePage />);
     expect(await screen.findByRole('img', { name: /Spitze 9\.000 kW/ })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Deutschland/ })).not.toBeInTheDocument();
-  });
-
-  it('shows the solar share next to Germany and survives its failure', async () => {
-    mockApi();
-    const first = render(<HomePage />);
-    expect(await screen.findByTestId('solar-share')).toHaveTextContent('in Deutschland 24 %');
-    first.unmount();
-
-    mockApi({}, ['/api/solar-share']);
-    render(<HomePage />);
-    expect(await screen.findByTestId('live-kw')).toHaveTextContent('8.412');
-    expect(screen.queryByTestId('solar-share')).not.toBeInTheDocument();
   });
 
   it('leaves out the hydropower card without a successful answer or without units', async () => {
@@ -132,10 +119,8 @@ describe('HomePage', () => {
 
     const figures = screen.getByRole('region', { name: 'Kennzahlen' });
     expect(within(figures).getAllByText('–')).toHaveLength(4);
-    expect(document.querySelectorAll('p[data-reserved]')).toHaveLength(4);
     expect(await within(figures).findByText('25,1 MWp')).toBeInTheDocument();
     expect(within(figures).queryByText('–')).toBeNull();
-    await waitFor(() => expect(document.querySelector('[data-reserved]')).toBeNull());
   });
 
   it('shows the best times card', async () => {

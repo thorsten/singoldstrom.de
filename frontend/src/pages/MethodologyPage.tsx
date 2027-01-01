@@ -254,8 +254,7 @@ export function MethodologyPage() {
 
       <h2>Umrechnungen</h2>
       <p>
-        Unter der Live-Zahl rechnen wir den heutigen Ertrag in Alltagsgrößen um. Das ist eine Spielerei mit runden Werten, keine
-        Messung.
+        Im Jahresrückblick rechnen wir den Ertrag in Alltagsgrößen um, mit runden Werten.
       </p>
       {meta.status === 'ok' ? (
         <ul data-testid="equivalents">
@@ -476,13 +475,6 @@ export function MethodologyPage() {
         Skala von 0 bis 100 %. Ablesen lässt sich daran der Verlauf: wann die Sonne im ganzen Land am meisten liefert und wann
         der Verbrauch am höchsten ist. Die Höhe der Linien lässt sich mit der Kurve der Stadt nicht vergleichen. Die Prognose
         holt unser Server höchstens einmal je Stunde; die Linien lassen sich über die Legende ausblenden.
-      </p>
-      <p data-testid="solar-share-method">
-        <strong>Solaranteil im Vergleich:</strong> Auf der Startseite steht, welchen Teil des Verbrauchs die Sonne gerade deckt, für
-        Schwabmünchen und für Deutschland. Beide Werte sind Erzeugung geteilt durch Verbrauch: für die Stadt unsere Schätzung der
-        PV-Leistung geteilt durch den geschätzten Verbrauch, für Deutschland die Nettostromerzeugung aus Sonne geteilt durch die Last
-        laut Energy-Charts. Weil der Strommix mit Verzug kommt, nehmen wir für die Stadt den Wert derselben Viertelstunde; deshalb
-        steht eine eigene Uhrzeit dabei. Werte über 100 % heißen: mehr Sonnenstrom als Verbrauch.
       </p>
       <h2>Grenzen</h2>
       <p>

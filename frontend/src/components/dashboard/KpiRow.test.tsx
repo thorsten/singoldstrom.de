@@ -21,4 +21,11 @@ describe('KpiRow', () => {
     expect(screen.getAllByRole('term').map((term) => term.textContent)).toEqual(summaryKpis(summary).map((kpi) => kpi.label));
     expect(screen.getAllByText('–')).toHaveLength(4);
   });
+
+  it('leaves out the second line where a tile never has one', () => {
+    render(<KpiRow kpis={placeholderKpis(['Standorte', 'Schnellladepunkte'], ['Standorte'])} />);
+
+    expect(screen.getByText('Standorte').parentElement?.querySelectorAll('dd')).toHaveLength(1);
+    expect(screen.getByText('Schnellladepunkte').parentElement?.querySelectorAll('dd')).toHaveLength(2);
+  });
 });

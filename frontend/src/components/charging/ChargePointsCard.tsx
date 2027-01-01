@@ -33,7 +33,7 @@ export function ChargePointsCard({ years, fromYear = 2015 }: { years: BuildoutYe
               itemStyle={{ color: colors.text }}
               separator=": "
             />
-            <Bar dataKey="cumulativeChargePoints" fill={colors.teal} radius={[4, 4, 0, 0]} isAnimationActive={false} />
+            <Bar dataKey="cumulativeChargePoints" fill={colors.teal} isAnimationActive={false} />
           </BarChart>
         </ResponsiveContainer>
       </div>

@@ -15,5 +15,5 @@ export function DataStatus() {
     irradiance.lastSuccessAt ? `Einstrahlung ${formatDateTime(irradiance.lastSuccessAt)}` : null,
   ].filter((part): part is string => part !== null);
 
-  return parts.length > 0 ? <>Datenstand: {parts.join(' · ')}</> : null;
+  return parts.length > 0 ? <>Datenstand: {parts.join(' und ')}</> : null;
 }

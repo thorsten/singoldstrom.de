@@ -12,8 +12,9 @@ describe('EegExpiryCard', () => {
     expect(screen.getByText('fallen bis Ende 2030 aus der Förderung: 321 Anlagen, 21 % der Leistung')).toBeInTheDocument();
     expect(screen.getByText('Schon ausgelaufen ist die Förderung für 686 kWp (45 Anlagen).')).toBeInTheDocument();
     expect(screen.getByRole('img', { name: /Förderung endet, 2024 bis 2031/ })).toBeInTheDocument();
-    expect(screen.getByText(/im Jahr der Inbetriebnahme und 20 weitere Jahre/)).toBeInTheDocument();
-    expect(screen.getByText(/Balkonkraftwerke zählen nicht mit/)).toBeInTheDocument();
+    expect(screen.getByText(/Ob eine Anlage tatsächlich\s+gefördert wird, wissen wir nicht/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'So rechnen wir' })).toHaveAttribute('href', '/methodik#eeg');
+    expect(screen.getByText(/ohne Balkonkraftwerke/)).toBeInTheDocument();
     const table = screen.getByRole('table', { name: 'Solarleistung je Jahr, in dem die EEG-Förderung endet' });
     expect(table).toHaveTextContent('20271,0 MWp58');
     expect(table).toHaveTextContent('2024268 kWp14');

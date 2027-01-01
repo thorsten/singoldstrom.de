@@ -29,7 +29,7 @@ export function ReviewMonthsChart({ review }: { review: Review }) {
               itemStyle={{ color: colors.text }}
               separator=": "
             />
-            <Bar dataKey="energyMwh" radius={[4, 4, 0, 0]} isAnimationActive={false}>
+            <Bar dataKey="energyMwh" isAnimationActive={false}>
               {data.map((row) => (
                 <Cell
                   key={row.month}

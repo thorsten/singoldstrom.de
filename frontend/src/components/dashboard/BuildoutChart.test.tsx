@@ -15,6 +15,7 @@ describe('BuildoutChart', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Gesamt' }));
     expect(screen.getByRole('button', { name: 'Gesamt' })).toHaveAttribute('aria-pressed', 'true');
+    expect(window.location.search).toBe('?ausbau=gesamt');
     expect(screen.getByRole('img', { name: /insgesamt, zuletzt 25,1 MWp/ })).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Ladeleistung' }));

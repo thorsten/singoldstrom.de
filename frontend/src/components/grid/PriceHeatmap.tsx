@@ -297,15 +297,18 @@ function Heatmap({ data }: { data: GridPrices }) {
           .filter((day) => day.average !== null && day.min !== null && day.max !== null)
           .map((day) => [dayName(day), formatCents(day.min ?? 0), formatCents(day.max ?? 0), formatCents(day.average ?? 0)])}
       />
-      <p className="mt-3 max-w-prose text-sm">
-        Jede Zeile ist ein Tag, jedes Feld eine {hourly ? 'Stunde (Mittel der vier Viertelstunden)' : 'Viertelstunde'} von Mitternacht bis Mitternacht, der
-        neueste Tag steht oben. Sobald die Preise für morgen feststehen (gegen 13 Uhr), kommt „Morgen“ als oberste Zeile dazu. Grün sind negative und sehr
-        günstige Preise, Blaugrau der mittlere Bereich, Orange bis Rot die teuren Zeiten. Die Stufen sind fest, ein einzelner Ausreißer verschiebt die Farben
-        nicht. Um die Mittagszeit drückt viel Sonnenstrom den Preis, an manchen Tagen unter null. Ein Punkt im Feld heißt: In dieser Zeit lieferten die
-        Solaranlagen in Schwabmünchen laut Schätzung mehr als {sharePercent(data.sun.threshold)} ihrer höchsten Leistung an diesem Tag. Rechts neben jeder
-        Zeile zeigt der Balken den Durchschnittspreis des Tages, der Strich reicht vom niedrigsten bis zum höchsten Preis; Spitzen über der Skala sind
-        abgeschnitten und enden in einem Pfeil.
-      </p>
+      <details className="mt-3 text-sm">
+        <summary className="inline-flex min-h-11 cursor-pointer items-center underline">So liest man die Heatmap</summary>
+        <p className="mt-2 max-w-prose">
+          Jede Zeile ist ein Tag, jedes Feld eine {hourly ? 'Stunde (Mittel der vier Viertelstunden)' : 'Viertelstunde'} von Mitternacht bis Mitternacht, der
+          neueste Tag steht oben. Sobald die Preise für morgen feststehen (gegen 13 Uhr), kommt „Morgen“ als oberste Zeile dazu. Grün sind negative und sehr
+          günstige Preise, Blaugrau der mittlere Bereich, Orange bis Rot die teuren Zeiten. Die Stufen sind fest, ein einzelner Ausreißer verschiebt die Farben
+          nicht. Um die Mittagszeit drückt viel Sonnenstrom den Preis, an manchen Tagen unter null. Ein Punkt im Feld heißt: In dieser Zeit lieferten die
+          Solaranlagen in Schwabmünchen laut Schätzung mehr als {sharePercent(data.sun.threshold)} ihrer höchsten Leistung an diesem Tag. Rechts neben jeder
+          Zeile zeigt der Balken den Durchschnittspreis des Tages, der Strich reicht vom niedrigsten bis zum höchsten Preis; Spitzen über der Skala sind
+          abgeschnitten und enden in einem Pfeil.
+        </p>
+      </details>
       <Suspense fallback={null}>
         <TypicalDayChart typicalDay={data.typicalDay} days={data.days.filter((day) => day.kind !== 'tomorrow').length} />
       </Suspense>

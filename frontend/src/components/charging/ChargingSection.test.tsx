@@ -33,10 +33,10 @@ describe('ChargingSection', () => {
     // Three register stations plus one location known only from the live data
     expect(screen.getAllByTestId('marker')).toHaveLength(4);
     expect(list().children).toHaveLength(4);
-    expect(screen.getByText('4 Standorte mit 8 Ladepunkten im Umkreis von 5 km')).toBeInTheDocument();
-    expect(within(list()).getByText('600 kW · Schnell')).toBeInTheDocument();
+    expect(screen.getByText('4 Standorte mit 8 Ladepunkten')).toBeInTheDocument();
+    expect(within(list()).getByText('600 kW, Schnell')).toBeInTheDocument();
     expect(within(list()).getAllByText('In Betrieb seit 01.07.2024')).toHaveLength(1);
-    expect(within(list()).getByText(/1 Ladepunkt · AC Typ 2/)).toBeInTheDocument();
+    expect(within(list()).getByText(/1 Ladepunkt: AC Typ 2/)).toBeInTheDocument();
   });
 
   it('filters by charging type', async () => {
@@ -46,11 +46,27 @@ describe('ChargingSection', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Schnell' }));
     expect(list().children).toHaveLength(1);
     expect(screen.getByRole('button', { name: 'Schnell' })).toHaveAttribute('aria-pressed', 'true');
+    expect(window.location.search).toBe('?art=schnell');
 
     // Two register stations plus the location known only from the live data
     await userEvent.click(screen.getByRole('button', { name: 'Normal' }));
     expect(list().children).toHaveLength(3);
-    expect(within(list()).getAllByText(/kW · Normal/)).toHaveLength(3);
+    expect(within(list()).getAllByText(/kW, Normal/)).toHaveLength(3);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Alle' }));
+    expect(window.location.search).toBe('');
+  });
+
+  it('restores the filters from the address', async () => {
+    window.history.replaceState(null, '', '/ladesaeulen?art=schnell&frei=1');
+    render(<ChargingSection stations={chargingStations} now={FRESH} />);
+    await screen.findByTestId('map');
+
+    expect(screen.getByRole('button', { name: 'Schnell' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Jetzt frei' })).toHaveAttribute('aria-pressed', 'true');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Jetzt frei' }));
+    expect(window.location.search).toBe('?art=schnell');
   });
 
   it('selects a station from the list or the map', async () => {
@@ -68,8 +84,8 @@ describe('ChargingSection', () => {
 
   it('shows the live status per charge point', () => {
     render(<ChargingSection stations={chargingStations} now={FRESH} />);
-    expect(within(list()).getByText('frei seit 10:30 Uhr · 150 kW')).toBeInTheDocument();
-    expect(within(list()).getByText('belegt seit 16.12. · 150 kW')).toBeInTheDocument();
+    expect(within(list()).getByText('frei seit 10:30 Uhr, 150 kW')).toBeInTheDocument();
+    expect(within(list()).getByText('belegt seit 16.12., 150 kW')).toBeInTheDocument();
     expect(within(list()).getAllByText('Stand vor 5 Minuten').length).toBeGreaterThan(0);
     expect(within(list()).getAllByText('kein Live-Status')).toHaveLength(2);
     expect(within(list()).getByText('Standort nur aus den Live-Daten, Lage gerundet')).toBeInTheDocument();
@@ -78,15 +94,15 @@ describe('ChargingSection', () => {
 
   it('filters to stations with a free charge point', async () => {
     render(<ChargingSection stations={chargingStations} now={FRESH} />);
-    await userEvent.click(screen.getByRole('button', { name: 'jetzt frei' }));
-    expect(screen.getByRole('button', { name: 'jetzt frei' })).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(screen.getByRole('button', { name: 'Jetzt frei' }));
+    expect(screen.getByRole('button', { name: 'Jetzt frei' })).toHaveAttribute('aria-pressed', 'true');
     expect(list().children).toHaveLength(1);
   });
 
   it('marks a stale live status and disables the filter', () => {
     render(<ChargingSection stations={chargingStations} now={STALE} />);
     expect(screen.getByText('Live-Status veraltet')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'jetzt frei' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Jetzt frei' })).toBeDisabled();
     expect(screen.queryByText(/frei seit/)).not.toBeInTheDocument();
   });
 
@@ -127,7 +143,7 @@ describe('ChargingSection', () => {
     expect((await screen.findAllByTestId('marker'))[0]).toHaveAttribute('data-ring', '#4a5570');
     expect(within(list()).getByText('Live-Status veraltet')).toBeInTheDocument();
     expect(within(list()).queryByText(/frei seit/)).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'jetzt frei' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Jetzt frei' }));
     expect(list().children).toHaveLength(0);
   });
 

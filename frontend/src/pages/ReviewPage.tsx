@@ -98,7 +98,7 @@ function MonthList() {
               <span className="underline">{monthLabel(month.month)}</span>
               <span className="text-sm text-muted tabular-nums">
                 {formatEnergy(month.energyKwh)}
-                {month.complete ? '' : ` · bisher ${formatNumber(month.days)} Tage`}
+                {month.complete ? '' : `, bisher ${formatNumber(month.days)} Tage`}
               </span>
             </a>
           </li>
@@ -189,7 +189,7 @@ function ReviewYear({ year }: { year: number }) {
 
 function Figure({ label, value }: { label: string; value: string }) {
   return (
-    <li className="rounded-card border border-line p-4">
+    <li className="rounded-tile bg-track p-4">
       <span className="block text-sm text-muted">{label}</span>
       <span className="mt-1 block font-display text-2xl font-semibold tabular-nums">{value}</span>
     </li>

@@ -30,7 +30,7 @@ describe('KioskPage', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Schwabmünchen erzeugt gerade' })).toBeInTheDocument();
     expect(screen.getByText('8.412 kW')).toBeInTheDocument();
     expect(screen.getByText('singoldstrom.de')).toBeInTheDocument();
-    expect(screen.getByText('Schätzung · kein offizielles Angebot der Stadt')).toBeInTheDocument();
+    expect(screen.getByText('Schätzung, kein offizielles Angebot der Stadt')).toBeInTheDocument();
     expect(screen.queryByRole('banner')).toBeNull();
     expect(screen.queryByRole('navigation')).toBeNull();
     expect(document.title).toBe('Kiosk – SingoldStrom');

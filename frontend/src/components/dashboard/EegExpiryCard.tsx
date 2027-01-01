@@ -18,9 +18,14 @@ export function EegExpiryCard({ data }: { data: EegExpiry }) {
 
   return (
     <section aria-labelledby="eeg-expiry-heading" className="card flex flex-col">
-      <h2 id="eeg-expiry-heading" className="text-h2 font-semibold">
-        Ende der EEG-Förderung
-      </h2>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="eeg-expiry-heading" className="text-h2 font-semibold">
+          Ende der EEG-Förderung
+        </h2>
+        <a className="text-sm text-muted underline" href="/methodik#eeg">
+          So rechnen wir
+        </a>
+      </div>
       <p className="mt-3 font-display text-4xl font-semibold tabular-nums">{formatPeak(data.outlook.kwp)}</p>
       <p className="mt-1 text-muted">
         fallen bis Ende {data.outlook.untilYear} aus der Förderung: {units(data.outlook.units)}, {formatPercent(share)} der Leistung
@@ -52,7 +57,7 @@ export function EegExpiryCard({ data }: { data: EegExpiry }) {
               itemStyle={{ color: colors.text }}
               separator=": "
             />
-            <Bar dataKey="kwp" radius={[4, 4, 0, 0]} isAnimationActive={false}>
+            <Bar dataKey="kwp" isAnimationActive={false}>
               {data.years.map((year) => (
                 <Cell key={year.year} fill={year.year < data.currentYear ? colors.muted : colors.bar} />
               ))}
@@ -61,10 +66,8 @@ export function EegExpiryCard({ data }: { data: EegExpiry }) {
         </ResponsiveContainer>
       </div>
       <p className="mt-3 text-sm text-muted">
-        Die feste Vergütung nach dem EEG läuft im Jahr der Inbetriebnahme und {formatNumber(data.fundingYears)} weitere Jahre, also bis
-        zum 31. Dezember. Wir rechnen allein mit dem Inbetriebnahmedatum aus dem Marktstammdatenregister; ob eine Anlage tatsächlich
-        gefördert wird, wissen wir nicht. Balkonkraftwerke zählen nicht mit. Danach laufen die Anlagen meist weiter: Der Strom wird
-        selbst genutzt oder ohne feste Vergütung eingespeist.
+        Gerechnet mit dem Inbetriebnahmedatum aus dem Marktstammdatenregister, ohne Balkonkraftwerke. Ob eine Anlage tatsächlich
+        gefördert wird, wissen wir nicht.
       </p>
       <ChartTable
         caption="Solarleistung je Jahr, in dem die EEG-Förderung endet"

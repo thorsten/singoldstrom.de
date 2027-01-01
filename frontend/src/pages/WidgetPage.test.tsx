@@ -54,7 +54,7 @@ describe('WidgetPage', () => {
     expect(screen.getByText('Eigenversorgung')).toBeInTheDocument();
     expect(screen.getByText('38 %')).toBeInTheDocument();
     expect(screen.getByText(/Stand 12:00 Uhr/)).toBeInTheDocument();
-    expect(screen.getByText(/Schätzung · kein offizielles Angebot der Stadt/)).toBeInTheDocument();
+    expect(screen.getByText(/Kein offizielles Angebot der Stadt/)).toBeInTheDocument();
   });
 
   it('links to the site in a new tab', async () => {
