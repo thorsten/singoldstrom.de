@@ -24,7 +24,7 @@ final class InitialDataTest extends ApiTestCase
 
         /** @var array<string, array<string, mixed>> $embedded */
         $embedded = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
-        static::assertSame(['/api/summary', '/api/solar-share', '/api/meta'], array_keys($embedded));
+        static::assertSame(['/api/summary', '/api/meta'], array_keys($embedded));
         foreach ($embedded as $url => $data) {
             static::assertSame($this->get($url), $data, $url);
         }
