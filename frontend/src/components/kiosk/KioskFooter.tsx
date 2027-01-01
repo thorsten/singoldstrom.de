@@ -45,8 +45,9 @@ export function KioskFooter({
           ))}
         </ol>
       ) : null}
-      <p>
-        <span className="font-semibold text-text">singoldstrom.de</span> · <span>Schätzung · kein offizielles Angebot der Stadt</span>
+      <p className="flex flex-wrap items-center gap-x-6">
+        <span>Schätzung, kein offizielles Angebot der Stadt</span>
+        <span className="font-semibold text-text">singoldstrom.de</span>
       </p>
     </footer>
   );

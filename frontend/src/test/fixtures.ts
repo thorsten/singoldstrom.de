@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { Accuracy, EegExpiry, StorageDetails, MonthReport, Months, OrientationData, Comparison, GridForecast, SolarShare, CityMix, Hydro, Now, OpenApiDocument, GridFrequency, GridMix, GridPrices, Balcony, PlantFeature, Plants, HeatPump, Review, ReviewYears, BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, ChargingUsage, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, StatusResponse, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
+import type { Accuracy, EegExpiry, StorageDetails, MonthReport, Months, OrientationData, Comparison, GridForecast, CityMix, Hydro, Now, OpenApiDocument, GridFrequency, GridMix, GridPrices, Balcony, PlantFeature, Plants, HeatPump, Review, ReviewYears, BestTimeHour, BestTimes, Buildout, ChargingStationFeature, ChargingStations, ChargingUsage, EvShare, Generation, LatestChanges, Market, MarketDay, Meta, Municipal, Records, Scenario, Segments, StatusResponse, Summary, TrafficLightQuarter, TrafficLightValue } from '../api/types';
 
 const quarter = (day: string, index: number): string => {
   const minutes = index * 15;
@@ -103,13 +103,6 @@ export const hydro: Hydro = {
   consumptionShare: 0.1491,
   co2Tonnes: 3923,
   assumptions: hydroAssumptions,
-};
-
-export const solarShare: SolarShare = {
-  timestamp: '2026-06-20T13:45:00+02:00',
-  city: { share: 0.38 },
-  germany: { share: 0.24 },
-  source: 'Energy-Charts / Fraunhofer ISE (CC BY 4.0), eigene Schätzung',
 };
 
 export const meta: Meta = {
@@ -833,7 +826,6 @@ export const API: Record<string, unknown> = {
   '/api/charging-stations': chargingStations,
   '/api/charging-usage': chargingUsage,
   '/api/summary': summary,
-  '/api/solar-share': solarShare,
   '/api/generation': generation,
   '/api/grid/forecast': gridForecast,
   '/api/buildout': buildout,

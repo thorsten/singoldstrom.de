@@ -14,6 +14,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
   window.localStorage.clear();
+  // Filter stehen in der Adresse (useQueryParam)
+  window.history.replaceState(null, '', '/');
   document.documentElement.removeAttribute('data-theme');
 });
 

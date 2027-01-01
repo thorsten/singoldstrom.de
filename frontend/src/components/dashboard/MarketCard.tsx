@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useQueryParam } from '../../hooks/useQueryParam';
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { Market, MarketDay, MarketMonth } from '../../api/types';
 import { useThemeColors } from '../../hooks/useThemeColors';
@@ -81,7 +81,9 @@ function Figures({ today }: { today: MarketDay | null }) {
  */
 export function MarketCard({ market }: { market: Market }) {
   const colors = useThemeColors();
-  const [mode, setMode] = useState<Mode>('month');
+  // `?markt=jahr` in der Adresse; „Monat“ steht ohne Parameter
+  const [modeParam, setModeParam] = useQueryParam('markt');
+  const mode: Mode = modeParam === 'jahr' ? 'year' : 'month';
   // Nur ein Eintrag für heute ist „läuft noch“; fehlt er (vor dem ersten Lauf des Tages), ist der letzte Tag abgeschlossen
   const today = market.today?.date ?? '';
   const month = (market.today?.date ?? market.days[market.days.length - 1]?.date ?? '').slice(0, 7);
@@ -121,7 +123,7 @@ export function MarketCard({ market }: { market: Market }) {
                 key={item}
                 type="button"
                 aria-pressed={active === item}
-                onClick={() => setMode(item)}
+                onClick={() => setModeParam(item === 'year' ? 'jahr' : null)}
                 className={`min-h-11 flex-auto rounded-full px-3 py-1 text-sm leading-tight font-semibold sm:flex-none sm:px-4 ${active === item ? 'bg-btn text-btn-text' : 'text-muted hover:text-text'}`}
               >
                 {item === 'month' ? 'Monat' : 'Jahr'}
@@ -158,7 +160,7 @@ export function MarketCard({ market }: { market: Market }) {
               itemStyle={{ color: colors.text }}
               separator=": "
             />
-            <Bar dataKey="valueEur" radius={[4, 4, 0, 0]} isAnimationActive={false} name="Marktwert">
+            <Bar dataKey="valueEur" isAnimationActive={false} name="Marktwert">
               {rows.map((row) => (
                 <Cell key={row.key} fill={fill(row)} />
               ))}
@@ -176,7 +178,7 @@ export function MarketCard({ market }: { market: Market }) {
       />
 
       <details className="mt-4 text-sm">
-        <summary className="inline-flex min-h-11 cursor-pointer items-center">Was bedeuten negative Strompreise?</summary>
+        <summary className="inline-flex min-h-11 cursor-pointer items-center underline">Was bedeuten negative Strompreise?</summary>
         <p className="mt-2 max-w-prose">
           An sonnigen und windigen Tagen wird um die Mittagszeit oft mehr Strom erzeugt, als gerade gebraucht wird. Dann
           fällt der Börsenpreis, manchmal unter null: Wer Strom abnimmt, bekommt Geld dafür. Speicher, E-Autos und

@@ -10,7 +10,7 @@ export function PowerBadge({ station }: { station: ChargingStationFeature }) {
     <span
       className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-bold tabular-nums text-text ${fast ? 'bg-fast-soft' : 'bg-normal-soft'}`}
     >
-      {formatNumber(station.properties.powerKw)} kW · {fast ? 'Schnell' : 'Normal'}
+      {formatNumber(station.properties.powerKw)} kW, {fast ? 'Schnell' : 'Normal'}
     </span>
   );
 }
@@ -33,7 +33,7 @@ function LiveDetails({ station, stale, now }: { station: ChargingStationFeature;
         {live.points.map((point, index) => (
           <li key={index}>
             {sinceText(point.status, point.since, now)}
-            {point.powerKw !== null ? ` · ${formatNumber(point.powerKw)} kW` : ''}
+            {point.powerKw !== null ? `, ${formatNumber(point.powerKw)} kW` : ''}
           </li>
         ))}
       </ul>
@@ -71,7 +71,7 @@ export function StationDetails({
       <p>{addressLine(properties)}</p>
       <p>
         {formatNumber(properties.chargePoints)} {properties.chargePoints === 1 ? 'Ladepunkt' : 'Ladepunkte'}
-        {properties.connectors.length > 0 ? ` · ${properties.connectors.join(', ')}` : ''}
+        {properties.connectors.length > 0 ? `: ${properties.connectors.join(', ')}` : ''}
       </p>
       {properties.commissionedAt ? <p className="text-muted">In Betrieb seit {formatDate(properties.commissionedAt)}</p> : null}
       {properties.origin === 'live' ? <p className="text-muted">Standort nur aus den Live-Daten, Lage gerundet</p> : null}

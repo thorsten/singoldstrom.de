@@ -17,7 +17,7 @@ export function PlantDetails({ plant }: { plant: PlantFeature }) {
       <p className="font-semibold">{KIND_LABELS[kind]}</p>
       <p>
         {formatPower(kw)}
-        {kind === 'storage' && kwh !== null ? ` · ${formatNumber(kwh)} kWh nutzbar` : ''}
+        {kind === 'storage' && kwh !== null ? `, ${formatNumber(kwh)} kWh nutzbar` : ''}
       </p>
       {fuel !== null ? (
         <p>

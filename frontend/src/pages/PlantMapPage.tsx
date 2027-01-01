@@ -1,9 +1,10 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense } from 'react';
 import type { ChargingStations, Plants } from '../api/types';
 import { Placeholder } from '../components/dashboard/Placeholder';
 import { PlantDetails } from '../components/plants/PlantDetails';
 import { type Layer, LAYERS, layerColor } from '../components/plants/plantLayers';
 import { useApi } from '../hooks/useApi';
+import { useQueryParam } from '../hooks/useQueryParam';
 import { useThemeColors } from '../hooks/useThemeColors';
 import { formatEnergy, formatNumber, formatPeak, formatPower } from '../lib/format';
 
@@ -41,23 +42,21 @@ export function PlantMapPage() {
 
 function PlantMapContent({ plants, stations }: { plants: Plants; stations: ChargingStations | null }) {
   const colors = useThemeColors();
-  const [active, setActive] = useState<Set<Layer>>(() => new Set(LAYERS.map((layer) => layer.key)));
+  // `?ebenen=wasserkraft,wind`: nur diese Ebenen; ohne Parameter alle
+  const [layerParam, setLayerParam] = useQueryParam('ebenen');
+  const active = new Set<Layer>(
+    layerParam === null ? LAYERS.map((layer) => layer.key) : LAYERS.filter((layer) => layerParam.split(',').includes(layer.param)).map((layer) => layer.key),
+  );
   const visible = plants.features.filter((plant) => active.has(plant.properties.kind));
   // Nur das Ladesäulenregister: Standorte aus den Live-Daten gehören auf /ladesaeulen
   const registerStations = stations ? stations.features.filter((station) => station.properties.origin === 'register') : [];
   const visibleStations = active.has('charging') ? registerStations : [];
   const count = (layer: Layer): number =>
     layer === 'charging' ? registerStations.length : plants.features.filter((plant) => plant.properties.kind === layer).length;
-  const toggle = (layer: Layer): void =>
-    setActive((current) => {
-      const next = new Set(current);
-      if (next.has(layer)) {
-        next.delete(layer);
-      } else {
-        next.add(layer);
-      }
-      return next;
-    });
+  const toggle = (layer: Layer): void => {
+    const next = LAYERS.filter((item) => (item.key === layer ? !active.has(layer) : active.has(item.key))).map((item) => item.param);
+    setLayerParam(next.length === LAYERS.length ? null : next.join(','));
+  };
   const { pv, storage, hydro, generation } = plants.aggregate;
 
   return (
@@ -69,8 +68,8 @@ function PlantMapContent({ plants, stations }: { plants: Plants; stations: Charg
         <legend className="sr-only">Ebenen</legend>
         <div className="flex flex-wrap gap-2">
           {LAYERS.map((layer) => (
-            <label key={layer.key} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-line px-3 text-sm">
-              <input type="checkbox" checked={active.has(layer.key)} onChange={() => toggle(layer.key)} className="h-4 w-4" />
+            <label key={layer.key} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-track px-3 text-sm">
+              <input type="checkbox" checked={active.has(layer.key)} onChange={() => toggle(layer.key)} className="h-4 w-4 accent-[var(--sg-btn)]" />
               <span aria-hidden="true" className="inline-block h-3 w-3 rounded-full" style={{ backgroundColor: layerColor(layer.key, colors) }} />
               {layer.label} ({formatNumber(count(layer.key))})
             </label>
@@ -86,7 +85,7 @@ function PlantMapContent({ plants, stations }: { plants: Plants; stations: Charg
         </div>
         <ul className="max-h-[36rem] space-y-2 overflow-y-auto pr-1" aria-label="Einzeln gezeigte Anlagen">
           {visible.map((plant) => (
-            <li key={plant.id} className="rounded-tile border border-line p-3">
+            <li key={plant.id} className="rounded-tile bg-track p-3">
               <PlantDetails plant={plant} />
             </li>
           ))}

@@ -19,7 +19,7 @@ export function BalconyCard({ data }: { data: Balcony }) {
       </h2>
       <p className="mt-3 font-display text-4xl font-semibold tabular-nums">{formatNumber(data.units)}</p>
       <p className="mt-1 text-muted">
-        {data.kwp === null ? null : `${formatPeak(data.kwp)} · `}
+        {data.kwp === null ? null : `${formatPeak(data.kwp)}, `}
         <span>+{formatNumber(data.addedThisYear)} in diesem Jahr</span>
       </p>
       <p className="mt-2 text-sm">Das sind {formatPercent(data.shareOfUnits)} aller Solaranlagen in der Stadt, gezählt nach Anzahl.</p>
@@ -36,7 +36,7 @@ export function BalconyCard({ data }: { data: Balcony }) {
                 itemStyle={{ color: colors.text }}
                 separator=": "
               />
-              <Bar dataKey="added" fill={colors.bar} radius={[4, 4, 0, 0]} isAnimationActive={false} />
+              <Bar dataKey="added" fill={colors.bar} isAnimationActive={false} />
             </BarChart>
           </ResponsiveContainer>
         </div>

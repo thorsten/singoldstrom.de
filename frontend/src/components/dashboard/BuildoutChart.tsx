@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useQueryParam } from '../../hooks/useQueryParam';
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { BuildoutYear, LatestChanges } from '../../api/types';
 import { useThemeColors } from '../../hooks/useThemeColors';
@@ -8,10 +8,11 @@ import { NewThisWeek } from './NewThisWeek';
 
 type Mode = 'added' | 'cumulative' | 'charging';
 
-const MODES: { key: Mode; label: string; series: string; unit: string }[] = [
-  { key: 'added', label: 'Pro Jahr', series: 'PV-Zubau', unit: 'kWp' },
-  { key: 'cumulative', label: 'Gesamt', series: 'PV gesamt', unit: 'kWp' },
-  { key: 'charging', label: 'Ladeleistung', series: 'Ladeleistung gesamt', unit: 'kW' },
+/** `param`: Wert von `?ausbau=` in der Adresse; „Pro Jahr“ steht ohne Parameter */
+const MODES: { key: Mode; param: string | null; label: string; series: string; unit: string }[] = [
+  { key: 'added', param: null, label: 'Pro Jahr', series: 'PV-Zubau', unit: 'kWp' },
+  { key: 'cumulative', param: 'gesamt', label: 'Gesamt', series: 'PV gesamt', unit: 'kWp' },
+  { key: 'charging', param: 'ladeleistung', label: 'Ladeleistung', series: 'Ladeleistung gesamt', unit: 'kW' },
 ];
 
 /** null: der Wert ist zurückgehalten, weil er eine einzelne Anlage verraten würde; der Balken fehlt dann */
@@ -37,7 +38,8 @@ export function BuildoutChart({
   latestChanges?: LatestChanges | null;
 }) {
   const colors = useThemeColors();
-  const [mode, setMode] = useState<Mode>('added');
+  const [modeParam, setModeParam] = useQueryParam('ausbau');
+  const mode: Mode = MODES.find((item) => item.param !== null && item.param === modeParam)?.key ?? 'added';
   const visible = years.filter((year) => year.year >= fromYear);
   const valueOf = VALUE[mode];
   const current = MODES.find((item) => item.key === mode);
@@ -63,7 +65,7 @@ export function BuildoutChart({
               key={item.key}
               type="button"
               aria-pressed={mode === item.key}
-              onClick={() => setMode(item.key)}
+              onClick={() => setModeParam(item.param)}
               className={`min-h-11 flex-auto rounded-full px-3 py-1 text-sm leading-tight font-semibold sm:flex-none sm:px-4 ${mode === item.key ? 'bg-btn text-btn-text' : 'text-muted hover:text-text'}`}
             >
               {item.label}
@@ -94,7 +96,7 @@ export function BuildoutChart({
               itemStyle={{ color: colors.text }}
               separator=": "
             />
-            <Bar dataKey={valueOf} radius={[4, 4, 0, 0]} isAnimationActive={false} name={current?.series ?? ''}>
+            <Bar dataKey={valueOf} isAnimationActive={false} name={current?.series ?? ''}>
               {visible.map((year) => (
                 <Cell key={year.year} fill={year.year === currentYear ? colors.sun : colors.bar} />
               ))}

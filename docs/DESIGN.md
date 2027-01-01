@@ -69,6 +69,15 @@ Kartenschatten hell: `0 1px 2px rgba(18,26,51,.06), 0 8px 24px rgba(18,26,51,.07
 - Kein Aufblitzen beim Laden: Ein kleines Inline-Script im `<head>` der Twig-Shell setzt `data-theme`, bevor React startet.
 - Charts und die Karte lesen ihre Farben aus den CSS-Variablen, damit sie beim Umschalten mitwechseln.
 
+### Diagramme
+- Linien gerade von Wert zu Wert, keine Glättung. Balken mit eckigen Ecken.
+- Linien haben keine Marker; ein Wert ohne Nachbarn bekommt ein Quadrat (6 px, `isolatedDot`), damit er sichtbar bleibt.
+
+### Text und Flächen
+- Angaben nie mit „·“ oder „|“ verbinden: Komma, Doppelpunkt, eigener Satz oder Abstand im Layout.
+- Kacheln in einer Karte sind Flächen in `track` (`rounded-tile`), ohne Rahmen. Rahmen nur für Auswahl und Bedienelemente.
+- Filter und Umschalter stehen in der Adresse (`/ladesaeulen?art=schnell&frei=1`, `/karte?ebenen=wasserkraft,wind`, `/?ausbau=gesamt`, `/?markt=jahr`); der Standard ohne Parameter.
+
 ### Preis-Heatmap: Farbskala
 - Geprüft mit der Simulation nach Machado et al. (Protanopie und Deuteranopie, volle Ausprägung), Abstand ΔE in OKLab × 100
   über **alle** Paare, weil in einer Heatmap jede Stufe neben jeder liegen kann. Hell: kleinster Abstand 10,2 (`price-0`
@@ -99,7 +108,7 @@ Kartenschatten hell: `0 1px 2px rgba(18,26,51,.06), 0 8px 24px rgba(18,26,51,.07
 
 ## Seitenaufbau (Startseite)
 1. **Header** (`hero`): Logo, Pill-Navigation, Theme-Umschalter
-2. **Hero** (`hero`): Live-Indikator (pulsierender Punkt, respektiert `prefers-reduced-motion`), „Schwabmünchen erzeugt gerade“, große kW-Zahl, Erklärsatz, drei Kacheln (heute bisher / Prognose / gestern); rechts die Tageskurve (Fläche heute, Prognose gestrichelt, Linie gestern, Marker „jetzt“)
+2. **Hero** (`hero`): Live-Indikator (pulsierender Punkt, respektiert `prefers-reduced-motion`), „Schwabmünchen erzeugt gerade“, große kW-Zahl, ein Erklärsatz (keine weiteren Textzeilen), vier Kacheln (heute bisher / Prognose / gestern / Eigenversorgung heute); rechts die Tageskurve (Fläche heute, Prognose gestrichelt, Linie gestern, Marker „jetzt“)
 3. **KPI-Reihe**: installierte Leistung, Anlagen, Speicher, Ladepunkte, jeweils mit dem Zubau im laufenden Jahr
 4. **Hinweisband „grün laden“** mit CTA zu den Ladesäulen (nur sichtbar, wenn die Schätzung über einem Schwellwert liegt)
 4b. **Beste Zeit für Strom**: Karte mit „Heute“ und „Morgen“, je das empfohlene Fenster als Text und ein Stundenband (Stufen `score-1` bis `score-5`, darunter ein Balken in `text` unter den Fensterstunden, vergangene Stunden abgeschwächt, Stunden ohne Daten schraffiert in `track`), Stundenwerte als Tabelle zum Aufklappen; für heute zusätzlich die Stromampel: Status-Zeile „Stromampel jetzt: …“ in der Textzeile, darunter ein Band aus Viertelstunden in `signal`-Farben und eine Spalte „Ampel“ in der Tabelle
@@ -119,7 +128,7 @@ Kartenschatten hell: `0 1px 2px rgba(18,26,51,.06), 0 8px 24px rgba(18,26,51,.07
 ## Seitenaufbau (Ladesäulen, `/ladesaeulen`)
 1. **Kopfzone** (`hero`): „Ladesäulen in Schwabmünchen“ und ein Satz zu Umkreis und Quelle
 2. **KPI-Reihe** (überlappt die Kopfzone wie auf der Startseite): Standorte, Ladepunkte, Schnellladepunkte mit Anteil
-3. **Karte und Liste**: Filter-Pills (Alle / Normal / Schnell), Karte links, Liste rechts (Desktop 36rem hoch), mobil untereinander.
+3. **Karte und Liste**: Filter-Pills (Alle / Normal / Schnell) und „Jetzt frei“, Karte links, Liste rechts (Desktop 36rem hoch), mobil untereinander.
    Listeneintrag: Leistung und Betreiber als Button, der den ganzen Eintrag als Klickfläche überdeckt; Adresse, Live-Status,
    mittlere Auslastung und Ad-hoc-Preis darunter
 4. **Auslastung** (Karte, volle Breite): ein Satz je Ladeart, Liniendiagramm „Auslastung nach Tageszeit“ mit Legende über dem
@@ -142,7 +151,7 @@ Karte „Börsenstrompreise der letzten 30 Tage“, von oben nach unten:
    Rechts je Tag ein Balken in `bar` für das Tagesmittel und ein Strich in `text` von Min bis Max; Spitzen über der
    Skala enden in einem Pfeil.
 3. **Tooltip** am gewählten Feld (Zeiger, Antippen, Pfeiltasten; Ring in `normal`), dieselbe Aussage als Textzeile darunter
-4. **Legende** mit allen Stufen, „kein Wert“ (schraffiert), „jetzt“ und dem PV-Punkt; Erklärtext
+4. **Legende** mit allen Stufen, „kein Wert“ (schraffiert), „jetzt“ und dem PV-Punkt; Erklärtext zum Aufklappen („So liest man die Heatmap“)
 5. **Der typische Tag**: Mittel je Viertelstunde in `muted`, heute in `teal`, eine Achse in ct/kWh
 
 Unter 640 px fasst die Heatmap nach Stunden zusammen (24 statt 96 Spalten, Stundenmittel), rechts bleibt nur der Balken.

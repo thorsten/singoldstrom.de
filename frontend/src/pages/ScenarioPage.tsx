@@ -26,9 +26,9 @@ export function ScenarioPage() {
     <>
       <div className="bg-hero pb-20 pt-6 text-white">
         <div className="container-page">
-          <h1 className="font-display text-4xl font-semibold sm:text-5xl">Was wäre, wenn …?</h1>
+          <h1 className="font-display text-4xl font-semibold sm:text-5xl">Gedankenspiel</h1>
           <p className="mt-3 max-w-2xl text-hero-muted">
-            Mehr Solaranlagen, mehr Speicher: Wie viel ihres Strombedarfs könnte die Stadt dann aus eigenem Sonnenstrom decken?
+            Mehr Solaranlagen, mehr Speicher: Wie viel ihres Strombedarfs könnte die Stadt dann aus eigenem Sonnenstrom decken? Das ist keine Prognose.
           </p>
         </div>
       </div>
@@ -92,9 +92,8 @@ function ScenarioSliders({ data }: { data: Scenario }) {
     };
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-8">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2 lg:items-start">
       <section aria-labelledby="scenario-heading" className="card">
-        <p className="mb-4 inline-block rounded-full bg-hint px-3 py-1 text-sm font-semibold text-hint-text">Gedankenspiel, keine Prognose</p>
         <h2 id="scenario-heading" className="text-h2 font-semibold">
           Regler
         </h2>
@@ -195,7 +194,7 @@ function ScenarioSliders({ data }: { data: Scenario }) {
         <MonthBars result={result} />
       </section>
 
-      <section aria-labelledby="scenario-assumptions-heading" className="card">
+      <section aria-labelledby="scenario-assumptions-heading" className="card lg:col-span-2">
         <h2 id="scenario-assumptions-heading" className="text-h2 font-semibold">
           Annahmen
         </h2>

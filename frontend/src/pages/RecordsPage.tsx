@@ -87,57 +87,59 @@ function RecordsContent({ records }: { records: Records }) {
         </ul>
       </section>
 
-      <section className="card overflow-x-auto" aria-labelledby="months-heading">
-        <h2 id="months-heading" className="text-h2 font-semibold">
-          Bester Tag je Monat
-        </h2>
-        <table aria-label="Bester Tag je Monat" className="mt-3 w-full text-left tabular-nums">
-          <thead>
-            <tr>
-              <th scope="col">Monat</th>
-              <th scope="col">Tag</th>
-              <th scope="col" className="text-right">
-                Ertrag
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {records.months.map((month) => (
-              <tr key={month.month}>
-                <td>{monthLabel(month.month)}</td>
-                <td>{formatDate(month.bestDay)}</td>
-                <td className="text-right">{formatEnergy(month.energyKwh)}</td>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2 lg:items-start">
+        <section className="card overflow-x-auto" aria-labelledby="months-heading">
+          <h2 id="months-heading" className="text-h2 font-semibold">
+            Bester Tag je Monat
+          </h2>
+          <table aria-label="Bester Tag je Monat" className="mt-3 w-full text-left tabular-nums">
+            <thead>
+              <tr>
+                <th scope="col">Monat</th>
+                <th scope="col">Tag</th>
+                <th scope="col" className="text-right">
+                  Ertrag
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
+            </thead>
+            <tbody>
+              {records.months.map((month) => (
+                <tr key={month.month}>
+                  <td>{monthLabel(month.month)}</td>
+                  <td>{formatDate(month.bestDay)}</td>
+                  <td className="text-right">{formatEnergy(month.energyKwh)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
 
-      <section className="card overflow-x-auto" aria-labelledby="years-heading">
-        <h2 id="years-heading" className="text-h2 font-semibold">
-          Jahre
-        </h2>
-        <table aria-label="Jahre" className="mt-3 w-full text-left tabular-nums">
-          <thead>
-            <tr>
-              <th scope="col">Jahr</th>
-              <th scope="col">Bester Tag</th>
-              <th scope="col" className="text-right">
-                Summe
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {records.years.map((year) => (
-              <tr key={year.year}>
-                <td>{year.year}</td>
-                <td>{formatDate(year.bestDay)}</td>
-                <td className="text-right">{formatEnergy(year.energyKwh)}</td>
+        <section className="card overflow-x-auto" aria-labelledby="years-heading">
+          <h2 id="years-heading" className="text-h2 font-semibold">
+            Jahre
+          </h2>
+          <table aria-label="Jahre" className="mt-3 w-full text-left tabular-nums">
+            <thead>
+              <tr>
+                <th scope="col">Jahr</th>
+                <th scope="col">Bester Tag</th>
+                <th scope="col" className="text-right">
+                  Summe
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
+            </thead>
+            <tbody>
+              {records.years.map((year) => (
+                <tr key={year.year}>
+                  <td>{year.year}</td>
+                  <td>{formatDate(year.bestDay)}</td>
+                  <td className="text-right">{formatEnergy(year.energyKwh)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      </div>
     </>
   );
 }

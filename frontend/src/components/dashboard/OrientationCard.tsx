@@ -38,9 +38,14 @@ export function OrientationCard({ data }: { data: OrientationData }) {
 
   return (
     <section aria-labelledby="orientation-heading" className="card flex flex-col">
-      <h2 id="orientation-heading" className="text-h2 font-semibold">
-        Ausrichtung der Anlagen
-      </h2>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="orientation-heading" className="text-h2 font-semibold">
+          Ausrichtung der Anlagen
+        </h2>
+        <a className="text-sm text-muted underline" href="/methodik#ausrichtung">
+          So rechnen wir
+        </a>
+      </div>
       <p className="mt-1 mb-4 text-sm text-muted">Installierte Leistung nach Hauptausrichtung laut Marktstammdatenregister.</p>
       <StackedBar
         label="Installierte Leistung nach Ausrichtung"

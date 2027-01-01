@@ -103,6 +103,22 @@ describe('PlantMapPage', () => {
     expect(screen.getAllByTestId('marker')).toHaveLength(5);
     expect(within(list()).getAllByRole('listitem')).toHaveLength(5);
     expect(screen.getByRole('checkbox', { name: /Wasserkraft/ })).not.toBeChecked();
+    expect(new URLSearchParams(window.location.search).get('ebenen')).toBe('dach,freiflaeche,biomasse,erdgas,wind,speicher');
+
+    await userEvent.click(screen.getByRole('checkbox', { name: /Ladesäulen/ }));
+    await userEvent.click(screen.getByRole('checkbox', { name: /Wasserkraft/ }));
+    expect(window.location.search).toBe('');
+  });
+
+  it('restores the layers from the address', async () => {
+    mockApi();
+    window.history.replaceState(null, '', '/karte?ebenen=wasserkraft,unbekannt');
+    render(<App path="/karte" />);
+    await screen.findByTestId('map');
+
+    expect(screen.getByRole('checkbox', { name: /Wasserkraft/ })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /Ladesäulen/ })).not.toBeChecked();
+    expect(screen.getAllByTestId('marker')).toHaveLength(1);
   });
 
   it('sizes circles by capacity and colours them per layer', async () => {

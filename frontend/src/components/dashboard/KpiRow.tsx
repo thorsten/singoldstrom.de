@@ -4,7 +4,8 @@ import { formatEnergy, formatNumber, formatPeak } from '../../lib/format';
 export interface Kpi {
   label: string;
   value: string;
-  delta: string;
+  /** Zubau oder Einordnung unter dem Wert; entfällt, wenn es nichts zu sagen gibt */
+  delta?: string;
 }
 
 /** Beschriftungen der Kennzahlen auf der Startseite, auch für die Platzhalter, solange die Daten laden */
@@ -26,10 +27,10 @@ export function summaryKpis(summary: Summary): Kpi[] {
 
 /**
  * Kacheln in Endgröße, solange die Daten laden: Die Reihe steht sofort und schiebt beim Eintreffen der Zahlen
- * nichts nach unten (Layout-Verschiebung).
+ * nichts nach unten (Layout-Verschiebung). withoutDelta: Beschriftungen der Kacheln, die auch mit Daten keine zweite Zeile haben.
  */
-export function placeholderKpis(labels: readonly string[]): Kpi[] {
-  return labels.map((label) => ({ label, value: '–', delta: '\u00a0' }));
+export function placeholderKpis(labels: readonly string[], withoutDelta: readonly string[] = []): Kpi[] {
+  return labels.map((label) => (withoutDelta.includes(label) ? { label, value: '–' } : { label, value: '–', delta: '\u00a0' }));
 }
 
 /** KPI-Reihe; überlappt die dunkle Kopfzone um 40 px (DESIGN.md) */
@@ -41,7 +42,7 @@ export function KpiRow({ kpis }: { kpis: Kpi[] }) {
           <div key={kpi.label} className="card !p-6">
             <dt className="text-sm font-semibold text-muted">{kpi.label}</dt>
             <dd className="mt-1 font-display text-kpi font-semibold leading-tight tabular-nums">{kpi.value}</dd>
-            <dd className="mt-1 text-sm font-semibold text-delta tabular-nums">{kpi.delta}</dd>
+            {kpi.delta === undefined ? null : <dd className="mt-1 text-sm font-semibold text-delta tabular-nums">{kpi.delta}</dd>}
           </div>
         ))}
       </dl>

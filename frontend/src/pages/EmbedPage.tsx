@@ -75,7 +75,7 @@ export function EmbedPage() {
             </select>
           </label>
         </p>
-        <div className="overflow-x-auto rounded-tile border border-line p-3">
+        <div className="overflow-x-auto rounded-tile bg-track p-3">
           <iframe src={path} title={TITLE} width={size.width} height={size.height} loading="lazy" style={{ border: 0 }} />
         </div>
         <pre data-testid="embed-code" tabIndex={0} className="overflow-x-auto whitespace-pre-wrap break-all rounded-tile bg-track p-4 text-sm">

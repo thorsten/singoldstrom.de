@@ -1,4 +1,5 @@
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { isolatedDot } from '../charts/isolatedDot';
 import type { ChargingType, ChargingUsage } from '../../api/types';
 import { useThemeColors } from '../../hooks/useThemeColors';
 import { formatDate, formatNumber } from '../../lib/format';
@@ -85,11 +86,10 @@ export function ChargingUsageCard({ usage }: { usage: ChargingUsage }) {
                   <Line
                     key={item.type}
                     dataKey={item.type}
-                    type="monotone"
                     stroke={stroke[item.type]}
                     strokeWidth={2}
                     {...(item.dash ? { strokeDasharray: item.dash } : {})}
-                    dot={false}
+                    dot={isolatedDot(rows, (row) => row[item.type], stroke[item.type])}
                     activeDot={{ r: 4, stroke: colors.surface, strokeWidth: 2 }}
                     connectNulls={false}
                     isAnimationActive={false}

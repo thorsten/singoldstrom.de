@@ -20,9 +20,9 @@ describe('CityMixCard', () => {
       'Installierte Leistung nach Art: Sonne 82 %, Kraft-Wärme-Kopplung (Biomasse, Biogas, Klärgas) 0,2 %, Kraft-Wärme-Kopplung (Erdgas) 18 %',
     );
     expect(bar.querySelectorAll('[data-segment]')).toHaveLength(3);
-    expect(card).toHaveTextContent('2.100 Anlagen · 23,5 MW');
-    expect(card).toHaveTextContent('19 Anlagen · 5.000 kW');
-    expect(card).toHaveTextContent('1 Anlage · 50 kW');
+    expect(card).toHaveTextContent('2.100 Anlagen, 23,5 MW');
+    expect(card).toHaveTextContent('19 Anlagen, 5.000 kW');
+    expect(card).toHaveTextContent('1 Anlage, 50 kW');
   });
 
   it('counts a small group without its capacity', async () => {
@@ -67,9 +67,8 @@ describe('CityMixCard', () => {
     expect(card).toHaveTextContent(
       'Die Sonne liefert gerade rund 3.525 kW, das sind 15 % der installierten Solarleistung (geschätzt).',
     );
-    expect(card).toHaveTextContent(
-      'Für Wasserkraft und Kraft-Wärme-Kopplung gibt es keine Live-Werte. Gezeigt ist die installierte Leistung, nicht die Erzeugung.',
-    );
+    expect(card).toHaveTextContent('Für Wasserkraft und Kraft-Wärme-Kopplung gibt es keine Live-Werte.');
+    expect(screen.getByRole('link', { name: 'So rechnen wir' })).toHaveAttribute('href', '/methodik#strommix');
     expect(card).toHaveTextContent('Stand des Marktstammdatenregisters: 17.12.2026');
   });
 

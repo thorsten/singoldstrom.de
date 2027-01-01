@@ -24,7 +24,7 @@ export function CityMixChart({ data }: { data: CityMix }) {
           label: group.label,
           value: group.kw,
           color: mixColor(group.key),
-          detail: `${units(group.units)} · ${formatPower(group.kw)}`,
+          detail: `${units(group.units)}, ${formatPower(group.kw)}`,
         }))}
       />
       {small.map((group) => (
@@ -46,8 +46,7 @@ export function CityMixChart({ data }: { data: CityMix }) {
       ) : null}
       {data.renewableShare !== null && data.renewableShare < 1 ? (
         <p className="mt-2 text-sm">
-          Erneuerbar sind {formatPower(data.renewableKw)} der installierten Leistung ({formatPercent(data.renewableShare)}). Entscheidend ist
-          der Energieträger, nicht der Anlagentyp.
+          Erneuerbar sind {formatPower(data.renewableKw)} der installierten Leistung ({formatPercent(data.renewableShare)}).
         </p>
       ) : null}
       <ChartTable
@@ -80,9 +79,14 @@ export function CityMixCard() {
   return (
     <div className="container-page mt-8">
       <section aria-labelledby="city-mix-heading" className="card">
-        <h2 id="city-mix-heading" className="text-h2 font-semibold">
-          Strommix der Stadt
-        </h2>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="city-mix-heading" className="text-h2 font-semibold">
+            Strommix der Stadt
+          </h2>
+          <a className="text-sm text-muted underline" href="/methodik#strommix">
+            So rechnen wir
+          </a>
+        </div>
         <p className="mt-1 text-muted">Was in Schwabmünchen Strom erzeugen kann: installierte Leistung aller gemeldeten Anlagen.</p>
         <div className="mt-4">
           <CityMixChart data={mix.data} />
@@ -94,7 +98,7 @@ export function CityMixCard() {
           </p>
         ) : null}
         <p className="mt-2 text-sm text-muted">
-          Für Wasserkraft und Kraft-Wärme-Kopplung gibt es keine Live-Werte. Gezeigt ist die installierte Leistung, nicht die Erzeugung.
+          Für Wasserkraft und Kraft-Wärme-Kopplung gibt es keine Live-Werte.
           {asOf === null ? null : <> Stand des Marktstammdatenregisters: {formatDate(asOf)}.</>}
         </p>
       </section>

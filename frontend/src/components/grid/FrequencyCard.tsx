@@ -20,7 +20,7 @@ export function FrequencyReading({ data }: { data: GridFrequency }) {
         Stand {data.timestamp.slice(11, 19)} Uhr
         {data.ageSeconds > DELAYED_AFTER_SECONDS ? (
           <>
-            {' · '}
+            {', '}
             <strong className="text-text">Daten verzögert</strong>
           </>
         ) : null}

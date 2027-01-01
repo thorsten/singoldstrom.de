@@ -39,11 +39,11 @@ export function HeatPumpCard({ data }: { data: HeatPump }) {
 
 function DayColumn({ label, day }: { label: string; day: HeatPumpDay }) {
   return (
-    <div role="group" aria-label={label} className="rounded-card border border-line p-4">
+    <div role="group" aria-label={label} className="rounded-tile bg-track p-4">
       <p className="text-sm text-muted">{label}</p>
       <p className="mt-1 font-display text-2xl font-semibold tabular-nums">{formatNumber(day.meanC, 1)} °C</p>
       <p className="text-sm text-muted">
-        {formatNumber(day.minC, 1)} bis {formatNumber(day.maxC, 1)} °C · {formatNumber(day.degreeDays, 1)} Gradtage
+        {formatNumber(day.minC, 1)} bis {formatNumber(day.maxC, 1)} °C, {formatNumber(day.degreeDays, 1)} Gradtage
       </p>
       {day.copFloor === null || day.copRadiator === null ? (
         <p className="mt-3">kaum Heizbedarf</p>

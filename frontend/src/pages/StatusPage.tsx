@@ -15,7 +15,7 @@ export function StatusPage() {
 
   return (
     <ProsePage title="Status">
-      <p>Wann die Daten zuletzt aktualisiert wurden, je Quelle. Die Seite lädt bei jedem Aufruf neu.</p>
+      <p>Wann die Daten zuletzt aktualisiert wurden, je Quelle.</p>
       {status.status === 'ok' ? (
         <ul aria-label="Datenquellen" className="!list-none !pl-0 space-y-3">
           {status.data.sources.map((source) => (
