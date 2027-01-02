@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9a7f06e59d2572d8647e6ca24b14f878",
+    "content-hash": "f8b4cad041113a2c600371acf7ca5b0c",
     "packages": [
         {
             "name": "doctrine/collections",
@@ -5661,16 +5661,16 @@
     "packages-dev": [
         {
             "name": "carthage-software/mago",
-            "version": "1.69.1",
+            "version": "1.74.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/carthage-software/mago.git",
-                "reference": "282b3110f819ce2a1db657a2c3a9975fe6dc658d"
+                "reference": "fa4a030836e3360129ff5bdac1a16cb843f01afa"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/carthage-software/mago/zipball/282b3110f819ce2a1db657a2c3a9975fe6dc658d",
-                "reference": "282b3110f819ce2a1db657a2c3a9975fe6dc658d",
+                "url": "https://api.github.com/repos/carthage-software/mago/zipball/fa4a030836e3360129ff5bdac1a16cb843f01afa",
+                "reference": "fa4a030836e3360129ff5bdac1a16cb843f01afa",
                 "shasum": ""
             },
             "require": {
@@ -5713,7 +5713,7 @@
             ],
             "support": {
                 "issues": "https://github.com/carthage-software/mago/issues",
-                "source": "https://github.com/carthage-software/mago/tree/1.69.1"
+                "source": "https://github.com/carthage-software/mago/tree/1.74.0"
             },
             "funding": [
                 {
@@ -5721,7 +5721,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-23T16:28:46+00:00"
+            "time": "2026-12-29T05:47:27+00:00",
+            "published-time": "2026-12-29T05:48:19+00:00"
         },
         {
             "name": "dama/doctrine-test-bundle",
@@ -6678,7 +6679,8 @@
                 "issues": "https://github.com/revoltphp/event-loop/issues",
                 "source": "https://github.com/revoltphp/event-loop/tree/v1.1.0"
             },
-            "time": "2026-11-14T19:05:53+00:00"
+            "time": "2026-11-14T19:05:53+00:00",
+            "published-time": "2026-11-19T18:36:08+00:00"
         },
         {
             "name": "sebastian/cli-parser",
@@ -8117,5 +8119,5 @@
         "ext-iconv": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
